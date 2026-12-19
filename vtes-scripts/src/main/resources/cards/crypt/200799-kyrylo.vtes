@@ -1,0 +1,12 @@
+card 200799 "Kyrylo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 4
+    disciplines: [for] [SAN]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Kiev circle. Sterile."""
+  }
+  static { circle(self, "Kiev"); sterile(self) }
+}

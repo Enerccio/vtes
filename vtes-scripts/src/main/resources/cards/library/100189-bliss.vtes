@@ -1,0 +1,18 @@
+card 100189 "Bliss" {
+  traits {
+    type: [COMBAT] [REACTION]
+    disciplines: [dom] [pre]
+    text: """[dom][pre] [COMBAT][REACTION] Cancel a frenzy card as it is played. Usable by a vampire not involved in the current combat, if any.
+[DOM][PRE] [COMBAT] Strike: combat ends."""
+  }
+  mode [dom][pre] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy)
+    effect { cancel(played) }
+  }
+  mode [DOM][PRE] [COMBAT] {
+    strike {
+      effect { end_combat() }
+    }
+  }
+}

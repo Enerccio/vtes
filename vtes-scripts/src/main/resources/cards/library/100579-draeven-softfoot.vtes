@@ -1,0 +1,22 @@
+card 100579 "Draeven Softfoot" {
+  traits {
+    type: [ALLY]
+    burn_option: true
+    clan: Kiasyd
+    text: """Unique changeling with 1 life. 1 strength, 0 bleed.
+Draeven can lock to prevent 1 damage inflicted in combat on a Kiasyd. Cards requiring Chimerstry [chi] can neither be played while he is acting, blocking, or in combat, nor target him."""
+  }
+  tags unique
+  static { untargetable(self, requiring: [chi]) }
+  static during during_action if action.acting == self or action.blocker == self {
+    for each v: minion { cannot_play_discipline_cards(v, discipline: [chi]) }
+  }
+  static during combat if combat.involves(self) {
+    for each v: minion { cannot_play_discipline_cards(v, discipline: [chi]) }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target.is_vampire and damage.target.clan == Kiasyd
+    cost { lock(self) }
+    effect { prevent(damage, 1) }
+  }
+}

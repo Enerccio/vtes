@@ -1,0 +1,23 @@
+card 101405 "Pocket Out of Time" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [tem], [obt]
+    text: """[obt] Burn 1 blood to get +1 stealth.
+[tem] +1 stealth.
+[TEM] Usable after combat. After each combat this action, this vampire can burn 1 blood to start a new combat with the opposing minion (if both combatants are still ready)."""
+  }
+  mode [obt] {
+    cost { burn_blood(this, 1) }
+    effect { stealth(+1) }
+  }
+  mode [tem] { effect { stealth(+1) } }
+  // "After each combat this action ... start a new combat with the opposing minion"
+  mode [TEM] {
+    when after_combat if action.acting == this and action.blocker.ready and this.ready
+    effect {
+      let b = action.blocker
+      burn_blood(this, 1)
+      enter_combat(this, b)
+    }
+  }
+}

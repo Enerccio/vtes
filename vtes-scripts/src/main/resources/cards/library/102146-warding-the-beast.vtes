@@ -1,0 +1,28 @@
+card 102146 "Warding the Beast" {
+  traits {
+    type: [ACTION]
+    disciplines: [val], [pre]
+    text: """[pre] +1 stealth action. Unlock a younger non-infernal vampire.
+[val] +1 stealth action. Rescue a non-infernal vampire from torpor.
+[VAL] (D) Diablerize a vampire in torpor. Vampires cannot cast votes or ballots in favor of the blood hunt unless they are Baali, Tremere or Tremere antitribu."""
+  }
+  mode [pre] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.ready and v.locked and not v.infernal and v.younger_than(this)
+    effect { unlock(v) }
+  }
+  mode [val] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.in_torpor and not v.infernal
+    effect { move_to_ready(v) }
+  }
+  mode [VAL] {
+    requires this.can_diablerise
+    act other directed
+    target v: vampire where v.in_torpor and v.controller != you
+    effect {
+      lasting action { for each w: vampire where w.clan != Baali and w.clan != Tremere and w.clan != Tremere_antitribu { no_votes_for_blood_hunt(w) } }
+      diablerize(v)
+    }
+  }
+}

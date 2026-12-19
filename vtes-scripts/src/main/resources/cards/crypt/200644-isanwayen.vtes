@@ -1,0 +1,18 @@
+card 200644 "Isanwayen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 6
+    disciplines: [DOM] [MYT] [OBT]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: If Isanwayen is ready during your master phase, you can lock him to get +1 master phase action. Rescuing him from torpor costs 1 additional blood."""
+  }
+  static { rescue_cost(1, rescued: self) }
+  ability "master phase action" {
+    when master_phase(you) if self.ready
+    limit 1 per turn
+    cost { lock(self) }
+    effect { gain_master_phase_action(you, 1) }
+  }
+}

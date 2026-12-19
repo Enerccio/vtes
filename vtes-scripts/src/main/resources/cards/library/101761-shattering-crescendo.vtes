@@ -1,0 +1,29 @@
+card 101761 "Shattering Crescendo" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [mel], [pro]
+    text: """[pro] (D) Inflict 1 unpreventable damage on an ally or retainer.
+[mel] (D) Discard a Shattering Crescendo to inflict 2 unpreventable damage on each of up to two minions controlled by a single Methuselah.
+[MEL] As [mel] above, but for 3 unpreventable damage each."""
+  }
+  mode [pro] {
+    act other directed at m: methuselah where m != you
+    target t: minion where t.is_ally and t.controller == m
+    effect { damage(t, 1, unpreventable: true) }
+  }
+  mode [mel] {
+    act other directed at m: methuselah where m != you
+    cost { choose c: card in hand(you) where c.name == "Shattering Crescendo" { discard(c) } }
+    effect {
+      for each c: card in select(ready_region(m), 2) { damage(minion(c), 2, unpreventable: true) }
+    }
+  }
+  mode [MEL] {
+    act other directed at m: methuselah where m != you
+    cost { choose c: card in hand(you) where c.name == "Shattering Crescendo" { discard(c) } }
+    effect {
+      for each c: card in select(ready_region(m), 2) { damage(minion(c), 3, unpreventable: true) }
+    }
+  }
+}

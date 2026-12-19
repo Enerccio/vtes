@@ -1,0 +1,20 @@
+card 200891 "Lydia, Grand Praetor" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 9
+    disciplines: [AUS] [dom] [FOR] [POT] [pre] [TEM]
+    sect: Independent
+    title: one_vote
+    group: 6
+    text: """Independent. 1 vote (titled): During an action, Lydia can burn 1 blood to get +1 stealth. She cannot use cards requiring Celerity [cel]. Scarce."""
+  }
+  tags scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]) }
+  ability "stealth" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(+1) }
+  }
+}

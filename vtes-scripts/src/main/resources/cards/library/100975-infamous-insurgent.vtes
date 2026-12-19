@@ -1,0 +1,20 @@
+card 100975 "Infamous Insurgent" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card on a Red List Anarch vampire. This vampire is infernal, Bahari, and gets +2 votes. During this vampire's minion phase, their controller can unlock a ready Anarch they control."""
+  }
+  tags unique, bahari
+  target v: vampire where v.red_list and v.sect == Anarch
+  effect { put_on(self, v) }
+  static {
+    gains_infernal(bearer)
+    standing_votes(bearer, 2)
+  }
+  ability "unlock" {
+    when minion_phase(bearer.controller)
+    by bearer.controller
+    limit 1 per turn
+    effect { choose a: vampire where a.ready and a.locked and a.sect == Anarch and a.controller == bearer.controller { unlock(a) } }
+  }
+}

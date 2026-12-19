@@ -1,0 +1,19 @@
+card 100828 "Gift of Sleep" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    disciplines: [obe], [obf]
+    text: """[obf] [ACTION MODIFIER] +1 stealth.
+[obe] [ACTION MODIFIER][REACTION] Only usable if this vampire is about to enter combat with an ally. Lock that ally and end the action. (Do not lock this vampire if they are blocking.)
+[OBE] [ACTION MODIFIER] +1 stealth."""
+  }
+  mode [obf] [ACTION MODIFIER] { effect { stealth(+1) } }
+  mode [obe] {
+    when blocked_before_resolution if (action.acting == this and action.blocker.is_ally)
+      or (action.blocker == this and action.acting.is_ally)
+    effect {
+      if action.acting == this { lock(action.blocker) } else { lock(action.acting) }
+      end_action()
+    }
+  }
+  mode [OBE] [ACTION MODIFIER] { effect { stealth(+1) } }
+}

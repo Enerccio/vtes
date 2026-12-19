@@ -1,0 +1,25 @@
+card 201385 "Toy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 2
+    disciplines: [DEM] [for] [obf] [POT] [THN]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Toy cannot act or block. Toy Chest Test cannot be played on him. Malkavian antitribu slave."""
+  }
+  tags slave
+  static { cannot_act(self); cannot_block(self); immune_to_named(self, "Toy Chest Test") }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Malkavian_antitribu and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked and not self.freed
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+}

@@ -1,0 +1,19 @@
+card 200136 "Arishat" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 6
+    disciplines: [DAI] [OBF] [PRE]
+    sect: Independent
+    title: one_vote
+    group: 6
+    text: """Independent. 1 vote (titled): During the polling step of any referendum, Arishat can burn 1 blood to force a vampire to abstain. Infernal."""
+  }
+  tags infernal
+  ability "abstain" {
+    when polling
+    limit 1 per referendum
+    cost { burn_blood(self, 1) }
+    effect { choose v: vampire where v.ready { abstain(v) } }
+  }
+}

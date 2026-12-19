@@ -1,0 +1,34 @@
+card 101696 "Scourge of Alecto" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel] [pre]
+    text: """Frenzy. Only usable against a vampire or werewolf.
+[cel][pre] Strike: X-2 ranged damage, where X is this vampire's capacity minus the target's capacity or cost. If more than 4 damage is inflicted with this strike, ignore the excess.
+[CEL][PRE] As above, with an optional maneuver."""
+  }
+  tags frenzy
+  requires this.combat_opponent.is_vampire or this.combat_opponent.of_kind("werewolf")
+  mode [cel][pre] {
+    strike {
+      range ranged
+      effect {
+        let x = this.capacity - opponent.capacity_or_cost - 2
+        if x > 4 { damage(opponent, 4) } else { if x >= 1 { damage(opponent, x) } }
+      }
+    }
+  }
+  mode [CEL][PRE] {
+    strike {
+      range ranged
+      effect {
+        let x = this.capacity - opponent.capacity_or_cost - 2
+        if x > 4 { damage(opponent, 4) } else { if x >= 1 { damage(opponent, x) } }
+      }
+      ability "optional maneuver" {
+        when maneuver
+        limit 1 per round
+        effect { maneuver() }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+card 101026 "Journal of Hrorsh" {
+  traits {
+    type: [EQUIPMENT]
+    burn_option: true
+    clan: Salubri
+    text: """Unique.
+Add 1 counter to this card after this Salubri performs a successful action. Burn these counters if this card is moved. You can remove this ready Salubri from the game to move these counters to your pool, except during an action."""
+  }
+  tags unique
+  on action_resolved if action.acting == bearer and action.successful and bearer.clan == Salubri { add_counters(self, 1) }
+  ability "pool" {
+    when any_time if not in_action() and bearer.ready and bearer.clan == Salubri
+    by bearer.controller
+    limit 1 per turn
+    effect {
+      gain_pool(bearer.controller, self.counters)
+      remove_from_game(bearer)
+    }
+  }
+}

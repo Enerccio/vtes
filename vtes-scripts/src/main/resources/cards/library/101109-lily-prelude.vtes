@@ -1,0 +1,25 @@
+card 101109 "Lily Prelude" {
+  traits {
+    type: [POLITICAL ACTION]
+    blood_cost: 1
+    disciplines: [mel]
+    text: """[mel] Allocate 4 points among one or more Methuselahs. Successful referendum means each Methuselah burns 1 pool for each point allocated.
+[MEL] As above, and choose a Methuselah. Successful referendum means the chosen Methuselah gains 1 pool."""
+  }
+  mode [mel] {
+    terms { let points = allocate(4) }
+    passes {
+      for each m: methuselah { burn_pool(m, points.of(m)) }
+    }
+  }
+  mode [MEL] {
+    terms {
+      let points = allocate(4)
+      choose g: methuselah
+    }
+    passes {
+      for each m: methuselah { burn_pool(m, points.of(m)) }
+      gain_pool(g, 1)
+    }
+  }
+}

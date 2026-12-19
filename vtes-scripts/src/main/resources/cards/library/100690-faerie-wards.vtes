@@ -1,0 +1,28 @@
+card 100690 "Faerie Wards" {
+  traits {
+    type: [REACTION]
+    blood_cost: 2
+    disciplines: [myt], [aus]
+    text: """Only usable if an ally or younger vampire is taking {an action directed at} you {(or a card you control)}.
+[aus] +2 intercept.
+[myt] The action fails. Lock this reacting vampire.
+[MYT] As [myt] above, and the acting minion does not unlock as normal during their next unlock phase."""
+  }
+  when during_action if action.directed and action.directed_at(you)
+    and (action.acting.is_ally or (action.acting.is_vampire and action.acting.younger_than(this)))
+  mode [aus] { effect { intercept(+2) } }
+  mode [myt] {
+    effect {
+      end_action(fails: true)
+      lock(this)
+    }
+  }
+  mode [MYT] {
+    effect {
+      let a = action.acting
+      end_action(fails: true)
+      lock(this)
+      lasting next_unlock { does_not_unlock(a) }
+    }
+  }
+}

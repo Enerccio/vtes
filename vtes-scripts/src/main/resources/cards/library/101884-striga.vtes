@@ -1,0 +1,14 @@
+card 101884 "Striga" {
+  traits {
+    type: [MASTER]
+    text: """Master: trifle.
+Put this card on an infernal vampire. This vampire may play cards that require Striga [str] (not a Discipline). With two of these cards, he or she may play cards that require superior Striga [STR]. Burn this card if this vampire is not infernal."""
+  }
+  tags trifle
+  target v: vampire where v.infernal
+  effect { put_on(self, v) }
+  // "[str] (not a Discipline)": a level for cards requiring Striga, never counted as a Discipline
+  static { discipline(bearer, [str]) }
+  static if bearer.copies_on(self) >= 2 { discipline(bearer, [STR]) }
+  on state_check if not bearer.infernal { burn(self) }
+}

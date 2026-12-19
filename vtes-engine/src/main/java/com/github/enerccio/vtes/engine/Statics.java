@@ -47,11 +47,11 @@ final class Statics {
             "hand_size_by_capacity", "no_uncontrolled_transfers", "contest_in_blood", "discipline_basic_for", "strikes_only_dodge_or_end", "play_as_vampire_from_card", "capacity_for_others", "chosen_discipline_level", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "press_step_burn", "cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "counter_sect", "merged_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "no_replacement_while_unlocked", "kind_cost", "no_more", "no_blood_hunt",
-            "cannot_hunt", "sterile", "any_circle", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
+            "cannot_hunt", "sterile", "any_circle", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "no_equipment_intercept", "no_pool_gain_own_turn", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "cannot_use_ranged_strikes", "aggravated_melee_strikes", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
-            "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
+            "cannot_use_combat_ends", "no_votes_against_blood_hunt", "no_votes_for_blood_hunt", "votes_against_cost", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
             "cannot_play_action_cards", "cannot_play_reactions", "cannot_react_to", "tag_pool_cost", "tag_blood_cost", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
@@ -404,7 +404,7 @@ final class Statics {
                             a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 0,
                             a.size() > 2 && a.get(2) != null && Eval.expr(g, a.get(2), env) instanceof com.github.enerccio.vtes.cards.DisciplineLevel l
                                     ? l.discipline().name() : a.size() > 3 && a.get(3) != null ? "clan:" + Eval.expr(g, a.get(3), env)
-                                    : null, -1, -1));
+                                    : a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "type:MASTER" : null, -1, -1));
                     case "optional_press_each_round" -> out.add(new Effect("optional_press_each_round", Prims.cardArg(g, a.get(0), env),
                             a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
                     case "torpor_on_hand_damage", "damage_on_strike" -> out.add(new Effect(inv.primitive().name(),
@@ -428,6 +428,9 @@ final class Statics {
                     case "vampire_action_cost" -> out.add(new Effect("vampire_action_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "discard_action_replaced_at_unlock" -> out.add(new Effect("discard_action_replaced_at_unlock", -1, 0, null, -1, -1));
+                    case "votes_against_cost" -> out.add(new Effect("votes_against_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "no_equipment_intercept", "no_pool_gain_own_turn" -> out.add(new Effect(inv.primitive().name(), -1, 0, null, -1, -1));
                     case "every_methuselah_votes" -> out.add(new Effect("every_methuselah_votes", -1, Prims.intArg(g, a.get(0), env),
                             null, -1, -1));
                     case "immune_to_tag" -> out.add(new Effect("immune_to_tag", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
@@ -524,7 +527,8 @@ final class Statics {
                             .with(a.size() > 4 && a.get(4) != null ? Eval.expr(g, a.get(4), env) : null));
                     // "any vampire you control may play cards that require Necromancy at the basic level, with the cost
                     // increased by 1 blood" (Phagian)
-                    case "discipline_basic_for" -> out.add(new Effect("discipline_basic_for", -1, Prims.intArg(g, a.get(2), env), null,
+                    case "discipline_basic_for" -> out.add(new Effect("discipline_basic_for",
+                            a.size() > 3 && a.get(3) != null ? Prims.cardArg(g, a.get(3), env) : -1, Prims.intArg(g, a.get(2), env), null,
                             Prims.seatArg(g, a.get(0), env), -1).with(Eval.expr(g, a.get(1), env)));
                     case "double_votes", "play_as_vampire_from_card", "strikes_only_dodge_or_end" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
@@ -671,7 +675,8 @@ final class Statics {
                     case "cannot_bleed" -> out.add(new Effect("cannot_bleed", Prims.cardArg(g, a.get(0), env), 0, null,
                             a.size() > 1 && a.get(1) != null ? Prims.seatArg(g, a.get(1), env) : ANY_SEAT, -1));
                     case "acting_reaction_cost" -> out.add(new Effect("acting_reaction_cost", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), null, -1, -1).with(a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null));
+                            Prims.intArg(g, a.get(1), env),
+                            a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "intercept" : null, -1, -1).with(a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null));
                     case "linked_discipline" -> out.add(new Effect("linked_discipline", -1, 0, String.valueOf(Eval.expr(g, a.get(0), env)),
                             -1, -1).with(java.util.Arrays.asList(Eval.expr(g, a.get(1), env), Eval.expr(g, a.get(2), env))));
                     case "master_cost" -> out.add(new Effect("master_cost", -1, Prims.intArg(g, a.get(1), env), null,
@@ -736,12 +741,12 @@ final class Statics {
                     case "weapon_damage_by_range" -> out.add(new Effect("weapon_damage_by_range", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, Prims.intArg(g, a.get(2), env)));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
-                         "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
+                         "cannot_use_combat_ends", "no_votes_against_blood_hunt", "no_votes_for_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
                          "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "gains_black_hand", "gains_seraph", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long",
                          "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "loses_title_benefit", "breaking_oath", "cannot_unlock", "first_round_strikes", "guards_locations", "close_range_each_round", "aggravated_as_normal",
                          "cannot_vote", "no_block_lock", "edge_pool_to", "cannot_take_directed_actions", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior",
-                         "cannot_use_equipment", "cannot_use_melee_weapons", "aggravated_melee_strikes", "cannot_play_cards", "maneuvers_presses_only",
+                         "cannot_use_equipment", "cannot_use_melee_weapons", "cannot_use_ranged_strikes", "aggravated_melee_strikes", "cannot_play_cards", "maneuvers_presses_only",
                          "no_equipment_bleed", "immune_to_retainers" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     // the city rides in "by" (Game.held)
@@ -792,6 +797,10 @@ final class Statics {
                 continue; // intercept against vampires (or monsters) only
             }
             if (e.primitive().equals(name) && e.minion() == minion) {
+                if (name.equals("intercept") && e.source() >= 0 && g.action != null && !of(g, "no_equipment_intercept").isEmpty()
+                        && CardRegistry.is(g.program(e.source()), com.github.enerccio.vtes.cards.CardType.EQUIPMENT)) {
+                    continue; // "equipment cannot grant intercept this action" (Din of the Damned)
+                }
                 if (name.equals("bleed") && e.source() >= 0 && g.action != null && g.action.acting == minion
                         && e.source() != g.action.card && has(g, "no_equipment_bleed", minion)
                         && CardRegistry.is(g.program(e.source()), com.github.enerccio.vtes.cards.CardType.EQUIPMENT)) {
@@ -1049,6 +1058,13 @@ final class Statics {
         }
         for (Effect e : of(g, "untargetable")) {
             if (e.minion() != minion) {
+                continue;
+            }
+            if (e.cardName() != null && e.cardName().startsWith("type:")) {
+                // "other Methuselahs cannot play master cards targeting Mimir"
+                if (card >= 0 && CardRegistry.is(g.program(card), com.github.enerccio.vtes.cards.CardType.MASTER)) {
+                    return true;
+                }
                 continue;
             }
             if (e.cardName() != null) {

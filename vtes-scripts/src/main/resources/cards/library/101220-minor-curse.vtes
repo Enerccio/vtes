@@ -1,0 +1,24 @@
+card 101220 "Minor Curse" {
+  traits {
+    type: [ACTION]
+    burn_option: true
+    disciplines: [mal]
+    text: """+1 stealth action.
+[mal] (D) Put this card on any minion. This minion's controller doesn't replace cards played by this minion until the end of the action. [mal] is not a Discipline.
+[MAL] As above, but the cards are not replaced until the discard phase of that turn."""
+  }
+  mode [mal] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you
+    effect { put_on(self, t) }
+  }
+  mode [MAL] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you
+    effect {
+      put_on(self, t)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { no_replacement_while_acting(bearer) }
+}

@@ -1,0 +1,23 @@
+card 101327 "Oppugnant Night" {
+  traits {
+    type: [ACTION]
+    clan: Blood_Brother
+    text: """+1 stealth action. Only one Oppugnant Night can be played each turn.
+Put this card in play and unlock this Blood Brother. Each Blood Brother of this circle (including this one) can enter combat with a minion as a (D) action. Burn this card at the end of this minion phase."""
+  }
+  limit 1 per turn per name
+  requires this.clan == Blood_Brother
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    mark(self, this)
+    unlock(this)
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this.clan == Blood_Brother and this.same_circle(self.marked)
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+  on minion_phase_ends(any: true) { burn(self) }
+}

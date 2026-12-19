@@ -1,0 +1,18 @@
+card 100859 "Groaning Corpse" {
+  traits {
+    type: [COMBAT]
+    blood_cost: X
+    disciplines: [thn]
+    text: """Only usable before range is determined.
+[thn] X is the number of Groaning Corpses already played this combat. The opposing minion takes 1 environmental damage each round this combat during normal strike resolution at close range.
+[THN] As above, but for 2 environmental damage. A vampire can play only one Groaning Corpse at superior each combat."""
+  }
+  when before_range
+  mode [thn] {
+    effect { lasting combat { damage_at_strike_resolution(opponent, 1, close_only: true) } }
+  }
+  mode [THN] {
+    limit 1 per combat per minion
+    effect { lasting combat { damage_at_strike_resolution(opponent, 2, close_only: true) } }
+  }
+}

@@ -1,0 +1,29 @@
+card 100487 "Dagger" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Melee weapon.
+You can put a second Dagger from your hand or ash heap on this minion after they equip this Dagger from your hand. Damage inflicted on a Kiasyd by this weapon is aggravated. Strike: strength+1 damage. Alternatively, ranged strike: strength damage and, after strike resolution, put this weapon out of play until the end of the action. Burn this weapon if any damage from it is prevented."""
+  }
+  tags weapon, melee
+  strike "strength+1 damage" {
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+  // "Alternatively, ranged strike: strength damage"
+  strike "ranged strength damage" {
+    range ranged
+    effect { damage(opponent, bearer.strength) }
+  }
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).clan == Kiasyd {
+    weapon_damage(self, 0, aggravated: true)
+  }
+  on equipped_from_hand if equipment == self {
+    may {
+      either {
+        choose d: card in hand(you) where d.name == "Dagger" { put_on(d, equipper) }
+      } or {
+        choose d: card in ash_heap(you) where d.name == "Dagger" { put_on(d, equipper) }
+      }
+    }
+  }
+}

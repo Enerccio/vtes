@@ -1,0 +1,16 @@
+card 200322 "Darlene Killian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 2
+    disciplines: [ani] [spi]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Allies and retainers cost Darlene 1 additional blood. Sterile."""
+  }
+  static {
+    sterile(self)
+    kind_cost(self, "ally", 1, of: "blood")
+    kind_cost(self, "retainer", 1, of: "blood")
+  }
+}

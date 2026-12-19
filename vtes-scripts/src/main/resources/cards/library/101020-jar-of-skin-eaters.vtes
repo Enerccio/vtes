@@ -1,0 +1,33 @@
+card 101020 "Jar of Skin Eaters" {
+  traits {
+    type: [EQUIPMENT]
+    clan: Tremere, Tremere_antitribu
+    text: """Weapon.
+The bearer may use this weapon only if it has a blood on it. Strike: 3R aggravated damage. This minion may inflict 3 aggravated damage on another minion as a (D) action. Burn after either use. Any Gargoyle enslaved to this vampire may move 1 blood to this card as a +1 stealth action."""
+  }
+  tags weapon
+  // "The bearer may use this weapon only if it has a blood on it"
+  strike "3R aggravated damage" {
+    requires self.counters >= 1
+    range ranged
+    effect {
+      damage(opponent, 3, aggravated: true)
+      burn(self)
+    }
+  }
+  ability "damage" {
+    act other directed at m: methuselah where m != you
+    requires this == bearer and self.counters >= 1
+    target t: minion where t.ready and t.controller == m
+    effect {
+      damage(t, 3, aggravated: true)
+      burn(self)
+    }
+  }
+  // "Any Gargoyle enslaved to this vampire": a slave Gargoyle of its controller's
+  ability "blood" {
+    act other undirected { stealth(+1) }
+    requires this.clan == Gargoyle and this.has_tag(#slave) and this.controller == bearer.controller and this.blood >= 1
+    effect { move_blood_to_card(this, self, 1) }
+  }
+}

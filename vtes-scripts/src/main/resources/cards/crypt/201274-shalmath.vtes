@@ -1,0 +1,18 @@
+card 201274 "Shalmath" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 10
+    disciplines: [POT] [PRE] [TEM]
+    sect: Independent
+    group: 6
+    text: """Independent: Once each turn, Shalmath can unlock. He cannot use cards requiring Celerity [cel]. Scarce."""
+  }
+  tags scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]) }
+  ability "unlock" {
+    when any_time if self.locked
+    limit 1 per turn
+    effect { unlock(self) }
+  }
+}

@@ -1,0 +1,24 @@
+card 100783 "Fractura" {
+  traits {
+    type: [COMBAT]
+    blood_cost: X
+    disciplines: [str], [cel]
+    text: """[cel] X is 0. Strike: dodge.
+[str] This vampire gets X additional strikes {(limited)} each round. Those additional strikes can only be hand strikes. [str] is not a Discipline.
+[STR] As [str] above, and this vampire gets +1 strength for the remainder of this combat."""
+  }
+  tags limited
+  mode [cel] {
+    strike { effect { dodge() } }
+  }
+  mode [str] {
+    // "those additional strikes can only be hand strikes": not yet kept to hand strikes
+    effect { lasting combat { optional_additional_strike(this, X, limited: true) } }
+  }
+  mode [STR] {
+    effect {
+      lasting combat { optional_additional_strike(this, X, limited: true) }
+      lasting combat { strength(this, +1) }
+    }
+  }
+}

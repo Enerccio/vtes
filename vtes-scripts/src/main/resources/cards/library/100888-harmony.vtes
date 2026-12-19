@@ -1,0 +1,15 @@
+card 100888 "Harmony" {
+  traits {
+    type: [ACTION]
+    clan: Daughter_of_Cacophony
+    text: """+1 stealth action.
+(D) Your prey burns 3 pool for each card named /Choir/ you control. Burn all those cards."""
+  }
+  act other directed at m: methuselah where m == you.prey { stealth(+1) }
+  effect {
+    for each c: card where c.in_play and c.controller == you and c.name == "Choir" {
+      burn_pool(m, 3)
+      burn(c)
+    }
+  }
+}

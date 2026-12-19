@@ -1,0 +1,12 @@
+card 200672 "Janet Langer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 3
+    disciplines: [MEL] [pre]
+    sect: Independent
+    group: 5
+    text: """Independent: Janet must burn 1 blood to attempt to block."""
+  }
+  static { blocker_cost(self, 1) }
+}

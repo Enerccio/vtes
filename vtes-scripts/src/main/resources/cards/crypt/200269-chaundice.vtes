@@ -1,0 +1,32 @@
+card 200269 "Chaundice" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 8
+    disciplines: [FOR] [POT] [vic] [VIS]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Twice each combat, Chaundice can prevent 2 non-aggravated damage from the opposing minion's strikes that round. Flight [FLIGHT]. Tremere antitribu slave."""
+  }
+  tags slave
+  static { discipline(self, [fli]) }
+  ability "prevent" {
+    when damage_prevention if damage.target == self and damage.from_strike and damage.aggravated == 0
+    limit 2 per combat
+    effect { prevent(damage, 2) }
+  }
+  // slave to the Tremere antitribu (Rulebook p. 41)
+  static if you.ready_vampires(clan: Tremere_antitribu) == 0 and not self.freed { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere_antitribu and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked and not self.freed
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+}

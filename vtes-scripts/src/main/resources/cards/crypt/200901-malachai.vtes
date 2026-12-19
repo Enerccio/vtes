@@ -1,0 +1,12 @@
+card 200901 "Malachai" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 5
+    disciplines: [for] [pot] [pre] [VIS]
+    sect: Independent
+    group: 6
+    text: """Independent: Flight [FLIGHT]."""
+  }
+  static { discipline(self, [fli]) }
+}

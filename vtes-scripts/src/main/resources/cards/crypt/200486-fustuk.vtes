@@ -1,0 +1,32 @@
+card 200486 "Fustuk" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 6
+    disciplines: [FOR] [obt] [pot] [VIS]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: You can lock Fustuk to unlock a Tremere antitribu. Flight [FLIGHT]. Tremere antitribu slave."""
+  }
+  tags slave
+  static { discipline(self, [fli]) }
+  ability "unlock" {
+    when any_time
+    cost { lock(self) }
+    target t: vampire where t.controller == you and t.clan == Tremere_antitribu and t.locked
+    effect { unlock(t) }
+  }
+  static if you.ready_vampires(clan: Tremere_antitribu) == 0 and not self.freed { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere_antitribu and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked and not self.freed
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+}

@@ -1,0 +1,15 @@
+card 100544 "Din of the Damned" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Harbinger_of_Skulls
+    text: """Only usable on an undirected action as the action is announced.
+Equipment and conviction [1 CONVICTION] cards cannot grant intercept this action (any intercept they grant is lost). Reaction cards (and powers) that grant intercept for this action cost an additional blood or life."""
+  }
+  when action_announced if action.undirected and action.acting == this
+  effect {
+    lasting action {
+      no_equipment_intercept()
+      acting_reaction_cost(this, 1, intercept_only: true)
+    }
+  }
+}

@@ -1,0 +1,26 @@
+card 100891 "Hatch the Viper" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    disciplines: [pro] [ser]
+    text: """Retainer with 1 life.
+[pro][ser] The employer can prevent 1 damage each combat. Hatch the Viper inflicts 1 damage on the opposing minion each round of combat during normal strike resolution at close range.
+[PRO][SER] As above, but it inflicts 2 damage."""
+  }
+  mode [pro][ser] {
+    static during combat if combat.involves(bearer) and combat.range == close_range {
+      damage_at_strike_resolution(combat.opponent_of(bearer), 1)
+    }
+  }
+  mode [PRO][SER] {
+    static during combat if combat.involves(bearer) and combat.range == close_range {
+      damage_at_strike_resolution(combat.opponent_of(bearer), 2)
+    }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer
+    by bearer.controller
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

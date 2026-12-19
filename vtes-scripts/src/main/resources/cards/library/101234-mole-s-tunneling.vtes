@@ -1,0 +1,21 @@
+card 101234 "Mole's Tunneling" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [spi], [ani]
+    text: """[ani] Only usable if an ally or younger vampire attempts to block. Allies and younger vampires get -1 intercept.
+[spi] +1 stealth.
+[SPI] Burn 1 blood to get +2 stealth."""
+  }
+  mode [ani] {
+    when block_attempted if action.acting == this and (blocker.is_ally or (blocker.is_vampire and blocker.younger_than(this)))
+    effect {
+      lasting action { for each v: minion where v.is_ally or (v.is_vampire and v.younger_than(this)) { intercept(v, -1) } }
+    }
+  }
+  mode [spi] { effect { stealth(+1) } }
+  mode [SPI] {
+    cost { burn_blood(this, 1) }
+    effect { stealth(+2) }
+  }
+}

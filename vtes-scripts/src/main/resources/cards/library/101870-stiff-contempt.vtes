@@ -1,0 +1,10 @@
+card 101870 "Stiff Contempt" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Samedi
+    text: """Only usable as the action is announced.
+Vampires must burn 1 blood to attempt to block this action."""
+  }
+  when action_announced if action.acting == this
+  effect { lasting action { for each v: vampire { blocker_cost(v, 1) } } }
+}

@@ -1,0 +1,30 @@
+card 102062 "Under My Skin" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [thn], [obf]
+    text: """[obf] +1 stealth.
+[thn] +1 stealth, and put this card on this vampire. During any action after this one, this vampire can burn this card to get +1 stealth.
+[THN] As [thn] above, but for +2 stealth this action."""
+  }
+  mode [obf] { effect { stealth(+1) } }
+  mode [thn] {
+    effect {
+      stealth(+1)
+      put_on(self, this)
+    }
+  }
+  mode [THN] {
+    effect {
+      stealth(+2)
+      put_on(self, this)
+    }
+  }
+  ability "stealth" {
+    when during_action if action.acting == bearer
+    by bearer.controller
+    limit 1 per action
+    cost { burn(self) }
+    effect { stealth(+1) }
+  }
+}

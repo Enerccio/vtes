@@ -1,0 +1,41 @@
+card 101128 "Loving Agony" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [val], [ani]
+    text: """Only usable at close range.
+[ani] Strike: hand strike at +1 damage.
+[val] Strike: combat ends, and inflict 1 unpreventable damage on the opposing minion after combat ends.
+[VAL] As [val] above, and this vampire can burn 1 blood to unlock before combat ends."""
+  }
+  mode [ani] {
+    strike {
+      range close
+      effect { hand_strike(bonus: 1) }
+    }
+  }
+  mode [val] {
+    strike {
+      range close
+      effect {
+        let o = opponent
+        on combat_ends { damage(o, 1, unpreventable: true) }
+        end_combat()
+      }
+    }
+  }
+  mode [VAL] {
+    strike {
+      range close
+      effect {
+        let o = opponent
+        on combat_ends { damage(o, 1, unpreventable: true) }
+        may {
+          burn_blood(this, 1)
+          unlock(this)
+        }
+        end_combat()
+      }
+    }
+  }
+}

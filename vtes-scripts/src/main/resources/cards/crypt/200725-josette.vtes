@@ -1,0 +1,18 @@
+card 200725 "Josette" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 8
+    disciplines: [FOR] [OBF] [pot] [pre] [THN]
+    sect: Independent
+    group: 6
+    text: """Independent: Josette can steal a vampire in torpor as a (D) action that costs 2 blood (the stolen vampire stays in torpor)."""
+  }
+  ability "steal" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    cost { burn_blood(self, 2) }
+    target v: vampire where v.in_torpor and v.controller == m
+    effect { take_control(v, you) }
+  }
+}

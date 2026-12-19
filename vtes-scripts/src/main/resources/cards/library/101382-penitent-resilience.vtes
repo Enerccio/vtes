@@ -1,0 +1,30 @@
+card 101382 "Penitent Resilience" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [for] [obe]
+    text: """[for] [COMBAT] This round, this vampire treats aggravated damage as normal damage and cards named /Flash Grenade/ have no effect on this vampire.
+[for][obe] [COMBAT] As [for] above, but until the end of combat.
+[FOR][OBE] [ACTION MODIFIER] Only usable as the action is announced. Choose a vampire. The chosen vampire cannot block this action."""
+  }
+  mode [for] [COMBAT] {
+    effect {
+      lasting round {
+        aggravated_as_normal(this)
+        immune_to_named(this, "Flash Grenade")
+      }
+    }
+  }
+  mode [for][obe] [COMBAT] {
+    effect {
+      lasting combat {
+        aggravated_as_normal(this)
+        immune_to_named(this, "Flash Grenade")
+      }
+    }
+  }
+  mode [FOR][OBE] [ACTION MODIFIER] {
+    when action_announced if action.acting == this
+    target v: vampire where v.ready
+    effect { cannot_block(v) }
+  }
+}

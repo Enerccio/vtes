@@ -1,0 +1,41 @@
+card 101897 "Summon History" {
+  traits {
+    type: [ACTION]
+    blood_cost: X
+    disciplines: [tem]
+    text: """[tem] Search your library (shuffle afterward) and/or ash heap for an ally, retainer or equipment card costing X or fewer blood or pool and put that card in play, on this vampire and with life equal to its starting life if applicable.
+[TEM] Search your crypt (shuffle afterward) and/or ash heap for a non-scarce vampire card with capacity X or less and put that vampire in play (with no blood)."""
+  }
+  mode [tem] {
+    act other undirected
+    effect {
+      either {
+        choose c: card in library(you) where (c.card_type == Ally or c.card_type == Retainer or c.card_type == Equipment)
+            and c.blood_cost <= X and c.pool_cost <= X {
+          if c.card_type == Equipment { equip(this, c, free: true) } else {
+            if c.card_type == Ally { put_ally_in_play(c) } else { put_ally_in_play(c, minion: this) }
+          }
+        }
+      } or {
+        choose c: card in ash_heap(you) where (c.card_type == Ally or c.card_type == Retainer or c.card_type == Equipment)
+            and c.blood_cost <= X and c.pool_cost <= X {
+          if c.card_type == Equipment { equip(this, c, free: true) } else {
+            if c.card_type == Ally { put_ally_in_play(c) } else { put_ally_in_play(c, minion: this) }
+          }
+        }
+      }
+      shuffle(library(you))
+    }
+  }
+  mode [TEM] {
+    act other undirected
+    effect {
+      either {
+        choose v: card in crypt(you) where v.card_type == Vampire and not v.has_tag(#scarce) and v.crypt_capacity <= X { move_to_ready(minion(v)) }
+      } or {
+        choose v: card in ash_heap(you) where v.card_type == Vampire and not v.has_tag(#scarce) and v.crypt_capacity <= X { move_to_ready(minion(v)) }
+      }
+      shuffle(crypt(you))
+    }
+  }
+}

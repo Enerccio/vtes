@@ -1,0 +1,17 @@
+card 100452 "Crusade: Aragon" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire. Title.
+If this referendum passes, put this card on the acting vampire to represent the unique Sabbat title of Archbishop of Aragon. If Lucita is in play and is Sabbat, put this card on her instead."""
+  }
+  tags title
+  requires this.sect == Sabbat
+  passes {
+    if ready_named("Lucita") and named_in_play("Lucita") {
+      choose l: vampire where l.ready and l.sect == Sabbat and l.name == "Lucita" { put_on(self, l) }
+    } else {
+      put_on(self, action.acting)
+    }
+  }
+  static { title(bearer, archbishop, city: "Aragon") }
+}

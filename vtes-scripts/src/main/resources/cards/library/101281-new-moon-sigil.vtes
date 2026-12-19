@@ -1,0 +1,38 @@
+card 101281 "New Moon Sigil" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    burn_option: true
+    disciplines: [spi]
+    text: """+1 stealth action.
+[spi] Put this card on a vampire you control. The attached vampire gets 1 optional maneuver each combat. A vampire can have only one New Moon Sigil.
+[SPI] As above, and during an action, the attached vampire can burn 2 blood to get +1 stealth."""
+  }
+  holding_limit 1
+  mode [spi] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.ready and v.controller == you
+    effect { put_on(self, v) }
+  }
+  mode [SPI] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.ready and v.controller == you
+    effect {
+      put_on(self, v)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  ability "maneuver" {
+    when maneuver if combat.involves(bearer)
+    by bearer.controller
+    limit 1 per combat
+    effect { maneuver() }
+  }
+  ability "stealth" {
+    when during_action if action.acting == bearer and self.counters_of("superior") >= 1
+    by bearer.controller
+    limit 1 per action
+    cost { burn_blood(bearer, 2) }
+    effect { stealth(+1) }
+  }
+}

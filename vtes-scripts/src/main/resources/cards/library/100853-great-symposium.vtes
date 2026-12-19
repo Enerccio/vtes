@@ -1,0 +1,20 @@
+card 100853 "Great Symposium" {
+  traits {
+    type: [MASTER]
+    clan: Kiasyd
+    text: """Only one Great Symposium can be played in a game.
+Search your crypt for {a} Kiasyd (shuffle afterward), reveal them, and move them to your uncontrolled region, then distribute 3 blood from the blood bank among one or more Kiasyd in your uncontrolled region."""
+  }
+  limit 1 per game per name
+  effect {
+    choose k: card in crypt(you) where minion(k).clan == Kiasyd {
+      reveal(k)
+      move_to_uncontrolled(k)
+    }
+    shuffle(crypt(you))
+    // "distribute 3 blood from the blood bank": one at a time
+    choose v: vampire in uncontrolled(you) where v.clan == Kiasyd { add_blood(v, 1) }
+    choose v: vampire in uncontrolled(you) where v.clan == Kiasyd { add_blood(v, 1) }
+    choose v: vampire in uncontrolled(you) where v.clan == Kiasyd { add_blood(v, 1) }
+  }
+}

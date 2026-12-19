@@ -1,0 +1,15 @@
+card 100184 "Blessing of the Beast" {
+  traits {
+    type: [MASTER]
+    burn_option: true
+    clan: Ahrimane
+    text: """Put this card on an Ahrimane you control with any cards requiring Spiritus [spi] from your hand (before replacing), face down {and out of play} (you can look at the cards at any time). This Ahrimane can play these cards as if from your hand. Burn this card if it has no cards on it. A vampire can have only one Blessing of the Beast."""
+  }
+  holding_limit 1
+  target v: vampire where v.controller == you and v.clan == Ahrimane
+  effect {
+    put_on(self, v)
+    for each c: card in hand(you) where c.requires_discipline([spi]) { may { store(c, self, playable_by: v) } }
+  }
+  on state_check if self.in_play and count(stored(self)) == 0 { burn(self) }
+}

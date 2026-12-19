@@ -1,0 +1,34 @@
+card 101554 "Raw Recruit" {
+  traits {
+    type: [ACTION]
+    clan: Gargoyle
+    requirement: "slave"
+    text: """+1 stealth action. Requires a slave.
+(D) Put this card in play and move a vampire in torpor to this card, face up and out of play. A vampire you control to whom this Gargoyle is enslaved can remove that vampire from the game as a +1 stealth action to turn this card into a Gargoyle with the same capacity, Fortitude [for], Potence [pot], Visceratika [vis] and flight [FLIGHT], enslaved to the acting vampire's clan and of the same sect as this Gargoyle."""
+  }
+  requires this.has_tag(#slave)
+  act other directed
+  target v: vampire where v.in_torpor and v.controller != you
+  effect {
+    put_in_play(self)
+    store(v, self)
+    mark(self, this)
+  }
+  // "A vampire you control to whom this Gargoyle is enslaved": one of the master clan of the slave that played it
+  ability "turn" {
+    act other undirected { stealth(+1) }
+    requires this.controller == you and this.is_vampire and this.clan != Gargoyle and not self.became_vampire
+    effect {
+      for each c: card in stored(self) {
+        become_vampire(self, c.crypt_capacity, self.marked.sect, clan: Gargoyle)
+        remove_from_game(c)
+      }
+    }
+  }
+  static if self.became_vampire {
+    discipline(minion(self), [for])
+    discipline(minion(self), [pot])
+    discipline(minion(self), [vis])
+    discipline(minion(self), [fli])
+  }
+}

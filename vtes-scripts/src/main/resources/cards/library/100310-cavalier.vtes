@@ -1,0 +1,18 @@
+card 100310 "Cavalier" {
+  traits {
+    type: [MASTER]
+    text: """Archetype.
+Put this card on a vampire you control. Once each turn, this vampire can burn 1 blood to unlock after performing a successful action costing blood. A vampire can have only one archetype."""
+  }
+  tags archetype
+  holding_limit 1 tag archetype
+  target v: vampire where v.controller == you
+  effect { put_on(self, v) }
+  ability "unlock" {
+    when after_resolution if action.acting == bearer and action.successful and action.costs_blood
+    by bearer.controller
+    limit 1 per turn
+    cost { burn_blood(bearer, 1) }
+    effect { unlock(bearer) }
+  }
+}

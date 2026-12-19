@@ -1,0 +1,21 @@
+card 200447 "Evil Jensen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 6
+    disciplines: [FOR] [mel] [nec] [pot] [PRE]
+    sect: Independent
+    group: 4
+    text: """Independent: Evil Jensen can search your crypt for a vampire and move them to your uncontrolled region as a +1 stealth action that costs 2 pool. She must burn 1 blood to attempt to block older vampires."""
+  }
+  static { blocker_cost(self, 1, older_only: true) }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    cost { burn_pool(you, 2) }
+    effect {
+      choose v: card in crypt(you) { move_to_uncontrolled(v) }
+      shuffle(crypt(you))
+    }
+  }
+}

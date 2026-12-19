@@ -1,0 +1,17 @@
+card 100374 "Codex of the Edenic Groundskeepers" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique.
+The bearer gets -2 stealth during bleed actions. This vampire can bleed as a (D) action that costs 1 blood; this action gets +3 bleed if the target Methuselah controls no ready unlocked minions."""
+  }
+  tags unique
+  static during during_action if action.acting == bearer and action.kind == bleed { stealth(bearer, -2) }
+  ability "bleed" {
+    act bleed directed {
+      if action.target.ready_minions == 0 { bleed(+3) }
+    }
+    requires this == bearer
+    cost { burn_blood(bearer, 1) }
+  }
+}

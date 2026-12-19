@@ -1,0 +1,27 @@
+card 100134 "Barrenness" {
+  traits {
+    type: [ACTION]
+    burn_option: true
+    disciplines: [mal]
+    text: """+1 stealth action.
+[mal] (D) Put this card on a vampire and unlock this acting vampire. This vampire is sterile and his or her capacity decreases by 2 (to a minimum of 1.) [mal] is not a Discipline.
+[MAL] (D) Burn a vampire whose capacity is 1."""
+  }
+  mode [mal] {
+    act other directed { stealth(+1) }
+    target v: vampire where v.ready
+    effect {
+      put_on(self, v)
+      unlock(this)
+    }
+  }
+  mode [MAL] {
+    act other directed { stealth(+1) }
+    target v: vampire where v.ready and v.capacity == 1
+    effect { burn(v) }
+  }
+  // "capacity decreases by 2 (to a minimum of 1)"
+  static { sterile(bearer) }
+  static if bearer.capacity >= 3 { capacity(bearer, -2) }
+  static if bearer.capacity == 2 { capacity(bearer, -1) }
+}

@@ -1,0 +1,18 @@
+card 101425 "Potio Martyrium" {
+  traits {
+    type: [ACTION]
+    clan: Tremere, Tremere_antitribu
+    text: """+1 stealth action.
+Put this card on a Gargoyle enslaved to this vampire's clan. If this Gargoyle is burned or sent to torpor in combat, he or she burns and inflicts 3 aggravated damage on the opposing minion and each retainer in combat. A minion may have only one Potio Martyrium."""
+  }
+  holding_limit 1
+  act other undirected { stealth(+1) }
+  target g: vampire where g.clan == Gargoyle and g.has_tag(#slave) and g.controller == you
+  effect { put_on(self, g) }
+  on goes_to_torpor if vampire == bearer and in_combat() {
+    let o = vampire.combat_opponent
+    let s = vampire
+    damage(o, 3, aggravated: true)
+    burn(s)
+  }
+}

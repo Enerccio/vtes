@@ -1,0 +1,16 @@
+card 200127 "Arcadian, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 8
+    disciplines: [chi] [DOM] [for] [MYT] [OBT]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: The Arcadian can bleed with +1 bleed as a +1 stealth (D) action that costs 1 blood."""
+  }
+  ability "bleed" {
+    act bleed directed { stealth(+1); bleed(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+  }
+}

@@ -1,0 +1,19 @@
+card 201480 "Xeper, Sultan of Lepers" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 7
+    disciplines: [ani] [dai] [OBF] [PRE] [pro]
+    sect: Independent
+    group: 6
+    text: """Independent: Xeper gets +1 vote for each ready unique infernal vampire you control. He can steal an ally controlled by another Methuselah as a (D) action. Infernal."""
+  }
+  tags infernal
+  static { standing_votes(self, you.ready_vampires(unique: true, infernal: true)) }
+  ability "steal" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target a: minion where a.is_ally and a.ready and a.controller == m
+    effect { take_control(a, you) }
+  }
+}

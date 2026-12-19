@@ -1,0 +1,20 @@
+card 101643 "Ritual Scalpel" {
+  traits {
+    type: [EQUIPMENT]
+    burn_option: true
+    clan: Nagaraja
+    text: """Unique.
+This Nagaraja gets +1 hunt. This Nagaraja can inflict 1 unpreventable damage on a mortal (ally or retainer) to gain 2 blood as a (D) action."""
+  }
+  tags unique
+  static if bearer.clan == Nagaraja { hunt_bonus(bearer, 1) }
+  ability "feed" {
+    act other directed at m: methuselah where m != you
+    requires this == bearer and this.clan == Nagaraja
+    target t: minion where t.is_ally and t.mortal and t.controller == m
+    effect {
+      damage(t, 1, unpreventable: true)
+      gain_blood(this, 2)
+    }
+  }
+}

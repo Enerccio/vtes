@@ -1,0 +1,19 @@
+card 201031 "Nahum Enosh" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 10
+    disciplines: [AUS] [for] [OBE] [OBF] [pre] [VAL]
+    sect: Independent
+    group: 6
+    text: """Independent: If Nahum is ready during your unlock phase, another ready vampire you control can gain 1 blood. Scarce. +1 bleed."""
+  }
+  tags scarce
+  static { bleed(self, +1) }
+  ability "blood" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    target v: vampire where v.ready and v.controller == you and v != self
+    effect { gain_blood(v, 1) }
+  }
+}

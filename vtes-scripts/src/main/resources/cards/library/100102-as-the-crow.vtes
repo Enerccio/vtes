@@ -1,0 +1,13 @@
+card 100102 "As the Crow" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [fli]
+    text: """Only usable after resolution of a successful action. A minion can play only one As the Crow each turn.
+[FLIGHT] Unlock this minion."""
+  }
+  when after_resolution if action.successful and action.acting == this
+  limit 1 per turn per minion
+  mode [FLIGHT] {
+    effect { unlock(this) }
+  }
+}

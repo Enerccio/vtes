@@ -1,0 +1,38 @@
+card 100648 "Ensconced" {
+  traits {
+    type: [ACTION] [REACTION]
+    disciplines: [vis]
+    text: """[vis] [ACTION] +1 stealth action. Put this card on a location and unlock this vampire. While this vampire is ready, their controller can burn this card during {an} action {directed at} the attached location to have the action fail, and the acting minion and this vampire enter combat.
+[VIS] [REACTION] Only usable during {an action directed at a} location. This vampire unlocks, the action fails, and the acting minion and this vampire enter combat."""
+  }
+  mode [vis] [ACTION] {
+    act other undirected { stealth(+1) }
+    target l: card where l.in_play and l.controller == you and l.has_tag(#location)
+    effect {
+      put_on(self, l)
+      mark(self, this)
+      unlock(this)
+    }
+  }
+  mode [VIS] [REACTION] {
+    tags usable_locked
+    when during_action if action.targets_location_of(you)
+    effect {
+      let a = action.acting
+      unlock(this)
+      end_action(fails: true)
+      enter_combat(a, this)
+    }
+  }
+  ability "burn" {
+    when during_action if action.targets_card(self.bearer) and self.marked.ready
+    by self.controller
+    cost { burn(self) }
+    effect {
+      let a = action.acting
+      let v = self.marked
+      end_action(fails: true)
+      enter_combat(a, v)
+    }
+  }
+}

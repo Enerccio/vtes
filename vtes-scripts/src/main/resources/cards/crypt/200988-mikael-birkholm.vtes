@@ -1,0 +1,24 @@
+card 200988 "Mikael Birkholm" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 8
+    disciplines: [aus] [for] [pot] [PRE] [TEM]
+    sect: Independent
+    group: 6
+    text: """Independent: As Mikael chooses a gun strike, he can use the first aim card you find in your library (shuffle afterward). He cannot use cards requiring Celerity [cel]. Scarce. +1 hand size."""
+  }
+  tags scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]); hand_size(you, +1) }
+  // "use the first aim card you find in your library": the aim is fetched to hand as the gun strike is chosen, and
+  // played from there
+  ability "aim" {
+    when strike_chosen if combat.involves(self) and combat.strike_of(self).weapon.has_tag(#gun)
+    limit 1 per round
+    effect {
+      let a = first_of_type(library(you), Combat, tag: #aim)
+      move_to_hand(a)
+      shuffle(library(you))
+    }
+  }
+}

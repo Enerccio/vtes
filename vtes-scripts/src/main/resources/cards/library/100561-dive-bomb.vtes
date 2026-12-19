@@ -1,0 +1,17 @@
+card 100561 "Dive Bomb" {
+  traits {
+    type: [ACTION]
+    disciplines: [fli]
+    text: """+1 stealth action.
+[FLIGHT] (D) Enter combat with a minion. This acting minion gets 1 optional maneuver during the first round of that combat. If this action is blocked, the blocking minion gets 1 optional press during the first round of the resulting combat."""
+  }
+  mode [FLIGHT] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you
+    on blocked { grant_optional_press(action.blocker, 1) }
+    effect {
+      grant_optional_maneuver(this, 1)
+      enter_combat(this, t)
+    }
+  }
+}

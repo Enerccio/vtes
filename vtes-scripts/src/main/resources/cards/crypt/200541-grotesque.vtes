@@ -1,0 +1,36 @@
+card 200541 "Grotesque" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 3
+    disciplines: [for] [pot] [vis]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: As this Grotesque enters play, choose a location you control not chosen for {another} Grotesque. Remove this Grotesque from the game if you no longer control the location. Flight [FLIGHT]. Tremere slave. Non-unique."""
+  }
+  tags slave
+  static { discipline(self, [fli]) }
+  // the location chosen carries a counter, so no other Grotesque chooses it
+  on enters_play if entering == self {
+    choose l: card where l.in_play and l.controller == you and l.has_tag(#location) and l.counters_of("grotesque") == 0 {
+      mark(self, l)
+      add_counters(l, 1, kind: "grotesque")
+    }
+  }
+  on state_check if self.in_play and not (self.marked_card.in_play and self.marked_card.controller == you) {
+    remove_from_game(self)
+  }
+  static if you.ready_vampires(clan: Tremere) == 0 and not self.freed { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked and not self.freed
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+}

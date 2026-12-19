@@ -1,0 +1,14 @@
+card 101640 "Rising, The" {
+  traits {
+    type: [EVENT]
+    requirement: "2 Gehenna"
+    text: """Gehenna. Requires at least 2 other Gehenna events in play. Do not replace until your prey is ousted.
+A Methuselah cannot gain pool during their own turn unless they have the Edge or at least 1 victory point ({instead,} any pool they would gain goes to the blood bank{})."""
+  }
+  tags gehenna
+  requires gehenna_events() >= 2
+  // "until your prey is ousted": not yet kept to the prey, any oust releases it
+  replace until methuselah_ousted
+  effect { put_in_play(self) }
+  static { no_pool_gain_own_turn() }
+}

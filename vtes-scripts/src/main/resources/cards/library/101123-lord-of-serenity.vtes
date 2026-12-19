@@ -1,0 +1,41 @@
+card 101123 "Lord of Serenity" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [obe], [for]
+    text: """+1 stealth action.
+[for] Rescue up to two vampires from torpor. Vampires can ignore the normal prey, predator or target restrictions for blocking this action.
+[obe] Put this card on this vampire. During your unlock phase, this vampire can gain 1 blood. Vampires can burn this card as a (D) action.
+[OBE] As [obe] above, but this vampire can gain 2 blood."""
+  }
+  mode [for] {
+    tags blockable_any_seat
+    act other undirected { stealth(+1) }
+    effect {
+      may { choose v: vampire where v.in_torpor { move_to_ready(v) } }
+      may { choose v: vampire where v.in_torpor { move_to_ready(v) } }
+    }
+  }
+  mode [obe] {
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+  }
+  mode [OBE] {
+    act other undirected { stealth(+1) }
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  ability "blood" {
+    when unlock_phase(bearer.controller)
+    by bearer.controller
+    limit 1 per turn
+    effect { gain_blood(bearer, 1 + self.counters_of("superior")) }
+  }
+  ability "burn" {
+    act other directed
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

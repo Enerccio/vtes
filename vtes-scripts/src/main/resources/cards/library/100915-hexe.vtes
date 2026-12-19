@@ -1,0 +1,28 @@
+card 100915 "Hexe" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [str], [dai]
+    text: """[dai] Strike: 2R damage.
+[str] Strike: 1R aggravated damage. [str] is not a Discipline.
+[STR] As [str] above, and the damage is unpreventable."""
+  }
+  mode [dai] {
+    strike {
+      range ranged
+      effect { damage(opponent, 2) }
+    }
+  }
+  mode [str] {
+    strike {
+      range ranged
+      effect { damage(opponent, 1, aggravated: true) }
+    }
+  }
+  mode [STR] {
+    strike {
+      range ranged
+      effect { damage(opponent, 1, aggravated: true, unpreventable: true) }
+    }
+  }
+}

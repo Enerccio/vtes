@@ -1,0 +1,27 @@
+card 101214 "Mind of the Wilds" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [ani] [aus]
+    text: """[ani][aus] If this action is blocked, this vampire gets 1 optional maneuver during the first round of the resulting combat and the blocking minion cannot strike: combat ends.
+[ANI][AUS] As above, with +1 stealth."""
+  }
+  mode [ani][aus] {
+    effect {
+      on blocked {
+        let b = action.blocker
+        grant_optional_maneuver(this, 1)
+        lasting first_round { cannot_use_combat_ends(b) }
+      }
+    }
+  }
+  mode [ANI][AUS] {
+    effect {
+      stealth(+1)
+      on blocked {
+        let b = action.blocker
+        grant_optional_maneuver(this, 1)
+        lasting first_round { cannot_use_combat_ends(b) }
+      }
+    }
+  }
+}

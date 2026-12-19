@@ -1,0 +1,17 @@
+card 200961 "Matthew" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 7
+    disciplines: [AUS] [cel] [FOR] [OBE]
+    sect: Independent
+    group: 6
+    text: """Independent: If Matthew is ready during your master phase, he can reduce the cost of a master card you play by 1 pool. Scarce."""
+  }
+  tags scarce
+  ability "reduce" {
+    when paying_cost if played.controller == you and self.ready and played.card_type == Master and played.pool_cost >= 1
+    limit 1 per turn
+    effect { reduce_cost(played, 1) }
+  }
+}

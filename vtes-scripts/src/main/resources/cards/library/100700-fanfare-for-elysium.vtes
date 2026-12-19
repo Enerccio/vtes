@@ -1,0 +1,37 @@
+card 100700 "Fanfare for Elysium" {
+  traits {
+    type: [POLITICAL ACTION]
+    disciplines: [mel]
+    text: """[mel] Choose up to five older vampires. Successful referendum means each chosen vampire gains 1 blood.
+[MEL] As above, and successful referendum means this card is put in play. Unique. You can burn this card before range is determined to end a combat."""
+  }
+  mode [mel] {
+    terms {
+      for each c: card in select(ready_regions(), 5) where minion(c).is_vampire and minion(c).ready
+          and action.acting.younger_than(minion(c)) {
+        mark(minion(c), self)
+      }
+    }
+    passes {
+      for each v: vampire where v.ready and self.marked == v { gain_blood(v, 1) }
+    }
+  }
+  mode [MEL] {
+    terms {
+      for each c: card in select(ready_regions(), 5) where minion(c).is_vampire and minion(c).ready
+          and action.acting.younger_than(minion(c)) {
+        mark(minion(c), self)
+      }
+    }
+    passes {
+      for each v: vampire where v.ready and self.marked == v { gain_blood(v, 1) }
+      put_in_play(self)
+    }
+  }
+  tags unique
+  ability "end combat" {
+    when before_range if self.in_play
+    cost { burn(self) }
+    effect { end_combat() }
+  }
+}

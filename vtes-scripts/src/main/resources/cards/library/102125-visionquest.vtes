@@ -1,0 +1,17 @@
+card 102125 "Visionquest" {
+  traits {
+    type: [ACTION]
+    clan: Ahrimane
+    text: """+1 stealth action.
+Put this card on this Ahrimane. This Ahrimane gets +1 level of Spiritus [spi]. If this action is blocked, this Ahrimane does not unlock as normal during their next unlock phase."""
+  }
+  requires this.clan == Ahrimane
+  act other undirected { stealth(+1) }
+  on blocked {
+    let a = action.acting
+    lasting next_unlock { does_not_unlock(a) }
+  }
+  effect { put_on(self, this) }
+  static if not bearer.has([spi]) { discipline(bearer, [spi]) }
+  static if bearer.has([spi]) { discipline(bearer, [SPI]) }
+}

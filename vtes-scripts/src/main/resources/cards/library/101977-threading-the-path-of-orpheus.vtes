@@ -1,0 +1,15 @@
+card 101977 "Threading the Path of Orpheus" {
+  traits {
+    type: [ACTION]
+    clan: Harbinger_of_Skulls
+    text: """+1 stealth action.
+Burn a card played by another Methuselah on a vampire you control. Lock that vampire."""
+  }
+  act other undirected { stealth(+1) }
+  target c: card where c.in_play and c.bearer.controller == you and c.bearer.is_vampire and c.played_by_player != you
+  effect {
+    let v = c.bearer
+    burn(c)
+    lock(v)
+  }
+}

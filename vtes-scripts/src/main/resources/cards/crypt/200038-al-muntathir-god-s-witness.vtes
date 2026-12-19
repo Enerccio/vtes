@@ -1,0 +1,14 @@
+card 200038 "Al-Muntathir, God's Witness" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 8
+    disciplines: [AUS] [FOR] [obf] [PRE] [qui] [TEM]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: If you control 4 or more True Brujah, burn Al-Muntathir. He cannot use cards requiring Celerity [cel]. Black Hand. Scarce."""
+  }
+  tags black_hand, scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]) }
+  on state_check if self.in_play and you.vampire_count(clan: True_Brujah) >= 4 { burn(self) }
+}

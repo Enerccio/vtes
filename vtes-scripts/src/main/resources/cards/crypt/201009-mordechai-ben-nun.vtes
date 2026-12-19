@@ -1,0 +1,12 @@
+card 201009 "Mordechai Ben-Nun" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 8
+    disciplines: [ANI] [AUS] [FOR] [NEC]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: +1 intercept."""
+  }
+  static { intercept(self, +1) }
+}

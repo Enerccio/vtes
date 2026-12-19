@@ -1,0 +1,19 @@
+card 200119 "Anu Diptinatpa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nagaraja
+    capacity: 7
+    disciplines: [aus] [DOM] [NEC] [vic]
+    sect: Independent
+    group: 6
+    text: """Independent: During {a bleed} action, Anu can burn 1 blood to give {the acting} minion +1 bleed. Scarce."""
+  }
+  tags scarce
+  // "the acting minion": Anu or another minion of yours that is bleeding
+  ability "bleed" {
+    when during_action if action.kind == bleed and action.acting.controller == you
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(action.acting, +1) }
+  }
+}

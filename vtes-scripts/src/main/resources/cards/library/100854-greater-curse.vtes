@@ -1,0 +1,27 @@
+card 100854 "Greater Curse" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [mal], [dai]
+    text: """+1 stealth action.
+[dai] (D) Bleed and gain 1 pool.
+[mal] (D) Put this card on an ally or a younger vampire. Bleed actions and combat cards cost this minion an additional blood or life. A minion can have only one Greater Curse. [mal] is not a Discipline.
+[MAL] As [mal] above, but the vampire need not be younger."""
+  }
+  mode [dai] {
+    act bleed directed { stealth(+1) }
+    effect { gain_pool(you, 1) }
+  }
+  mode [mal] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you and (t.is_ally or (t.is_vampire and t.younger_than(this)))
+    effect { put_on(self, t) }
+  }
+  mode [MAL] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you
+    effect { put_on(self, t) }
+  }
+  holding_limit 1
+  static { action_cost(bearer, 1, kind: bleed); blood_cost_change(bearer, 1, card_type: Combat) }
+}

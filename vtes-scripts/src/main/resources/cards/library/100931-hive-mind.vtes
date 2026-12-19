@@ -1,0 +1,24 @@
+card 100931 "Hive Mind" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [san]
+    text: """+1 stealth action.
+[san] Unlock this Blood Brother and another ready Blood Brother of the same circle. Only one Hive Mind can be played at [san] each turn.
+[SAN] Add 3 blood to a Blood Brother of the same circle in your uncontrolled region."""
+  }
+  mode [san] {
+    act other undirected { stealth(+1) }
+    limit 1 per turn per name
+    target b: vampire where b.ready and b != this and b.clan == Blood_Brother and b.same_circle(this)
+    effect {
+      unlock(this)
+      unlock(b)
+    }
+  }
+  mode [SAN] {
+    act other undirected { stealth(+1) }
+    target b: vampire in uncontrolled(you) where b.clan == Blood_Brother
+    effect { add_blood(b, 3) }
+  }
+}

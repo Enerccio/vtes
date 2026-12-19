@@ -1,0 +1,14 @@
+card 200371 "Dovey Ebfwe" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 7
+    disciplines: [ani] [for] [PRE] [SPI]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: Dovey gets +1 stealth when employing retainers. Black Hand. Sterile."""
+  }
+  tags black_hand
+  static { sterile(self) }
+  static during during_action if action.acting == self and action.kind == employ { stealth(self, +1) }
+}

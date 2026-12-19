@@ -1,0 +1,12 @@
+card 200585 "Helen Fairchild" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 4
+    disciplines: [cel] [obf] [pre] [spi]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: Helen cannot have or use equipment. Sterile."""
+  }
+  static { sterile(self); cannot_have_equipment(self); cannot_use_equipment(self) }
+}

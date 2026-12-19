@@ -1,0 +1,24 @@
+card 101691 "Scobax" {
+  traits {
+    type: [REACTION]
+    disciplines: [str], [pre]
+    text: """[pre] Reduce a bleed against you by 1.
+[str] The acting minion gets -1 stealth. [str] is not a Discipline.
+[STR] As [str] above, and the action {fails} unless the acting minion burns 1 blood or life."""
+  }
+  mode [pre] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+  mode [str] { effect { stealth(action.acting, -1) } }
+  mode [STR] {
+    effect {
+      stealth(action.acting, -1)
+      either by action.acting.controller {
+        burn_blood(action.acting, 1)
+      } or {
+        end_action(fails: true)
+      }
+    }
+  }
+}

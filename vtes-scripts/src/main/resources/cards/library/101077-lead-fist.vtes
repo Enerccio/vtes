@@ -1,0 +1,34 @@
+card 101077 "Lead Fist" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vis], [tha]
+    text: """[tha] Strike: hand strike at +1 damage.
+[vis] As [tha] above, and once this round this vampire can burn 1 blood to get 1 press, only usable to continue combat.
+[VIS] As [vis] above, but at +2 damage."""
+  }
+  mode [tha] {
+    strike { effect { hand_strike(bonus: 1) } }
+  }
+  mode [vis] {
+    strike {
+      effect {
+        hand_strike(bonus: 1)
+        may {
+          burn_blood(this, 1)
+          grant_optional_press(this, 1, continue_only: true)
+        }
+      }
+    }
+  }
+  mode [VIS] {
+    strike {
+      effect {
+        hand_strike(bonus: 2)
+        may {
+          burn_blood(this, 1)
+          grant_optional_press(this, 1, continue_only: true)
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+card 100920 "Hide the Heart" {
+  traits {
+    type: [REACTION]
+    disciplines: [val], [aus]
+    text: """[aus] Reduce a bleed against you by 1.
+[val] The action fails, unless the acting minion burns 1 blood. Only one Hide the Heart can be played at [val] each action.
+[VAL] Reduce a bleed against you by 2, or lock to reduce a bleed against any Methuselah by 2."""
+  }
+  mode [aus] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+  mode [val] {
+    limit 1 per action per name
+    effect {
+      either by action.acting.controller {
+        burn_blood(action.acting, 1)
+      } or {
+        end_action(fails: true)
+      }
+    }
+  }
+  mode [VAL] {
+    when during_action if action.kind == bleed
+    effect {
+      if action.target == you { bleed(-2) } else { lock(this); bleed(-2) }
+    }
+  }
+}

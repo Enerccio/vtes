@@ -1,0 +1,15 @@
+card 101319 "Olid Loa" {
+  traits {
+    type: [COMBAT]
+    clan: Samedi
+    text: """Only usable before range is determined. Retainers on the opposing minion lose their abilities this combat. The opposing minion cannot maneuver to close or press to continue this combat."""
+  }
+  when before_range
+  effect {
+    lasting combat {
+      retainers_lose_abilities(opponent)
+      cannot_maneuver_to_close(opponent)
+      cannot_press_to_continue(opponent)
+    }
+  }
+}

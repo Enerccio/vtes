@@ -1,0 +1,23 @@
+card 101025 "Joumlon's Axe" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique melee weapon.
+Strike: strength+1 damage. Damage inflicted on a Kiasyd by this weapon is aggravated. Once each combat, the bearer can cancel a grapple card played by the opposing minion as it is played, its cost is not paid, and the bearer's initial strike this round must be or have been with this weapon (not usable otherwise)."""
+  }
+  tags unique, weapon, melee
+  strike "strength+1 damage" {
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).clan == Kiasyd {
+    weapon_damage(self, 0, aggravated: true)
+  }
+  ability "cancel" {
+    when as_played if bearer.in_combat and played.played_by == bearer.combat_opponent and played.has_tag(#grapple)
+    by bearer.controller
+    limit 1 per combat
+    effect {
+      cancel(played, cost_paid: false)
+      lasting round { must_strike_with(bearer, self) }
+    }
+  }
+}

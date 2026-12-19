@@ -1,0 +1,20 @@
+card 200758 "Karsh" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [CEL] [FOR] [POT] [PRO]
+    sect: Camarilla
+    group: 3
+    advanced: true
+    text: """Camarilla: Karsh can play cards named /Blood Hunt/ from your hand or ash heap as a prince. He gets +3 votes in blood hunt referendums. He cannot block infernal vampires.
+[MERGED] Imperator (3 votes): +1 intercept."""
+  }
+  static { play_as_title(self, prince, named: "Blood Hunt", from_ash_heap: true) }
+  static during polling if not referendum.political { standing_votes(self, 3) }
+  static during during_action if action.acting.infernal { cannot_block(self) }
+  static if self.merged {
+    title(self, imperator)
+    intercept(self, +1)
+  }
+}

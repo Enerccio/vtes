@@ -1,0 +1,42 @@
+card 101244 "Morphean Blow" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [val], [cel]
+    text: """Only usable at close range.
+[cel] Strike: combat ends.
+[val] Strike: combat ends, and put this card on the opposing minion. The attached minion cannot act or block. Burn this card at the end of the turn.
+[VAL] As [val] above, and if this vampire was blocked while performing a non-bleed action, the action continues as if unblocked."""
+  }
+  mode [cel] {
+    strike {
+      range close
+      effect { end_combat() }
+    }
+  }
+  mode [val] {
+    strike {
+      range close
+      effect {
+        let o = opponent
+        end_combat()
+        put_on(self, o)
+      }
+    }
+  }
+  mode [VAL] {
+    strike {
+      range close
+      effect {
+        let o = opponent
+        end_combat()
+        put_on(self, o)
+        // "if this vampire was blocked while performing a non-bleed action, the action continues as if unblocked":
+        // not yet
+
+      }
+    }
+  }
+  static { cannot_act(bearer); cannot_block(bearer) }
+  on turn_ends { burn(self) }
+}

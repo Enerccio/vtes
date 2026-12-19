@@ -1,0 +1,24 @@
+card 201330 "Sylvie Helgon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 9
+    disciplines: [ANI] [aus] [PRE] [PRO] [SPI] [vic]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: During an action, Sylvie can discard a political action card to get +1 stealth or +1 intercept. Sterile."""
+  }
+  static { sterile(self) }
+  ability "stealth" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { choose c: card in hand(you) where c.card_type == Political_Action { discard(c) } }
+    effect { stealth(+1) }
+  }
+  ability "intercept" {
+    when during_action if action.acting != self
+    limit 1 per action
+    cost { choose c: card in hand(you) where c.card_type == Political_Action { discard(c) } }
+    effect { intercept(self, +1) }
+  }
+}

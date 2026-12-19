@@ -1,0 +1,21 @@
+card 200229 "Byzar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 10
+    disciplines: [AUS] [dom] [FOR] [NEC] [OBF] [pre]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: If Byzar would be burned, {instead} put 1 burn counter on him and move him to torpor{}. If he has 3 burn counters, remove him from the game. +1 stealth."""
+  }
+  static { stealth(self, +1) }
+  // "instead, put 1 burn counter on him and move him to torpor"; at three, removed from the game
+  ability "instead" {
+    when would_burn if vampire == self
+    effect {
+      torpor_instead_of_burn()
+      add_counters(self, 1, kind: "burn")
+    }
+  }
+  on state_check if self.counters_of("burn") >= 3 { remove_from_game(self) }
+}

@@ -1,0 +1,15 @@
+card 102093 "Vaticination" {
+  traits {
+    type: [ACTION]
+    burn_option: true
+    clan: True_Brujah
+    text: """+3 stealth action.
+(D) Look at each Methuselah's hand and discard a card of your choice from among all those hands (including your own hand)."""
+  }
+  tags directed_all
+  act other directed { stealth(+3) }
+  effect {
+    for each m: methuselah { look_at_hand(you, m) }
+    choose p: methuselah { choose c: card in hand(p) { discard(c) } }
+  }
+}

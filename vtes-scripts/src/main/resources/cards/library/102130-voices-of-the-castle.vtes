@@ -1,0 +1,22 @@
+card 102130 "Voices of the Castle" {
+  traits {
+    type: [REACTION]
+    disciplines: [vis], [tha]
+    text: """[tha] Burn 1 blood to get +1 intercept.
+[vis] +1 intercept, or give +1 intercept to a vampire to whom this vampire is enslaved.
+[VIS] Reduce a bleed against you by 2."""
+  }
+  mode [tha] {
+    cost { burn_blood(this, 1) }
+    effect { intercept(+1) }
+  }
+  mode [vis] {
+    effect {
+      either { intercept(+1) } or { choose v: vampire where v.ready and v != this and this.has_tag(#slave) and v.controller == you { intercept(v, +1) } }
+    }
+  }
+  mode [VIS] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-2) }
+  }
+}

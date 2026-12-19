@@ -1,0 +1,13 @@
+card 100510 "Death Seeker" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    clan: Salubri_antitribu
+    text: """A vampire can play only one Death Seeker each round.
+Cancel a combat card played by the opposing minion as it is played, and its cost is not paid."""
+  }
+  tags cancel_as_played
+  limit 1 per round per minion
+  when as_played if played.played_by == opponent and played.card_type == Combat
+  effect { cancel(played, cost_paid: false) }
+}

@@ -3114,9 +3114,8 @@
 - ruling_of: 101672  # Sacrificial Lamb: a target that does not burn gives no blood and no equipment
   ref: "LSJ 20100423"
   hash: "e4d70bcb"
-  status: not-testable
-  why: "the equipment moves before the burn; Byzar is not scripted"
-  needs: [200229]
+  status: todo
+  why: "Heirs to the Blood: a scenario with Byzar is owed"
 - ruling_of: G00080  # Sacrificial Lamb: a target no longer in torpor makes the action fizzle
   ref: "ANK 20210124"
   hash: "45687c70"
@@ -3657,9 +3656,8 @@
 - ruling_of: 101954  # Temptation: There is no stack in VTES; no effect can be used in response to the decision to burn the counters (e.g. {201274|Shalmath} cannot unlock). [PIB 20121028]
   ref: PIB 20121028
   hash: "754d777b"
-  status: not-testable
-  why: "Shalmath is not scripted"
-  needs: [201274]
+  status: todo
+  why: "Heirs to the Blood: a scenario is owed"
 - ruling_of: 101954  # Temptation: If Temptation has 0 counters, you may still burn all counters to unlock and take control of a vampire with 0 blood. [LSJ 20010828-2]
   ref: LSJ 20010828-2
   hash: "cbe842a5"
@@ -4419,9 +4417,8 @@
 - ruling_of: "G00150"  # Shadow Court Satyr: The enter play effect happens regardless of how it comes into play (e.g, {101481|Pressing Flesh}). [ANK 20170309-2]
   ref: ANK 20170309-2
   hash: "184b72ed"
-  status: not-testable
-  why: "Pressing Flesh is not scripted"
-  needs: [101481]
+  status: todo
+  why: "Heirs to the Blood: a scenario is owed"
 - ruling_of: 101805  # Sleeping Mind, The: [DOM] Does not prevent wake effects to be played (eg. {102137|Wake with Evening's Freshness}), but does prevent unlock after action resolution (eg. {100788|Freak Drive} or [ani] {100308|Cats' Guidance}). [PIB 20150703]
   ref: PIB 20150703
   hash: "40f53fdc"
@@ -5553,9 +5550,8 @@
 - ruling_of: 101009  # Iron Heart: Cannot be used to cancel a card that could be played with [pre] (or [dom]) but has not been (eg. {102124|Virtuosa} play with [mel]). [PIB 20130704]
   ref: PIB 20130704
   hash: "f3a38c8b"
-  status: not-testable
-  why: "Virtuosa, the card the ruling plays with [mel], is not scripted"
-  needs: [102124]
+  status: todo
+  why: "Heirs to the Blood: a scenario is owed"
 - ruling_of: 101072  # Lapse: [TEM] The opponent cannot play or use the maneuver from a strike (eg. {100001|.44 Magnum}, {101982|Thrown Gate}), since they cannot strike. [LSJ 20001126]
   ref: LSJ 20001126
   hash: "70472d3b"
@@ -6244,9 +6240,8 @@
 - ruling_of: 100980  # Infernal Pursuit: [CEL] Effects that make you discard (eg. {201057|Nicomedes}) are subject to Infernal Pursuit. [ANK 20180925-1]
   ref: ANK 20180925-1
   hash: "b7aa1d49"
-  status: not-testable
-  why: "Nicomedes is not scripted"
-  needs: [201057]
+  status: todo
+  why: "Heirs to the Blood: a scenario is owed"
 - ruling_of: 100980  # Infernal Pursuit: [CEL] When played multiple times, each time you replace a card, draw all additional cards at once then discard down to hand size. [TOM 19950921-2]
   ref: TOM 19950921-2
   hash: "6008c02b"
@@ -6710,9 +6705,8 @@
 - ruling_of: 100475  # Cry Wolf: His ability continues to apply fully if he is not a werewolf (eg. {101481|Pressing Flesh}). [LSJ 20100212]
   ref: LSJ 20100212
   hash: "d7c8c4de"
-  status: not-testable
-  why: "Pressing Flesh, the card that makes him no werewolf, is not scripted"
-  needs: [101481]
+  status: todo
+  why: "Heirs to the Blood: a scenario is owed"
 - ruling_of: 100475  # Cry Wolf: If he unlocks after having performed his mandatory action, he's free to take any action. [LSJ 20090226]
   ref: LSJ 20090226
   hash: "100a4cc6"
@@ -7682,9 +7676,8 @@
 - ruling_of: 100121  # Baal's Bloody Talons: The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). [LSJ 20100211-2]
   ref: LSJ 20100211-2
   hash: "0980fb2b"
-  status: not-testable
-  why: "needs Kerrie and Dagger"
-  needs: [101039,  100487]
+  status: todo
+  why: "Heirs to the Blood: a scenario is owed"
 - ruling_of: 100159  # Big Game: "that minion" refers to the target and "this minion" to the acting minion. [ANK 20180518]
   ref: ANK 20180518
   hash: "d96cc7ee"
@@ -8849,9 +8842,8 @@
 - ruling_of: 100358  # Cleave: The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). The active Methuselah order the effects at the end of the action as they wish. [LSJ 20100211-2]
   ref: LSJ 20100211-2
   hash: "3f8e8c1c"
-  status: not-testable
-  why: "Kerrie's ranged strike leaves the weapon in play, unusable, rather than out of play, and Dagger is not scripted"
-  needs: [100487]
+  status: todo
+  why: "Heirs to the Blood: a scenario is owed"
 - ruling_of: 100358  # Cleave: Is an equipment if put into play as a weapon. [LSJ 20060608]
   ref: LSJ 20060608
   hash: "16b98fc0"
@@ -10358,3 +10350,548 @@
   hash: "941be7c5"
   status: todo
   why: "waits for a card that removes a minion card from an ash heap during polling, and terms read by name"
+- ruling_of: 100030  # Ailing Spirit, The: [OBE] If one is ousted while having temporary control of a minion, the minion is removed from the game. [LSJ 20081105]
+  ref: LSJ 20081105
+  hash: "e3be90fe"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100048  # Amulet of Temporal Perception: A second copy allows a second use in the same turn. [ANK 20230316]
+  ref: ANK 20230316
+  hash: "14a15201"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100134  # Barrenness: [mal] is unaffected by {101331|Orun}. [MAL] is affected by {101331|Orun} (add and subtract before applying the minimum of 1). [ANK 20180719-1]
+  ref: ANK 20180719-1
+  hash: "1aafdaa3"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100134  # Barrenness: The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]
+  ref: LSJ 20091203
+  hash: "f5fd44c0"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100181  # Blessed Resilience: Only a controlled vampire can be burned from play. Uncontrolled and contested vampires do not qualify. [ANK 20210813]
+  ref: ANK 20210813
+  hash: "738f32ef"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100184  # Blessing of the Beast: The number of cards to put on it is announced when the card is played, they must be in hand before drawing the replacement for this card. [PIB 20150428] [LSJ 20100206-2]
+  ref: PIB 20150428
+  hash: "1d2a2eb5"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100189  # Bliss: [dom][pre] [COMBAT] Can be used during a combat by a vampire in torpor. [LSJ 20020416]
+  ref: LSJ 20020416
+  hash: "61279b9a"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100189  # Bliss: [dom][pre] [COMBAT][REACTION] Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]
+  ref: ANK 20181101
+  hash: "8df24499"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100310  # Cavalier: Cards and effects that can be played "after resolution" (and only them) can be played after the unlock effect. [ANK 20190113]
+  ref: ANK 20190113
+  hash: "ca98b417"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100310  # Cavalier: Takes the modified cost into account if it has been modified (eg. by {101807|The Slow Withering} or {100071|The Ankara Citadel, Turkey}). [PIB 20150725] [LSJ 20100429]
+  ref: PIB 20150725
+  hash: "adcbbb9e"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100310  # Cavalier: Applies even if the vampire it's on is not the one paying the cost (eg. rescuing from torpor). [LSJ 20100315]
+  ref: LSJ 20100315
+  hash: "2c7f0056"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100330  # Charge of the Buffalo: [spi]/[SPI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "58cf33f3"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100487  # Dagger: Still allows to fetch a second Dagger if equipped in a non-standard way (eg. {100825|Gift of Bellona}). [LSJ 20100421]
+  ref: LSJ 20100421
+  hash: "a410d253"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100510  # Death Seeker: If used to cancel a strike, another strike is chosen. [RBK cancel-a-card] [LSJ 20100206]
+  ref: RBK cancel-a-card
+  hash: "fcd2a6b8"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100510  # Death Seeker: Can be used to cancel a card played at the end of a round (eg. {100549|Disarm}) or "when combat would end" (eg. {101507|Psyche!}): it then counts as having been played during that ending round. [ANK 20180910-2] [ANK 20180910-3]
+  ref: ANK 20180910-2
+  hash: "c7ea6cf1"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100542  # Diabolic Lure: [DAI] The opponent burns pool whether or not the pact counters reach capacity. [LSJ 20100205-2] [ANK 20221007]
+  ref: LSJ 20100205-2
+  hash: "375c4a4f"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100648  # Ensconced: [VIS][REACTION] The action still continues until the end of combat. The acting minion stays the same, effects applied during the action still applies during combat. [LSJ 20070217]
+  ref: LSJ 20070217
+  hash: "9848220e"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100648  # Ensconced: The action fails: it might be continued (eg. Form of Mist) but still fails anyway. [LSJ 20070214-2]
+  ref: LSJ 20070214-2
+  hash: "1a417161"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100853  # Great Symposium: Search the crypt for only one Kiasyd, not any number. [ANK 20210304]
+  ref: ANK 20210304
+  hash: "63a51708"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100853  # Great Symposium: The search can fail, you still get to distribute 3 blood. [LSJ 20100306]
+  ref: LSJ 20100306
+  hash: "45ca5f35"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100856  # Gremlins: [myt] Is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]
+  ref: LSJ 20090324
+  hash: "0ccad6ab"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100869  # Guide and Mentor: A vampire may use Guide and Mentor to search and gain a blood even if that vampire already has an archetype [PIB 20110914]
+  ref: PIB 20110914
+  hash: "942928d4"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100899  # Hay Ride: Must be played after combat if the action is blocked [RTR 19980623]
+  ref: RTR 19980623
+  hash: "1102a044"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100899  # Hay Ride: Ignores all "do not replace" clauses and special replacement effects on cards played from it. [LSJ 20081126]
+  ref: LSJ 20081126
+  hash: "42451508"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100920  # Hide the Heart: [val] An ally has life, not blood, he cannot pay. [LSJ 20050216] [ANK 20190701]
+  ref: LSJ 20050216
+  hash: "17a1f673"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100920  # Hide the Heart: [VAL] To reduce a bleed against another Methuselah, you need to be unlocked. [RBK wording-templates] [ANK 20230817]
+  ref: RBK wording-templates
+  hash: "1f833eba"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100944  # Hunger Moon: If the vampire gains no blood from their hunt, it's not successful, so Hunger Moon's effect does not apply. [LSJ 20050720-2]
+  ref: LSJ 20050720-2
+  hash: "a73faf05"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 100975  # Infamous Insurgent: It does not require an anarch so it cannot be played on vampires that can fake requirements for you (eg. {200955|Mata Hari}). [ANK 20220718]
+  ref: ANK 20220718
+  hash: "de6f899c"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101020  # Jar of Skin Eaters: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
+  ref: ANK 20190203
+  hash: "7df17024"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101020  # Jar of Skin Eaters: Using the Jar action does not force the minion to strike with it if he is blocked. [LSJ 19971215]
+  ref: LSJ 19971215
+  hash: "c7b47fc7"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101020  # Jar of Skin Eaters: {100819|Ghoul Retainer} is not the bearer so he can use the Jar even if it has no counter on it. [ANK 20171003]
+  ref: ANK 20171003
+  hash: "15ffaec7"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101020  # Jar of Skin Eaters: When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
+  ref: LSJ 20001127-2
+  hash: "6c412e02"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101026  # Journal of Hrorsh: Equipping it does not put a counter on it [LSJ 20100207-2]
+  ref: LSJ 20100207-2
+  hash: "699ec554"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101077  # Lead Fist: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101123  # Lord of Serenity: [for] Is not the default action, no blood is paid for the rescue. [ANK 20181017]
+  ref: ANK 20181017
+  hash: "b654e699"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: G00080  # Lord of Serenity: [for] If the action is unblocked when it resolves and all targets are no longer in torpor, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect).
+  ref: ANK 20210124
+  hash: "a4c49bd8"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101128  # Loving Agony: [ani] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "d86bd72c"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101128  # Loving Agony: [val] [VAL] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]
+  ref: RTR 19970630
+  hash: "2f632319"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101128  # Loving Agony: [val] [VAL] If the combat continues or a new combat begins, no damage is done. The vampire can still burn 1 blood to unlock. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "d7f86409"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101128  # Loving Agony: [val] [VAL] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202] [PIB 20130319]
+  ref: LSJ 19980526
+  hash: "b32597cb"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101128  # Loving Agony: [VAL] The blood to unlock can be paid until the end of combat, including after other effects that are played at the end of round. [ANK 20180618]
+  ref: ANK 20180618
+  hash: "a17e042f"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101214  # Mind of the Wilds: The blocking minion is prohibited to strike: combat ends for the duration of the action (during any round of any combat). [LSJ 20100308]
+  ref: LSJ 20100308
+  hash: "0c1ef2f6"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101236  # Momentary Delay: Can be used if a Slave locked to enter combat instead of the blocking minion, if the other conditions are met. [ANK 20200114]
+  ref: ANK 20200114
+  hash: "37de9616"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101236  # Momentary Delay: Is played after resolution, but still during the action. Cards and effects that played "after resolution" (eg. {100788|Freak Drive}) can be played before it, but not after. [LSJ 19981028] [LSJ 20100206-2]
+  ref: LSJ 19981028
+  hash: "f8de676a"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101244  # Morphean Blow: [val] If the combat continues or a new combat begins, the card is not put on the opposing minion, he can act and block. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "f71ab651"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101244  # Morphean Blow: [val] If the strike is dodged, the card is not put on the opposing minion. [RTR 20041202]
+  ref: RTR 20041202
+  hash: "20b70224"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101338  # Outside the Hourglass: The damage is inflicted by the minion (not environmental). [PIB 20120426]
+  ref: PIB 20120426
+  hash: "a9fecf8e"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101338  # Outside the Hourglass: The damage is applied even if the combat ends prematurely (eg. {100954|Illusions of the Kindred}) [ANK 20180104] [LSJ 19971110]
+  ref: ANK 20180104
+  hash: "2befef4c"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101405  # Pocket Out of Time: [TEM] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "86fa098f"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101405  # Pocket Out of Time: [TEM] Cannot be used to start a new combat if the opponent is not ready. [ANK 20220429]
+  ref: ANK 20220429
+  hash: "08a8561b"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101425  # Potio Martyrium: The damage is done during combat, the opponent can use combat cards to prevent it. [LSJ 20100205]
+  ref: LSJ 20100205
+  hash: "635b2c3d"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101425  # Potio Martyrium: The damage does not depend on range. [ANK 20181024]
+  ref: ANK 20181024
+  hash: "c9f3639c"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101481  # Pressing Flesh: Can be used on an Imbued, it comes back as a zombie ally and is not an Imbued anymore. It has no Creed and cannot use Virtues, nor does it get Convictions. [LSJ 20100211]
+  ref: LSJ 20100211
+  hash: "6c5dd92f"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101481  # Pressing Flesh: A card burned while representing something else (eg. an ally raised by {101046|Khazar's Diary (Endless Night)}) is not a valid target. [LSJ 20100325-2]
+  ref: LSJ 20100325-2
+  hash: "9cefa78f"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101554  # Raw Recruit: The created vampire is not unique. [LSJ 20100221]
+  ref: LSJ 20100221
+  hash: "e13e9b04"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101554  # Raw Recruit: Blood, equipments and other cards on the initial target are burned. [LSJ 20100302-2]
+  ref: LSJ 20100302-2
+  hash: "88bd6f30"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101554  # Raw Recruit: The action "to remove that vampire from the game" is an action to put a vampire into play, a sterile vampire cannot do it (eg. {100198|Blood Cult Awareness Network} gives it -1 stealth). [LSJ 20011212] [LSJ 20060815]
+  ref: LSJ 20011212
+  hash: "6553c057"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101640  # Rising, The: Anything that would increase the pool amount is considered "gaining pool". [ANK 20181105]
+  ref: ANK 20181105
+  hash: "583d1056"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101640  # Rising, The: Methuselahs do not gain the pool granted by a bleed action (eg. {101055|Kindred Spirits}) if they do not have the edge or a VP beforehand. [LSJ 20100206-2]
+  ref: LSJ 20100206-2
+  hash: "3486f904"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101640  # Rising, The: Methuselahs gain the pool granted by an effect after a successful bleed action (eg. {201411|The unnamed}), since they get the edge before the effect kicks in. [LSJ 20100210-2]
+  ref: LSJ 20100210-2
+  hash: "533cf949"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101640  # Rising, The: When ousting their prey, Methuselahs decide if they gain the VP before or after gaining the pool. [LSJ 20100208]
+  ref: LSJ 20100208
+  hash: "125c7968"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101640  # Rising, The: {101316|Off Kilter}'s additional pool cannot be gained if you do not have a VP (edge is burned before pool is gained). [LSJ 20100207]
+  ref: LSJ 20100207
+  hash: "0b6f6e2a"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101673  # Safe Passage: [obe] The additional cost does not apply to reaction powers [POWER][REACTION]. [ANK 20180805]
+  ref: ANK 20180805
+  hash: "280e588b"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101688  # Scarlet Lore: [nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]
+  ref: LSJ 20010627
+  hash: "353bcd30"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101757  # Shatter the Gate: The counters stay active after the acting Methuselah is ousted. [LSJ 20100206-2]
+  ref: LSJ 20100206-2
+  hash: "c803cb46"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101761  # Shattering Crescendo: [mel], [MEL] Requires to have the second in hand to play it. [LSJ 20100208-2] [LSJ 20100823]
+  ref: LSJ 20100208-2
+  hash: "0ddeba68"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101797  # Slake the Thirst: If multiple effects make you gain blood, even due to a single card (eg. {101579|Redistribution}), you choose on which effect to apply Slake the Thirst. [LSJ 20100203]
+  ref: LSJ 20100203
+  hash: "37212cf4"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101797  # Slake the Thirst: [san] Can be played multiple times on the same blood gain (eg. {101945|Taste of Vitae}). [LSJ 20100206-2]
+  ref: LSJ 20100206-2
+  hash: "b9e98a61"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101797  # Slake the Thirst: Can be played after a diablerie, before the blood hunt ([san] after {100043|Amaranth}, [SAN] after a normal diablerie). [ANK 20201228]
+  ref: ANK 20201228
+  hash: "274828a9"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101797  # Slake the Thirst: [SAN] Can be played at any time blood is gained during an action, including after action resolution (eg. {100801|Games of Instinct}, {101388|Perfectionist}). [LSJ 20100325]
+  ref: LSJ 20100325
+  hash: "d48e6f94"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101847  # Spirit Claws: [SPI][PRO] The [pro] and [spi][pro] versions do not contest with it. [ANK 20180629]
+  ref: ANK 20180629
+  hash: "3c7f8e67"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101887  # Strix: [STR] The bleed is considered successful and the Edge gained. The action is resolved before entering combat, effects happening "after action resolution" happen after combat. [ANK 20200221]
+  ref: ANK 20200221
+  hash: "2f5bec00"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101887  # Strix: The burn option can be used if all your vampires with [str] are in torpor. [LSJ 20091203]
+  ref: LSJ 20091203
+  hash: "aa535f9c"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101897  # Summon History: You must decide the value of X (blood cost) when playing the card. [LSJ 20100314]
+  ref: LSJ 20100314
+  hash: "78ea379e"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101897  # Summon History: If used to fetch a card with a variable cost of X, X is zero (eg. {101563|Reanimated Corpse}), whatever cost was announced and paid for Summon History. [PIB 20111101]
+  ref: PIB 20111101
+  hash: "7078a70d"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101969  # Thicker than Blood: The vampire coming out of uncontrolled keeps the cards and blood he has, if any. [LSJ 20100206-2]
+  ref: LSJ 20100206-2
+  hash: "e91b79d2"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 102093  # Vaticination: You do not get to see the card drawn as replacement. [PIB 20121031]
+  ref: PIB 20121031
+  hash: "b4639a3d"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 102124  # Virtuosa: [MEL] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "4e0a7e08"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 102124  # Virtuosa: [MEL] Replace the action card (if any) before playing it. [ANK 20181208]
+  ref: ANK 20181208
+  hash: "ea085bcc"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 102146  # Warding the Beast: [val] Is not the default action, no blood is paid for the rescue. [ANK 20181017]
+  ref: ANK 20181017
+  hash: "523c730e"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200104  # Annazir: He cannot perform the action provided by his ability twice in the same turn. [ANK 20220615]
+  ref: ANK 20220615
+  hash: "203f31a6"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200104  # Annazir: The action provided by his ability is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]"
+  ref: LSJ 20090324
+  hash: "52dc4323"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200119  # Anu Diptinatpa: Her ability can only be used on an acting bleeding minion. [ANK 20220502]
+  ref: ANK 20220502
+  hash: "b76d1639"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200136  # Arishat: Her ability applies to Priscus votes and ballots. [LSJ 19971001]
+  ref: LSJ 19971001
+  hash: "baf0cde5"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200136  # Arishat: Her ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]
+  ref: LSJ 20100311
+  hash: "7c4c4102"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200145  # Asguresh: If his ability is used to cancel a strike, another strike is chosen. [LSJ 20100206]
+  ref: LSJ 20100206
+  hash: "dab509e7"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200145  # Asguresh: If a canceled card had a "Do Not Replace Until" clause on it (or alternate replacement like {101869|Steely Tenacity}), that clause is canceled as well and the card is replaced normally. [LSJ 20011023] [LSJ 20080630]
+  ref: LSJ 20011023
+  hash: "0c2b02c9"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200145  # Asguresh: If his ability is used to cancel a limited effect (additional strike), then the limit is not triggered and another limited effect can be used. [LSJ 20100206] [LSJ 20030224]
+  ref: LSJ 20100206
+  hash: "6aadebb7"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200145  # Asguresh: Can only cancel minion cards played from the hand in the normal fashion (eg. not weapons played via {100555|Disguised Weapon}). [RTR 20001020]
+  ref: RTR 20001020
+  hash: "e39bbb62"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200229  # Byzar: His ability will make a diablerie unsuccessful (blood and equipment stay on him). [LSJ 20100228]
+  ref: LSJ 20100228
+  hash: "dae88c92"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200229  # Byzar: When he burns from aggravated damage, additional damage is lost. [ANK 20210424]
+  ref: ANK 20210424
+  hash: "d6c976c5"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200229  # Byzar: If {100043|Amaranth} burns him and he comes back in torpor, another {100043|Amaranth} can be played. [ANK 20210424]
+  ref: ANK 20210424
+  hash: "df832d35"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200229  # Byzar: His ability does not apply if he's not controlled (ie. uncontrolled or yielded in a contest). [LSJ 20100423]
+  ref: LSJ 20100423
+  hash: "4ce3b18c"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200229  # Byzar: His ability is a replacement effect. It prevents any effect triggering after the vampire burns (eg. {101672|Sacrificial Lamb}), but still allows burn conditions to be met (eg. {101028|Judgment: Camarilla Segregation}). [LSJ 20091217] [LSJ 20091217-2]
+  ref: LSJ 20091217
+  hash: "06840f37"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200269  # Chaundice: Can use her ability to prevent 4 damage on a single strike. [LSJ 20100708]
+  ref: LSJ 20100708
+  hash: "29fb337b"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200319  # Danylo: Cannot fetch equipments that are locations while in play (locquipments). [LSJ 20080114] [ANK 20221210]
+  ref: LSJ 20080114
+  hash: "e73a6de8"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200541  # Grotesque: If Grotesque enters play when you control no locations (or no selectable locations), it immediately removes itself from the game. [LSJ 20091216]
+  ref: LSJ 20091216
+  hash: "9c8ec5ac"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200585  # Helen Fairchild: She cannot attempt an action to equip nor strike to steal an equipment. [LSJ 20050315] [LSJ 20010210]
+  ref: LSJ 20050315
+  hash: "dd3f2f30"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200585  # Helen Fairchild: She can equip with an equipment that is a location when in play. [LSJ 20050315]
+  ref: LSJ 20050315
+  hash: "82d6aec4"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200758  # Karsh: [MERGED] Imperator is a unique Camarilla title worth 3 votes, it is the same as the one granted by {100960|Imperator}. [ANK 20190407]
+  ref: ANK 20190407
+  hash: "174ec3bd"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200988  # Mikael Birkholm: The "first" aim implies working down from the top of the library. [LSJ 20100511]
+  ref: LSJ 20100511
+  hash: "abb0ec9e"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200988  # Mikael Birkholm: Mikael must meet the requirement of the aim card, but does not pay its cost. [LSJ 20100511]
+  ref: LSJ 20100511
+  hash: "d48c2dc4"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200988  # Mikael Birkholm: His ability cannot be used if he has already played or used another aim that was cancelled. [LSJ 20100511]
+  ref: LSJ 20100511
+  hash: "e362dd7c"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 200988  # Mikael Birkholm: Aims that are used with his ability can be moved to a {101106|Light Intensifying Goggles} on him. [LSJ 20100209]
+  ref: LSJ 20100209
+  hash: "5bd29e93"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 201138  # Qawiyya el-Ghaduba: Her ability can be used only once per minion phase. [ANK 20190207] [RBK wording-templates]
+  ref: ANK 20190207
+  hash: "58c4b69e"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 201253  # Scout Youngwood: Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
+  ref: PIB 20150924-2
+  hash: "1a0a56a4"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 201480  # Xeper, Sultan of Lepers: Is not titled. If he gets a title, his additional votes are added to the ones provided by the title. [LSJ 20100601]
+  ref: LSJ 20100601
+  hash: "b0410902"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101220  # Minor Curse: The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]
+  ref: LSJ 20091203
+  hash: "f5fd44c0"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"
+- ruling_of: 101425  # Potio Martyrium: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
+  ref: ANK 20190203
+  hash: "7df17024"
+  status: todo
+  why: "Heirs to the Blood ruling: a scenario is owed"

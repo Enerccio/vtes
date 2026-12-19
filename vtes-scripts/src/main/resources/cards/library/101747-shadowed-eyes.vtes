@@ -1,0 +1,39 @@
+card 101747 "Shadowed Eyes" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [aus] [obt]
+    text: """+1 stealth action.
+[aus][obt] (D) Put this card on an ally or younger vampire. The attached minion gets -2 intercept and cannot perform directed actions or use ranged strikes. Any minion can burn this card as a +1 stealth action.
+[AUS][OBT] As above, and the action to burn this card costs 1 additional blood or life."""
+  }
+  mode [aus][obt] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you and (t.is_ally or (t.is_vampire and t.younger_than(this)))
+    effect { put_on(self, t) }
+  }
+  mode [AUS][OBT] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you and (t.is_ally or (t.is_vampire and t.younger_than(this)))
+    effect {
+      put_on(self, t)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static {
+    intercept(bearer, -2)
+    cannot_take_directed_actions(bearer)
+    cannot_use_ranged_strikes(bearer)
+  }
+  ability "burn" {
+    act other undirected { stealth(+1) }
+    requires self.counters_of("superior") == 0
+    effect { burn(self) }
+  }
+  ability "burn at superior" {
+    act other undirected { stealth(+1) }
+    requires self.counters_of("superior") >= 1 and this.blood >= 1
+    cost { burn_blood(this, 1) }
+    effect { burn(self) }
+  }
+}

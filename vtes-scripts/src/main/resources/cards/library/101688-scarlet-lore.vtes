@@ -1,0 +1,35 @@
+card 101688 "Scarlet Lore" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [myt], [nec]
+    text: """+1 stealth action.
+[nec] Move a minion card from your ash heap to the top of your library.
+[myt] Search your library for a minion card (shuffle afterward), reveal it, and move it to the top of your library.
+[MYT] As [myt] above, with an additional +1 stealth."""
+  }
+  mode [nec] {
+    act other undirected { stealth(+1) }
+    effect { choose c: card in ash_heap(you) where c.minion_card { move_to_library(c) } }
+  }
+  mode [myt] {
+    act other undirected { stealth(+1) }
+    effect {
+      choose c: card in library(you) where c.minion_card {
+        reveal(c)
+        shuffle(library(you))
+        move_to_library(c)
+      }
+    }
+  }
+  mode [MYT] {
+    act other undirected { stealth(+2) }
+    effect {
+      choose c: card in library(you) where c.minion_card {
+        reveal(c)
+        shuffle(library(you))
+        move_to_library(c)
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+card 101316 "Off Kilter" {
+  traits {
+    type: [ACTION]
+    clan: Samedi
+    text: """+1 stealth action.
+Gain 1 pool. If you do not have the Edge, you get the Edge. Otherwise, you can burn the Edge to gain 1 additional pool."""
+  }
+  act other undirected { stealth(+1) }
+  effect {
+    gain_pool(you, 1)
+    if you.has_edge {
+      may {
+        burn_edge(you)
+        gain_pool(you, 1)
+      }
+    } else {
+      gain_edge(you)
+    }
+  }
+}

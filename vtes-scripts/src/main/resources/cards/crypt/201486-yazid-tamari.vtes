@@ -1,0 +1,16 @@
+card 201486 "Yazid Tamari" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [ani] [CEL] [dom] [obf] [QUI]
+    sect: Sabbat
+    group: 3
+    advanced: true
+    text: """Sabbat: Yazid gets +1 stealth during directed actions. Black Hand.
+[MERGED] Anarch."""
+  }
+  tags black_hand
+  static during during_action if action.acting == self and action.directed { stealth(self, +1) }
+  static if self.merged { merged_sect(self, Anarch) }
+}

@@ -1,0 +1,12 @@
+card 101064 "Knotted Cord" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    requirement: "infernal"
+    text: """Requires an infernal vampire. Only usable during the polling step of a political action.
+Force a younger vampire to abstain (this can cancel their votes and ballots)."""
+  }
+  requires this.infernal
+  when polling if referendum.political
+  target v: vampire where v.ready and v.younger_than(this)
+  effect { abstain(v) }
+}

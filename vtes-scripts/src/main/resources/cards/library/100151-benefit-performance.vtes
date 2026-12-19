@@ -1,0 +1,11 @@
+card 100151 "Benefit Performance" {
+  traits {
+    type: [POLITICAL ACTION]
+    clan: Daughter_of_Cacophony
+    text: """Successful referendum means you gain 1 pool for each ready Daughter of Cacophony you control, and each non-Daughter of Cacophony vampire casting votes or ballots in favor gains 1 blood."""
+  }
+  passes {
+    gain_pool(you, you.ready_vampires(clan: Daughter_of_Cacophony))
+    for each v: vampire where v.ready and v.clan != Daughter_of_Cacophony and referendum.cast_for(v) { gain_blood(v, 1) }
+  }
+}

@@ -1,0 +1,38 @@
+card 100542 "Diabolic Lure" {
+  traits {
+    type: [REACTION]
+    disciplines: [dai], [aus]
+    text: """[aus] Reduce a bleed against you by 1.
+[dai] Requires an infernal vampire. Only usable if this vampire blocks, before block resolution. Put 4 pact counters on the acting minion; if the number of pact counters equals or exceeds their capacity or cost, burn those counters to make them infernal.
+[DAI] As [dai] above, and the acting minion's controller burns 1 pool."""
+  }
+  mode [aus] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+  mode [dai] {
+    requires this.infernal
+    when blocked_before_resolution if action.blocker == this
+    effect {
+      let a = action.acting
+      add_counters(a, 4, kind: "pact")
+      if a.counters_of("pact") >= a.capacity_or_cost {
+        set_counters(a, 0, kind: "pact")
+        lasting game { gains_infernal(a) }
+      }
+    }
+  }
+  mode [DAI] {
+    requires this.infernal
+    when blocked_before_resolution if action.blocker == this
+    effect {
+      let a = action.acting
+      add_counters(a, 4, kind: "pact")
+      if a.counters_of("pact") >= a.capacity_or_cost {
+        set_counters(a, 0, kind: "pact")
+        lasting game { gains_infernal(a) }
+      }
+      burn_pool(a.controller, 1)
+    }
+  }
+}

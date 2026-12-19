@@ -1,0 +1,17 @@
+card 201287 "Silas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 5
+    disciplines: [aus] [dom] [FOR] [val]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: If Silas is ready during your discard phase, he can burn 1 blood to give you +1 discard phase action."""
+  }
+  ability "discard phase action" {
+    when discard_phase(you) if self.ready
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { gain_discard_phase_action(you, 1) }
+  }
+}

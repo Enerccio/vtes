@@ -2159,6 +2159,9 @@ final class CombatTask extends Task {
             if (onlyDodgeOrEnd && !Prims.contains(s.play().effect(), "dodge") && !combatEnds(s.play().effect())) {
                 return false;
             }
+            if (ranged(s.range()) && Statics.has(g, "cannot_use_ranged_strikes", m)) {
+                return false; // "cannot ... use ranged strikes" (Shadowed Eyes)
+            }
             if (Prims.contains(s.play().effect(), "dodge") && Statics.has(g, "cannot_dodge", m)) {
                 return false; // "the opposing minion cannot dodge this round" (Skin Trap)
             }

@@ -1,0 +1,19 @@
+card 100754 "Foldable Machine Gun" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon: gun.
+Strike: 1R damage, with 1 optional maneuver each combat. This maneuver cannot be used during the first round. Once each round, if the bearer strikes with this gun, they get 1 optional additional strike {(limited)} this round, only usable to strike with this gun."""
+  }
+  tags weapon, gun, limited
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+    ability "optional maneuver" {
+      when maneuver if combat.round >= 2
+      limit 1 per combat
+      effect { maneuver() }
+    }
+  }
+  static { gun_additional_strike(self) }
+}

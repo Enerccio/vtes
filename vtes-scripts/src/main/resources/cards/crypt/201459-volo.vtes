@@ -1,0 +1,13 @@
+card 201459 "Volo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 4
+    disciplines: [POT] [pro] [san]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Volo gets -1 stealth when hunting. Kiev circle. Sterile."""
+  }
+  static { circle(self, "Kiev"); sterile(self) }
+  static during during_action if action.acting == self and action.kind == hunt { stealth(self, -1) }
+}

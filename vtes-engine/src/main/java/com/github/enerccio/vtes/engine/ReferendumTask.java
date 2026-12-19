@@ -482,8 +482,13 @@ final class ReferendumTask extends Task {
                     out.add(Question.Option.of("vote:minion:" + v + ":" + (way ? "for" : "against"), label + (way ? " for" : " against")));
                 } else if (bloodHunt() && Statics.has(g, "no_votes_against_blood_hunt", v) || withCounters(g, v)) {
                     out.add(Question.Option.of("vote:minion:" + v + ":for", label + " for")); // Troius
+                } else if (bloodHunt() && Statics.has(g, "no_votes_for_blood_hunt", v)) {
+                    out.add(Question.Option.of("vote:minion:" + v + ":against", label + " against")); // Warding the Beast [VAL]
                 } else {
                     votes(out, "minion:" + v, label);
+                    if (g.card(v).counters < againstCost(g, v)) {
+                        out.removeIf(o -> o.id().equals("vote:minion:" + v + ":against")); // De Sade: no blood to pay
+                    }
                 }
             }
         }
@@ -603,6 +608,14 @@ final class ReferendumTask extends Task {
         }
         r.cast.put(source, inFavour);
         g.log(g.seatName(q.seat()) + " casts " + chosen.label());
+        if (!inFavour && source.startsWith("minion:")) {
+            int v = Integer.parseInt(source.substring("minion:".length()));
+            int cost = Math.min(againstCost(g, v), g.card(v).counters);
+            if (cost > 0) {
+                g.card(v).counters -= cost;
+                g.log(g.name(v) + " burns " + cost + " blood to vote against");
+            }
+        }
         if (r.lockVoters && source.startsWith("minion:")) {
             // "when a vampire votes in this referendum, lock him or her" (Disarming Presence; RTR 19970425)
             int v = Integer.parseInt(source.substring("minion:".length()));
@@ -610,6 +623,23 @@ final class ReferendumTask extends Task {
                 g.lock(v);
             }
         }
+    }
+
+    /**
+     * The blood a vampire burns to cast votes and ballots against this referendum: "vampires must burn 1 blood to cast
+     * votes and ballots against referendums called by De Sade".
+     */
+    static int againstCost(Game g, int v) {
+        if (g.referendum == null || !g.isVampire(v)) {
+            return 0;
+        }
+        int cost = 0;
+        for (Statics.Effect e : Statics.of(g, "votes_against_cost")) {
+            if (e.minion() == g.referendum.caller) {
+                cost += e.amount();
+            }
+        }
+        return cost;
     }
 
     /** Votes and ballots cast for by a vampire of that title are ignored (Overseer: magaji). */

@@ -1,0 +1,29 @@
+card 100372 "Code of Samiel" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    burn_option: true
+    clan: Salubri_antitribu
+    text: """Unique.
+Put this card in play. During your unlock phase, a Salubri antitribu you control can gain 1 blood. If a Salubri antitribu burns a ready vampire or sends a vampire to torpor in combat or as a (D) action, that Salubri antitribu can unlock after the end of the minion phase."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target v: vampire where v.ready and v.controller == you and v.clan == Salubri_antitribu
+    effect { gain_blood(v, 1) }
+  }
+  // "can unlock after the end of the minion phase": marked as it burns or torpors a vampire, unlocked then
+  on goes_to_torpor if in_combat() and vampire.combat_opponent.clan == Salubri_antitribu
+      and vampire.combat_opponent.controller == you {
+    add_counters(vampire.combat_opponent, 1, kind: "samiel")
+  }
+  on minion_phase_ends(any: true) {
+    for each v: vampire where v.controller == you and v.counters_of("samiel") >= 1 {
+      may { unlock(v) }
+      set_counters(v, 0, kind: "samiel")
+    }
+  }
+}

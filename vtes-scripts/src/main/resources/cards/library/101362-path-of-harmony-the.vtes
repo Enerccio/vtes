@@ -1,0 +1,19 @@
+card 101362 "Path of Harmony, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ahrimane
+    text: """Unique.
+Put this card in play. Cards requiring Spiritus [spi] cost Ahrimanes 1 fewer blood. Any minion can burn this card as a (D) action that inflicts 1 unpreventable environmental damage on acting vampires."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.clan == Ahrimane { blood_cost_change(v, -1, discipline: [spi]) } }
+  ability "burn" {
+    act other directed at m: methuselah where m == self.controller
+    effect {
+      burn(self)
+      if this.is_vampire { damage(this, 1, unpreventable: true, environmental: true) }
+    }
+  }
+}

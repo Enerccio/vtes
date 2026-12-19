@@ -1,0 +1,26 @@
+card 100213 "Blood Tempering" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [for] [qui]
+    text: """+1 stealth action.
+[for][qui] Put this card on an equipment. This melee weapon inflicts +1 damage each strike. If this equipment prevents damage in combat, it can prevent 1 additional point. An equipment can have only one Blood Tempering.
+[FOR][QUI] As above, and unlock this vampire."""
+  }
+  mode [for][qui] {
+    act other undirected { stealth(+1) }
+    target e: card where e.card_type == Equipment and e.has_tag(#weapon) and e.has_tag(#melee) and e.in_play
+    effect { put_on(self, e) }
+  }
+  mode [FOR][QUI] {
+    act other undirected { stealth(+1) }
+    target e: card where e.card_type == Equipment and e.has_tag(#weapon) and e.has_tag(#melee) and e.in_play
+    effect {
+      put_on(self, e)
+      unlock(this)
+    }
+  }
+  holding_limit 1
+  // "This melee weapon inflicts +1 damage each strike"
+  static { weapon_damage(bearer, +1) }
+}

@@ -1,0 +1,23 @@
+card 200598 "Hillanvale" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 5
+    disciplines: [FOR] [MEL] [obf]
+    sect: Independent
+    group: 6
+    text: """Independent: During a bleed action, Hillanvale can burn 1 blood and discard a card requiring Melpominee [mel] to get +1 bleed. She gets -1 intercept against non-Independent, non-Anarch vampires."""
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost {
+      burn_blood(self, 1)
+      choose c: card in hand(you) where c.requires_discipline([mel]) { discard(c) }
+    }
+    effect { bleed(self, +1) }
+  }
+  static during during_action if action.acting.is_vampire and action.acting.sect != Independent and action.acting.sect != Anarch {
+    intercept(self, -1)
+  }
+}

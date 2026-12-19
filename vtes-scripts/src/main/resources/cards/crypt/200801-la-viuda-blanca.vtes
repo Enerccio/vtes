@@ -1,0 +1,19 @@
+card 200801 "La Viuda Blanca" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 6
+    disciplines: [AUS] [for] [NEC] [obf]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: La Viuda can draw up to 2 cards as a +1 stealth action (discard down afterward)."""
+  }
+  ability "draw" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      either { draw(you, 1) } or { draw(you, 2) }
+      discard_down(you)
+    }
+  }
+}

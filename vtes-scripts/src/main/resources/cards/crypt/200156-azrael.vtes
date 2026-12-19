@@ -1,0 +1,16 @@
+card 200156 "Azrael" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 5
+    disciplines: [AUS] [for] [VAL]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: Azrael can move 1 of the blood he would gain from a hunt to another vampire you control instead. He cannot press to end combat."""
+  }
+  static { cannot_end_by_press(self) }
+  // "move 1 of the blood he would gain from a hunt to another vampire you control instead"
+  on successful_hunt if action.acting == self and action.hunt_gain >= 1 {
+    may { choose v: vampire where v.ready and v.controller == you and v != self { move_blood(self, v, 1) } }
+  }
+}

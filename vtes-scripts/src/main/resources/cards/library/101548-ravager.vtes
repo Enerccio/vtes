@@ -1,0 +1,13 @@
+card 101548 "Ravager" {
+  traits {
+    type: [MASTER]
+    clan: Kiasyd
+    text: """Master.
+Put this card on a Kiasyd. Non-changelings cannot block this Kiasyd's undirected hunt actions."""
+  }
+  target v: vampire where v.clan == Kiasyd
+  effect { put_on(self, v) }
+  static during during_action if action.acting == bearer and action.kind == hunt {
+    for each m: minion where not m.of_kind("changeling") { cannot_block(m) }
+  }
+}

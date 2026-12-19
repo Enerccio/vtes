@@ -1,0 +1,26 @@
+card 200104 "Annazir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 9
+    disciplines: [DAI] [OBF] [POT] [PRE]
+    sect: Independent
+    title: two_votes
+    group: 5
+    text: """Independent. 2 votes (titled): Annazir can burn a location or steal an equipment as a (D) action. Infernal. +1 bleed."""
+  }
+  tags infernal
+  static { bleed(self, +1) }
+  ability "burn location" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target l: card where l.in_play and l.controller == m and l.has_tag(#location)
+    effect { burn(l) }
+  }
+  ability "steal equipment" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target e: card where e.card_type == Equipment and e.bearer.controller == m and self.may_hold(e)
+    effect { put_on(e, self) }
+  }
+}

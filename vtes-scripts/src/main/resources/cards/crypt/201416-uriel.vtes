@@ -1,0 +1,13 @@
+card 201416 "Uriel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 8
+    disciplines: [ani] [AUS] [FOR] [obe] [VAL]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: In combat, the controller of the minion opposing Uriel plays with an open hand."""
+  }
+  static during combat if combat.involves(self) { open_hand(combat.opponent_of(self).controller) }
+}

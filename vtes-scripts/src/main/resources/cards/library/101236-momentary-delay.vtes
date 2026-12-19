@@ -1,0 +1,12 @@
+card 101236 "Momentary Delay" {
+  traits {
+    type: [ACTION MODIFIER]
+    requirement: "capacity 7 or more"
+    text: """Requires a vampire with capacity 7 or more. Only usable after resolution of an action blocked by an ally or a vampire with capacity 5 or less. Not usable if, during this action, more than 1 round of combat has occurred or{} this vampire has lost 3 or more blood or ended combat before the press step.
+The action continues as if unblocked."""
+  }
+  requires this.capacity >= 7
+  // "Not usable if ... more than 1 round of combat has occurred": the rest of that sentence is not read yet
+  when after_combat if action.acting == this and (action.blocker.is_ally or action.blocker.capacity <= 5) and combat.round <= 1
+  effect { continue_as_unblocked(this, 0) }
+}

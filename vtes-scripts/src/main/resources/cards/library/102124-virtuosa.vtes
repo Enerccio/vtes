@@ -1,0 +1,27 @@
+card 102124 "Virtuosa" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 3
+    disciplines: [mel], [pre]
+    text: """[pre] +1 stealth.
+[mel] Only usable during a bleed action. +1 stealth and +2 bleed (limited), or +2 bleed (limited).
+[MEL] Only usable as the action is announced. This action is unblockable."""
+  }
+  tags limited
+  mode [pre] { effect { stealth(+1) } }
+  mode [mel] {
+    when during_action if action.kind == bleed
+    effect {
+      either {
+        stealth(+1)
+        bleed(+2)
+      } or {
+        bleed(+2)
+      }
+    }
+  }
+  mode [MEL] {
+    when action_announced if action.acting == this
+    effect { cannot_be_blocked(this) }
+  }
+}

@@ -1,0 +1,17 @@
+card 101979 "Three's a Crowd" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    clan: Blood_Brother
+    requirement: "same circle"
+    text: """Requires a ready unlocked Blood Brother of the same circle as another one you control in combat.
+Only usable before range is determined. The range this round is automatically close, and the Blood Brother in combat gets an optional press, only usable to continue combat."""
+  }
+  // "Requires a ready unlocked Blood Brother of the same circle as another one you control in combat"
+  requires this.clan == Blood_Brother and you.ready_vampires(clan: Blood_Brother, unlocked: true) >= 1
+  when before_range
+  effect {
+    set_range(close_range)
+    grant_optional_press(this, 1, continue_only: true)
+  }
+}

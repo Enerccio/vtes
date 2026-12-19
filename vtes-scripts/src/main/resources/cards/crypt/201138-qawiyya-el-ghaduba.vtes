@@ -1,0 +1,19 @@
+card 201138 "Qawiyya el-Ghaduba" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 9
+    disciplines: [aus] [FOR] [POT] [pre] [VAL]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Qawiyya can burn 2 blood to unlock during your minion phase. Red List. +2 strength."""
+  }
+  tags red_list
+  static { strength(self, +2) }
+  ability "unlock" {
+    when minion_phase(you) if self.locked
+    limit 1 per turn
+    cost { burn_blood(self, 2) }
+    effect { unlock(self) }
+  }
+}

@@ -1,0 +1,25 @@
+card 101887 "Strix" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    burn_option: true
+    disciplines: [str]
+    text: """[str] +1 intercept, even if intercept is not yet needed. If this vampire successfully blocks this action, he or she unlocks at the end of the action. [str] is not a Discipline.
+[STR] Only usable when a bleed against you {is about to} be successful. The bleed burns no pool {(but is still successful),} this vampire {is locked} and enters combat with the acting minion."""
+  }
+  mode [str] {
+    effect {
+      intercept(+1, even_if_not_needed: true)
+      on action_resolved if action.blocker == this { unlock(this) }
+    }
+  }
+  mode [STR] {
+    when bleed_would_succeed if action.target == you
+    effect {
+      let a = action.acting
+      lasting action { bleed_burn_cap(you, 0) }
+      lock(this)
+      enter_combat(this, a)
+    }
+  }
+}

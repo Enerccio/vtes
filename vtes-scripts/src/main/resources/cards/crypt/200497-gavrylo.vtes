@@ -1,0 +1,15 @@
+card 200497 "Gavrylo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 4
+    disciplines: [pot] [pro] [san]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Allies and younger vampires get -1 intercept against Gavrylo. Kiev circle. Sterile."""
+  }
+  static { circle(self, "Kiev"); sterile(self) }
+  static during during_action if action.acting == self {
+    for each v: minion where v.is_ally or (v.is_vampire and v.younger_than(self)) { intercept(v, -1) }
+  }
+}

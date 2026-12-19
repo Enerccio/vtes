@@ -1,0 +1,25 @@
+card 101847 "Spirit Claws" {
+  traits {
+    type: [ACTION] [COMBAT]
+    blood_cost: 1
+    disciplines: [pro] [spi]
+    text: """[pro] [COMBAT] Damage from this vampire's hand strikes is aggravated this round.
+[pro][spi] [COMBAT] Maneuver and as [pro] above.
+[PRO][SPI] [ACTION] +1 stealth action. Unique. Put this card on this vampire. Damage from this vampire's hand strikes is aggravated."""
+  }
+  mode [pro] [COMBAT] {
+    effect { lasting round { aggravated_hand_strikes(this) } }
+  }
+  mode [pro][spi] [COMBAT] {
+    effect {
+      maneuver()
+      lasting round { aggravated_hand_strikes(this) }
+    }
+  }
+  mode [PRO][SPI] [ACTION] {
+    tags unique
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+  }
+  static { aggravated_hand_strikes(bearer) }
+}

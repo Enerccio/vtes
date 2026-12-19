@@ -1418,7 +1418,7 @@ final class CardPlays {
         }
         for (Statics.Effect e : Statics.of(g, "discipline_basic_for")) {
             if (e.player() == g.controller(minion) && g.isVampire(minion) && e.value() instanceof DisciplineLevel l
-                    && l.discipline() == d.discipline()) {
+                    && (e.minion() < 0 || e.minion() == minion) && l.discipline() == d.discipline()) {
                 return true;
             }
         }
@@ -1574,6 +1574,11 @@ final class CardPlays {
             java.util.Set<Integer> charged = new java.util.HashSet<>();
             for (Statics.Effect e : Statics.of(g, "acting_reaction_cost")) {
                 // with no Discipline, every reaction card (Nergal)
+                // "reaction cards that grant intercept for this action cost an additional blood" (Din of the Damned)
+                if ("intercept".equals(e.cardName()) && (mode < 0 || mode >= program.modes().size()
+                        || !Prims.contains(program.modes().get(mode).play().effect(), "intercept"))) {
+                    continue;
+                }
                 if (e.minion() == g.action.acting && e.minion() != minion && (e.value() == null || e.value() instanceof DisciplineLevel l
                         && required.stream().anyMatch(d -> l.discipline() == d.discipline())) && charged.add(e.source())) {
                     cost += e.amount();
@@ -1643,7 +1648,7 @@ final class CardPlays {
         // Phagian: a card requiring the Discipline, played by a vampire that lacks it, costs more
         for (Statics.Effect e : Statics.of(g, "discipline_basic_for")) {
             if (e.player() == g.controller(minion) && g.isVampire(minion) && e.value() instanceof DisciplineLevel l
-                    && required.stream().anyMatch(d -> d.discipline() == l.discipline() && !d.superior())
+                    && (e.minion() < 0 || e.minion() == minion) && required.stream().anyMatch(d -> d.discipline() == l.discipline() && !d.superior())
                     && !g.has(minion, new DisciplineLevel(l.discipline(), false))) {
                 cost += e.amount();
             }

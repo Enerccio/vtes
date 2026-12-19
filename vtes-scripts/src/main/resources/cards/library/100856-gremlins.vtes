@@ -1,0 +1,16 @@
+card 100856 "Gremlins" {
+  traits {
+    type: [ACTION]
+    disciplines: [myt], [dom]
+    text: """[dom] (D) Bleed with +1 bleed.
+[myt] +1 stealth action. (D) Burn an equipment. Not usable on melee weapons.
+[MYT] +1 stealth action. (D) Bleed with +1 bleed."""
+  }
+  mode [dom] { act bleed directed { bleed(+1) } }
+  mode [myt] {
+    act other directed { stealth(+1) }
+    target e: card where e.card_type == Equipment and e.in_play and e.controller != you and not e.has_tag(#melee)
+    effect { burn(e) }
+  }
+  mode [MYT] { act bleed directed { stealth(+1); bleed(+1) } }
+}

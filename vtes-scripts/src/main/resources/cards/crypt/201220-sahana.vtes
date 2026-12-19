@@ -1,0 +1,12 @@
+card 201220 "Sahana" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 5
+    disciplines: [ANI] [pre] [pro] [spi]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Sterile."""
+  }
+  static { sterile(self) }
+}

@@ -1,0 +1,17 @@
+card 200169 "Baroque" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 7
+    disciplines: [aus] [for] [NEC] [obf] [THN]
+    sect: Independent
+    group: 5
+    text: """Independent: Baroque can enter combat with a younger vampire who is not Giovanni or Nosferatu as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.younger_than(self) and t.clan != Giovanni and t.clan != Nosferatu
+    effect { enter_combat(self, t) }
+  }
+}

@@ -1,0 +1,21 @@
+card 201253 "Scout Youngwood" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 8
+    disciplines: [for] [MEL] [OBF] [PRE] [qui]
+    sect: Independent
+    title: two_votes
+    group: 6
+    text: """Independent. 2 votes (titled): During your unlock phase, Scout can burn 2 blood to lock an ally or younger vampire controlled by your prey. Reaction cards cost her +1 blood."""
+  }
+  static { blood_cost_change(self, 1, card_type: Reaction) }
+  ability "lock" {
+    when unlock_phase(you)
+    limit 1 per turn
+    cost { burn_blood(self, 2) }
+    target t: minion where t.ready and not t.locked and t.controller == you.prey
+      and (t.is_ally or (t.is_vampire and t.younger_than(self)))
+    effect { lock(t) }
+  }
+}

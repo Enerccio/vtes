@@ -1,0 +1,21 @@
+card 101177 "Masca" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [str], [obf]
+    text: """[obf] +1 stealth.
+[str] This acting vampire gets an optional additional strike {(limited)} each round of combat until the end of this action. [str] is not a Discipline.
+[STR] As [str] above, but with +2 stealth."""
+  }
+  tags limited
+  mode [obf] { effect { stealth(+1) } }
+  mode [str] {
+    effect { lasting action { optional_additional_strike(this, 1, limited: true) } }
+  }
+  mode [STR] {
+    effect {
+      stealth(+2)
+      lasting action { optional_additional_strike(this, 1, limited: true) }
+    }
+  }
+}

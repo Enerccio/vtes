@@ -1,0 +1,15 @@
+card 100599 "Ears of the Hare" {
+  traits {
+    type: [REACTION]
+    disciplines: [spi], [pro]
+    text: """[pro] Burn 1 blood to get +1 intercept.
+[spi] +1 intercept.
+[SPI] +2 intercept."""
+  }
+  mode [pro] {
+    cost { burn_blood(this, 1) }
+    effect { intercept(+1) }
+  }
+  mode [spi] { effect { intercept(+1) } }
+  mode [SPI] { effect { intercept(+2) } }
+}

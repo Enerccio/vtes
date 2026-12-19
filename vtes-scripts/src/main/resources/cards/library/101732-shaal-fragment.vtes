@@ -1,0 +1,16 @@
+card 101732 "Shaal Fragment" {
+  traits {
+    type: [EQUIPMENT]
+    burn_option: true
+    clan: Harbinger_of_Skulls
+    text: """Unique Nod fragment.
++2 hand size. Any vampire can steal this equipment as a (D) action."""
+  }
+  tags unique
+  static { hand_size(bearer.controller, +2) }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire and this.controller != bearer.controller
+    effect { put_on(self, this) }
+  }
+}

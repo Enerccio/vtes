@@ -1,0 +1,26 @@
+card 100336 "Cheat the Fates" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [tem], [pre]
+    text: """[pre] (D) Bleed with +2 bleed.
+[tem] (D) Bleed. Minions without Temporis [tem] cannot block this action and this vampire cannot play other cards requiring 1 or more Disciplines this action.
+[TEM] As [tem] above, and unlock this vampire."""
+  }
+  mode [pre] {
+    act bleed directed { bleed(+2) }
+  }
+  mode [tem] {
+    act bleed directed {
+      for each v: minion where not v.has([tem]) { cannot_block(v) }
+      cannot_play_discipline_cards(this)
+    }
+  }
+  mode [TEM] {
+    act bleed directed {
+      for each v: minion where not v.has([tem]) { cannot_block(v) }
+      cannot_play_discipline_cards(this)
+    }
+    effect { unlock(this) }
+  }
+}

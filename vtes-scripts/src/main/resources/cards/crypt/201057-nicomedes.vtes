@@ -1,0 +1,22 @@
+card 201057 "Nicomedes" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 5
+    disciplines: [aus] [for] [nec] [vic]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: During your turn, Nicomedes can burn 1 blood to shuffle your hand into your library (draw up afterward). Black Hand."""
+  }
+  tags black_hand
+  ability "shuffle" {
+    when any_time if whose_turn() == you
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect {
+      for each c: card in hand(you) { move_to_library(c) }
+      shuffle(library(you))
+      draw_up(you)
+    }
+  }
+}

@@ -480,6 +480,7 @@ final class Eval {
                     boolean seraph = args.size() > 7 && args.get(7) != null && bool(g, args.get(7), env);
                     int minCap = args.size() > 8 && args.get(8) != null ? integer(g, args.get(8), env) : 0;
                     boolean unlocked = args.size() > 9 && args.get(9) != null && bool(g, args.get(9), env);
+                    boolean infernal = args.size() > 10 && args.get(10) != null && bool(g, args.get(10), env);
                     int n = 0;
                     for (int iid : g.player(m.seat()).zone(Zone.READY)) {
                         if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan)) && (!bh || g.blackHand(iid)) && (!seraph || g.seraph(iid))
@@ -488,6 +489,7 @@ final class Eval {
                                 && (!titled || g.title(iid) != null)
                                 && (older < 0 || g.capacity(iid) < g.capacity(older))
                                 && g.capacity(iid) >= minCap && (!unlocked || !g.card(iid).locked)
+                                && (!infernal || g.infernal(iid))
                                 && (!unique || g.unique(iid))) {
                             n++;
                         }

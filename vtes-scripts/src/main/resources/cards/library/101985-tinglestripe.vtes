@@ -1,0 +1,32 @@
+card 101985 "Tinglestripe" {
+  traits {
+    type: [EQUIPMENT]
+    disciplines: [myt]
+    text: """Weapon. This weapon can be used to strike only once each round.
+[myt] Strike: 2R damage.
+[MYT] As above, or strike: 1R damage, with 1 optional maneuver each combat."""
+  }
+  tags weapon
+  limit 1 per round
+  mode [myt] {
+    strike "2R damage" {
+      range ranged
+      effect { damage(opponent, 2) }
+    }
+  }
+  mode [MYT] {
+    strike "2R damage" {
+      range ranged
+      effect { damage(opponent, 2) }
+    }
+    strike "1R damage" {
+      range ranged
+      effect { damage(opponent, 1) }
+      ability "optional maneuver" {
+        when maneuver
+        limit 1 per combat
+        effect { maneuver() }
+      }
+    }
+  }
+}

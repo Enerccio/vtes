@@ -1,0 +1,21 @@
+card 101797 "Slake the Thirst" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [san]
+    text: """Only usable after this Blood Brother gains blood.
+[san] [COMBAT] Choose another ready Blood Brother of the same circle. The chosen Blood Brother gains the same amount of blood.
+[SAN] [ACTION MODIFIER] As above, but usable as an action modifier."""
+  }
+  requires this.clan == Blood_Brother
+  // "Only usable after this Blood Brother gains blood": after a steal in combat, or after a hunt
+  mode [san] [COMBAT] {
+    when strike_resolved if combat.stole_from(this, combat.opponent_of(this))
+    target b: vampire where b.ready and b != this and b.clan == Blood_Brother and b.same_circle(this)
+    effect { gain_blood(b, 1) }
+  }
+  mode [SAN] [ACTION MODIFIER] {
+    when after_resolution if action.acting == this and action.hunt_gain >= 1
+    target b: vampire where b.ready and b != this and b.clan == Blood_Brother and b.same_circle(this)
+    effect { gain_blood(b, action.hunt_gain) }
+  }
+}

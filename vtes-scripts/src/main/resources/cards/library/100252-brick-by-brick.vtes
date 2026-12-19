@@ -1,0 +1,28 @@
+card 100252 "Brick by Brick" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vis], [tha]
+    text: """[tha] Maneuver.
+[vis] Strike: 2R damage, with 1 optional maneuver.
+[VIS] Only usable before range is determined. This vampire sets the range for this round."""
+  }
+  mode [tha] {
+    effect { maneuver() }
+  }
+  mode [vis] {
+    strike {
+      range ranged
+      effect { damage(opponent, 2) }
+      ability "optional maneuver" {
+        when maneuver
+        limit 1 per round
+        effect { maneuver() }
+      }
+    }
+  }
+  mode [VIS] {
+    when before_range
+    effect { lasting first_round { sets_range(this) } }
+  }
+}

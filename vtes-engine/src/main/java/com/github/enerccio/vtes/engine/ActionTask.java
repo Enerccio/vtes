@@ -1047,6 +1047,13 @@ final class ActionTask extends Task {
         if (a.card < 0) {
             return false;
         }
+        // "vampires can ignore the normal prey, predator or target restrictions for blocking this action" (Lord of
+        // Serenity [for]): only the seating, for every vampire
+        var p = g.program(a.card);
+        if (!a.fromAbility && a.cardMode >= 0 && a.cardMode < p.modes().size()
+                && p.modes().get(a.cardMode).tags().contains("blockable_any_seat") && g.isVampire(b) && g.controller(b) != a.actingSeat) {
+            return true;
+        }
         for (Statics.Effect e : Statics.of(g, "may_block_actions_on")) {
             if (e.minion() == a.card && g.isVampire(b) && g.clans(b).contains(e.cardName())) {
                 return true;

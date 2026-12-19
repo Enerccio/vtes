@@ -1,0 +1,26 @@
+card 102016 "Treat the Sick Mind" {
+  traits {
+    type: [ACTION] [REACTION]
+    disciplines: [obe], [dem]
+    text: """[dem] [ACTION] Unlock an ally or younger vampire.
+[obe] [ACTION] As [dem] above, with +1 stealth.
+[OBE] [REACTION] Cancel a card as it is played by another Methuselah that would be put on a vampire with Dementation [dem] they do not control. Usable even if there is no action."""
+  }
+  mode [dem] [ACTION] {
+    act other undirected
+    target t: minion where t.ready and t.locked and (t.is_ally or (t.is_vampire and t.younger_than(this)))
+    effect { unlock(t) }
+  }
+  mode [obe] [ACTION] {
+    act other undirected { stealth(+1) }
+    target t: minion where t.ready and t.locked and (t.is_ally or (t.is_vampire and t.younger_than(this)))
+    effect { unlock(t) }
+  }
+  mode [OBE] [REACTION] {
+    tags cancel_as_played, no_action
+    when as_played if played.played_by_player != you and played.puts_itself_in_play
+    effect {
+      for each v: vampire where played.targets(v) and v.has([dem]) and v.controller != played.played_by_player { cancel(played) }
+    }
+  }
+}

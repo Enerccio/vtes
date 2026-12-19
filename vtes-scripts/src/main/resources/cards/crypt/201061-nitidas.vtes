@@ -1,0 +1,16 @@
+card 201061 "Nitidas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 5
+    disciplines: [ani] [dom] [myt] [obt] [pre]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: You can lock Nitidas to get +1 hand size until the end of the turn."""
+  }
+  ability "hand size" {
+    when any_time
+    cost { lock(self) }
+    effect { lasting turn { hand_size(you, +1) } }
+  }
+}

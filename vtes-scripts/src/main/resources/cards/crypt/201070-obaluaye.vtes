@@ -1,0 +1,14 @@
+card 201070 "Obaluaye" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 5
+    disciplines: [abo] [aus] [FOR] [obe]
+    sect: Laibon
+    group: 5
+    text: """Laibon: Obaluaye gets +1 stealth when hunting. If you control four or more Salubri, burn him. Scarce."""
+  }
+  tags scarce
+  static during during_action if action.acting == self and action.kind == hunt { stealth(self, +1) }
+  on state_check if self.in_play and you.vampire_count(clan: Salubri) >= 4 { burn(self) }
+}

@@ -1,0 +1,31 @@
+card 101757 "Shatter the Gate" {
+  traits {
+    type: [ACTION]
+    burn_option: true
+    clan: Baali
+    requirement: "infernal,capacity 9 or more"
+    text: """+1 stealth action. Requires an infernal Baali with capacity 9 or more.
+Put this card on this Baali; if this Baali has three copies of this card, burn these copies to give each other Methuselah who has no shattered counters 1 shattered counter with "During your unlock phase, burn 3 pool". A vampire with capacity 6 or more can burn the Edge to burn this card as a (D) action."""
+  }
+  requires this.clan == Baali and this.infernal and this.capacity >= 9
+  act other undirected { stealth(+1) }
+  // the third copy stays in play to hold the shattered counters ("During your unlock phase, burn 3 pool"), as
+  // Vampiric Disease's card holds its counters (ENGINE-CONV-033)
+  effect {
+    put_on(self, this)
+    if this.copies_on(self) >= 3 {
+      for each c: card where c.bearer == this and c.name == "Shatter the Gate" and c != self { burn(c) }
+      put_in_play(self)
+      for each m: methuselah where m != you and not m.marked_by_named("Shatter the Gate") {
+        add_counters(self, 1, kind: "shattered", owner: m)
+      }
+    }
+  }
+  on unlock_phase(any: true) if self.counters_of("shattered", owner: turn_player) >= 1 { burn_pool(turn_player, 3) }
+  ability "burn" {
+    act other directed
+    requires this.is_vampire and this.capacity >= 6 and this.controller.has_edge and self.counters_of("shattered") == 0
+    cost { burn_edge(this.controller) }
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,31 @@
+card 101673 "Safe Passage" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obe], [for]
+    text: """[for] Allies get -1 intercept this action.
+[obe] As [for] above, and reaction cards cost +1 blood or life this action.
+[OBE] As [obe] above, and put this card on this vampire. Actions directed at this attached vampire cost +1 blood or life. Burn this card during your unlock phase."""
+  }
+  mode [for] {
+    effect { lasting action { for each a: minion where a.is_ally { intercept(a, -1) } } }
+  }
+  mode [obe] {
+    effect {
+      lasting action {
+        for each a: minion where a.is_ally { intercept(a, -1) }
+        acting_reaction_cost(this, 1)
+      }
+    }
+  }
+  mode [OBE] {
+    effect {
+      lasting action {
+        for each a: minion where a.is_ally { intercept(a, -1) }
+        acting_reaction_cost(this, 1)
+      }
+      put_on(self, this)
+    }
+  }
+  static { directed_action_cost(bearer, 1, blood: true, or_life: true) }
+  on unlock_phase(bearer.controller) { burn(self) }
+}

@@ -1,0 +1,21 @@
+card 100899 "Hay Ride" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [san]
+    text: """Only usable after action resolution (successful or not).
+[san] Choose a Blood Brother of the same circle as this Blood Brother. As your next action, the chosen Blood Brother can play the action card used for this action from your ash heap as if from your hand.
+[SAN] As above, but this card costs 1 fewer blood."""
+  }
+  when after_resolution if action.acting == this and action.card.card_type == Action
+  // "as your next action, the chosen Blood Brother can play the action card ... from your ash heap as if from your
+  // hand": the card is stored on the Blood Brother, who plays it from there
+  mode [san] {
+    target b: vampire where b.ready and b != this and b.clan == Blood_Brother and b.same_circle(this)
+    effect { store(action.card, b, playable_by: b) }
+  }
+  mode [SAN] {
+    target b: vampire where b.ready and b != this and b.clan == Blood_Brother and b.same_circle(this)
+    effect { store(action.card, b, playable_by: b) }
+  }
+}

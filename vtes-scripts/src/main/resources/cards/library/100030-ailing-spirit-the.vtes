@@ -1,0 +1,24 @@
+card 100030 "Ailing Spirit, The" {
+  traits {
+    type: [ACTION]
+    disciplines: [obe], [dom]
+    text: """[dom] (D) Bleed with +1 bleed.
+[obe] (D) Bleed with +1 bleed. Vampires with Dementation [dem], mortals, and mages get -1 intercept during this action.
+[OBE] +1 stealth action. (D) Take control of a Malkavian, Malkavian antitribu, mortal, or mage until the end of the turn."""
+  }
+  mode [dom] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [obe] {
+    act bleed directed {
+      bleed(+1)
+      for each v: minion where (v.is_vampire and v.has([dem])) or v.mortal or v.of_kind("mage") { intercept(v, -1) }
+    }
+  }
+  mode [OBE] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you
+      and (t.clan == Malkavian or t.clan == Malkavian_antitribu or t.mortal or t.of_kind("mage"))
+    effect { take_control(t, you, until_end_of_turn: true) }
+  }
+}

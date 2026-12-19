@@ -2971,6 +2971,13 @@ public final class Game {
     }
 
     void gainPool(int seat, int amount) {
+        // "a Methuselah cannot gain pool during their own turn unless they have the Edge or at least 1 victory point
+        // (instead, any pool they would gain goes to the blood bank)" (The Rising)
+        if (amount > 0 && seat == turnPlayer && edge != seat && players.get(seat).vp.compareTo(Vp.ONE) < 0
+                && !Statics.of(this, "no_pool_gain_own_turn").isEmpty()) {
+            log(seatName(seat) + "'s " + amount + " pool goes to the blood bank (The Rising)");
+            return;
+        }
         players.get(seat).pool += amount;
         if (amount > 0) {
             raise("pool_gained", -1, -1, Map.of("gainer", new Eval.Meth(seat))); // The Realm of the Black Sun

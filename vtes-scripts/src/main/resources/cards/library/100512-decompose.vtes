@@ -1,0 +1,33 @@
+card 100512 "Decompose" {
+  traits {
+    type: [ACTION]
+    disciplines: [thn]
+    text: """+1 stealth action.
+[thn] (D) Put this card on any minion. The attached minion gets -1 stealth on non-hunt actions and cannot use additional strikes. During their unlock phase, the attached minion can burn 2 blood or life to burn this card.
+[THN] As [thn] above, and presses cost the attached minion 1 additional blood or life to use."""
+  }
+  mode [thn] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you
+    effect { put_on(self, t) }
+  }
+  mode [THN] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you
+    effect {
+      put_on(self, t)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static during during_action if action.acting == bearer and action.kind != hunt { stealth(bearer, -1) }
+  static { no_additional_strikes(bearer) }
+  // "presses cost ... 1 additional blood or life": presses to continue only, not yet those to end combat
+  static if self.counters_of("superior") >= 1 { press_to_continue_cost(bearer, 1) }
+  ability "burn" {
+    when unlock_phase(bearer.controller)
+    by bearer.controller
+    limit 1 per turn
+    cost { burn_blood(bearer, 2) }
+    effect { burn(self) }
+  }
+}

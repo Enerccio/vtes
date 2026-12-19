@@ -1,0 +1,17 @@
+card 201028 "Myrna Goldman" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 9
+    disciplines: [ANI] [DOM] [MYT] [OBT]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: During your unlock phase, you can look at the top 3 cards of your library. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "look" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect { for each c: card in top_cards(library(you), 3) { look_at(you, c) } }
+  }
+}

@@ -1,0 +1,9 @@
+card 100944 "Hunger Moon" {
+  traits {
+    type: [EVENT]
+    text: """If a vampire successfully hunts, move 1 blood from that vampire to this card after resolution. Burn this card if it has 5 blood."""
+  }
+  effect { put_in_play(self) }
+  on successful_hunt if action.hunt_gain >= 1 { move_blood_to_card(action.acting, self, 1) }
+  on state_check if self.counters >= 5 { burn(self) }
+}

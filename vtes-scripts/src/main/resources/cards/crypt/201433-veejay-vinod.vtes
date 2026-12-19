@@ -1,0 +1,18 @@
+card 201433 "Veejay Vinod" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nagaraja
+    capacity: 3
+    disciplines: [AUS]
+    sect: Independent
+    group: 6
+    text: """Independent: During an action, Veejay can burn 2 blood to get +1 stealth. Scarce."""
+  }
+  tags scarce
+  ability "stealth" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 2) }
+    effect { stealth(+1) }
+  }
+}

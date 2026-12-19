@@ -1,0 +1,19 @@
+card 100535 "Development" {
+  traits {
+    type: [MASTER]
+    text: """Master: trifle.
+When drawing to replace this card, you may take your choice of one of the cards from your research area instead of drawing from your library."""
+  }
+  tags trifle
+  // "take your choice of one of the cards from your research area instead of drawing from your library"
+  on replacing(you) if replaced == self {
+    for each r: card where r.in_play and r.controller == you and r.name == "Research" {
+      may {
+        choose c: card in stored(r) {
+          instead()
+          move_to_hand(c)
+        }
+      }
+    }
+  }
+}

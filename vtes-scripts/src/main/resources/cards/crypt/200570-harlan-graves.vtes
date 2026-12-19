@@ -1,0 +1,13 @@
+card 200570 "Harlan Graves" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 4
+    disciplines: [FOR] [mel] [pre]
+    sect: Independent
+    group: 6
+    text: """Independent: If Harlan is diablerized, no blood hunt can be called. He gets -1 intercept during non-bleed actions."""
+  }
+  static { no_blood_hunt(self) }
+  static during during_action if action.kind != bleed { intercept(self, -1) }
+}

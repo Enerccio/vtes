@@ -1,0 +1,17 @@
+card 200042 "Alcoan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 7
+    disciplines: [AUS] [CEL] [for] [NEC]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: If Alcoan is in combat with an ally or younger vampire, you can look at the opposing minion's controller's hand before range is determined during the first round."""
+  }
+  ability "look" {
+    when before_range if combat.involves(self) and combat.round == 1
+      and (combat.opponent_of(self).is_ally or combat.opponent_of(self).younger_than(self))
+    limit 1 per combat
+    effect { look_at_hand(you, combat.opponent_of(self).controller) }
+  }
+}

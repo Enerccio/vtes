@@ -1,0 +1,19 @@
+card 100164 "Black Beast, The" {
+  traits {
+    type: [COMBAT]
+    burn_option: true
+    clan: Salubri_antitribu
+    text: """Only usable before range is determined in combat with a Camarilla vampire.
+Put this card on this vampire. In combat with a Camarilla vampire, this vampire gets +1 strength and can burn this card to get 1 press, only usable to continue combat. A vampire can have only one Black Beast."""
+  }
+  holding_limit 1
+  when before_range if opponent.is_vampire and opponent.sect == Camarilla
+  effect { put_on(self, this) }
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).sect == Camarilla { strength(bearer, +1) }
+  ability "press" {
+    when press if combat.involves(bearer) and combat.opponent_of(bearer).sect == Camarilla
+    by bearer.controller
+    cost { burn(self) }
+    effect { press(continue_only: true, minion: bearer) }
+  }
+}

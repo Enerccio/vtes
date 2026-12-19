@@ -1,0 +1,19 @@
+card 200976 "Menele" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 10
+    disciplines: [aus] [CEL] [dom] [POT] [PRE] [THA]
+    sect: Independent
+    group: 3
+    advanced: true
+    text: """Independent: While /Helena/ is ready, minion cards cost Menele 1 fewer blood.
+[MERGED] Menele can strike: steal 2 blood {or life (becoming blood)}."""
+  }
+  static if ready_named("Helena") { blood_cost_change(self, -1) }
+  static if self.merged { strikes_from(self, self) }
+  strike "steal 2 blood or life" {
+    range close
+    effect { steal_blood(opponent, self, 2) }
+  }
+}

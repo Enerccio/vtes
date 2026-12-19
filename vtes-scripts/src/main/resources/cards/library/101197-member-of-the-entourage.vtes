@@ -1,0 +1,16 @@
+card 101197 "Member of the Entourage" {
+  traits {
+    type: [ALLY]
+    clan: Daughter_of_Cacophony
+    text: """Mortal with 2 life. 0 strength, 0 bleed.
+This ally cannot perform actions. During an action directed at you (or a card you control), this ally can burn 1 life to get +1 intercept. Burn this ally if he blocks a vampire, before block resolution."""
+  }
+  static { cannot_act(self) }
+  ability "intercept" {
+    when during_action if action.directed and action.directed_at(you)
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { intercept(self, +1) }
+  }
+  on blocked if action.blocker == self and action.acting.is_vampire { burn(self) }
+}

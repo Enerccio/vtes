@@ -1,0 +1,25 @@
+card 101108 "Lilith's Blessing" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master.
+Put this card in play. As a master phase action, you may lock this card to search your library for a master: Discipline card and choose a ready non-Bahari vampire you control who has no blood. That vampire gains the Discipline card (if any) and 3 blood and becomes Bahari."""
+  }
+  effect { put_in_play(self) }
+  ability "bless" {
+    when master_phase(you)
+    cost {
+      spend_master_phase_action(you)
+      lock(self)
+    }
+    effect {
+      choose v: vampire where v.ready and v.controller == you and v.blood == 0 and v.counters_of("bahari") == 0
+          and not v.has_tagged(#bahari) {
+        choose c: card in library(you) where c.master_discipline { put_on(c, v) }
+        shuffle(library(you))
+        gain_blood(v, 3)
+        add_counters(v, 1, kind: "bahari")
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+card 200145 "Asguresh" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nagaraja
+    capacity: 6
+    disciplines: [aus] [CEL] [NEC]
+    sect: Independent
+    group: 5
+    text: """Independent: During a combat, Asguresh can cancel a combat card played by the opposing minion as it is played, and its cost is not paid. Scarce."""
+  }
+  tags scarce
+  ability "cancel" {
+    when as_played if self.in_combat and played.played_by == self.combat_opponent and played.card_type == Combat
+    limit 1 per combat
+    effect { cancel(played, cost_paid: false) }
+  }
+}

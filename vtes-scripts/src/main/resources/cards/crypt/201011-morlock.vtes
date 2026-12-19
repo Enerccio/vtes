@@ -1,0 +1,17 @@
+card 201011 "Morlock" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 8
+    disciplines: [FOR] [NEC] [obf] [THN]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Morlock can strike, ranged: burn a retainer. Black Hand. +1 bleed."""
+  }
+  tags black_hand
+  static { bleed(self, +1) }
+  strike "burn a retainer" {
+    range ranged
+    effect { choose r: card where r.bearer == opponent and r.card_type == Retainer { burn(r) } }
+  }
+}

@@ -1,0 +1,14 @@
+card 101969 "Thicker than Blood" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Blood_Brother
+    text: """Choose a ready Blood Brother you control. Move a unique Blood Brother of the same circle from your uncontrolled region to your ready region. Not usable if they would contest a card in play."""
+  }
+  target b: vampire where b.ready and b.controller == you and b.clan == Blood_Brother
+  effect {
+    choose u: vampire in uncontrolled(you) where u.clan == Blood_Brother and u.same_circle(b) {
+      move_to_ready(u)
+    }
+  }
+}

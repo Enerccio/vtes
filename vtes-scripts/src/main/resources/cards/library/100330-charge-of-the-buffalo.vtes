@@ -1,0 +1,32 @@
+card 100330 "Charge of the Buffalo" {
+  traits {
+    type: [ACTION]
+    disciplines: [spi], [for]
+    text: """[for] (D) Enter combat with a locked minion.
+[spi] (D) Enter combat with a minion. Set the range for the first round of that combat to close, and this acting vampire's initial strike during that round is strike: hand strike at +1 damage.
+[SPI] As [spi] above, but the strike is at +2 damage."""
+  }
+  mode [for] {
+    act other directed
+    target t: minion where t.ready and t.locked and t.controller != you
+    effect { enter_combat(this, t) }
+  }
+  mode [spi] {
+    act other directed
+    target t: minion where t.ready and t.controller != you
+    effect {
+      lasting first_round { strike_damage(this, 1, hand_only: true) }
+      set_range(close_range)
+      enter_combat(this, t)
+    }
+  }
+  mode [SPI] {
+    act other directed
+    target t: minion where t.ready and t.controller != you
+    effect {
+      lasting first_round { strike_damage(this, 2, hand_only: true) }
+      set_range(close_range)
+      enter_combat(this, t)
+    }
+  }
+}
