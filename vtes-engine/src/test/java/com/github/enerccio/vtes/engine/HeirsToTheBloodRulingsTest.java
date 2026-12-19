@@ -993,4 +993,56 @@ class HeirsToTheBloodRulingsTest {
         assertEquals(0, (int) s.c(corpse).kinds.getOrDefault("pathos", 0), log(s) + asked(s));
         assertEquals(Zone.REMOVED, s.c(corpse).zone(), log(s));
     }
+
+    /** Momentary Delay after a slave took the blocker's combat: still usable, the action continues (ANK 20200114). */
+    @Test
+    void momentaryDelayAfterASlave() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Saxum, Master of Slaves", 4);
+        s.ready("Anna", "Ayelech", 3);
+        s.ready("Bob", "Agatha", 4);
+        s.hand("Anna", "Momentary Delay");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Agatha blocks", "Anna: slave",
+                "Anna: play Momentary Delay with Ayelech");
+        assertTrue(log(s).contains("Anna: play Momentary Delay"), log(s) + asked(s));
+        assertEquals(29, s.pool("Bob"), log(s));
+    }
+
+    /** Hay Ride after a blocked action: played after the combat, and the action card goes to the other Blood Brother (RTR 19980623). */
+    @Test
+    void hayRideAfterABlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Truman", 6);
+        int karl = s.ready("Anna", "Karl", 6);
+        s.ready("Bob", "Agatha", 4);
+        int govern = s.card("Anna", "Govern the Unaligned", Zone.HAND);
+        s.hand("Anna", "Hay Ride");
+        s.turn("Anna", Phase.MINION).run("Anna: Truman plays Govern the Unaligned [dom]", "Bob: Agatha blocks",
+                "Anna: play Hay Ride [san] with Truman", "Anna: Karl");
+        String l = log(s);
+        int combat = l.indexOf("combat ends");
+        int ride = l.indexOf("Anna: play Hay Ride");
+        assertTrue(combat >= 0 && ride > combat, l + asked(s));
+        assertEquals(karl, s.c(govern).host, l);
+    }
+
+    /** A card played from Hay Ride is not replaced, whatever its replacement says (LSJ 20081126). */
+    @Test
+    void hayRideCardNotReplaced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Truman", 6);
+        s.ready("Anna", "Karl", 6);
+        s.ready("Bob", "Agatha", 4);
+        int shoes = s.card("Anna", "Horseshoes", Zone.HAND);
+        s.hand("Anna", "Hay Ride");
+        s.card("Anna", "Dodge", Zone.LIBRARY);
+        s.card("Anna", "Dodge", Zone.LIBRARY);
+        int top = s.card("Anna", "Dodge", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).run("Anna: Karl plays Horseshoes [pot]", "Anna: Agatha", "Bob: Agatha blocks",
+                "Anna: play Hay Ride [san] with Karl", "Anna: Truman", "Anna: Truman plays Horseshoes [pot]", "Anna: Agatha");
+        String l = log(s);
+        assertTrue(l.contains("Truman takes an action with Horseshoes"), l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(shoes).zone(), l);
+        assertEquals(Zone.LIBRARY, s.c(top).zone(), "nothing drawn for it: " + l);
+    }
 }

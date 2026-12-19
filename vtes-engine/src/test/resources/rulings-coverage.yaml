@@ -10463,13 +10463,13 @@
 - ruling_of: 100899  # Hay Ride: Must be played after combat if the action is blocked [RTR 19980623]
   ref: RTR 19980623
   hash: "1102a044"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.hayRideAfterABlock]
 - ruling_of: 100899  # Hay Ride: Ignores all "do not replace" clauses and special replacement effects on cards played from it. [LSJ 20081126]
   ref: LSJ 20081126
   hash: "42451508"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.hayRideCardNotReplaced]
 - ruling_of: 100920  # Hide the Heart: [val] An ally has life, not blood, he cannot pay. [LSJ 20050216] [ANK 20190701]
   ref: LSJ 20050216
   hash: "17a1f673"
@@ -10563,8 +10563,8 @@
 - ruling_of: 101236  # Momentary Delay: Can be used if a Slave locked to enter combat instead of the blocking minion, if the other conditions are met. [ANK 20200114]
   ref: ANK 20200114
   hash: "37de9616"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.momentaryDelayAfterASlave]
 - ruling_of: 101236  # Momentary Delay: Is played after resolution, but still during the action. Cards and effects that played "after resolution" (eg. {100788|Freak Drive}) can be played before it, but not after. [LSJ 19981028] [LSJ 20100206-2]
   ref: LSJ 19981028
   hash: "f8de676a"
