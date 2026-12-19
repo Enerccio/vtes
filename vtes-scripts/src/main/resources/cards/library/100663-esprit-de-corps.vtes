@@ -1,0 +1,35 @@
+card 100663 "Esprit de Corps" {
+  traits {
+    type: [ACTION]
+    disciplines: [pot] [pre]
+    text: """+1 stealth action. Unique.
+[pot][pre] Put this card in play and unlock this vampire. Minions you control get +1 strength. Burn this card during your unlock phase.
+[POT][PRE] As above, and you can burn this card to cancel an action card requiring Dementation [dem], Dominate [dom] or Presence [pre] that would target you (or a card you control) as it is played."""
+  }
+  tags unique
+  mode [pot][pre] {
+    act other undirected { stealth(+1) }
+    effect {
+      put_in_play(self)
+      unlock(this)
+    }
+  }
+  mode [POT][PRE] {
+    act other undirected { stealth(+1) }
+    effect {
+      put_in_play(self)
+      add_counters(self, 1, kind: "superior")
+      unlock(this)
+    }
+  }
+  static { for each m: minion where m.controller == self.controller { strength(m, +1) } }
+  on unlock_phase(self.controller) { burn(self) }
+  ability "cancel" {
+    when as_played if self.counters_of("superior") >= 1 and played.card_type == Action
+        and played.played_by_player != self.controller and (played.targets_card_of(self.controller) or played.directed_at(self.controller))
+        and (played.played_requiring([dem]) or played.played_requiring([dom]) or played.played_requiring([pre]))
+    limit 1 per action
+    cost { burn(self) }
+    effect { cancel(played) }
+  }
+}

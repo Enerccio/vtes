@@ -1,0 +1,16 @@
+card 101570 "Recruitment Exercise" {
+  traits {
+    type: [ACTION]
+    requirement: "black hand"
+    text: """+1 stealth action. Requires a Black Hand vampire.
+Draw 1 card from your crypt and reveal it. Add 1 blood from the blood bank to it if it is a Black Hand vampire."""
+  }
+  requires this.black_hand
+  act other undirected { stealth(+1) }
+  effect {
+    let c = top(crypt(you))
+    move_to_uncontrolled(c)
+    reveal(c)
+    if minion(c).black_hand { add_blood(minion(c), 1) }
+  }
+}

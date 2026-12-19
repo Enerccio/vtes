@@ -1,0 +1,14 @@
+card 200327 "De Sade" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 9
+    disciplines: [AUS] [DOM] [FOR] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Paris"
+    group: 5
+    text: """Sabbat Archbishop of Paris: Vampires must burn 1 blood to cast votes and ballots against referendums called by De Sade."""
+  }
+  static { votes_against_cost(self, 1) }
+}

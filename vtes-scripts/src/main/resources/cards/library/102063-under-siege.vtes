@@ -1,0 +1,29 @@
+card 102063 "Under Siege" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    requirement: "sabbat,titled"
+    text: """+1 stealth action. Unique. Requires a titled Sabbat vampire.
+Put this card in play with 3 counters. Once each action, a Sabbat vampire you control can burn 1 counter from this card to unlock and attempt to block with +1 intercept, even if intercept is not yet needed. If this card has no counters, burn it."""
+  }
+  tags unique
+  requires this.sect == Sabbat and this.titled
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    add_counters(self, 3)
+  }
+  ability "block" {
+    when during_action if action.acting.controller != you
+    limit 1 per action
+    cost { remove_counters(self, 1) }
+    effect {
+      choose v: vampire where v.ready and v.controller == you and v.sect == Sabbat {
+        unlock(v)
+        intercept(v, +1, even_if_not_needed: true)
+        attempt_block(v)
+      }
+    }
+  }
+  on state_check if self.counters == 0 { burn(self) }
+}

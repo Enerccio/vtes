@@ -1,0 +1,21 @@
+card 101170 "Marked Territory" {
+  traits {
+    type: [ACTION]
+    clan: Gangrel_antitribu
+    text: """+2 stealth action.
+Put this card on this vampire and unlock them. You can burn this card to give this vampire +2 intercept during an action directed at you (or a card you control). A vampire can have only one Marked Territory."""
+  }
+  holding_limit 1
+  act other undirected { stealth(+2) }
+  effect {
+    put_on(self, this)
+    unlock(this)
+  }
+  ability "intercept" {
+    when during_action if action.directed and action.directed_at(bearer.controller)
+    by bearer.controller
+    limit 1 per action
+    cost { burn(self) }
+    effect { intercept(bearer, +2) }
+  }
+}

@@ -1,0 +1,17 @@
+card 200047 "Alex Camille" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 5
+    disciplines: [cel] [for] [obf] [PRO]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: During an action, Alex can burn 1 blood to get +1 intercept."""
+  }
+  ability "intercept" {
+    when during_action
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { intercept(self, +1) }
+  }
+}

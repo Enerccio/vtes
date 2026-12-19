@@ -1,0 +1,14 @@
+card 200027 "Aimery Methuin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 7
+    disciplines: [ani] [AUS] [DOM] [FOR] [pot]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Younger Camarilla vampires get -1 intercept against Aimery."""
+  }
+  static during during_action if action.acting == self {
+    for each v: vampire where v.sect == Camarilla and v.younger_than(self) { intercept(v, -1) }
+  }
+}

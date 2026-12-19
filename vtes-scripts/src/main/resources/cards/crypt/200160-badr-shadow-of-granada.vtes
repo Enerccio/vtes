@@ -1,0 +1,12 @@
+card 200160 "Badr, Shadow of Granada" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 7
+    disciplines: [DOM] [OBT] [POT]
+    sect: Independent
+    group: 5
+    text: """Independent: Cards requiring Obtenebration [obt] cost Badr 1 fewer blood."""
+  }
+  static { blood_cost_change(self, -1, discipline: [obt]) }
+}

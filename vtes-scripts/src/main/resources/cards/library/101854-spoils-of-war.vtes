@@ -1,0 +1,13 @@
+card 101854 "Spoils of War" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Brujah_antitribu
+    text: """Only usable after resolution of a successful directed action.
+This vampire gains 1 blood and you gain 1 pool."""
+  }
+  when after_resolution if action.acting == this and action.successful and action.directed
+  effect {
+    gain_blood(this, 1)
+    gain_pool(you, 1)
+  }
+}

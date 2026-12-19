@@ -1,0 +1,15 @@
+card 201332 "Synner-G" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 5
+    disciplines: [CEL] [OBF] [pro]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Synner-G can unlock after successfully equipping with an electronic equipment from your hand."""
+  }
+  on action_resolved if action.acting == self and action.kind == equip and action.successful and action.equips_from_hand
+      and action.card.has_tag(#electronic) {
+    may { unlock(self) }
+  }
+}

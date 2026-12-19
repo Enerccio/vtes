@@ -1,0 +1,22 @@
+card 101772 "Show of Force" {
+  traits {
+    type: [ACTION]
+    disciplines: [pot] [pre]
+    text: """[pot][pre] (D) Bleed with +1 bleed. If this action is blocked, before range is determined during the first round of the resulting combat, this vampire can gain +1 strength that combat.
+[POT][PRE] As above, but at +2 bleed and this vampire can gain +2 strength."""
+  }
+  mode [pot][pre] {
+    act bleed directed { bleed(+1) }
+    on blocked {
+      let v = action.acting
+      lasting combat { strength(v, +1) }
+    }
+  }
+  mode [POT][PRE] {
+    act bleed directed { bleed(+2) }
+    on blocked {
+      let v = action.acting
+      lasting combat { strength(v, +2) }
+    }
+  }
+}

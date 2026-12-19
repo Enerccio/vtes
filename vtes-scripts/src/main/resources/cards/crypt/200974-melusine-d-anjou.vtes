@@ -1,0 +1,19 @@
+card 200974 "Mélusine d'Anjou" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 8
+    disciplines: [AUS] [CEL] [dem] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "London"
+    group: 5
+    text: """Sabbat Archbishop of London: During an action she performs, Mélusine can burn 1 blood to give a younger blocking vampire -2 intercept."""
+  }
+  ability "intercept" {
+    when block_attempted if action.acting == self and blocker.is_vampire and blocker.younger_than(self)
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { intercept(blocker, -2) }
+  }
+}

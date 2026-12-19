@@ -1,0 +1,19 @@
+card 101749 "Shakar: the Hunt" {
+  traits {
+    type: [MASTER]
+    requirement: "black hand"
+    text: """Unique contract. Trifle. Requires a Black Hand vampire.
+Put this card on a ready minion. Every Black Hand vampire is considered chosen for this contract. Any Black Hand vampire can enter combat with this min{i}on as a +1 stealth (D) action. Burn this card if this minion is not ready."""
+  }
+  tags unique, contract, trifle
+  requires you.ready_vampires(black_hand: true) >= 1
+  target t: minion where t.ready
+  effect { put_on(self, t) }
+  // "every Black Hand vampire is considered chosen for this contract"
+  ability "enter combat" {
+    act other directed at m: methuselah where m == self.bearer.controller { stealth(+1) }
+    requires this.black_hand
+    effect { enter_combat(this, bearer) }
+  }
+  on state_check if not bearer.ready { burn(self) }
+}

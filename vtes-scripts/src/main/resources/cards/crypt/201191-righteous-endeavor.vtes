@@ -1,0 +1,14 @@
+card 201191 "Righteous Endeavor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 8
+    disciplines: [ANI] [AUS] [THA] [VIC]
+    sect: Sabbat
+    title: priscus
+    group: 5
+    text: """Sabbat priscus: Righteous gets +1 intercept against infernal minions and +1 strength in combat with an infernal minion."""
+  }
+  static { intercept(self, +1, against: infernal) }
+  static during combat if combat.involves(self) and combat.opponent_of(self).infernal { strength(self, +1) }
+}

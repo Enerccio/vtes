@@ -1,0 +1,24 @@
+card 100495 "Dark Steel" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obt] [pot]
+    text: """Only usable before range is determined. A vampire can play only one Dark Steel each combat.
+[obt][pot] The opposing minion takes 1 environmental damage each round of combat during normal strike resolution at close range. This vampire gets 1 optional maneuver this round, only usable to get to close range.
+[OBT][POT] As above, but for 2 environmental damage."""
+  }
+  limit 1 per combat per minion
+  when before_range
+  mode [obt][pot] {
+    effect {
+      lasting combat { damage_at_strike_resolution(opponent, 1, close_only: true) }
+      // "only usable to get to close range": not yet kept to close
+      grant_optional_maneuver(this, 1, this_round: true)
+    }
+  }
+  mode [OBT][POT] {
+    effect {
+      lasting combat { damage_at_strike_resolution(opponent, 2, close_only: true) }
+      grant_optional_maneuver(this, 1, this_round: true)
+    }
+  }
+}

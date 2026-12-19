@@ -1,0 +1,22 @@
+card 100990 "Inside Dirt" {
+  traits {
+    type: [ACTION]
+    clan: Nosferatu_antitribu
+    text: """(D) Burn the Edge to burn 3 blood from a vampire controlled by another Methuselah, or to burn 3 pool from your prey."""
+  }
+  requires you.has_edge
+  act other directed at m: methuselah where m != you
+  effect {
+    either {
+      choose v: vampire where v.ready and v.controller == m {
+        burn_edge(you)
+        burn_blood(v, 3)
+      }
+    } or {
+      if m == you.prey {
+        burn_edge(you)
+        burn_pool(m, 3)
+      }
+    }
+  }
+}

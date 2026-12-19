@@ -1529,6 +1529,10 @@ public final class Catalog {
         prop(CARD, "takes_control", BOOL, "The card's effect takes control of a minion (React with Conviction).");
         pred(CARD, "targets", BOOL, "The card, as it is played, has the minion or card among its targets (\"a frenzy card "
                 + "played on this vampire\": Devil-Channel: Hands, Invoking the Beast).", req("card", CARD));
+        pred(CARD, "targets_card_of", BOOL, "The card, as it is played, has a card the Methuselah controls among its "
+                + "targets (Esprit de Corps: \"that would target you (or a card you control)\").", req("player", METHUSELAH));
+        pred(CARD, "directed_at", BOOL, "The action card, as it is played, is directed at the Methuselah (Esprit de Corps).",
+                req("player", METHUSELAH));
         prop(CARD, "strike_card", BOOL, "The card, in the mode played, is a strike card: it has a strike (Evil Eye: \"a "
                 + "strike card played by the opposing minion\").");
         pred(CARD, "printed_level", INT, "The crypt card's printed level of the Discipline: 0, 1 basic, 2 superior (Soul Scan: "

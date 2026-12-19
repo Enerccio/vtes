@@ -1,0 +1,24 @@
+card 201482 "Xipe Totec" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 9
+    disciplines: [ANI] [AUS] [PRO] [VIC]
+    sect: Sabbat
+    title: archbishop
+    city: "Guatemala City"
+    group: 5
+    text: """Sabbat Archbishop of Guatemala City: Xipe can steal an ally or retainer as a +1 stealth (D) action that costs 1 blood. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "steal" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target a: card where a.in_play and (a.card_type == Ally and a.controller == m
+        or a.card_type == Retainer and a.bearer.controller == m)
+    cost { burn_blood(self, 1) }
+    effect {
+      if a.card_type == Ally { take_control(a, you) } else { put_on(a, self) }
+    }
+  }
+}

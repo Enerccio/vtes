@@ -1,0 +1,17 @@
+card 201320 "Strohmann" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 9
+    disciplines: [ANI] [dom] [OBF] [POT] [THA]
+    sect: Sabbat
+    title: archbishop
+    city: "Berlin"
+    group: 5
+    text: """Sabbat Archbishop of Berlin: While Strohmann is acting, reaction cards requiring Auspex [aus] cost 1 additional blood. +1 bleed."""
+  }
+  static {
+    acting_reaction_cost(self, 1, [aus])
+    bleed(self, +1)
+  }
+}

@@ -1,0 +1,16 @@
+card 101514 "Public Vilification" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "sabbat,titled"
+    text: """Requires a titled Sabbat vampire.
+Choose a ready younger vampire controlled by another Methuselah, and allocate 3 of their blood between 1 or more other vampires (including this acting vampire). Successful referendum means the blood is distributed as you chose."""
+  }
+  requires this.sect == Sabbat and this.titled
+  // "allocate 3 of their blood between 1 or more other vampires": 3 points among ready vampires, each moving that much
+  // of the chosen vampire's blood (a point given to the chosen vampire itself moves nothing)
+  terms {
+    choose v: vampire where v.ready and v.controller != you and v.younger_than(action.acting)
+    let points = allocate(3, vampires: true)
+  }
+  passes { for each r: vampire where r.ready and r != v { move_blood(v, r, points.of_card(r)) } }
+}

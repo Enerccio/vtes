@@ -1,0 +1,17 @@
+card 200249 "Carolina Vález" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 9
+    disciplines: [aus] [DOM] [OBT] [POT] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Montreal"
+    group: 5
+    text: """Sabbat Archbishop of Montreal: Carolina is immune to damage from allies and retainers."""
+  }
+  static {
+    immune_to_damage_from_kind(self, "ally")
+    immune_to_damage_from_kind(self, "retainer")
+  }
+}

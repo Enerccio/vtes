@@ -1,0 +1,16 @@
+card 200991 "Mimir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 10
+    disciplines: [ANI] [dom] [FOR] [PRO] [THA]
+    sect: Sabbat
+    title: cardinal
+    group: 5
+    text: """Sabbat cardinal: Other Methuselahs cannot play master cards targeting Mimir. +1 bleed."""
+  }
+  static {
+    untargetable(self, master_cards: true)
+    bleed(self, +1)
+  }
+}

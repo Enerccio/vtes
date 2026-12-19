@@ -1,0 +1,17 @@
+card 200527 "Gold Pan Dan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 6
+    disciplines: [cel] [POT] [PRE]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Once each turn, after a combat involving Dan ends, if the opposing minion is not ready, Dan can burn 1 blood to unlock."""
+  }
+  ability "unlock" {
+    when after_combat if combat.involves(self) and not combat.opponent_of(self).ready
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { unlock(self) }
+  }
+}

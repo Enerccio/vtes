@@ -1,0 +1,13 @@
+card 200321 "Dark Selina" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 9
+    disciplines: [CEL] [dom] [for] [POT] [PRE]
+    sect: Sabbat
+    title: cardinal
+    group: 5
+    text: """Sabbat cardinal: Selina gets +1 stealth during political actions."""
+  }
+  static during during_action if action.acting == self and action.kind == political { stealth(self, +1) }
+}

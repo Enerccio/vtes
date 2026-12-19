@@ -1,0 +1,25 @@
+card 200754 "Karif al Numair" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 10
+    disciplines: [AUS] [CEL] [for] [OBF] [QUI]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: During your turn, you can lock or unlock another ready Black Hand vampire. Black Hand. +1 bleed. +1 strength."""
+  }
+  tags black_hand
+  static {
+    bleed(self, +1)
+    strength(self, +1)
+  }
+  ability "lock or unlock" {
+    when any_time if whose_turn() == you
+    limit 1 per turn
+    effect {
+      choose v: vampire where v.ready and v != self and v.black_hand {
+        either { lock(v) } or { unlock(v) }
+      }
+    }
+  }
+}

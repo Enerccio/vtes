@@ -1,0 +1,13 @@
+card 200714 "Johannes Worringen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 6
+    disciplines: [AUS] [dom] [THA]
+    sect: Sabbat
+    title: archbishop
+    city: "Amsterdam"
+    group: 5
+    text: """Sabbat Archbishop of Amsterdam."""
+  }
+}

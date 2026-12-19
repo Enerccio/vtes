@@ -854,6 +854,16 @@ final class Eval {
                 }
                 yield on;
             }
+            case "targets_card_of" -> {
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                boolean on = false;
+                for (Game.AsPlayed f : g.asPlayed) {
+                    on |= f.card() == iid && f.targets().stream().anyMatch(t -> g.controller(t) == seat);
+                }
+                yield on;
+            }
+            case "directed_at" -> g.action != null && g.action.card == iid && g.action.directed()
+                    && g.action.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             case "targets" -> {
                 // the card as it is played, played on that card or minion
                 int t = ((CardRef) expr(g, args.getFirst(), env)).iid();

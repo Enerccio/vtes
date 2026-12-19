@@ -1,0 +1,23 @@
+card 200507 "Gerald FitzGerald" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 7
+    disciplines: [AUS] [DOM] [THA]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: During your unlock phase, Gerald can burn 1 blood to make a younger non-titled Sabbat vampire you control Black Hand. Black Hand. Seraph."""
+  }
+  tags black_hand, seraph
+  ability "black hand" {
+    when unlock_phase(you)
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect {
+      choose v: vampire where v.ready and v.controller == you and v.sect == Sabbat and not v.titled
+          and v.younger_than(self) and not v.black_hand {
+        lasting game { gains_black_hand(v) }
+      }
+    }
+  }
+}

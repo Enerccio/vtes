@@ -1,0 +1,12 @@
+card 200277 "Claudia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 2
+    disciplines: [obt]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Black Hand."""
+  }
+  tags black_hand
+}

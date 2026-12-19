@@ -1,0 +1,17 @@
+card 200389 "Drozodny" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 7
+    disciplines: [AUS] [DEM] [OBF] [pre]
+    sect: Sabbat
+    title: bishop
+    group: 5
+    text: """Sabbat bishop: Drozodny can move a political action card [POLITICAL ACTION] from your ash heap to your hand as a +1 stealth action (discard down afterward)."""
+  }
+  ability "fetch" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect { choose c: card in ash_heap(you) where c.card_type == Political_Action { move_to_hand(c) } }
+  }
+}
