@@ -4417,8 +4417,8 @@
 - ruling_of: "G00150"  # Shadow Court Satyr: The enter play effect happens regardless of how it comes into play (e.g, {101481|Pressing Flesh}). [ANK 20170309-2]
   ref: ANK 20170309-2
   hash: "184b72ed"
-  status: todo
-  why: "Heirs to the Blood: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.shadowCourtSatyrThroughPressingFlesh]
 - ruling_of: 101805  # Sleeping Mind, The: [DOM] Does not prevent wake effects to be played (eg. {102137|Wake with Evening's Freshness}), but does prevent unlock after action resolution (eg. {100788|Freak Drive} or [ani] {100308|Cats' Guidance}). [PIB 20150703]
   ref: PIB 20150703
   hash: "40f53fdc"
@@ -6705,8 +6705,8 @@
 - ruling_of: 100475  # Cry Wolf: His ability continues to apply fully if he is not a werewolf (eg. {101481|Pressing Flesh}). [LSJ 20100212]
   ref: LSJ 20100212
   hash: "d7c8c4de"
-  status: todo
-  why: "Heirs to the Blood: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.cryWolfThroughPressingFlesh]
 - ruling_of: 100475  # Cry Wolf: If he unlocks after having performed his mandatory action, he's free to take any action. [LSJ 20090226]
   ref: LSJ 20090226
   hash: "100a4cc6"
@@ -10483,8 +10483,8 @@
 - ruling_of: 100944  # Hunger Moon: If the vampire gains no blood from their hunt, it's not successful, so Hunger Moon's effect does not apply. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "a73faf05"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.hungerMoonNeedsTheBlood]
 - ruling_of: 100975  # Infamous Insurgent: It does not require an anarch so it cannot be played on vampires that can fake requirements for you (eg. {200955|Mata Hari}). [ANK 20220718]
   ref: ANK 20220718
   hash: "de6f899c"
@@ -10623,13 +10623,13 @@
 - ruling_of: 101554  # Raw Recruit: The created vampire is not unique. [LSJ 20100221]
   ref: LSJ 20100221
   hash: "e13e9b04"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.rawRecruitMakesANonUniqueVampire]
 - ruling_of: 101554  # Raw Recruit: Blood, equipments and other cards on the initial target are burned. [LSJ 20100302-2]
   ref: LSJ 20100302-2
   hash: "88bd6f30"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.rawRecruitMakesANonUniqueVampire]
 - ruling_of: 101554  # Raw Recruit: The action "to remove that vampire from the game" is an action to put a vampire into play, a sterile vampire cannot do it (eg. {100198|Blood Cult Awareness Network} gives it -1 stealth). [LSJ 20011212] [LSJ 20060815]
   ref: LSJ 20011212
   hash: "6553c057"

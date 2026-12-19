@@ -8,7 +8,7 @@ card 101481 "Pressing Flesh" {
   }
   mode [thn] {
     act other undirected { stealth(+1) }
-    target a: card where a.in_ash_heap and a.card_type == Ally
+    target a: card in ash_heaps() where a.card_type == Ally
     effect {
       put_ally_in_play(a, chooser: you)
       put_on(self, minion(a))
@@ -16,7 +16,7 @@ card 101481 "Pressing Flesh" {
   }
   mode [THN] {
     act other undirected { stealth(+1) }
-    target a: card where a.in_ash_heap and a.card_type == Ally
+    target a: card in ash_heaps() where a.card_type == Ally
     effect {
       put_ally_in_play(a, chooser: you)
       put_on(self, minion(a))

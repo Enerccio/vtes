@@ -340,4 +340,58 @@ class HeirsToTheBloodRulingsTest {
         s.turn("Anna", Phase.MINION);
         assertTrue(s.labels().stream().filter(l -> l.contains("Summon History")).count() > 2, s.labels().toString());
     }
+
+    /** Shadow Court Satyr's "when he enters play" applies however he comes in: Pressing Flesh (ANK 20170309-2). */
+    @Test
+    void shadowCourtSatyrThroughPressingFlesh() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Abebe", 4);
+        s.card("Anna", "Shadow Court Satyr", Zone.ASH_HEAP);
+        int card = s.card("Anna", "Hidden Strength", Zone.HAND);
+        s.hand("Anna", "Pressing Flesh");
+        s.turn("Anna", Phase.MINION).run("Anna: Abebe plays Pressing Flesh [thn]", "Anna: Shadow Court Satyr", "Anna: yes",
+                "Anna: Hidden Strength");
+        assertEquals(Zone.STORED, s.c(card).zone(), log(s));
+    }
+
+    /** Cry Wolf brought back by Pressing Flesh, a zombie and no werewolf, keeps his text (LSJ 20100212). */
+    @Test
+    void cryWolfThroughPressingFlesh() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Abebe", 4);
+        int cw = s.card("Anna", "Cry Wolf", Zone.ASH_HEAP);
+        s.hand("Anna", "Pressing Flesh");
+        s.turn("Anna", Phase.MINION).run("Anna: Abebe plays Pressing Flesh [thn]", "Anna: Cry Wolf");
+        assertEquals(Zone.READY, s.c(cw).zone(), log(s));
+        assertTrue(Statics.has(s.g, "does_not_unlock", cw), log(s));
+    }
+
+    /** Hunger Moon: a hunt that gains no blood is no successful hunt, so it takes nothing (LSJ 20050720-2). */
+    @Test
+    void hungerMoonNeedsTheBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int t = s.ready("Anna", "Tamoszius", 4);
+        s.c(t).counters = s.g.capacity(t); // full: the hunt gains nothing
+        int moon = s.card("Bob", "Hunger Moon", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius hunts");
+        assertEquals(0, s.c(moon).counters, log(s));
+    }
+
+    /** Raw Recruit: the vampire it makes is not unique (LSJ 20100221), and the blood and cards on its target are burned (LSJ 20100302-2). */
+    @Test
+    void rawRecruitMakesANonUniqueVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Elysium: The Arboretum", Zone.IN_PLAY);
+        s.ready("Anna", "Grotesque", 4);
+        s.ready("Anna", "Aidan Lyle", 4);
+        int a = s.torpor("Bob", "Ayelech", 2);
+        int vest = s.on("Bob", "Kevlar Vest", a);
+        int rr = s.card("Anna", "Raw Recruit", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Grotesque plays Raw Recruit", "Anna: Ayelech");
+        assertEquals(0, s.c(a).counters, log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(vest).zone(), log(s));
+        s.run("Anna: Aidan Lyle others Raw Recruit");
+        assertTrue(s.g.isVampire(rr), log(s));
+        assertFalse(s.g.unique(rr), log(s));
+    }
 }

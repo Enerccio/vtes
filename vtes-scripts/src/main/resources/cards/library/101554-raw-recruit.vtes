@@ -11,6 +11,9 @@ card 101554 "Raw Recruit" {
   target v: vampire where v.in_torpor and v.controller != you
   effect {
     put_in_play(self)
+    // the blood and the cards on it are burned (LSJ 20100302-2)
+    for each e: card where e.bearer == v { burn(e) }
+    burn_blood(v, v.blood)
     store(v, self)
     mark(self, this)
   }
