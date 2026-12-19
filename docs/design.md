@@ -1831,6 +1831,38 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     (`stored_names_as_superior`), and the unique Camarilla title of Imperator (3 votes, 3 more in blood hunts, and Blood
     Hunt from hand or ash heap as a prince: `play_as_title(..., named:, from_ash_heap:)`). A delayed `on block_failed`
     in an effect fires as the attempt fails (Familial Bond).
+- **For Heirs to the Blood** (`HeirsToTheBloodTest`: every card of the set and the storyline promos of May 2010 runs,
+  329 cards with the reprints, 173 new; a scenario for each kernel piece):
+  - **Pool gained in your own turn** (The Rising, `no_pool_gain_own_turn`): without the Edge or a victory point it goes to
+    the blood bank, every gain of pool alike (Off Kilter's, ANK 20181105); the Edge a bleed gives comes before the
+    effects after it, so the unnamed's 2 pool are gained (LSJ 20100210-2).
+  - **Equipment that gives no intercept** for the action (Din of the Damned), **no ranged strikes** (Shadowed Eyes),
+    **blocks from any seat** of a rescue by an action card (Lord of Serenity), **votes in a blood hunt** (Warding the
+    Beast), a basic level of a Discipline for one vampire at a blood's cost (as Phagian's).
+  - **An action card's diablerie** (Cloak of Blood, Warding the Beast [VAL]) is committed outside combat too, the victim
+    in torpor and the actor ready.
+  - **A vampire an effect burns** gets the window for "if this vampire would be burned" (`EffectBurnTask`, beside the
+    windows of combat and diablerie): Byzar against Sacrificial Lamb goes to torpor, the Lamb then giving no blood and
+    leaving his equipment on him (LSJ 20100423, LSJ 20091217).
+  - **A strike that steals a weapon** is offered only when the striker may have it (`m.may_steal_tagged(other, t)`: Fast
+    Hands and Helen Fairchild, LSJ 20010210).
+  - **Votes against that cost blood** (De Sade's `votes_against_cost`): a vampire without the blood can't cast against,
+    and the cost is paid as the votes are first cast (ANK 20221019).
+  - **Found by its rulings** (`HeirsToTheBloodRulingsTest`): Grotesque with no location to choose removes itself from
+    the game as it enters play; Shattering Crescendo [mel] needs a second copy in hand (LSJ 20100208-2); Danylo fetches no
+    equipment that is a location; equipping the Journal of Hrorsh puts no counter on it (LSJ 20100207-2); Catacombs, Local
+    1111 and Winchester Mansion are locations (Helen Fairchild may have them, LSJ 20050315); Pressing Flesh takes an ally
+    from any ash heap; Raw Recruit burns the blood and cards on its vampire (LSJ 20100302-2); Iron Heart reads the mode a
+    card is played with (Virtuosa at [mel] is no Presence card, PIB 20130704).
+- **For Danse Macabre** (`DanseMacabreTest`: every card of the set runs, 34 cards; a scenario for each kernel piece):
+  - **Black Hand for the rest of the game** (Gerald FitzGerald: `gains_black_hand` in a `lasting game`).
+  - **An action card aimed at you as it is played** (`played.directed_at(p)`, `played.targets_card_of(p)`): Esprit de
+    Corps [POT][PRE] burns to cancel one requiring Dementation, Dominate or Presence.
+  - **Blood allocated among vampires** (Public Vilification: `allocate(3, vampires: true)`, each point moving a blood of
+    the chosen vampire; with less blood the first points move what there is, LSJ 20010606).
+  - **Found by its rulings** (`DanseMacabreRulingsTest`): Drozodny names the political action card as the action is
+    announced (LSJ 20010627); Synner-G unlocks after an electronic equipment is equipped from hand another way, Pier 13
+    (PIB 20150105-2).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

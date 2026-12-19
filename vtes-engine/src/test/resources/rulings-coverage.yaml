@@ -10898,35 +10898,35 @@
 - ruling_of: 101514  # Public Vilification: If the target has less than 3 blood when referendum passes, the Methuselah calling the referendum chooses how to distribute within the bounds of the terms. [LSJ 20010606]
   ref: LSJ 20010606
   hash: "e052970b"
-  status: todo
-  why: "Danse Macabre ruling: a scenario is owed"
+  status: tested
+  scenarios: [DanseMacabreRulingsTest.publicVilificationWithLessBlood]
 - ruling_of: 102063  # Under Siege: Can be used for intercept even if the vampire is already unlocked. [PIB 20150216]
   ref: PIB 20150216
   hash: "269bc863"
-  status: todo
-  why: "Danse Macabre ruling: a scenario is owed"
+  status: tested
+  scenarios: [DanseMacabreRulingsTest.underSiegeOnAnUnlockedVampire]
 - ruling_of: 200249  # Carolina Vález: She is immune to unlock damage from allies like {100014|Abyssal Hunter} and {102173|Wendell Delburton} [ANK 20210228]
   ref: ANK 20210228
   hash: "8baf6297"
-  status: todo
-  why: "Danse Macabre ruling: a scenario is owed"
+  status: tested
+  scenarios: [DanseMacabreRulingsTest.carolinaValezImmuneToAbyssalHunter]
 - ruling_of: 200327  # De Sade: His ability applies only to the first time a vampire casts hist votes, not if they change afterwards (eg. {101051|Kindred Manipulation}). [ANK 20221019]
   ref: ANK 20221019
   hash: "76d931a3"
-  status: todo
-  why: "Danse Macabre ruling: a scenario is owed"
+  status: tested
+  scenarios: [DanseMacabreRulingsTest.deSadeOnlyForTheFirstCast]
 - ruling_of: 200389  # Drozodny: When using his ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "0f587af8"
-  status: todo
-  why: "Danse Macabre ruling: a scenario is owed"
+  status: tested
+  scenarios: [DanseMacabreRulingsTest.drozodnyNamesTheCard]
 - ruling_of: 200754  # Karif al Numair: His ability applies when he is in torpor. [LSJ 20011022] [LSJ 20100902-2]
   ref: LSJ 20011022
   hash: "5b16a2a2"
-  status: todo
-  why: "Danse Macabre ruling: a scenario is owed"
+  status: tested
+  scenarios: [DanseMacabreRulingsTest.karifAlNumairFromTorpor]
 - ruling_of: 201332  # Synner-G: His ability applies when equipping in a non-normal way (eg. {101400|Pier 13, Port of Baltimore}). [PIB 20150105-2]
   ref: PIB 20150105-2
   hash: "11b9c9d2"
-  status: todo
-  why: "Danse Macabre ruling: a scenario is owed"
+  status: tested
+  scenarios: [DanseMacabreRulingsTest.synnerGWithPier13]

@@ -12,4 +12,8 @@ card 201332 "Synner-G" {
       and action.card.has_tag(#electronic) {
     may { unlock(self) }
   }
+  // equipped from hand other than by an equip action (Pier 13, Port of Baltimore: PIB 20150105-2)
+  on equipped_from_hand if equipper == self and equipment.has_tag(#electronic) {
+    may { unlock(self) }
+  }
 }

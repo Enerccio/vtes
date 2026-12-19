@@ -12,6 +12,8 @@ card 200389 "Drozodny" {
   ability "fetch" {
     act other undirected { stealth(+1) }
     requires this == self
-    effect { choose c: card in ash_heap(you) where c.card_type == Political_Action { move_to_hand(c) } }
+    // the card is named as the action is announced (LSJ 20010627)
+    target c: card in ash_heap(you) where c.card_type == Political_Action
+    effect { move_to_hand(c) }
   }
 }

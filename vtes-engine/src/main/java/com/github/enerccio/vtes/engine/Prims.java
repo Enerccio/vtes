@@ -724,11 +724,20 @@ final class Prims {
             return true;
         }
         for (Statics.Effect e : Statics.of(g, "immune_to_damage_from_kind")) {
-            if (e.minion() == target && source >= 0 && Eval.ofKind(g, source, e.cardName())) {
+            if (e.minion() == target && source >= 0 && (Eval.ofKind(g, source, e.cardName()) || ofType(g, source, e.cardName()))) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** "Allies" and "retainers" by the card type too: a demon ally's text says "Demon with 4 life" (Abyssal Hunter). */
+    private static boolean ofType(Game g, int iid, String kind) {
+        return switch (kind.toLowerCase(java.util.Locale.ROOT)) {
+            case "ally" -> g.isAlly(iid);
+            case "retainer" -> CardRegistry.is(g.program(iid), com.github.enerccio.vtes.cards.CardType.RETAINER);
+            default -> false;
+        };
     }
 
     /** The key of counters of a kind (args 2), with their owner if given (args 3): "corruption@2". */
@@ -1145,7 +1154,9 @@ final class Prims {
                         }
                         amount = Math.max(0, amount - r);
                     }
-                    if (env.get("this") instanceof Eval.CardRef src && immuneFrom(g, target, src.iid())) {
+                    // the damage's source: the acting card, else the card whose trigger it is (Abyssal Hunter's unlock damage)
+                    Object srcRef = env.get("this") instanceof Eval.CardRef ? env.get("this") : env.get("self");
+                    if (srcRef instanceof Eval.CardRef src && src.iid() >= 0 && immuneFrom(g, target, src.iid())) {
                         g.log(g.name(target) + " is immune to damage from " + g.name(src.iid()));
                         return;
                     }
