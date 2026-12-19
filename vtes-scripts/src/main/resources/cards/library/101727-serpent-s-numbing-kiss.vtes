@@ -1,0 +1,30 @@
+card 101727 "Serpent's Numbing Kiss" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pre] [ser]
+    text: """[pre][ser] Strike: combat ends.
+[PRE][SER] As above, and if the range is close, this vampire burns 1 blood to put this card on the opposing minion and lock them. The attached minion does not unlock as normal. Burn this card during their unlock phase."""
+  }
+  mode [pre][ser] { strike "combat ends" { effect { end_combat() } } }
+  mode [PRE][SER] {
+    strike "combat ends" {
+      effect {
+        // after the end of combat, the blood burn included (RTR 19970630, ANK 20180420-1); the burn is not a choice
+        // (ANK 20180420-2); a dodge stops all of it (RTR 20041202)
+        if combat.range == close_range {
+          let o = opponent
+          on combat_ends {
+            if this.counters >= 1 {
+              burn_blood(this, 1)
+              put_on(self, o)
+              lock(o)
+            }
+          }
+        }
+        end_combat()
+      }
+    }
+  }
+  static { does_not_unlock(bearer) }
+  on unlock_phase(bearer.controller) { burn(self) }
+}

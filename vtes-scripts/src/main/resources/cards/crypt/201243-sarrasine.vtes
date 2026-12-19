@@ -1,0 +1,20 @@
+card 201243 "Sarrasine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [aus] [nec] [OBF] [PRE] [SER]
+    sect: Camarilla
+    title: prince
+    city: "Sydney"
+    group: 2
+    advanced: true
+    text: """Camarilla Prince of Sydney.
+[MERGED] If Sarrasine is ready during your unlock phase, you can put 1 corruption counter on a minion controlled by your prey."""
+  }
+  ability "corruption" {
+    when unlock_phase(you) if self.merged and self.ready
+    limit 1 per turn
+    effect { choose m: minion where m.ready and m.controller == you.prey { add_counters(m, 1, kind: "corruption", owner: you) } }
+  }
+}

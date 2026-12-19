@@ -1,0 +1,27 @@
+card 101147 "Make the Misere" {
+  traits {
+    type: [ACTION]
+    disciplines: [cel], [obf], [pot]
+    text: """Requires an Anarch. More than one Discipline can be used to play this card. (D) Enter combat with a locked minion.
+[cel] This Anarch gets 1 optional maneuver during that combat.
+[obf] This is a +1 stealth action.
+[pot] This Anarch gets +1 strength during that combat."""
+  }
+  tags combine_modes
+  requires this.sect == Anarch
+  act other directed at m: methuselah where m != you
+  target t: minion where t.ready and t.locked and t.controller == m
+  mode [cel] {
+    effect {
+      grant_optional_maneuver(this, 1)
+      enter_combat(this, t)
+    }
+  }
+  mode [obf] { effect { stealth(+1); enter_combat(this, t) } }
+  mode [pot] {
+    effect {
+      lasting combat { strength(this, +1) }
+      enter_combat(this, t)
+    }
+  }
+}

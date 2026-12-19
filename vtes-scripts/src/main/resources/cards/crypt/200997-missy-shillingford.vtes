@@ -1,0 +1,14 @@
+card 200997 "Missy Shillingford" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [AUS] [obf] [pre] [SER]
+    sect: Sabbat
+    title: archbishop
+    city: "Pittsburgh"
+    group: 6
+    text: """Sabbat Archbishop of Pittsburgh."""
+  }
+
+}

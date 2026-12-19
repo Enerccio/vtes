@@ -1,0 +1,17 @@
+card 101575 "Red Question, The" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    burn_option: true
+    requirement: "non-titled,non-anarch"
+    text: """Requires a non-titled non-Anarch vampire.
+Put this card on this vampire. This vampire is considered Anarch. Burn this card if this vampire changes sect."""
+  }
+  requires not this.titled and this.sect != Anarch
+  effect {
+    put_on(self, this)
+    imprint_sect(self, Anarch)
+  }
+  // "if this vampire changes sect": a later sect given by another card (Writ of Acceptance) wins over this one
+  on state_check if self.in_play and bearer.sect != Anarch { burn(self) }
+}

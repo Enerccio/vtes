@@ -1,0 +1,12 @@
+card 201456 "Vlad Tepes" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 10
+    disciplines: [ANI] [aus] [DOM] [PRO] [THA] [VIC]
+    sect: Independent
+    group: 3
+    text: """Independent: Vlad uses and can play cards requiring a title or a sect as if he had that required title or were of that required sect. +1 bleed."""
+  }
+  static { as_any_clan_and_sect(self, titles_and_sects: true); bleed(self, +1) }
+}

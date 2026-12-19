@@ -1,0 +1,12 @@
+card 200332 "Delizbieta of the Dark Eyes" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 7
+    disciplines: [ANI] [CHI] [FOR] [PRE]
+    sect: Independent
+    group: 3
+    text: """Independent: Delizbieta gets +1 intercept during actions directed at a Ravnos you control."""
+  }
+  static during during_action if action.directed and action.targets_minion_of(you, clan: Ravnos) { intercept(self, +1) }
+}

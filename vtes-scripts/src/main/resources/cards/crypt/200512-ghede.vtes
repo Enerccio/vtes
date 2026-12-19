@@ -1,0 +1,18 @@
+card 200512 "Ghede" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [FOR] [OBF] [POT] [PRE] [SER]
+    sect: Independent
+    group: 6
+    text: """Independent: Ghede can enter combat with a minion as a (D) action. Combat cards requiring Serpentis [ser] cost him 1 fewer blood."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready
+    effect { enter_combat(self, t) }
+  }
+  static { blood_cost_change(self, -1, card_type: Combat, discipline: [ser]) }
+}

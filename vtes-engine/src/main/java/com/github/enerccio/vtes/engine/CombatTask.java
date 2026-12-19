@@ -144,6 +144,14 @@ final class CombatTask extends Task {
                 g.combat.blockedBy = second;
                 g.combat.blockerCards = List.copyOf(g.card(second).attached);
             }
+            if (Statics.has(g, "combat_acting_swapped", first)) {
+                // "the opposing minion is considered the acting minion" (Nar-Sheptha): it is side 0 for the steps
+                int t = first;
+                first = second;
+                second = t;
+                g.combat.minions[0] = first;
+                g.combat.minions[1] = second;
+            }
             g.log("combat: " + g.name(first) + " and " + g.name(second));
             // "none of your minions enter combat until your next unlock phase" (withdrawing, Rulebook p. 38)
             for (int m : List.of(first, second)) {
@@ -608,7 +616,8 @@ final class CombatTask extends Task {
                         }
                         if (side >= 0 && ready(g, e.minion()) && (e.except() == null || !c.longRange)) {
                             // "inflicts +1 damage" on a damage-dealing retainer (Tainted Spring): the same damage, more
-                            int amount = e.amount();
+                            // Dam the Heart's River: environmental damage on the opposing minion too (ANK 20181128)
+                            int amount = e.amount() + Prims.damageTakenBonus(g, e.minion());
                             for (Statics.Effect r : Statics.of(g, "retainer_damage")) {
                                 if (e.source() >= 0 && r.minion() == e.source()) {
                                     amount += r.amount();
@@ -2539,7 +2548,8 @@ final class CombatTask extends Task {
                 return;
             }
             if (!c.longRange) {
-                int amount = Prims.capDamage(g, c.minions[1 - side], Math.max(0, g.strength(m) - Prims.reduction(g, c, 1 - side, Map.of("this", new Eval.CardRef(m)))));
+                int amount = Prims.capDamage(g, c.minions[1 - side], Math.max(0, g.strength(m) + Prims.damageTakenBonus(g, c.minions[1 - side])
+                        - Prims.reduction(g, c, 1 - side, Map.of("this", new Eval.CardRef(m)))));
                 if (Statics.has(g, "aggravated_hand_strikes", m)) {
                     c.aggravated[1 - side] += amount; // "damage from this vampire's hand strikes is aggravated"
                 } else {

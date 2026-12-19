@@ -1,0 +1,14 @@
+card 200382 "Dr. Oliver Genet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 6
+    disciplines: [DOM] [NEC] [pot]
+    sect: Independent
+    group: 6
+    text: """Independent: Allies and retainers requiring Necromancy [nec] or Giovanni cost Oliver 1 fewer blood or pool."""
+  }
+  static {
+    requirement_cost(self, Giovanni, [nec], -1)
+  }
+}

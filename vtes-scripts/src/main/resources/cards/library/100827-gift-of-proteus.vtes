@@ -1,0 +1,18 @@
+card 100827 "Gift of Proteus" {
+  traits {
+    type: [ACTION]
+    clan: Gangrel
+    text: """+1 stealth action.
+Put this card on this Gangrel with any number of cards requiring Protean [pro] from your hand face down and out of play (you can look at the cards at any time). This Gangrel can play these cards as if from your hand. Burn this card if it has no cards on it. A vampire can have only one Gift of Proteus."""
+  }
+  holding_limit 1
+  requires this.clan == Gangrel
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    for each c: card in hand(you) where c.requires_discipline([pro]) {
+      may { store(c, self, playable_by: this) }
+    }
+  }
+  on state_check if self.in_play and count(stored(self)) == 0 { burn(self) }
+}

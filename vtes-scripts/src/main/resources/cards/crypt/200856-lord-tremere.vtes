@@ -1,0 +1,22 @@
+card 200856 "Lord Tremere" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 11
+    disciplines: [ANI] [AUS] [DOM] [obe] [THA] [VIC]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Cards requiring Thaumaturgy [tha] cost Lord Tremere 1 fewer blood. During your minion phase, you can lock or unlock another ready Tremere or Tremere antitribu. +2 bleed. +1 intercept."""
+  }
+  static { blood_cost_change(self, -1, discipline: [tha]); bleed(self, +2); intercept(self, +1) }
+  ability "lock or unlock" {
+    // usable from torpor too (LSJ 20011022)
+    when minion_phase(you)
+    limit 1 per turn
+    effect {
+      choose v: vampire where v.ready and v != self and v.controller == you and (v.clan == Tremere or v.clan == Tremere_antitribu) {
+        either { lock(v) } or { unlock(v) }
+      }
+    }
+  }
+}

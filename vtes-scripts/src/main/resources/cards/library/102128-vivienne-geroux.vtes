@@ -1,0 +1,27 @@
+card 102128 "Vivienne Géroux" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    text: """Unique ghoul with 2 life. 2 strength, 1 bleed. Requires an Anarch.
+Vivienne can play cards requiring basic Celerity [cel] and/or Fortitude [for] as an Anarch vampire. Vampires you control get -1 stealth during political actions. A vampire you control can give another Methuselah control of Vivienne as a (D) action. A vampire controlled by another Methuselah can steal Vivienne as a (D) action."""
+  }
+  tags unique
+  requires you.ready_vampires(sect: Anarch) >= 1
+  static {
+    play_as_vampire(self, [cel], sect: Anarch)
+    play_as_vampire(self, [for], sect: Anarch)
+  }
+  static during during_action if action.kind == political and action.acting.controller == you and action.acting.is_vampire {
+    stealth(action.acting, -1)
+  }
+  ability "give" {
+    act other directed at m: methuselah where m != you
+    requires this.is_vampire and this.controller == self.controller
+    effect { take_control(self, m) }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire and this.controller != self.controller
+    effect { take_control(self, this.controller) }
+  }
+}

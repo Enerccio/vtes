@@ -1,0 +1,28 @@
+card 100823 "Gianna di Canneto" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    clan: Giovanni
+    text: """Unique wraith with 2 life. 1 strength, 1 bleed.
+If another minion you control is in combat, Gianna can lock and burn herself to burn an equipment on the opposing minion, or lock during normal strike resolution to inflict 1 unpreventable damage on the opposing minion."""
+  }
+  tags unique
+  ability "burn equipment" {
+    when combat if self.ready and not self.in_combat and combat.minion_of(you).in_play
+    limit 1 per combat
+    cost { lock(self); burn(self) }
+    effect {
+      let o = combat.opponent_of(combat.minion_of(you))
+      choose e: card where e.card_type == Equipment and e.bearer == o { burn(e) }
+    }
+  }
+  ability "1 damage" {
+    // not when a combat-ends strike was chosen (ANK 20211130)
+    when after_strikes if self.ready and not self.in_combat and combat.minion_of(you).in_play
+      and not combat.strike_of(combat.minion_of(you)).ends_combat
+      and not combat.strike_of(combat.opponent_of(combat.minion_of(you))).ends_combat
+    limit 1 per round
+    cost { lock(self) }
+    effect { lasting round { damage_at_strike_resolution(combat.opponent_of(combat.minion_of(you)), 1) } }
+  }
+}

@@ -1,0 +1,22 @@
+card 200224 "Brunhilde" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ANI] [FOR] [pre] [PRO]
+    sect: Anarch
+    title: baron
+    city: "Stockholm"
+    group: 3
+    advanced: true
+    text: """Anarch Baron of Stockholm: The action to become Anarch costs vampires you control 0 blood.
+[MERGED] Brunhilde can enter combat with a non-Anarch vampire as a (D) action."""
+  }
+  static { become_anarch_cost(you, 0) }
+  ability "enter combat" {
+    act other directed
+    requires this == self and self.merged
+    target t: vampire where t.ready and t.sect != Anarch
+    effect { enter_combat(self, t) }
+  }
+}

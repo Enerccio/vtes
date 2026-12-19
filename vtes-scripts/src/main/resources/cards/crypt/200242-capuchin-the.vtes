@@ -1,0 +1,16 @@
+card 200242 "Capuchin, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 11
+    disciplines: [AUS] [DOM] [FOR] [NEC] [THN] [THA]
+    sect: Independent
+    group: 5
+    text: """Independent: If The Capuchin is burned, move him to {his owner's} uncontrolled region and you get +3 transfers at the start of your next influence phase. +1 bleed. +2 hand size. +1 intercept."""
+  }
+  static { bleed(self, +1); hand_size(you, +2); intercept(self, +1) }
+  on minion_burned if minion == self {
+    move_to_uncontrolled(self)
+    next_influence_transfers(former_controller, 3)
+  }
+}

@@ -1,0 +1,12 @@
+card 200308 "Daliah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [ani] [aus] [pot] [VIC]
+    sect: Anarch
+    group: 4
+    text: """Anarch: After Daliah enters combat, she can gain 1 blood."""
+  }
+  on combat_begins if combat.involves(self) { may { gain_blood(self, 1) } }
+}

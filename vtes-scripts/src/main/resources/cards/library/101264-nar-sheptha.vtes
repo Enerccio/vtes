@@ -1,0 +1,14 @@
+card 101264 "Nar-Sheptha" {
+  traits {
+    type: [RETAINER]
+    pool_cost: 1
+    clan: Assamite
+    text: """Unique wraith with 1 life.
+While this vampire is in combat, you get +2 hand size, and the opposing minion is considered the acting minion."""
+  }
+  tags unique
+  static if bearer.in_combat {
+    hand_size(you, +2)
+    combat_acting_swapped(bearer)
+  }
+}

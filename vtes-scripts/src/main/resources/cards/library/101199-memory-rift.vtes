@@ -1,0 +1,22 @@
+card 101199 "Memory Rift" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dem], [obf], [pre]
+    text: """Requires an Anarch. Only usable as the action is announced. More than one Discipline can be used to play this card.
+[dem] Choose a titled vampire or a younger vampire. The chosen vampire cannot block this action.
+[obf] +1 stealth, even if stealth is not yet needed.
+[pre] If this action is blocked, this Anarch can strike: combat ends during the first round of the resulting combat."""
+  }
+  tags combine_modes
+  requires this.sect == Anarch
+  when action_announced
+  mode [dem] {
+    target v: vampire where v.ready and (v.titled or v.younger_than(this))
+    effect { cannot_block(v) }
+  }
+  mode [obf] { effect { stealth(+1, even_if_not_needed: true) } }
+  mode [pre] {
+    effect { on blocked { lasting first_round { strikes_from(this, self) } } }
+    strike "combat ends" { effect { end_combat() } }
+  }
+}

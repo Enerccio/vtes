@@ -1,0 +1,12 @@
+card 201121 "Philip van Vermeer IV" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [DEM] [dom] [OBF] [pro]
+    sect: Anarch
+    group: 2
+    text: """Anarch: You and Philip can play cards requiring a Ventrue as if he were a Ventrue."""
+  }
+  static { play_as_clan(self, Ventrue) }
+}

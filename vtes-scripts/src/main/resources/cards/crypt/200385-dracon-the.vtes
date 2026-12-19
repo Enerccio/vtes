@@ -1,0 +1,19 @@
+card 200385 "Dracon, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 11
+    disciplines: [ANI] [AUS] [POT] [THA] [VIC]
+    sect: Independent
+    group: 5
+    text: """Independent: Cards requiring Vicissitude [vic] cost The Dracon {-1} blood. He inflicts +1 damage or steals 1 additional blood or life with ranged strikes (even at close range). Flight [FLIGHT]. +1 bleed. +2 strength."""
+  }
+  static {
+    blood_cost_change(self, -1, discipline: [vic])
+    strike_damage(self, +1, ranged_only: true)
+    steal_bonus(self, 1, ranged_only: true)
+    discipline(self, [fli])
+    bleed(self, +1)
+    strength(self, +2)
+  }
+}

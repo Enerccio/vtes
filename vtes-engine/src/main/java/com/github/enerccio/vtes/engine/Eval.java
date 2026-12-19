@@ -336,6 +336,19 @@ final class Eval {
         };
     }
 
+    /** The card's requirement names the sect, or a title of it (a baron is an Anarch title). */
+    static boolean requiresSect(Ir.CardProgram program, String s) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Requires (an? [^.]*)\\.").matcher(program.traits().text());
+        boolean found = false;
+        while (m.find()) {
+            String req = m.group(1);
+            // "Requires an anarch" (Blade Clot) as "Requires an Anarch"
+            found |= req.toLowerCase(java.util.Locale.ROOT).contains(s.toLowerCase(java.util.Locale.ROOT))
+                    || s.equals("Anarch") && req.matches(".*\\bbarons?\\b.*");
+        }
+        return found;
+    }
+
     static boolean bool(Game g, Ir.Expr e, Map<String, Object> env) {
         return (Boolean) expr(g, e, env);
     }
@@ -444,6 +457,7 @@ final class Eval {
                 }
                 case "torpor_vampires" -> (int) g.player(m.seat()).zone(Zone.TORPOR).stream().filter(g::isVampire).count();
                 case "has_edge" -> g.edge == m.seat();
+                case "used_discard_action" -> g.turnPlayer == m.seat() && g.discardActionUsed;
                 case "victory_points" -> g.player(m.seat()).vp.whole();
                 case "ready_minions" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isMinion).count();
                 case "imbued_in_play" -> java.util.stream.IntStream.range(0, g.players.size()).anyMatch(s -> !g.player(s).ousted
@@ -962,7 +976,11 @@ final class Eval {
             case "chosen_clan" -> g.card(iid).chosenClan == null ? "" : g.card(iid).chosenClan;
             case "chosen_discipline" -> g.card(iid).chosenDiscipline == null ? null : new com.github.enerccio.vtes.cards.DisciplineLevel(
                     com.github.enerccio.vtes.cards.Discipline.valueOf(g.card(iid).chosenDiscipline), true);
-            case "first_round_strikes" -> Statics.has(g, "first_round_strikes", iid);
+            // "can use strikes requiring Thaumaturgy that are not usable during the first round" (Al-Ashrad): only the
+            // card being played that requires it
+            case "first_round_strikes" -> Statics.of(g, "first_round_strikes").stream().anyMatch(e -> e.minion() == iid
+                    && (!(e.value() instanceof com.github.enerccio.vtes.cards.DisciplineLevel d)
+                    || env.get("self") instanceof CardRef self && g.requiresDiscipline(self.iid(), d.discipline().name())));
             case "bleeds" -> g.program(iid) != null && g.program(iid).modes().stream()
                     .anyMatch(m -> m.play() != null && m.play().act() != null && "bleed".equals(m.play().act().kind()));
             case "pool_cost" -> {
@@ -1003,17 +1021,7 @@ final class Eval {
             case "requires_sect" -> {
                 // the card's requirement names the sect, or a title of it: a baron is an Anarch title (Rulebook
                 // p. 40), so "requires a non-sterile baron" counts as requiring an Anarch (LSJ 20080603, ANK 20250320)
-                String s = String.valueOf(expr(g, args.getFirst(), env));
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("Requires (an? [^.]*)\\.")
-                        .matcher(g.program(iid).traits().text());
-                boolean found = false;
-                while (m.find()) {
-                    String req = m.group(1);
-                    // "Requires an anarch" (Blade Clot) as "Requires an Anarch"
-                    found |= req.toLowerCase(java.util.Locale.ROOT).contains(s.toLowerCase(java.util.Locale.ROOT))
-                            || s.equals("Anarch") && req.matches(".*\\bbarons?\\b.*");
-                }
-                yield found;
+                yield requiresSect(g.program(iid), String.valueOf(expr(g, args.getFirst(), env)));
             }
             case "must_hunt" -> g.isVampire(iid) && (c.counters == 0 || Statics.has(g, "must_hunt", iid) && c.huntedTurn != g.turnNumber);
             case "played_in_action_by" -> {
@@ -1069,6 +1077,9 @@ final class Eval {
                 yield other == iid || (mine != null && mine.equals(Statics.circle(g, other)))
                         || Statics.has(g, "any_circle", iid) || Statics.has(g, "any_circle", other);
             }
+            case "has_superior_discipline" -> java.util.Arrays.stream(com.github.enerccio.vtes.cards.Discipline.values())
+                    .anyMatch(d -> d.kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE
+                            && g.has(iid, new com.github.enerccio.vtes.cards.DisciplineLevel(d, true)));
             case "copies_on" -> {
                 int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 String copy = g.name(other);
@@ -1641,6 +1652,10 @@ final class Eval {
             case "enters_combat" -> entersCombat(g, a);
             // the action names one of the Methuselah's minions among its targets (Talley, RTR 20080808)
             case "vp_gained_by" -> a.vpGained.contains(((Meth) expr(g, args.getFirst(), env)).seat());
+            case "blocks_declined" -> a.blocksDeclined;
+            case "corruption_burned_by" -> a.corruptionBurned.contains(((Meth) expr(g, args.getFirst(), env)).seat());
+            case "targets_location_or_equipment" -> a.aims().stream().anyMatch(x -> x.card() >= 0 && Game.inPlay(g.card(x.card()).zone)
+                    && (g.program(x.card()).tags().contains("location") || CardRegistry.is(g.program(x.card()), CardType.EQUIPMENT)));
             case "targets_location_of" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
                 yield a.aims().stream().anyMatch(x -> x.card() >= 0 && g.program(x.card()).tags().contains("location")

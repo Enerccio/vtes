@@ -1,0 +1,12 @@
+card 101851 "Spiritual Guidance" {
+  traits {
+    type: [COMBAT]
+    clan: Giovanni
+    text: """A vampire can play only one Spiritual Guidance each combat.
+Play a combat card from your ash heap as if from your hand. If that card would be burned, instead remove it from the game."""
+  }
+  limit 1 per combat per name
+  when combat
+  target c: card in ash_heap(you) where c.card_type == Combat
+  effect { mirror(c, this, own: true) }
+}

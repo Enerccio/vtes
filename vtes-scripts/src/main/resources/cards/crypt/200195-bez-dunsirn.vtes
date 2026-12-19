@@ -1,0 +1,13 @@
+card 200195 "Bez Dunsirn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 2
+    disciplines: [POT]
+    sect: Independent
+    group: 6
+    text: """Independent: After Bez leaves the ready region, discard 2 cards at random."""
+  }
+  on goes_to_torpor if vampire == self { discard_random(hand(you), 2) }
+  on leaves_play { discard_random(hand(you), 2) }
+}

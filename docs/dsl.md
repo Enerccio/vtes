@@ -654,6 +654,21 @@ the lack of one: Vidal Jarbeaux), the tag
   contest).
 - Danse Macabre: `played.directed_at(p)` and `played.targets_card_of(p)` (Esprit de Corps: the card being played is an
   action directed at that Methuselah, or names a card they control); `allocate(n, vampires: true)` (Public Vilification).
+- The Unaligned: `damage_taken_bonus(m, n)` (Dam the Heart's River [qui]: strikes and damaging effects against the minion,
+  environmental damage too); the tag `affects_opponent` (a card used on the opposing minion, kept off one immune to its
+  tags: Dam against Blade of Enoch); `bleed_reduce_cost(n)` in an act block (Suspension of Disbelief [CHI]);
+  `combat_acting_swapped(m)` (Nar-Sheptha); `mirror(card, m, own: true)` (Spiritual Guidance); `next_influence_transfers(p,
+  n)` (The Capuchin); `play_from_ash_heaps(m, Combat)` (Vestgeir); `kind_cost(..., any_of_yours: true)` (Winterlich);
+  `as_any_clan_and_sect(m, titles_and_sects: true)` (Vlad Tepes); `action.blocks_declined`, now true after resolution of
+  an unblocked action too (Ophidian Gaze [PRE][SER]); `action.corruption_burned_by(p)` (Rise of the Fallen);
+  `action.targets_location_or_equipment` (Bulscu).
+- Anarch Unbound: the basic action to become Anarch and its event `becomes_anarch` (Hackerspace);
+  `become_anarch_cost(p, n)` (Brunhilde); `sect_requirement_cost(p, Anarch, n)` (Salvador Garcia: a card requiring a baron
+  requires an Anarch); `choose_discipline(card, superior_of: m)` and `m.has_superior_discipline` (Field Training);
+  `blood_cost_change(..., costing_blood: true)` (Jenna Cross); `steal_bonus(..., ranged_only: true)` (The Dracon);
+  `first_round_strikes(m, discipline:)` (Al-Ashrad); `requirement_cost(..., clan_only:, allies_only:)` (Inyanga);
+  `p.used_discard_action` (Count Jocalo).
+- Anthology: `blood_hunt_votes_on(v, n)` (Styles Margs); `edge_votes(n)` (Eat the Rich).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

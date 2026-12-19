@@ -1,0 +1,14 @@
+card 101679 "Sanguine Entrapment" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel] [qui]
+    text: """Only usable before range is determined. A vampire can play only one Sanguine Entrapment each round.
+[cel][qui] The opposing minion cannot strike: dodge this round.
+[CEL][QUI] The opposing minion cannot strike: combat ends this round."""
+  }
+  // "A vampire can play only one Sanguine Entrapment each round"
+  limit 1 per round per name
+  when before_range
+  mode [cel][qui] { effect { lasting round { cannot_dodge(opponent) } } }
+  mode [CEL][QUI] { effect { lasting round { cannot_use_combat_ends(opponent) } } }
+}

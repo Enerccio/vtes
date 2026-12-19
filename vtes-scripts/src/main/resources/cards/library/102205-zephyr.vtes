@@ -1,0 +1,12 @@
+card 102205 "Zephyr" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [cel]
+    text: """Only usable after resolution of an unsuccessful action.
+[cel] Unlock this vampire at the end of the turn.
+[CEL] Unlock this vampire."""
+  }
+  when after_resolution if action.acting == this and not action.successful
+  mode [cel] { effect { on turn_ends { unlock(this) } } }
+  mode [CEL] { effect { unlock(this) } }
+}

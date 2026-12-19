@@ -1,0 +1,23 @@
+card 100022 "Adhocracy" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [ani], [chi], [pot]
+    text: """Requires an Anarch.
+[ani] Only usable during a bleed action. +1 bleed (limited).
+[chi] Only usable during the polling step of a political action. This Anarch gets +3 votes.
+[pot] If this Anarch is blocked, they get +1 strength during the resulting combat."""
+  }
+  tags limited
+  requires this.sect == Anarch
+  mode [ani] {
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+  mode [chi] {
+    when polling if referendum.political
+    effect { votes(this, +3) }
+  }
+  mode [pot] {
+    effect { on blocked { lasting combat { strength(this, +1) } } }
+  }
+}

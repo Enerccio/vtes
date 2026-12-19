@@ -1,0 +1,15 @@
+card 200921 "Marguerite Foccart" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [aus] [CEL] [pot] [PRE]
+    sect: Anarch
+    group: 4
+    advanced: true
+    text: """Anarch: Marguerite gets +1 strength in combat with a titled vampire.
+[MERGED] +1 strength."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).titled { strength(self, +1) }
+  static if self.merged { strength(self, +1) }
+}

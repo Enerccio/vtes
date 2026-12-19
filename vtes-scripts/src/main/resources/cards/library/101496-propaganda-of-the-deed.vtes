@@ -1,0 +1,16 @@
+card 101496 "Propaganda of the Deed" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Requires an Anarch. Only usable after resolution of a successful directed action.
+Put this card in play. You can burn this card during the polling step of a political action to get +2 votes."""
+  }
+  requires this.sect == Anarch
+  when after_resolution if action.successful and action.directed and action.acting == this
+  effect { put_in_play(self) }
+  ability "votes" {
+    when polling if referendum.political
+    limit 1 per referendum
+    cost { burn(self) }
+    effect { gain_votes(you, 2) }
+  }
+}

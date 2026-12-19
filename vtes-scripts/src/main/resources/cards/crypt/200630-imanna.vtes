@@ -1,0 +1,14 @@
+card 200630 "Imanna" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 7
+    disciplines: [cel] [for] [OBF] [pre] [QUI]
+    sect: Independent
+    title: one_vote
+    group: 6
+    text: """Independent. 1 vote (titled): Imanna gets +1 vote in referendums she calls. Blood cursed."""
+  }
+  on action_taken if action.acting == self and action.kind == political { lasting referendum { votes(self, 1) } }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

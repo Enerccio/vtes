@@ -1,0 +1,16 @@
+card 200227 "Bulscu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [AUS] [DOM] [FOR] [pot] [pre]
+    sect: Camarilla
+    group: 5
+    advanced: true
+    text: """Camarilla: Bulscu gets +1 stealth during actions directed at a location or an equipment. +1 strength.
+[MERGED] Prince of Budapest."""
+  }
+  static { strength(self, +1) }
+  static during during_action if action.acting == self and action.targets_location_or_equipment { stealth(self, +1) }
+  static if self.merged { title(self, prince, city: "Budapest") }
+}

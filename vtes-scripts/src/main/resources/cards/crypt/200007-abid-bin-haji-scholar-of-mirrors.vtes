@@ -1,0 +1,12 @@
+card 200007 "Abid bin Haji, Scholar of Mirrors" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 7
+    disciplines: [AUS] [CEL] [OBF] [QUI]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

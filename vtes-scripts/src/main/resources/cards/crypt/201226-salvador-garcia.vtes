@@ -1,0 +1,12 @@
+card 201226 "Salvador Garcia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [CEL] [pot] [PRE] [pro]
+    sect: Anarch
+    group: 4
+    text: """Anarch: While Salvador is ready, cards requiring an Anarch cost you and Anarchs you control 1 fewer blood or pool."""
+  }
+  static if self.ready { sect_requirement_cost(you, Anarch, -1) }
+}

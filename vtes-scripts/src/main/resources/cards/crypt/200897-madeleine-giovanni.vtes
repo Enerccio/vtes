@@ -1,0 +1,14 @@
+card 200897 "Madeleine Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 9
+    disciplines: [CEL] [DOM] [NEC] [POT] [PRO]
+    sect: Independent
+    group: 6
+    text: """Independent: After a minion in combat with Madeleine leaves the ready region, their controller burns 1 pool."""
+  }
+  // "leaves the ready region": sent to torpor or burned in the combat
+  on goes_to_torpor if in_combat() and vampire.combat_opponent == self { burn_pool(vampire.controller, 1) }
+  on burned_in_combat if combat.involves(self) and minion != self { burn_pool(minion.controller, 1) }
+}

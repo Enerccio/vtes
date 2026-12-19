@@ -1,0 +1,12 @@
+card 201203 "Rosa Hernández" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [CEL] [FOR] [PRO]
+    sect: Independent
+    group: 4
+    text: """Independent: Rosa gets +1 stealth when employing retainers."""
+  }
+  static during during_action if action.acting == self and action.kind == employ { stealth(self, +1) }
+}

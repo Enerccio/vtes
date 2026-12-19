@@ -1,0 +1,17 @@
+card 200123 "Apolonia Czarnecki" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [DEM] [OBF] [pre]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Apolonia can steal 1 blood from a younger vampire as a (D) action."""
+  }
+  ability "steal 1 blood" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.in_play and t.controller == m and t.younger_than(self)
+    effect { steal_blood(t, self, 1) }
+  }
+}

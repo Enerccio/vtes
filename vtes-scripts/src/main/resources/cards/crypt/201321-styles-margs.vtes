@@ -1,0 +1,12 @@
+card 201321 "Styles Margs" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 5
+    disciplines: [ani] [CEL] [PRO]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Blood hunt referendums called on Styles get +2 votes in favor of the referendum."""
+  }
+  static { blood_hunt_votes_on(self, 2) }
+}

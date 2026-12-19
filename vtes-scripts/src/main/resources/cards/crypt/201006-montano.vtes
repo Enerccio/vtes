@@ -1,0 +1,19 @@
+card 201006 "Montano" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 11
+    disciplines: [ANI] [DOM] [FOR] [OBT] [POT]
+    sect: Independent
+    title: two_votes
+    group: 3
+    text: """Independent. 2 votes (titled): Cards requiring Obtenebration [obt] cost Montano 1 fewer blood. During an action, he can burn 1 blood to give a minion you control +1 stealth. +1 bleed."""
+  }
+  static { blood_cost_change(self, -1, discipline: [obt]); bleed(self, +1) }
+  ability "stealth" {
+    when during_action
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { choose m: minion where m.ready and m.controller == you { stealth(m, +1) } }
+  }
+}

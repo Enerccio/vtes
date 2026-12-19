@@ -1,0 +1,17 @@
+card 200959 "Mateusz Kazimirski, Biker of Blood" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 4
+    disciplines: [CEL] [qui]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: If Mateusz is Sabbat and not Black Hand, he can become Black Hand as a +1 stealth action that costs 1 blood."""
+  }
+  ability "black hand" {
+    act other undirected { stealth(+1) }
+    requires this == self and self.sect == Sabbat and not self.black_hand
+    cost { burn_blood(self, 1) }
+    effect { lasting game { gains_black_hand(self) } }
+  }
+}

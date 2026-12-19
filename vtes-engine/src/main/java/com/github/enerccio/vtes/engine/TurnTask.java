@@ -63,7 +63,8 @@ final class TurnTask extends Task {
                 // the transfers are set as the phase starts, before its triggers run ("if Ingrid is ready at the start
                 // of your influence phase, you get +2 transfers"): the first three turns get fewer (Rulebook p. 35)
                 PlayerState p = g.player(g.turnPlayer);
-                p.transfers = Math.max(0, Math.min(g.turnNumber, 4) + Statics.playerTotal(g, "transfers", g.turnPlayer));
+                p.transfers = Math.max(0, Math.min(g.turnNumber, 4) + Statics.playerTotal(g, "transfers", g.turnPlayer) + p.transferBonus);
+                p.transferBonus = 0;
                 g.push(new InfluencePhase());
             }
             case DISCARD -> {

@@ -1,0 +1,15 @@
+card 200503 "Gengis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [aus] [cel] [pot]
+    sect: Anarch
+    group: 3
+    advanced: true
+    text: """Anarch: If Gengis is blocked by a titled vampire, he does not unlock as normal during your next unlock phase.
+[MERGED] Gengis gets +1 level of Auspex [aus] and Celerity [cel]."""
+  }
+  on blocked if action.acting == self and action.blocker.titled { lasting next_unlock { does_not_unlock(self) } }
+  static if self.merged { discipline(self, [AUS]); discipline(self, [CEL]) }
+}

@@ -768,7 +768,7 @@ final class CardPlays {
                     if (g.card(c).playableBy >= 0 && g.card(c).playableBy != m) {
                         continue; // only the vampire it is stored on plays it (Echo of Harmonies [MEL])
                     }
-                    if (g.card(c).zone == Zone.ASH_HEAP && !g.ashHeapGrant(m, program.name())) {
+                    if (g.card(c).zone == Zone.ASH_HEAP && !g.ashHeapGrant(m, program.name()) && !g.othersAshHeapGrant(m, c)) {
                         continue; // from the ash heap only by the vampire allowed (Imperator)
                     }
                     if (!seen.add(program.id() + ":" + i + ":" + m)) {
@@ -889,7 +889,8 @@ final class CardPlays {
                 + (CardRegistry.is(program, com.github.enerccio.vtes.cards.CardType.ALLY) ? " ally" : "")
                 + (CardRegistry.is(program, com.github.enerccio.vtes.cards.CardType.RETAINER) ? " retainer" : "");
         for (Statics.Effect e : Statics.of(g, "kind_cost")) {
-            if (e.minion() == minion && kind.contains(e.cardName().toLowerCase(java.util.Locale.ROOT))
+            if ((e.minion() == minion || e.target() == 1 && minion >= 0 && g.controller(e.minion()) == g.controller(minion))
+                    && kind.contains(e.cardName().toLowerCase(java.util.Locale.ROOT))
                     && (e.by() == null || !program.tags().contains(e.by()))
                     && !(outsideAction && "actions_only".equals(e.except()))) {
                 int change = e.amount();
@@ -910,6 +911,9 @@ final class CardPlays {
         // "allies and retainers requiring a Tzimisce or Vicissitude cost the Tailor 1 fewer blood or pool"
         for (Statics.Effect e : Statics.of(g, "requirement_cost")) {
             if (e.minion() != minion) {
+                continue;
+            }
+            if ("allies_only".equals(e.except()) && !CardRegistry.is(program, CardType.ALLY)) {
                 continue;
             }
             boolean clan = program.traits().clans().stream().anyMatch(cl -> cl.equalsIgnoreCase(e.cardName()));
@@ -1184,7 +1188,7 @@ final class CardPlays {
                 && Statics.all(g).stream().anyMatch(e -> e.primitive().equals("no_target_change"))) {
             return false;
         }
-        if (g.mirrorOpen() && g.mirror.minion() == minion && g.card(g.mirror.card()).cardId == program.id()) {
+        if (g.mirrorOpen() && !g.mirror.own() && g.mirror.minion() == minion && g.card(g.mirror.card()).cardId == program.id()) {
             // Reality Mirror: "as if this vampire had the basic level of 1 of the Discipline(s) required": its own
             // levels, or the basic level of one of them
             List<DisciplineLevel> req = !sel.isEmpty() ? sel : program.traits().disciplines().isEmpty() ? List.of()
@@ -1372,6 +1376,16 @@ final class CardPlays {
                 .filter(e -> e.minion() == g.action.acting).map(Statics.Effect::cardName).toList())) {
             return true;
         }
+        // a card used on the opposing minion (tag affects_opponent: Dam the Heart's River) is not used on one immune to
+        // cards of its tags (Blade of Enoch against frenzy cards, ANK 20220409)
+        if (g.combat != null && program.tags().contains("affects_opponent") && g.combat.side(minion) >= 0) {
+            int o = g.combat.minions[1 - g.combat.side(minion)];
+            for (Statics.Effect e : Statics.of(g, "immune_to_tag")) {
+                if (e.minion() == o && program.tags().contains(String.valueOf(e.value()))) {
+                    return true;
+                }
+            }
+        }
         // "the opposing minion cannot play grapple cards this combat" (Immense Size)
         for (Statics.Effect e : Statics.of(g, "cannot_play_tagged")) {
             if (e.minion() == minion && e.except() != null && (program.tags().contains(e.except()) || mode.tags().contains(e.except()))) {
@@ -1489,7 +1503,7 @@ final class CardPlays {
         if (clans.isEmpty()) {
             return true;
         }
-        if (Statics.has(g, "as_any_clan_and_sect", minion) && !g.noAsIf) {
+        if (asIfClan(g, minion) && !g.noAsIf) {
             // as if of the required clan (Mata Hari), even while treated as an ally (LSJ 20070301); Vidal once each clan
             // its own play keeps it, while that copy is still being played or in play: another copy, or the same one
             // cancelled to the ash heap, doesn't (ANK 20200710)
@@ -1616,6 +1630,12 @@ final class CardPlays {
                 cost += e.amount();
             }
         }
+        // "minion cards that reduce the bleed or change its target cost 1 additional blood or life" (Suspension of
+        // Disbelief [CHI]): a card whose effect lowers a bleed or redirects it
+        if (g.action != null && g.action.kind.equals("bleed") && program.modes().stream().anyMatch(m -> m.play() != null
+                && (Prims.contains(m.play().effect(), "change_target") || CardRegistry.is(program, CardType.REACTION) && Prims.contains(m.play().effect(), "bleed")))) {
+            cost += g.action.bleedReduceCost;
+        }
         // "minion cards that change the target of a bleed action cost +1 blood or life" (Narrow Minds)
         if (g.action != null && g.action.kind.equals("bleed")
                 && program.modes().stream().anyMatch(m -> m.play() != null && Prims.contains(m.play().effect(), "change_target"))) {
@@ -1647,7 +1667,7 @@ final class CardPlays {
         // a card of two types is of the type it is played as (Rex, The Necronomist, PIB 20150924-2)
         List<CardType> playedAs = playedAs(g, program, mode, minion);
         for (Statics.Effect e : Statics.of(g, "blood_cost_change")) {
-            if (e.minion() == minion && (cost > 0 || e.amount() > 0)
+            if (e.minion() == minion && (cost > 0 || e.amount() > 0) && (e.target() != 1 || cost > 0)
                     && (e.except() == null || playedAs.stream().anyMatch(t -> String.valueOf(t).equals(e.except())))
                     && (!"strike".equals(e.by()) || !program.modes().get(Math.min(mode, program.modes().size() - 1)).strikes().isEmpty())
                     && (!"maneuver_press".equals(e.by()) || maneuverOrPress(program, mode))
@@ -1667,6 +1687,13 @@ final class CardPlays {
             }
         }
         cost += Statics.bloodCostChange(g, program.name(), minion);
+        // "... and Anarchs you control 1 fewer blood or pool" (Salvador Garcia)
+        for (Statics.Effect e : Statics.of(g, "sect_requirement_cost")) {
+            if (minion >= 0 && cost > 0 && e.player() == g.controller(minion) && e.cardName().equals(g.sect(minion))
+                    && Eval.requiresSect(program, e.cardName())) {
+                cost = Math.max(0, cost + e.amount());
+            }
+        }
         // "this card costs Followers of Set 1 fewer blood" (Mental Maze)
         if (mode >= 0 && mode < program.modes().size() && program.modes().get(mode).tags().contains("setite_discount")
                 && g.clans(minion).stream().anyMatch(c -> c.replace('_', ' ').equalsIgnoreCase("Follower of Set")
@@ -1806,8 +1833,15 @@ final class CardPlays {
                 }
             }
         }
-        return poolCost(program, x) + Statics.costChange(g, program.name(), seat, targets)
+        int cost = poolCost(program, x) + Statics.costChange(g, program.name(), seat, targets)
                 + Statics.targetingCost(g, program, targets, seat) + tagged;
+        // "cards requiring an Anarch cost you ... 1 fewer blood or pool" (Salvador Garcia)
+        for (Statics.Effect e : Statics.of(g, "sect_requirement_cost")) {
+            if (e.player() == seat && cost > 0 && Eval.requiresSect(program, e.cardName())) {
+                cost = Math.max(0, cost + e.amount());
+            }
+        }
+        return cost;
     }
 
     static boolean affordable(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
@@ -1853,7 +1887,7 @@ final class CardPlays {
         if (Statics.has(g, "as_any_clan_and_sect", minion)) {
             int card = env.get("self") instanceof Eval.CardRef self ? self.iid() : -1;
             for (String c : com.github.enerccio.vtes.cards.Clans.ALL) {
-                if (!clans.contains(c) && asIfFree(g, minion, "clan", c, card)) {
+                if (asIfClan(g, minion) && !clans.contains(c) && asIfFree(g, minion, "clan", c, card)) {
                     clans.add(c);
                 }
             }
@@ -1911,9 +1945,12 @@ final class CardPlays {
      */
     static String[] asIfTrait(Game g, Ir.Play play, Map<String, Object> env, int minion, int card, List<String> clans,
                               List<String> sects) {
-        if (Statics.of(g, "as_any_clan_and_sect").stream().noneMatch(e -> e.minion() == minion && "traits".equals(e.value()))) {
+        if (Statics.of(g, "as_any_clan_and_sect").stream().noneMatch(e -> e.minion() == minion
+                && ("traits".equals(e.value()) || "titles".equals(e.value())))) {
             return null;
         }
+        boolean titlesOnly = Statics.of(g, "as_any_clan_and_sect").stream().noneMatch(e -> e.minion() == minion
+                && "traits".equals(e.value()));
         String savedT = g.titleProbe;
         String savedR = g.traitProbe;
         String savedC = g.clanSectProbe;
@@ -1932,7 +1969,7 @@ final class CardPlays {
                 }
             }
             g.titleProbe = savedT;
-            for (String trait : TRAITS) {
+            for (String trait : titlesOnly ? List.<String>of() : TRAITS) {
                 boolean now = switch (trait) {
                     case "red_list" -> g.redList(minion);
                     case "black_hand" -> g.blackHand(minion);
@@ -1959,6 +1996,11 @@ final class CardPlays {
             g.traitProbe = savedR;
             g.clanSectProbe = savedC;
         }
+    }
+
+    /** The as-if grant covers clans too (Mata Hari, Vidal), not titles and sects alone (Vlad Tepes). */
+    static boolean asIfClan(Game g, int minion) {
+        return Statics.of(g, "as_any_clan_and_sect").stream().anyMatch(e -> e.minion() == minion && !"titles".equals(e.value()));
     }
 
     private static String titleSect(String title) {

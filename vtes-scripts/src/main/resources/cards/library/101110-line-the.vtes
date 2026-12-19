@@ -1,0 +1,23 @@
+card 101110 "Line, The" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+You can lock this location to reduce the cost of an action card a vampire you control plays by 1 blood (this location is not locked if that card is canceled as it is played). Vampires can steal this location as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "reduce cost" {
+    // "an action card": any card played as an action, an ally, retainer, equipment or political action card too, its blood
+    // cost only (ANK 20181007)
+    when paying_cost if (played.card_type == Action or played.card_type == Ally or played.card_type == Retainer
+      or played.card_type == Equipment or played.card_type == Political_Action) and played.played_by.controller == you and played.played_by.is_vampire
+      and played.blood_cost >= 1
+    cost { lock(self) }
+    effect { reduce_cost(played, 1) }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire
+    effect { take_control(self, this.controller) }
+  }
+}

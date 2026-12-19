@@ -1,0 +1,14 @@
+card 200863 "Louis Fortier" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [aus] [dom] [for] [obf] [pre]
+    sect: Anarch
+    group: 4
+    advanced: true
+    text: """Anarch.
+[MERGED] Louis gets +1 level of Dominate [dom] and Presence [pre]."""
+  }
+  static if self.merged { discipline(self, [DOM]); discipline(self, [PRE]) }
+}

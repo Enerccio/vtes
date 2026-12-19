@@ -1,0 +1,12 @@
+card 200015 "Adri, The Seeker" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 2
+    disciplines: [for]
+    sect: Independent
+    group: 6
+    text: """Independent: Adri gets +1 intercept against Followers of Set."""
+  }
+  static during during_action if action.acting.is_vampire and action.acting.clan == Ministry { intercept(self, +1) }
+}

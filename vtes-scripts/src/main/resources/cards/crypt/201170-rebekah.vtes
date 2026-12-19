@@ -1,0 +1,20 @@
+card 201170 "Rebekah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [AUS] [CEL] [DOM] [OBF] [QUI]
+    sect: Camarilla
+    title: prince
+    city: "Athens"
+    group: 3
+    text: """Camarilla Prince of Athens: During the polling step of any referendum, Rebekah can discard a card requiring Auspex [aus] to get +2 votes. Blood cursed."""
+  }
+  ability "votes" {
+    when polling
+    limit 1 per referendum
+    cost { choose c: card in hand(you) where c.requires_discipline([aus]) { discard(c) } }
+    effect { votes(self, 2) }
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

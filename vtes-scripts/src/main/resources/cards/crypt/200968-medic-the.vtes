@@ -1,0 +1,17 @@
+card 200968 "Medic, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [dem] [for] [OBF] [POT]
+    sect: Anarch
+    group: 5
+    text: """Anarch: During your turn, you can burn the Edge to add 1 blood to an Anarch you control."""
+  }
+  ability "blood" {
+    when any_time if whose_turn() == you and you.has_edge
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { choose v: vampire where v.in_play and v.controller == you and v.sect == Anarch { add_blood(v, 1) } }
+  }
+}

@@ -1,0 +1,21 @@
+card 200157 "Baba Yaga, the Iron Hag" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 11
+    disciplines: [ANI] [AUS] [FOR] [OBF] [POT] [THA]
+    sect: Independent
+    group: 5
+    text: """Independent: Once each turn, Baba Yaga can unlock when she successfully recruits an ally or employs a retainer. Once each round, she can burn 1 blood to make the damage from her hand strikes aggravated that round. +1 strength. +1 bleed."""
+  }
+  static { strength(self, +1); bleed(self, +1) }
+  on action_resolved if action.acting == self and action.successful and (action.kind == recruit or action.kind == employ) {
+    may { unlock(self) }
+  }
+  ability "aggravated" {
+    when before_range if combat.involves(self)
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_hand_strikes(self) } }
+  }
+}

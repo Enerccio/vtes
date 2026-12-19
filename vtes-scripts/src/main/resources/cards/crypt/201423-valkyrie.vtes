@@ -1,0 +1,13 @@
+card 201423 "Valkyrie" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [for] [pre] [pro]
+    sect: Independent
+    group: 3
+    text: """Independent: Valkyrie cannot perform directed actions unless /Brunhilde/ is ready. Non-unique. +1 strength."""
+  }
+  static { strength(self, +1) }
+  static if not ready_named("Brunhilde") { cannot_take_directed_actions(self) }
+}

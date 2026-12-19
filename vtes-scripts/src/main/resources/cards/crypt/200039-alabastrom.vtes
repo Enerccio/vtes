@@ -1,0 +1,17 @@
+card 200039 "Alabástrom" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 7
+    disciplines: [aus] [cel] [for] [POT] [VIS]
+    sect: Anarch
+    group: 6
+    text: """Anarch: If Alabástrom is ready during your turn, you can unlock another ready Gargoyle you control. Flight [FLIGHT]."""
+  }
+  ability "unlock" {
+    when any_time if whose_turn() == you and self.ready
+    limit 1 per turn
+    effect { choose v: vampire where v.ready and v.locked and v.controller == you and v != self and v.clan == Gargoyle { unlock(v) } }
+  }
+  static { discipline(self, [fli]) }
+}

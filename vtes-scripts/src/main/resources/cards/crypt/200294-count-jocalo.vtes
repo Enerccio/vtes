@@ -1,0 +1,18 @@
+card 200294 "Count Jocalo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [NEC] [OBF] [PRE] [SER] [THA]
+    sect: Independent
+    group: 6
+    text: """Independent: If Jocalo is ready after your predator or prey uses a discard phase action, you can look at that Methuselah's hand (after the replacement card is drawn, if any). +1 bleed. +1 hand size."""
+  }
+  static { bleed(self, +1); hand_size(you, +1) }
+  // "after your predator or prey uses a discard phase action": looked at once their discard phase is over, after the
+  // replacement
+  on discard_phase_ends(any: true) if self.ready and (turn_player == you.prey or turn_player == you.predator)
+    and turn_player.used_discard_action {
+    may { look_at_hand(you, turn_player) }
+  }
+}

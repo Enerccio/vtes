@@ -1,0 +1,17 @@
+card 102100 "Velvet Tongue" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    disciplines: [ser]
+    text: """[ser] Only usable during the polling step of a political action. Put 1 corruption counter on a minion casting votes or ballots in this referendum.
+[SER] Only usable during the polling step of a political action before votes and ballots are cast. Minions with any corruption counters cannot cast votes or ballots during this referendum."""
+  }
+  mode [ser] {
+    when polling if referendum.political
+    target v: minion where v.ready and referendum.has_cast(v)
+    effect { add_counters(v, 1, kind: "corruption", owner: you) }
+  }
+  mode [SER] {
+    when before_votes_cast if referendum.political
+    effect { lasting referendum { for each v: minion where v.counters_of("corruption") >= 1 { cannot_vote(v) } } }
+  }
+}

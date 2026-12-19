@@ -1,0 +1,18 @@
+card 200030 "Aisha az-Zahra" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 9
+    disciplines: [AUS] [CEL] [obf] [PRE] [qui]
+    sect: Anarch
+    group: 5
+    text: """Anarch: During the polling step of any referendum, Aisha can burn 1 blood to get +1 vote for each ready Anarch you control. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "votes" {
+    when polling
+    limit 1 per referendum
+    cost { burn_blood(self, 1) }
+    effect { votes(self, you.ready_vampires(sect: Anarch)) }
+  }
+}

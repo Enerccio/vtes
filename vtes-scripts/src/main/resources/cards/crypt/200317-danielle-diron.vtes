@@ -1,0 +1,20 @@
+card 200317 "Danielle Diron" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [aus] [cel] [chi] [for] [PRO]
+    sect: Anarch
+    group: 3
+    advanced: true
+    text: """Anarch: During the polling step of any referendum, Danielle can burn 1 blood to get +1 vote.
+[MERGED] Baron of Berlin."""
+  }
+  ability "vote" {
+    when polling
+    limit 1 per referendum
+    cost { burn_blood(self, 1) }
+    effect { votes(self, 1) }
+  }
+  static if self.merged { title(self, baron, city: "Berlin") }
+}

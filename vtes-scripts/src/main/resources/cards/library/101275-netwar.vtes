@@ -1,0 +1,28 @@
+card 101275 "Netwar" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus], [chi], [dem]
+    text: """Requires an Anarch.
+[aus] Look at the acting Methuselah's hand.
+[chi] Choose another ready minion you control. The chosen minion unlocks and attempts to block.
+[dem] Give another minion you control +1 intercept."""
+  }
+  requires this.sect == Anarch
+  mode [aus] {
+    when during_action
+    effect { look_at_hand(you, action.acting.controller) }
+  }
+  mode [chi] {
+    when during_action if action.attempting == false
+    target v: minion where v.ready and v.controller == you and v != this
+    effect {
+      unlock(v)
+      attempt_block(v)
+    }
+  }
+  mode [dem] {
+    when during_action
+    target v: minion where v.ready and v.controller == you and v != this
+    effect { intercept(v, +1) }
+  }
+}

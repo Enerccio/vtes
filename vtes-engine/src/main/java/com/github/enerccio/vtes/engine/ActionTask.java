@@ -421,6 +421,7 @@ final class ActionTask extends Task {
                         case "rescue" -> " tries to rescue " + g.name(victim);
                         case "diablerise" -> " tries to diablerise " + g.name(victim);
                         case "redlist" -> " tries to enter combat with " + g.name(victim) + " (Red List)";
+                        case "anarch" -> " tries to become Anarch";
                         case "burnimbued" -> " tries to burn the incapacitated " + g.name(victim);
                         case "equip" -> " tries to take " + g.name(victim) + " from " + g.name(g.card(victim).host);
                         default -> " " + kind + "s";
@@ -503,6 +504,9 @@ final class ActionTask extends Task {
                 return AGAIN;
             }
             case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW, AFTER_COMBAT_WINDOW -> {
+                // still so after resolution of an unblocked action ("after blocks are declined": Ophidian Gaze [PRE][SER]
+                // on Voter Captivation, ANK 20180909)
+                a.blocksDeclined = state == State.C_IMPULSE || state == State.AFTER && a.blocker < 0;
                 // cards and effects used "as the action is announced" come before the others (Rulebook p. 24)
                 List<Integer> order = order(g, a);
                 while (impulse < order.size()) {
@@ -1406,6 +1410,16 @@ final class ActionTask extends Task {
                 m.counters -= Math.min(Math.max(0, 2 + Torpor.actionCost(g, acting) + Torpor.kindCost(g, acting, "leave_torpor")), m.counters);
                 g.move(acting, Zone.READY, m.zoneSeat);
                 g.log(g.name(acting) + " leaves torpor");
+            }
+            case "anarch" -> {
+                // 2 blood, or 1 with another ready Anarch, paid on success; the vampire is now of the Anarch sect
+                CardInstance m = g.card(acting);
+                m.counters -= Math.min(Math.max(0, MinionPhase.anarchCost(g, g.controller(acting), acting) + Torpor.kindCost(g, acting, "anarch")), m.counters);
+                if (m.zone == Zone.READY) {
+                    g.card(acting).sect = "Anarch";
+                    g.log(g.name(acting) + " becomes Anarch");
+                    g.raise("becomes_anarch", -1, acting, java.util.Map.of("vampire", new Eval.CardRef(acting)));
+                }
             }
             case "redlist" -> {
                 // 1 blood, paid on success, then combat with the marked minion (Rulebook p. 41)

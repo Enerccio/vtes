@@ -1,0 +1,21 @@
+card 200951 "Masika" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 10
+    disciplines: [AUS] [CEL] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    advanced: true
+    text: """Camarilla primogen: Once each action, Masika can discard a political action card{} to give a minion you control +1 intercept.
+[MERGED] Prince of Lisbon."""
+  }
+  ability "intercept" {
+    when during_action
+    limit 1 per action
+    cost { choose c: card in hand(you) where c.card_type == Political_Action { discard(c) } }
+    effect { choose m: minion where m.ready and m.controller == you { intercept(m, +1) } }
+  }
+  static if self.merged { title(self, prince, city: "Lisbon") }
+}

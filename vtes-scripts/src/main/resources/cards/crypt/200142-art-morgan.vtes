@@ -1,0 +1,17 @@
+card 200142 "Art Morgan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ANI] [FOR] [POT] [PRO]
+    sect: Camarilla
+    title: primogen
+    group: 5
+    text: """Camarilla primogen: If Art is ready during your minion phase, you can unlock a werewolf you control."""
+  }
+  ability "unlock" {
+    when minion_phase(you) if self.ready
+    limit 1 per turn
+    effect { choose w: minion where w.is_ally and w.controller == you and w.locked and w.of_kind("werewolf") { unlock(w) } }
+  }
+}

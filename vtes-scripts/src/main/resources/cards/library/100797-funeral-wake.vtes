@@ -1,0 +1,24 @@
+card 100797 "Funeral Wake" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """Usable by a locked vampire.
+[nec] Unlock a mummy, wraith, or zombie ally you control.
+[NEC] Unlock up to two mummy, wraith, and/or zombie allies you control."""
+  }
+  tags usable_locked
+  mode [nec] {
+    target w: minion where w.is_ally and w.controller == you and w.locked
+      and (w.of_kind("mummy") or w.of_kind("wraith") or w.of_kind("zombie"))
+    effect { unlock(w) }
+  }
+  mode [NEC] {
+    effect {
+      choose w: minion where w.is_ally and w.controller == you and w.locked
+          and (w.of_kind("mummy") or w.of_kind("wraith") or w.of_kind("zombie")) { unlock(w) }
+      choose w: minion where w.is_ally and w.controller == you and w.locked
+          and (w.of_kind("mummy") or w.of_kind("wraith") or w.of_kind("zombie")) { unlock(w) }
+    }
+  }
+}

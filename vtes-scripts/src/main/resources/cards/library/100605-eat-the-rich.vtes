@@ -1,0 +1,21 @@
+card 100605 "Eat the Rich" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires an Anarch.
+Choose one or more Methuselahs. Successful referendum means each chosen Methuselah burns 1 pool, plus 3 additional pool if they control a ready titled vampire. In this referendum, each priscus gets -1 ballot, each non-priscus titled vampire gets -1 vote, and burning the Edge is worth 1 additional vote."""
+  }
+  requires this.sect == Anarch
+  terms {
+    let chosen = pick_methuselahs(1)
+    lasting referendum {
+      for each p: vampire where p.ready and p.title == priscus { ballots(p, -1) }
+      for each v: vampire where v.ready and v.titled and v.title != priscus { votes(v, -1) }
+      edge_votes(1)
+    }
+  }
+  passes {
+    for each m: methuselah where chosen.of(m) >= 1 {
+      if m.ready_vampires(titled: true) >= 1 { burn_pool(m, 4) } else { burn_pool(m, 1) }
+    }
+  }
+}

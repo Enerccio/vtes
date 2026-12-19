@@ -181,6 +181,16 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : DanseMacabreTest.dm()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // The Unaligned and its storyline promos of February 2015, Anarch Unbound and Anthology, the whole sets
+        for (com.github.enerccio.vtes.cards.Card c : TheUnalignedTest.theUnaligned()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
+        for (com.github.enerccio.vtes.cards.Card c : AnarchUnboundTest.anarchUnbound()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
+        for (com.github.enerccio.vtes.cards.Card c : AnthologyTest.anthology()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

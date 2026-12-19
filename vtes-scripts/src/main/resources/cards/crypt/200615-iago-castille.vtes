@@ -1,0 +1,12 @@
+card 200615 "Iago Castille" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 8
+    disciplines: [ANI] [CHI] [FOR] [OBT]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: +1 intercept."""
+  }
+  static { intercept(self, +1) }
+}

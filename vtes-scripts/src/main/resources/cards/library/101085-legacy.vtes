@@ -1,0 +1,15 @@
+card 101085 "Legacy" {
+  traits {
+    type: [ACTION]
+    burn_option: true
+    requirement: "unmerged,advanced"
+    text: """+2 stealth action. Requires an unmerged advanced vampire.
+Unlock this vampire, search your crypt (shuffle afterward), uncontrolled region, and/or ash heap for their base version, and merge them with it."""
+  }
+  requires this.advanced and not this.merged
+  act other undirected { stealth(+2) }
+  effect {
+    unlock(this)
+    merge_from_crypt(this, anywhere: true)
+  }
+}

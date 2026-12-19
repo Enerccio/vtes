@@ -1,0 +1,24 @@
+card 100489 "Dam the Heart's River" {
+  traits {
+    type: [COMBAT]
+    disciplines: [qui]
+    text: """Frenzy. Only usable before range is determined. A vampire can play only one Dam the Heart's River each combat.
+[qui] This combat, each strike or damaging effect made against the opposing minion inflicts +1 damage.
+[QUI] As above, and this combat, strikes cost the opposing minion 1 additional blood or life, and they can choose not to strike."""
+  }
+  // used on the opposing minion: not on one immune to frenzy cards (Blade of Enoch, ANK 20220409)
+  tags frenzy, affects_opponent
+  // "A vampire can play only one Dam the Heart's River each combat"
+  limit 1 per combat per name
+  when before_range
+  mode [qui] { effect { lasting combat { damage_taken_bonus(opponent, 1) } } }
+  mode [QUI] {
+    effect {
+      lasting combat {
+        damage_taken_bonus(opponent, 1)
+        strike_cost(opponent, 1)
+        may_decline_strike(opponent)
+      }
+    }
+  }
+}

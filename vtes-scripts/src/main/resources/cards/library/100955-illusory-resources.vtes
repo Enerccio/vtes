@@ -1,0 +1,43 @@
+card 100955 "Illusory Resources" {
+  traits {
+    type: [ACTION]
+    disciplines: [chi]
+    text: """+1 stealth action. Unique.
+[chi] Put this card in play with 1 counter. During your unlock phase, a ready vampire with Chimerstry [chi] you control can move 1 blood to this card. You can burn X counters from this card to reduce a bleed against you by X.
+[CHI] As above, but this card comes into play with 2 counters."""
+  }
+  tags unique
+  act other undirected { stealth(+1) }
+  mode [chi] {
+    effect {
+      put_in_play(self)
+      add_counters(self, 1)
+    }
+  }
+  mode [CHI] {
+    effect {
+      put_in_play(self)
+      add_counters(self, 2)
+    }
+  }
+  ability "blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect {
+      choose v: vampire where v.ready and v.controller == you and v.has([chi]) and v.counters >= 1 {
+        burn_blood(v, 1)
+        add_counters(self, 1)
+      }
+    }
+  }
+  ability "reduce bleed" {
+    when during_action if action.kind == bleed and action.target == you and self.counters >= 1
+    limit 1 per action
+    effect {
+      either { remove_counters(self, 1); bleed(action.acting, -1) }
+        or { remove_counters(self, 2); bleed(action.acting, -2) }
+        or { remove_counters(self, 3); bleed(action.acting, -3) }
+        or { remove_counters(self, 4); bleed(action.acting, -4) }
+    }
+  }
+}

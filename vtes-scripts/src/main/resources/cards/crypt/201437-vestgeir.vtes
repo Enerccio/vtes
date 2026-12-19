@@ -1,0 +1,13 @@
+card 201437 "Vestgeir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 10
+    disciplines: [ANI] [CHI] [FOR] [PRE] [THA]
+    sect: Sabbat
+    title: priscus
+    group: 6
+    text: """Sabbat priscus: Vestgeir can play a political action card from another Methuselah's ash heap as if it were in your hand; when that card would be burned, instead remove it from the game. +1 bleed."""
+  }
+  static { bleed(self, +1); play_from_ash_heaps(self, Political_Action) }
+}

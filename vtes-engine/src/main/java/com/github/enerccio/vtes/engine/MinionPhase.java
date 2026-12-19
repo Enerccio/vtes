@@ -194,6 +194,7 @@ final class MinionPhase extends Task {
             }
             if (undirectedOk) {
                 equipFrom(g, seat, m, options);
+                becomeAnarch(g, seat, m, options);
             }
             // "any minion may burn an incapacitated imbued and take its equipment as a (D) action" (the imbued appendix)
             for (int s : g.alive()) {
@@ -442,6 +443,31 @@ final class MinionPhase extends Task {
                 }
             }
         }
+    }
+
+    /**
+     * Become Anarch (Rulebook, advanced rules): any ready untitled non-Anarch vampire, as an undirected +1 stealth action
+     * costing 2 blood, or 1 blood if its controller controls another ready Anarch, paid on success; a card in play may set
+     * the cost (Brunhilde: 0).
+     */
+    static int anarchCost(Game g, int seat, int m) {
+        for (Statics.Effect e : Statics.of(g, "become_anarch_cost")) {
+            if (e.player() == seat) {
+                return e.amount();
+            }
+        }
+        boolean other = g.player(seat).zone(Zone.READY).stream()
+                .anyMatch(v -> v != m && g.isVampire(v) && "Anarch".equals(g.sect(v)));
+        return other ? 1 : 2;
+    }
+
+    private static void becomeAnarch(Game g, int seat, int m, List<Question.Option> options) {
+        if (g.card(m).zone != Zone.READY || "Anarch".equals(g.sect(m)) || g.title(m) != null
+                || g.card(m).counters < anarchCost(g, seat, m) + Torpor.kindCost(g, m, "anarch")
+                || !g.mayTake(m, ActionTask.basicKey("anarch", -1, -1))) {
+            return;
+        }
+        options.add(Question.Option.of("anarch:" + m, g.name(m) + " becomes Anarch"));
     }
 
     /**

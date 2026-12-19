@@ -1,0 +1,21 @@
+card 101665 "Saatet-ta" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Ministry
+    text: """Unique mummy with 2 life. 2 strength, 1 bleed.
+During an action, Saatet-ta can lock to give a Follower of Set you control +1 stealth, +1 intercept, or +1 bleed. If she is burned, shuffle her into her owner's library."""
+  }
+  tags unique
+  ability "boost" {
+    when during_action if self.ready
+    limit 1 per action
+    cost { lock(self) }
+    effect {
+      choose v: vampire where v.controller == you and v.clan == Ministry and (v == action.acting or v.ready and not v.locked) {
+        either { stealth(v, +1) } or { intercept(v, +1) } or { bleed(v, +1) }
+      }
+    }
+  }
+  on minion_burned if minion == self { move_to_library(self); shuffle(library(self.owner)) }
+}

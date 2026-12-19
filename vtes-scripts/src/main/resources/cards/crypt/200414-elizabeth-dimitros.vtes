@@ -1,0 +1,12 @@
+card 200414 "Elizabeth Dimitros" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 4
+    disciplines: [obf] [SER]
+    sect: Independent
+    group: 3
+    text: """Independent: /Hesha Ruhadze/ cannot block Elizabeth."""
+  }
+  static { for each v: vampire where v.name == "Hesha Ruhadze" { cannot_block_minion(v, self) } }
+}

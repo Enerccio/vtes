@@ -1,0 +1,18 @@
+card 201001 "Mithras" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 11
+    disciplines: [DOM] [FOR] [POT] [PRE] [QUI]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Mithras gets +2 votes. Once each action he performs, he can burn 2 blood to cancel a reaction card as it is played by a younger vampire, and its cost is not paid. +2 bleed. +1 strength."""
+  }
+  static { standing_votes(self, 2); bleed(self, +2); strength(self, +1) }
+  ability "cancel" {
+    when as_played if acting_minion() == self and played.card_type == Reaction and played.played_by.younger_than(self)
+    limit 1 per action
+    cost { burn_blood(self, 2) }
+    effect { cancel(played, cost_paid: false) }
+  }
+}

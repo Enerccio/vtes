@@ -1,0 +1,15 @@
+card 200649 "Ivan Krenyenko" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 10
+    disciplines: [ANI] [CHI] [FOR] [obf] [POT]
+    sect: Independent
+    group: 2
+    advanced: true
+    text: """Independent: Equipment costs Ivan 2 fewer blood or pool to equip. +1 bleed.
+[MERGED] +1 strength."""
+  }
+  static { kind_cost(self, "equipment", -2); bleed(self, +1) }
+  static if self.merged { strength(self, +1) }
+}

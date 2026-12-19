@@ -1,0 +1,15 @@
+card 200956 "Matasuntha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [AUS] [CEL] [FOR] [PRO]
+    sect: Independent
+    group: 5
+    text: """Independent: After a minion in combat with Matasuntha leaves the ready region, you can gain 1 pool. +2 strength."""
+  }
+  static { strength(self, +2) }
+  // "leaves the ready region": sent to torpor or burned in the combat
+  on goes_to_torpor if in_combat() and vampire.combat_opponent == self { may { gain_pool(you, 1) } }
+  on burned_in_combat if combat.involves(self) and minion != self { may { gain_pool(you, 1) } }
+}

@@ -1,0 +1,12 @@
+card 201383 "Tori Longwood" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 4
+    disciplines: [cel] [pot] [pre] [pro]
+    sect: Anarch
+    group: 2
+    text: """Anarch: After your minion phase ends, lock Tori if she did not perform an action this turn."""
+  }
+  on minion_phase_ends if whose_turn() == you and self.actions_this_turn == 0 { lock(self) }
+}

@@ -1,0 +1,19 @@
+card 201499 "Zack North" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 6
+    disciplines: [ANI] [for] [pot] [PRO]
+    sect: Anarch
+    group: 1
+    advanced: true
+    text: """Anarch.
+[MERGED] Once each round of combat, Zack can burn 1 blood to make the damage from his hand strikes aggravated that round."""
+  }
+  ability "aggravated" {
+    when before_range if self.merged and combat.involves(self)
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_hand_strikes(self) } }
+  }
+}

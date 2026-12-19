@@ -1,0 +1,20 @@
+card 101638 "Rise of the Fallen" {
+  traits {
+    type: [ACTION]
+    requirement: "infernal"
+    text: """+1 stealth action. Requires an infernal minion. Unique.
+Put this card in play. Your prey burns 1 pool after resolution of each action during which you have burned corruption counters. Methuselahs can burn a vampire they control with any corruption counters during their unlock phase to burn this card."""
+  }
+  tags unique
+  requires this.infernal
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  on action_resolved if action.corruption_burned_by(you) { burn_pool(you.prey, 1) }
+  ability "burn" {
+    when unlock_phase(any: true)
+    by turn_player
+    limit 1 per turn
+    cost { choose v: vampire where v.controller == turn_player and v.ready and v.counters_of("corruption") >= 1 { burn(v) } }
+    effect { burn(self) }
+  }
+}

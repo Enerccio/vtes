@@ -1,0 +1,22 @@
+card 101789 "Skaald" {
+  traits {
+    type: [ACTION]
+    clan: Gangrel
+    requirement: "non-titled,capacity 5 or more"
+    text: """+1 stealth action. Requires a non-titled Gangrel with capacity 5 or more. Unique.
+Put this card on this Gangrel and unlock them. This non-titled Gangrel gets +2 votes in referendums called by a Gangrel. Any older non-titled Gangrel can steal this card as a +1 stealth (D) action."""
+  }
+  tags unique
+  requires this.clan == Gangrel and not this.titled and this.capacity >= 5
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    unlock(this)
+  }
+  static during polling if not bearer.titled and referendum.caller.clan == Gangrel { standing_votes(bearer, 2) }
+  ability "steal" {
+    act other directed { stealth(+1) }
+    requires this.clan == Gangrel and not this.titled and bearer.younger_than(this)
+    effect { put_on(self, this) }
+  }
+}

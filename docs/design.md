@@ -1876,6 +1876,36 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **Found by its rulings** (`DanseMacabreRulingsTest`): Drozodny names the political action card as the action is
     announced (LSJ 20010627); Synner-G unlocks after an electronic equipment is equipped from hand another way, Pier 13
     (PIB 20150105-2).
+- **For The Unaligned, Anarch Unbound and Anthology** (`TheUnalignedTest`, `AnarchUnboundTest`, `AnthologyTest`: every
+  card of the three sets runs, with The Unaligned's storyline promos of February 2015; 109 new cards; a scenario for each
+  kernel piece):
+  - **Becoming Anarch** (Rulebook p. 24, an advanced rule): an undirected action of a ready untitled non-Anarch vampire,
+    costing 2 blood, or 1 when its controller controls another ready Anarch; Brunhilde makes it free
+    (`become_anarch_cost`). A vampire becoming Anarch, by this action or an effect that sets its sect, raises
+    `becomes_anarch` (Hackerspace's counter). Cards that make a vampire Anarch "considered" so (The Red Question, Field
+    Training) change its actual sect, and burn once a later sect given by another card wins (Writ of Acceptance,
+    LSJ 20100811).
+  - **Damage taken** (Dam the Heart's River [qui], `damage_taken_bonus`): each strike and damaging effect against the
+    opposing minion in combat does 1 more, environmental damage too (Gianna di Canneto's, ANK 20181128). A frenzy card
+    used on the opposing minion is not offered against one immune to frenzy cards (Blade of Enoch, ANK 20220409).
+  - **The acting minion swapped for a combat** (Nar-Sheptha, `combat_acting_swapped`): the opposing minion chooses first and
+    goes first in each step, while she is on the vampire in combat.
+  - **Combat cards from an ash heap**: Spiritual Guidance's card from its player's own ash heap for the whole combat,
+    removed from the game when it would be burned (`mirror(..., own: true)`); Vestgeir's from another Methuselah's ash
+    heap (`play_from_ash_heaps`).
+  - **Smaller pieces**: The Capuchin's transfers in his owner's next influence phase as he comes back
+    (`next_influence_transfers`); Salvador Garcia's cards requiring an Anarch, a baron's included, cost 1 less
+    (LSJ 20080603); Suspension of Disbelief [CHI]'s blood on cards that reduce or redirect the bleed; Styles Margs's blood
+    hunt votes; Eat the Rich's Edge worth more votes; Vlad Tepes meets titles and sects, never a clan; Winterlich's
+    changelings cost any of his Methuselah's minions less.
+  - **Found by its rulings** (`TheUnalignedRulingsTest`, `AnarchUnboundRulingsTest`): Gianna di Canneto's damage is not
+    offered after a combat-ends strike (ANK 20211130); Ophidian Gaze [PRE][SER] cancels an action modifier played after a
+    successful referendum (Voter Captivation, ANK 20180909): blocks stay declined after resolution; Priority Contract's 3
+    pool as its minion is removed with its ousted Methuselah (ANK 20180129-2): the minions of an ousted Methuselah leave the
+    ready region while they and the cards on them are still in play, so those cards hear it; The Line reduces the blood
+    cost of any card played as an action, a retainer's too (ANK 20181007); Saatet-ta's boost reads no blocker where there
+    is none, and she is shuffled back into her owner's library when she is burned. The action to become Anarch reads its
+    cost for the acting vampire's controller (Brunhilde's had applied to nobody).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3768,6 +3798,14 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Danse Macabre** (2013, 2026-12-19): 34 cards, scripted and run (`DanseMacabreTest`, Engine kernel "For Danse
   Macabre"), its rulings all tested (`DanseMacabreRulingsTest`). 300 five-seat fuzzer games from its cards
   (`-Dfuzz.set=DM`) run without a failure, 291 to an oust.
+- **The Unaligned, Anarch Unbound and Anthology** (2014 to 2017, 2026-12-19): 109 new cards (The Unaligned with its
+  storyline promos of February 2015, 85 cards with the reprints; Anarch Unbound, 42; Anthology, 65), scripted and run
+  (`TheUnalignedTest`, `AnarchUnboundTest`, `AnthologyTest`, Engine kernel "For The Unaligned, Anarch Unbound and
+  Anthology"). Of their rulings and 13 earlier ones that waited for their cards, 46 are tested
+  (`TheUnalignedRulingsTest`, `AnarchUnboundRulingsTest`), 3 not testable (information only, or no card to bring it
+  about), and the rest wait for a scenario or a kernel piece each names (Gift of Proteus's announced count, Nar-Sheptha
+  against Deep Song and Psyche!, Dam the Heart's River after combat, merged Sundown, Guardian Vigil). 300 five-seat fuzzer
+  games from each set's cards (`-Dfuzz.set=TU`, `AU`, `Anthology`) run without a failure, 300, 290 and 300 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

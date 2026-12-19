@@ -1,0 +1,20 @@
+card 200756 "Karmenita Yoryari" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 9
+    disciplines: [ANI] [CHI] [DEM] [FOR]
+    sect: Sabbat
+    title: archbishop
+    city: "Lisbon"
+    group: 6
+    text: """Sabbat Archbishop of Lisbon: Karmenita can burn an equipment or a location as a (D) action that costs 1 blood."""
+  }
+  ability "burn" {
+    act other directed
+    requires this == self
+    cost { burn_blood(self, 1) }
+    target c: card where c.in_play and (c.has_tag(#location) or c.card_type == Equipment)
+    effect { burn(c) }
+  }
+}

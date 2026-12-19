@@ -1,0 +1,13 @@
+card 201439 "Victor Gerard" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [AUS] [cel] [dom] [for] [obf] [PRE]
+    sect: Anarch
+    group: 2
+    text: """Anarch: You and Victor can play cards requiring a Camarilla vampire as if Victor were a Camarilla vampire. While Victor is a Baron, you and Victor can play cards requiring a Prince as if Victor were a Prince."""
+  }
+  static { play_as_sect(self, Camarilla) }
+  static if self.title == baron { play_as_title(self, prince) }
+}

@@ -1,0 +1,16 @@
+card 200828 "Legba" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [obf] [PRE] [SER] [THA]
+    sect: Sabbat
+    title: archbishop
+    city: "Port-au-Prince"
+    group: 6
+    text: """Sabbat Archbishop of Port-au-Prince: Followers of Set controlled by other Methuselahs cannot cast votes or ballots in referendums called by Legba."""
+  }
+  on action_taken if action.acting == self and action.kind == political {
+    lasting action { for each v: vampire where v.clan == Ministry and v.controller != you { cannot_vote(v) } }
+  }
+}

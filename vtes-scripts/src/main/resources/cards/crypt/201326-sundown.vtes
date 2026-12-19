@@ -1,0 +1,19 @@
+card 201326 "Sundown" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ANI] [obf] [POT] [pre]
+    sect: Anarch
+    group: 3
+    advanced: true
+    text: """Anarch.
+[MERGED] If Sundown is ready during the polling step of any referendum, you can discard a political action card to force any vampire to abstain."""
+  }
+  ability "abstain" {
+    when polling if self.merged and self.ready
+    limit 1 per referendum
+    cost { choose c: card in hand(you) where c.card_type == Political_Action { discard(c) } }
+    effect { choose v: vampire where v.ready { abstain(v) } }
+  }
+}

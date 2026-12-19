@@ -1,0 +1,12 @@
+card 200840 "Lisandro Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 9
+    disciplines: [DOM] [FOR] [NEC] [POT] [THN]
+    sect: Independent
+    group: 3
+    text: """Independent: You and Lisandro can play cards requiring a Samedi or a Ventrue antitribu as if he were of that required clan. +1 stealth."""
+  }
+  static { play_as_clan(self, Samedi); play_as_clan(self, Ventrue_antitribu); stealth(self, +1) }
+}

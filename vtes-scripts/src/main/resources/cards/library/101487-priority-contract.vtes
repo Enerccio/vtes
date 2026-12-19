@@ -1,0 +1,29 @@
+card 101487 "Priority Contract" {
+  traits {
+    type: [MASTER]
+    clan: Assamite
+    text: """Unique contract. Trifle.
+Choose a ready Assamite you control and put this card on a minion controlled by your prey. The chosen Assamite can enter combat with the attached minion as a +1 stealth (D) action. If the attached minion is about to leave the ready region, you can burn this card to gain 3 pool."""
+  }
+  tags unique, contract, trifle
+  requires you.ready_vampires(clan: Assamite) >= 1
+  target a: vampire where a.ready and a.controller == you and a.clan == Assamite
+  target t: minion where t.ready and t.controller == you.prey
+  effect {
+    mark(self, a)
+    put_on(self, t)
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == self.marked
+    effect { enter_combat(this, bearer) }
+  }
+  // "about to leave the ready region": as it goes to torpor, or as it is burned
+  on goes_to_torpor if vampire == bearer { may { burn(self); gain_pool(you, 3) } }
+  // its minion removed from the game as its controller is ousted (ANK 20180129-2)
+  on minion_removed if was_ready and (minion == bearer or minion == self.last_bearer) { may { gain_pool(you, 3) } }
+  on bearer_burned {
+    may { gain_pool(you, 3) }
+    burn(self)
+  }
+}

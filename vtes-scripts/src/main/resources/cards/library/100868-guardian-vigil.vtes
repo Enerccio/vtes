@@ -1,0 +1,30 @@
+card 100868 "Guardian Vigil" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus], [cel], [for]
+    text: """Requires an Anarch. More than one Discipline can be used to play this card. This Anarch attempts to block.
+[aus] +1 intercept, even if intercept is not yet needed.
+[cel] This Anarch gets 1 optional maneuver during the resulting combat if they block.
+[for] This Anarch does not lock for blocking this action."""
+  }
+  tags combine_modes
+  requires this.sect == Anarch
+  mode [aus] {
+    effect {
+      attempt_block(this)
+      intercept(this, +1, even_if_not_needed: true)
+    }
+  }
+  mode [cel] {
+    effect {
+      attempt_block(this)
+      on blocked if action.blocker == this { grant_optional_maneuver(this, 1) }
+    }
+  }
+  mode [for] {
+    effect {
+      attempt_block(this)
+      lasting action { no_block_lock(this) }
+    }
+  }
+}

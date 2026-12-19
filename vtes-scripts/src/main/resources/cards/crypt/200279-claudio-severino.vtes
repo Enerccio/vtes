@@ -1,0 +1,23 @@
+card 200279 "Claudio Severino" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [AUS] [cel] [DOM] [obf] [THA]
+    sect: Camarilla
+    group: 5
+    advanced: true
+    text: """Camarilla: If Claudio is ready, you can use a discard phase action to discard a card requiring Thaumaturgy [tha] to gain 1 pool.
+[MERGED] Claudio can burn 1 blood to get +1 stealth."""
+  }
+  ability "discard" {
+    when discard_phase(you) if self.ready
+    cost { spend_discard_phase_action(you) }
+    effect { choose c: card in hand(you) where c.requires_discipline([tha]) { discard(c); gain_pool(you, 1) } }
+  }
+  ability "stealth" {
+    when during_action if self.merged and action.acting == self
+    cost { burn_blood(self, 1) }
+    effect { stealth(self, +1) }
+  }
+}

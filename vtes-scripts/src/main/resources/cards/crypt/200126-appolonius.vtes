@@ -1,0 +1,23 @@
+card 200126 "Appolonius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 10
+    disciplines: [CEL] [dom] [FOR] [POT] [PRE]
+    sect: Anarch
+    group: 1
+    advanced: true
+    text: """Anarch: Appolonius gets +1 bleed for each titled vampire controlled by the target Methuselah.
+[MERGED] Baron of London: Appolonius can enter combat with a minion as a (D) action."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed {
+    bleed(self, action.target.ready_vampires(titled: true))
+  }
+  static if self.merged { title(self, baron, city: "London") }
+  ability "enter combat" {
+    act other directed
+    requires this == self and self.merged
+    target t: minion where t.ready
+    effect { enter_combat(self, t) }
+  }
+}

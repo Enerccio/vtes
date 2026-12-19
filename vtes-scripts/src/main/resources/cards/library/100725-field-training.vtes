@@ -1,0 +1,21 @@
+card 100725 "Field Training" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires an Anarch.
+Unlock this vampire, choose a Discipline they have at superior, and put this card on another ready non-titled vampire you control. The attached vampire is considered Anarch and gets +1 level of the chosen Discipline. If the attached vampire changes sect, burn this card. A vampire can have only one Field Training."""
+  }
+  holding_limit 1
+  requires this.sect == Anarch and this.has_superior_discipline
+  act other undirected { stealth(+1) }
+  target v: vampire where v.ready and v.controller == you and v != this and not v.titled
+  effect {
+    unlock(this)
+    put_on(self, v)
+    imprint_sect(self, Anarch)
+    choose_discipline(self, superior_of: this)
+  }
+  static { chosen_discipline_level(bearer, self) }
+  // "if the attached vampire changes sect": a later sect given by another card (Writ of Acceptance) wins over this one
+  on state_check if self.in_play and bearer.sect != Anarch { burn(self) }
+}

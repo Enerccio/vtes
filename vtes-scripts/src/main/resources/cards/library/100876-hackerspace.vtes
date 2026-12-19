@@ -1,0 +1,23 @@
+card 100876 "Hackerspace" {
+  traits {
+    type: [MASTER]
+    text: """Location.
+This card comes into play with 1 counter for each Anarch you control. After an Anarch comes into play under your control, or after a vampire you control becomes Anarch, add 1 counter to this card. An Anarch you control can use these counters to pay some or all of the blood or pool cost of an equipment they equip."""
+  }
+  tags location
+  effect { put_in_play(self) }
+  on enters_play {
+    for each v: vampire where v.controller == you and v.sect == Anarch { add_counters(self, 1) }
+  }
+  on enters_play(any: true) if entering != self and entering.controller == you and minion(entering).is_vampire
+    and minion(entering).sect == Anarch {
+    add_counters(self, 1)
+  }
+  on becomes_anarch if vampire.controller == you { add_counters(self, 1) }
+  ability "pay" {
+    when paying_cost if played.card_type == Equipment and played.played_by.controller == you
+      and played.played_by.sect == Anarch and self.counters >= 1
+    cost { remove_counters(self, 1) }
+    effect { reduce_cost(played, 1) }
+  }
+}

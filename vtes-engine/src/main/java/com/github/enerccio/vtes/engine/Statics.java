@@ -38,6 +38,10 @@ final class Statics {
         Effect with(Object v) {
             return new Effect(primitive, minion, amount, cardName, player, target, except, by, source, v);
         }
+
+        Effect withExcept(String e) {
+            return new Effect(primitive, minion, amount, cardName, player, target, e, by, source, value);
+        }
     }
 
     /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
@@ -54,7 +58,7 @@ final class Statics {
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "no_votes_for_blood_hunt", "votes_against_cost", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
             "cannot_play_action_cards", "cannot_play_reactions", "cannot_react_to", "tag_pool_cost", "tag_blood_cost", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
-            "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
+            "retarget_cost", "plain_equipment_cost", "become_anarch_cost", "play_from_ash_heaps", "sect_requirement_cost", "blood_hunt_votes_on", "damage_taken_bonus", "edge_votes", "combat_acting_swapped", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "no_cards_requiring_title", "life_from_bearer", "cannot_block_older", "cannot_cancel_frenzy", "life_steal_backlash", "damage_cap", "stored_names_as_superior", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
@@ -344,7 +348,8 @@ final class Statics {
                     case "blood_cost_change" -> out.add(new Effect("blood_cost_change", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env),
                             a.size() > 6 && a.get(6) != null ? "without:" + ((com.github.enerccio.vtes.cards.DisciplineLevel) Eval.expr(g, a.get(6), env)).discipline().name()
-                                    : a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env) ? "any_discipline" : null, -1, -1,
+                                    : a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env) ? "any_discipline" : null, -1,
+                            a.size() > 8 && a.get(8) != null && Eval.bool(g, a.get(8), env) ? 1 : -1,
                             a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null,
                             a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "strike"
                                     : a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "maneuver_press" : null)
@@ -360,7 +365,8 @@ final class Statics {
                     // the clan rides in cardName, the Discipline in value
                     case "requirement_cost" -> out.add(new Effect("requirement_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(3), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1)
-                            .with(Eval.expr(g, a.get(2), env)));
+                            .with(a.size() > 4 && a.get(4) != null && Boolean.TRUE.equals(Eval.expr(g, a.get(4), env)) ? null : Eval.expr(g, a.get(2), env))
+                            .withExcept(a.size() > 5 && a.get(5) != null && Boolean.TRUE.equals(Eval.expr(g, a.get(5), env)) ? "allies_only" : null));
                     case "drain_at_strike_resolution" -> out.add(new Effect("drain_at_strike_resolution", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(2), env), null, -1, Prims.cardArg(g, a.get(1), env)));
                     // the clan rides in cardName, the sect in except, the least capacity in amount, double_above in target
@@ -475,7 +481,8 @@ final class Statics {
                     case "no_blood_hunt" -> out.add(new Effect("no_blood_hunt", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1,
                             null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "younger_victim_only" : null));
                     case "kind_cost" -> out.add(new Effect("kind_cost", Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(2), env),
-                            (String) Eval.expr(g, a.get(1), env), -1, -1,
+                            (String) Eval.expr(g, a.get(1), env), -1,
+                            a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env) ? 1 : -1,
                             a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "actions_only" : null,
                             a.size() > 4 && a.get(4) != null ? String.valueOf(Eval.expr(g, a.get(4), env)).replace("#", "") : null, -1,
                             a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
@@ -488,6 +495,20 @@ final class Statics {
                             ? List.of(Eval.expr(g, a.get(2), env), Eval.expr(g, a.get(3), env)) : List.of(Eval.expr(g, a.get(2), env))));
                     case "retarget_cost" -> out.add(new Effect("retarget_cost", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
                     case "plain_equipment_cost" -> out.add(new Effect("plain_equipment_cost", -1, Prims.intArg(g, a.get(1), env),
+                            null, Prims.seatArg(g, a.get(0), env), -1));
+                    case "play_from_ash_heaps" -> out.add(new Effect("play_from_ash_heaps", Prims.cardArg(g, a.get(0), env), 0, null,
+                            -1, -1).with(Eval.expr(g, a.get(1), env)));
+                    case "sect_requirement_cost" -> out.add(new Effect("sect_requirement_cost", -1, Prims.intArg(g, a.get(2), env),
+                            String.valueOf(Eval.expr(g, a.get(1), env)), Prims.seatArg(g, a.get(0), env), -1));
+                    case "blood_hunt_votes_on" -> out.add(new Effect("blood_hunt_votes_on", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "damage_taken_bonus" -> out.add(new Effect("damage_taken_bonus", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "edge_votes" -> out.add(new Effect(inv.primitive().name(), -1, Prims.intArg(g, a.get(0), env),
+                            null, -1, -1));
+                    case "combat_acting_swapped" -> out.add(new Effect("combat_acting_swapped", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, -1));
+                    case "become_anarch_cost" -> out.add(new Effect("become_anarch_cost", -1, Prims.intArg(g, a.get(1), env),
                             null, Prims.seatArg(g, a.get(0), env), -1));
                     // the capacity rides in amount, the intercept in target
                     case "blocks_as_vampire" -> out.add(new Effect("blocks_as_vampire", Prims.cardArg(g, a.get(0), env),
@@ -689,7 +710,8 @@ final class Statics {
                             null, -1, -1, null, null, -1, Eval.expr(g, a.get(1), env)));
                     case "as_any_clan_and_sect" -> out.add(new Effect("as_any_clan_and_sect", Prims.cardArg(g, a.get(0), env),
                             a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1, null, null, -1,
-                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "traits" : null));
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "traits"
+                                    : a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "titles" : null));
                     // named rides in cardName, from_ash_heap in by (Imperator)
                     case "play_as_title" -> out.add(new Effect("play_as_title", Prims.cardArg(g, a.get(0), env), 0,
                             a.size() > 3 && a.get(3) != null ? String.valueOf(Eval.expr(g, a.get(3), env)) : null, -1,
@@ -744,7 +766,7 @@ final class Statics {
                          "cannot_use_combat_ends", "no_votes_against_blood_hunt", "no_votes_for_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
                          "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "gains_black_hand", "gains_seraph", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long",
-                         "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "loses_title_benefit", "breaking_oath", "cannot_unlock", "first_round_strikes", "guards_locations", "close_range_each_round", "aggravated_as_normal",
+                         "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "loses_title_benefit", "breaking_oath", "cannot_unlock", "guards_locations", "close_range_each_round", "aggravated_as_normal",
                          "cannot_vote", "no_block_lock", "edge_pool_to", "cannot_take_directed_actions", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior",
                          "cannot_use_equipment", "cannot_use_melee_weapons", "cannot_use_ranged_strikes", "aggravated_melee_strikes", "cannot_play_cards", "maneuvers_presses_only",
                          "no_equipment_bleed", "immune_to_retainers" -> out.add(new Effect(inv.primitive().name(),
@@ -765,8 +787,11 @@ final class Statics {
                     case "cannot_repeat_action" -> out.add(new Effect("cannot_repeat_action", Prims.cardArg(g, a.get(0), env),
                             0, ((Eval.ActionKey) Eval.expr(g, a.get(1), env)).key(), -1, -1));
                     // Anarchs: the Discipline rides in value
+                    case "first_round_strikes" -> out.add(new Effect("first_round_strikes", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
+                            .with(a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env) : null));
                     case "steal_bonus" -> out.add(new Effect("steal_bonus", Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env),
-                            null, -1, -1).with(a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null));
+                            null, -1, -1).with(a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null)
+                            .withExcept(a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "ranged" : null));
                     case "cannot_rescue", "combat_cards_replaced_at_unlock", "hold_cost", "not_mortal", "hunt_only" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "gambit" -> out.add(new Effect("gambit", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));

@@ -1,0 +1,20 @@
+card 200681 "Javier Montoya" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [ani] [AUS] [cel] [PRE] [THA]
+    sect: Anarch
+    group: 2
+    advanced: true
+    text: """Anarch: During your minion phase, Javier can burn 1 blood to unlock a younger ready Anarch.
+[MERGED] Baron of Barcelona."""
+  }
+  ability "unlock" {
+    when minion_phase(you)
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { choose v: vampire where v.ready and v.locked and v.sect == Anarch and v.younger_than(self) { unlock(v) } }
+  }
+  static if self.merged { title(self, baron, city: "Barcelona") }
+}

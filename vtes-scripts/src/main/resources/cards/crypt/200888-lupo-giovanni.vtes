@@ -1,0 +1,17 @@
+card 200888 "Lupo Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 6
+    disciplines: [dom] [NEC] [pot] [pre]
+    sect: Independent
+    group: 6
+    text: """Independent: If Lupo is ready during your unlock phase, another ready Giovanni you control can gain 1 blood."""
+  }
+  ability "blood" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    target v: vampire where v.ready and v.controller == you and v != self and v.clan == Giovanni
+    effect { gain_blood(v, 1) }
+  }
+}

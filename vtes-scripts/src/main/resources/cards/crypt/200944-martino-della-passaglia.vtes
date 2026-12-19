@@ -1,0 +1,12 @@
+card 200944 "Martino della Passaglia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 7
+    disciplines: [DOM] [NEC] [obf] [POT]
+    sect: Independent
+    group: 6
+    text: """Independent: Equipment costs Martino 1 fewer blood or pool to equip."""
+  }
+  static { kind_cost(self, "equipment", -1) }
+}

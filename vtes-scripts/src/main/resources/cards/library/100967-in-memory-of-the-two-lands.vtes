@@ -1,0 +1,26 @@
+card 100967 "In Memory of the Two Lands" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card in play with 1 counter for each Follower of Set and mummy you control. During an action, you can burn 1 counter from this card to give a mummy you control +1 bleed or +1 strength. Burn this card if it has no counters."""
+  }
+  tags unique
+  effect {
+    put_in_play(self)
+    for each v: minion where v.controller == you and (v.is_vampire and v.clan == Ministry or v.of_kind("mummy")) { add_counters(self, 1) }
+    if self.counters == 0 { burn(self) }
+  }
+  ability "bleed" {
+    when during_action if self.counters >= 1 and action.acting.controller == you and action.acting.of_kind("mummy")
+    limit 1 per action
+    cost { remove_counters(self, 1) }
+    effect { bleed(action.acting, +1) }
+  }
+  ability "strength" {
+    when combat if self.counters >= 1 and combat.minion_of(you).of_kind("mummy")
+    limit 1 per round
+    cost { remove_counters(self, 1) }
+    effect { lasting combat { strength(combat.minion_of(you), +1) } }
+  }
+  on state_check if self.in_play and self.counters == 0 { burn(self) }
+}

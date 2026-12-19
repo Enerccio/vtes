@@ -32,7 +32,7 @@ class BaseRulesTest {
         s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob");
         s.g.unlock(ayelech);
         s.g.pending = null; // ask the minion phase question again, now that Ayelech is unlocked
-        assertEquals(List.of("Ayelech hunts", "Lauren bleeds Bob", "Lauren hunts", "end the minion phase"), s.labels());
+        assertEquals(List.of("Ayelech hunts", "Lauren bleeds Bob", "Lauren hunts", "Lauren becomes Anarch", "end the minion phase"), s.labels());
     }
 
     /** Rulebook p. 25: only the target of a directed action may block it. */

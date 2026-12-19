@@ -1,0 +1,12 @@
+card 201465 "Weirich Waldburg" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [cel] [DOM] [FOR] [PRE]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: While Weirich is ready, primogen you control get +1 stealth."""
+  }
+  static if self.ready { for each v: vampire where v.controller == you and v.title == primogen { stealth(v, +1) } }
+}

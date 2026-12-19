@@ -1,0 +1,15 @@
+card 100832 "Giulia Giovanni Abruzzina" {
+  traits {
+    type: [ALLY]
+    blood_cost: 1
+    clan: Giovanni
+    text: """Unique wraith with 1 life. 0 strength, 0 bleed.
+If a Giovanni you control is in combat, you can lock Giulia before range is determined to set the range for the round to close."""
+  }
+  tags unique
+  ability "close range" {
+    when before_range if combat.minion_of(you).clan == Giovanni and self.ready
+    cost { lock(self) }
+    effect { set_range(close_range) }
+  }
+}

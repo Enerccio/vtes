@@ -1,0 +1,19 @@
+card 100879 "Hall of Mirrors" {
+  traits {
+    type: [COMBAT]
+    disciplines: [chi]
+    text: """Only usable during the first round of combat.
+[chi] Maneuver.
+[CHI] This vampire burns 1 blood to cancel the opposing minion's strike card as it is played, and its cost is not paid (the minion chooses another strike). A vampire can play only one Hall of Mirrors at superior each combat."""
+  }
+  mode [chi] {
+    when combat if combat.round == 1
+    effect { maneuver() }
+  }
+  mode [CHI] {
+    when as_played if combat.round == 1 and played.card_type == Combat and played.played_by == opponent and played.strike_card
+    limit 1 per combat per name
+    cost { burn_blood(this, 1) }
+    effect { cancel(played, cost_paid: false) }
+  }
+}

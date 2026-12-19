@@ -68,6 +68,12 @@ public final class ActionState {
     java.util.List<Integer> passed = java.util.List.of();
     /** A card declared a block attempt ({@code attempt_block}: Second Tradition); the action goes to state B. */
     boolean blockDeclared;
+    /** All have declined to block (state C), for cards "only usable after blocks are declined" (Ophidian Gaze [PRE][SER]). */
+    boolean blocksDeclined;
+    /** Extra blood or life for minion cards that reduce the bleed or change its target (Suspension of Disbelief [CHI]). */
+    int bleedReduceCost;
+    /** Methuselahs whose corruption counters were burned during the action (Rise of the Fallen). */
+    java.util.Set<Integer> corruptionBurned = new HashSet<>();
     /** An effect made the current block attempt fail (block_fails: Call of the Hungry Dead, The Kiss of Ra). */
     boolean blockFailed;
     /** "minion:cardId" of every action modifier and reaction played: each minion plays a card once per action (p. 25). */
@@ -146,6 +152,9 @@ public final class ActionState {
         a.blocks = blocks;
         a.burned = burned;
         a.continueUnblocked = continueUnblocked;
+        a.blocksDeclined = blocksDeclined;
+        a.bleedReduceCost = bleedReduceCost;
+        a.corruptionBurned = new HashSet<>(corruptionBurned);
         a.veiled = veiled;
         a.resolved = resolved;
         a.bleedSuccessful = bleedSuccessful;

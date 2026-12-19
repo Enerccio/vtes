@@ -1,0 +1,13 @@
+card 200638 "Inyanga" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 9
+    disciplines: [ANI] [AUS] [dom] [FOR] [nec] [PRO]
+    sect: Camarilla
+    title: primogen
+    group: 4
+    text: """Camarilla primogen: Allies requiring a Gangrel cost Inyanga 1 fewer blood or pool. +1 intercept."""
+  }
+  static { requirement_cost(self, Gangrel, [ani], -1, clan_only: true, allies_only: true); intercept(self, +1) }
+}

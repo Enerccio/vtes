@@ -1,0 +1,22 @@
+card 100187 "Blight" {
+  traits {
+    type: [COMBAT]
+    disciplines: [nec]
+    text: """Only usable before range is determined. A vampire can play only one Blight each combat.
+[nec] The opposing minion gets -1 strength this combat.
+[NEC] As above, and this combat, the opposing minion cannot use additional strikes or presses to continue combat."""
+  }
+  // "A vampire can play only one Blight each combat"
+  limit 1 per combat per name
+  when before_range
+  mode [nec] { effect { lasting combat { strength(opponent, -1) } } }
+  mode [NEC] {
+    effect {
+      lasting combat {
+        strength(opponent, -1)
+        no_additional_strikes(opponent)
+        cannot_press_to_continue(opponent)
+      }
+    }
+  }
+}

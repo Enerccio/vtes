@@ -1,0 +1,12 @@
+card 200132 "Ariane" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [cel] [pot] [pre]
+    sect: Anarch
+    group: 5
+    text: """Anarch: Ariane gets -1 stealth during undirected actions."""
+  }
+  static during during_action if action.acting == self and not action.directed { stealth(self, -1) }
+}

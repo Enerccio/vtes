@@ -1,0 +1,18 @@
+card 200036 "Al-Ashrad, Amr of Alamut" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [AUS] [CEL] [OBF] [QUI] [THA]
+    sect: Camarilla
+    group: 2
+    advanced: true
+    text: """Camarilla: During the first round of combat, Al-Ashrad can use strikes requiring Thaumaturgy [tha] that are not usable during the first round. Blood cursed.
+[MERGED] Assamite Inner Circle: +1 bleed."""
+  }
+  // "can use strikes requiring Thaumaturgy that are not usable during the first round"
+  static { first_round_strikes(self, discipline: [tha]) }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static if self.merged { title(self, inner_circle) }
+  static if self.merged { bleed(self, +1) }
+}

@@ -17,6 +17,8 @@ public final class PlayerState {
     boolean ousted;
     /** Transfers left in the current influence phase. */
     int transfers;
+    /** Transfers added at the start of the next influence phase (The Capuchin: "+3 transfers"). */
+    int transferBonus;
     /** Unlock phases this Methuselah has had: "between their unlock phases" limits and "next unlock phase" effects. */
     int unlocks;
     /** Master phases begun: "until their next master phase" (Camarilla Vitae Slave). */
@@ -86,6 +88,7 @@ public final class PlayerState {
         p.vp = vp;
         p.ousted = ousted;
         p.transfers = transfers;
+        p.transferBonus = transferBonus;
         p.unlocks = unlocks;
         p.masters = masters;
         p.exempt = exempt;

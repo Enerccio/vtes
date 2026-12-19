@@ -1,0 +1,17 @@
+card 200526 "Glycon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [cel] [for] [OBF] [POT] [SER]
+    sect: Independent
+    group: 3
+    text: """Independent: Glycon can enter combat with a locked minion as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready and t.locked
+    effect { enter_combat(self, t) }
+  }
+}

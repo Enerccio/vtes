@@ -1,0 +1,15 @@
+card 101911 "Suspension of Disbelief" {
+  traits {
+    type: [ACTION]
+    disciplines: [chi]
+    text: """[chi] (D) Bleed with +1 bleed.
+[CHI] As above, and minion cards that reduce the bleed or change its target cost 1 additional blood or life."""
+  }
+  mode [chi] { act bleed directed { bleed(+1) } }
+  mode [CHI] {
+    act bleed directed {
+      bleed(+1)
+      bleed_reduce_cost(1)
+    }
+  }
+}

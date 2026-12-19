@@ -1,0 +1,14 @@
+card 200422 "Enam" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 6
+    disciplines: [cel] [obf] [pre] [QUI]
+    sect: Camarilla
+    title: prince
+    city: "Cordoba"
+    group: 3
+    text: """Camarilla Prince of Cordoba: Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

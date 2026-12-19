@@ -1,0 +1,20 @@
+card 200426 "Enzo Giovanni, Pentex Board of Directors" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 8
+    disciplines: [ani] [DOM] [NEC] [POT] [pre] [tha]
+    sect: Independent
+    group: 2
+    advanced: true
+    text: """Independent: During the polling step of any political action, Enzo can burn 1 blood to get +4 votes against the referendum.
+[MERGED] If a referendum fails, your prey burns 1 pool."""
+  }
+  ability "votes" {
+    when polling if referendum.political
+    limit 1 per referendum
+    cost { burn_blood(self, 1) }
+    effect { gain_votes(you, 4, against: true) }
+  }
+  on referendum_resolved if self.merged and not referendum.passed { burn_pool(you.prey, 1) }
+}

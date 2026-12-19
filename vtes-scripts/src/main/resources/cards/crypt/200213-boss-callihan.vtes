@@ -1,0 +1,15 @@
+card 200213 "Boss Callihan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [dom] [for] [PRE] [pro]
+    sect: Anarch
+    group: 3
+    advanced: true
+    text: """Anarch: Callihan gets -1 intercept against Sabbat vampires.
+[MERGED] Baron of New York."""
+  }
+  static during during_action if action.acting.is_vampire and action.acting.sect == Sabbat { intercept(self, -1) }
+  static if self.merged { title(self, baron, city: "New York") }
+}

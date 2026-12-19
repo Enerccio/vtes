@@ -1,0 +1,22 @@
+card 201460 "Vulture" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [for] [POT] [pre] [PRO]
+    sect: Anarch
+    group: 2
+    text: """Anarch: Once each turn, an Anarch you control can unlock after successfully equipping with a vehicle from your hand."""
+  }
+  ability "unlock" {
+    when after_resolution if action.acting.controller == you and action.acting.sect == Anarch and action.kind == equip
+      and action.successful and action.equips_from_hand and action.card.has_tag(#vehicle)
+    limit 1 per turn
+    effect { unlock(action.acting) }
+  }
+  // equipped from hand other than by an equip action (Pier 13, Port of Baltimore: PIB 20150105-2); the once each turn is
+  // the ability's, not counted here
+  on equipped_from_hand if equipper.controller == you and minion(equipper).sect == Anarch and equipment.has_tag(#vehicle) {
+    may { unlock(equipper) }
+  }
+}

@@ -1,0 +1,14 @@
+card 200314 "Dancin' Dana" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [AUS] [CEL] [dom] [obf]
+    sect: Anarch
+    group: 1
+    advanced: true
+    text: """Anarch.
+[MERGED] While Dancin' Dana is in combat, you get +1 hand size."""
+  }
+  static if self.merged and self.in_combat { hand_size(you, +1) }
+}

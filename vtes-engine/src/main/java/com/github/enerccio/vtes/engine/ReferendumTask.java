@@ -300,6 +300,11 @@ final class ReferendumTask extends Task {
                     // net negative votes don't subtract from the total (G00146: Camarilla Conclave)
                     int n = c.getKey().startsWith("minion:") ? Math.max(0, g.votes(Integer.parseInt(c.getKey().substring(7))))
                             : r.extra.getOrDefault(c.getKey(), 1);
+                    if (c.getKey().startsWith("edge:")) {
+                        for (Statics.Effect e : Statics.of(g, "edge_votes")) {
+                            n += e.amount(); // "burning the Edge is worth 1 additional vote" (Eat the Rich)
+                        }
+                    }
                     if (c.getKey().startsWith("minion:")) {
                         int v = Integer.parseInt(c.getKey().substring(7));
                         // "the acting vampire's votes are doubled when tallying results" (Hall of Hades' Court [TEM])
@@ -394,6 +399,11 @@ final class ReferendumTask extends Task {
                 if (bloodHunt()) {
                     for (Statics.Effect e : Statics.of(g, "blood_hunt_votes_against")) {
                         r.votesAgainst += e.amount(); // Urban Jungle
+                    }
+                    for (Statics.Effect e : Statics.of(g, "blood_hunt_votes_on")) {
+                        if (e.minion() == diablerist) {
+                            r.votesFor += e.amount(); // Styles Margs: "+2 votes in favor"
+                        }
                     }
                 }
                 r.resolved = true;

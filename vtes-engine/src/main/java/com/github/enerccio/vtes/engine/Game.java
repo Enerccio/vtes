@@ -187,7 +187,7 @@ public final class Game {
      * A combat card in an ash heap that a minion may play now as if from its controller's hand (Reality Mirror), for
      * the rest of the combat step it was made playable in.
      */
-    record Mirror(int card, int minion, int combat, int round, String step) {
+    record Mirror(int card, int minion, int combat, int round, String step, boolean own) {
     }
 
     Mirror mirror;
@@ -1966,7 +1966,7 @@ public final class Game {
         // hunt, equip, political and leave torpor actions have +1 stealth by default (Rulebook pp. 21-23); rescue and
         // diablerise +1 when the vampire in torpor is the acting Methuselah's own (undirected), 0 otherwise (p. 23)
         int base = action != null && action.acting == minion
-                && (List.of("hunt", "equip", "political", "leave_torpor", "recruit", "employ", "redlist").contains(action.kind)
+                && (List.of("hunt", "equip", "political", "leave_torpor", "recruit", "employ", "redlist", "anarch").contains(action.kind)
                 || List.of("rescue", "diablerise").contains(action.kind) && !action.directed()) ? 1 : 0;
         if (action != null && action.acting == minion && card(minion).nextStealthOn == action.id
                 && card(minion).nextStealthTurn == turnNumber) {
@@ -2456,12 +2456,21 @@ public final class Game {
             c.fromStore = true;
             c.keepOn = c.host;
         }
-        if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && !(mirror != null && mirror.card() == iid)) {
+        if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && !(mirror != null && mirror.card() == iid)
+                && Statics.of(this, "play_from_ash_heaps").stream().anyMatch(e -> e.minion() >= 0 && controller(e.minion()) != c.zoneSeat
+                && typeIs(iid, e.value()))) {
+            // played from another Methuselah's ash heap (Vestgeir): not replaced, and removed from the game when burned
+            c.fromStore = true;
+        } else if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && !(mirror != null && mirror.card() == iid)) {
             // played from an ash heap (Imperator's Blood Hunt): not from the hand, so not replaced; back to the ash heap after
             c.fromStore = true;
             c.mirrored = true;
         }
-        if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && mirror != null && mirror.card() == iid) {
+        if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && mirror != null && mirror.card() == iid && mirror.own()) {
+            // played through Spiritual Guidance: not replaced, and removed from the game when it would be burned
+            c.fromStore = true;
+            mirror = null;
+        } else if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && mirror != null && mirror.card() == iid) {
             // played through Reality Mirror: not from the hand, so not replaced; back to its owner's ash heap after
             c.fromStore = true;
             c.mirrored = true;
@@ -2749,6 +2758,26 @@ public final class Game {
                 }
             }
         }
+        // Vestgeir: "can play a political action card from another Methuselah's ash heap as if it were in your hand"
+        for (Statics.Effect e : Statics.of(this, "play_from_ash_heaps")) {
+            if (e.minion() >= 0 && controller(e.minion()) == seat && card(e.minion()).zone == Zone.READY) {
+                for (int s : alive()) {
+                    if (s == seat) {
+                        continue;
+                    }
+                    for (int a : players.get(s).zone(Zone.ASH_HEAP)) {
+                        if (typeIs(a, e.value())) {
+                            if (out == null) {
+                                out = new ArrayList<>(hand);
+                            }
+                            if (!out.contains(a)) {
+                                out.add(a);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         // Reality Mirror: "play a combat card from the opposing minion's controller's ash heap as if from your hand"
         if (mirrorOpen() && controller(mirror.minion()) == seat) {
             if (out == null) {
@@ -2765,10 +2794,28 @@ public final class Game {
                 && cardName.equals(e.cardName()));
     }
 
+    /** The card has the type, given as a card type constant or its name. */
+    boolean typeIs(int card, Object type) {
+        return program(card).traits().types().stream().anyMatch(t -> t == type || t.name().equalsIgnoreCase(String.valueOf(type))
+                || t.toString().equalsIgnoreCase(String.valueOf(type)));
+    }
+
+    /**
+     * The card, in another Methuselah's ash heap, may be played by the minion as if from its controller's hand
+     * (Vestgeir: "a political action card from another Methuselah's ash heap").
+     */
+    boolean othersAshHeapGrant(int minion, int card) {
+        CardInstance c = card(card);
+        return c.zone == Zone.ASH_HEAP && c.zoneSeat != controller(minion) && Statics.of(this, "play_from_ash_heaps").stream()
+                .anyMatch(e -> e.minion() == minion && typeIs(card, e.value()));
+    }
+
     /** Reality Mirror's card is still there to play, in the same step of the same round. */
     boolean mirrorOpen() {
-        return mirror != null && combat != null && combat.id == mirror.combat() && combat.round == mirror.round()
-                && combat.step.equals(mirror.step()) && card(mirror.card()).zone == Zone.ASH_HEAP;
+        // Spiritual Guidance's card is played "as if from your hand" for the rest of the combat; Reality Mirror's for the step
+        return mirror != null && combat != null && combat.id == mirror.combat()
+                && (mirror.own() || combat.round == mirror.round() && combat.step.equals(mirror.step()))
+                && card(mirror.card()).zone == Zone.ASH_HEAP;
     }
 
     /** Stores the card face down and out of play on the holder (Shilmulo Tarot). */
@@ -3375,12 +3422,27 @@ public final class Game {
                 }
             }
         }
+        // each minion leaves the ready region too (The Black Throne's contract), heard while it and the cards on it are
+        // still in play (Priority Contract: ANK 20180129-2)
+        for (int s : out) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                for (int iid : List.copyOf(players.get(s).zone(z))) {
+                    if (isMinion(iid)) {
+                        java.util.Set<String> had = new java.util.HashSet<>();
+                        for (int on : card(iid).attached) {
+                            had.addAll(program(on).tags());
+                        }
+                        card(iid).burnedWithTags = java.util.Set.copyOf(had); // its contract (The Black Throne)
+                        raise("minion_removed", -1, iid, Map.of("minion", new Eval.CardRef(iid), "was_ready", z == Zone.READY));
+                    }
+                }
+            }
+        }
         for (int s : out) {
             PlayerState p = players.get(s);
             p.ousted = true;
             for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.INCAPACITATED, Zone.IN_PLAY, Zone.CONTESTED)) {
                 for (int iid : List.copyOf(p.zone(z))) {
-                    boolean minion = isMinion(iid) && (z == Zone.READY || z == Zone.TORPOR);
                     java.util.Set<String> tags = new java.util.HashSet<>();
                     // the cards on them go too, another Methuselah's included (Charnas the Imp, ANK 20180408)
                     for (int on : List.copyOf(card(iid).attached)) {
@@ -3389,9 +3451,6 @@ public final class Game {
                     }
                     card(iid).burnedWithTags = java.util.Set.copyOf(tags);
                     removeFromGame(iid);
-                    if (minion) { // it leaves the ready region too (The Black Throne's contract, ANK 20180129-2)
-                        raise("minion_removed", -1, iid, Map.of("minion", new Eval.CardRef(iid), "was_ready", z == Zone.READY));
-                    }
                 }
             }
             // ENGINE-CONV-019: the rulebook does not say; the Edge returns to the central area, uncontrolled

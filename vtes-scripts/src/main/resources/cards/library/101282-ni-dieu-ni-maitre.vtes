@@ -1,0 +1,16 @@
+card 101282 "Ni Dieu ni Maître" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [ani], [for], [vic]
+    text: """Requires an Anarch. Only usable as the action is announced. More than one Discipline can be used to play this card.
+[ani] If this action is blocked, the opposing minion cannot maneuver during the resulting combat.
+[for] Vampires must burn 1 blood to attempt to block this action.
+[vic] If this action is blocked, this Anarch gets +1 strength during the resulting combat."""
+  }
+  tags combine_modes
+  requires this.sect == Anarch
+  when action_announced
+  mode [ani] { effect { on blocked { lasting combat { cannot_maneuver_to_close(action.blocker); cannot_maneuver_to_long(action.blocker) } } } }
+  mode [for] { effect { lasting action { block_cost(this, 1) } } }
+  mode [vic] { effect { on blocked { lasting combat { strength(this, +1) } } } }
+}

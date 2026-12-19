@@ -1,0 +1,16 @@
+card 101325 "Ophidian Gaze" {
+  traits {
+    type: [REACTION]
+    disciplines: [pre] [ser]
+    text: """[pre][ser] Reduce a bleed against you by 2.
+[PRE][SER] Only usable during a political action, after blocks are declined. Cancel an action modifier card as it is played, and its cost is not paid."""
+  }
+  mode [pre][ser] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(action.acting, -2) }
+  }
+  mode [PRE][SER] {
+    when as_played if in_action() and action.kind == political and action.blocks_declined and played.card_type == Action_Modifier
+    effect { cancel(played, cost_paid: false) }
+  }
+}

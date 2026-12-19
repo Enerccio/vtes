@@ -1,0 +1,25 @@
+card 100597 "Dust Up" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani], [cel], [pot]
+    text: """Requires an Anarch.
+[ani] Strike: hand strike at +1 damage. This strike cannot be dodged.
+[cel] Strike: dodge, with 1 additional strike (limited).
+[pot] Strike: hand strike at +2 damage."""
+  }
+  tags limited
+  requires this.sect == Anarch
+  mode [ani] {
+    tags undodgeable
+    strike "hand strike at +1 damage" { effect { hand_strike(1) } }
+  }
+  mode [cel] {
+    strike "dodge" {
+      effect {
+        dodge()
+        additional_strike(this, 1, limited: true)
+      }
+    }
+  }
+  mode [pot] { strike "hand strike at +2 damage" { effect { hand_strike(2) } } }
+}

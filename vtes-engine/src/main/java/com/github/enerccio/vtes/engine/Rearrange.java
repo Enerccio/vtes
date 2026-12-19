@@ -382,11 +382,18 @@ final class Rearrange extends Task {
     static final class ChooseDiscipline extends Task {
         private final int card;
         private final int count;
+        /** Only a Discipline this minion has at the superior level (Field Training), or -1. */
+        private final int superiorOf;
         private int chosen;
 
         ChooseDiscipline(int card, int count) {
+            this(card, count, -1);
+        }
+
+        ChooseDiscipline(int card, int count, int superiorOf) {
             this.card = card;
             this.count = count;
+            this.superiorOf = superiorOf;
         }
 
         @Override
@@ -397,9 +404,13 @@ final class Rearrange extends Task {
             List<Question.Option> options = new ArrayList<>();
             for (com.github.enerccio.vtes.cards.Discipline d : com.github.enerccio.vtes.cards.Discipline.values()) {
                 if (d.kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE
-                        && (chosen == 0 || !g.card(card).chosenDisciplines.contains(d.name()))) {
+                        && (chosen == 0 || !g.card(card).chosenDisciplines.contains(d.name()))
+                        && (superiorOf < 0 || g.has(superiorOf, new com.github.enerccio.vtes.cards.DisciplineLevel(d, true)))) {
                     options.add(Question.Option.of("discipline:" + d.name(), d.toString()));
                 }
+            }
+            if (options.isEmpty()) {
+                return DONE;
             }
             return ask(new Question(g.controller(card), "effect.discipline", g.name(card) + ": choose a Discipline", options, false));
         }

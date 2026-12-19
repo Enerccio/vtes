@@ -1,0 +1,13 @@
+card 201471 "Winterlich" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 7
+    disciplines: [aus] [dom] [for] [MYT] [OBT]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: Winterlich can recruit a changeling ally as if he met the requirements of playing that card. While he is ready, changelings cost you 1 fewer pool."""
+  }
+  static { recruit_as_if(self, "changeling") }
+  static if self.ready { kind_cost(self, "changeling", -1, of: "pool", any_of_yours: true) }
+}
