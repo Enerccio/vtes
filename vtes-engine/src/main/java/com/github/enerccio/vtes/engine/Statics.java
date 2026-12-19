@@ -437,7 +437,7 @@ final class Statics {
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "discard_action_replaced_at_unlock" -> out.add(new Effect("discard_action_replaced_at_unlock", -1, 0, null, -1, -1));
                     case "votes_against_cost" -> out.add(new Effect("votes_against_cost", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                            Prims.intArg(g, a.get(1), env), a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "younger" : null, -1, -1));
                     case "no_equipment_intercept", "no_pool_gain_own_turn" -> out.add(new Effect(inv.primitive().name(), -1, 0, null, -1, -1));
                     case "every_methuselah_votes" -> out.add(new Effect("every_methuselah_votes", -1, Prims.intArg(g, a.get(0), env),
                             null, -1, -1));
@@ -478,7 +478,8 @@ final class Statics {
                             a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1,
                             Prims.intArg(g, a.get(0), env), null, -1,
                             a.size() > 3 && a.get(3) != null ? Prims.cardArg(g, a.get(3), env) : -1,
-                            null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "older_only" : null));
+                            null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "older_only"
+                            : a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "non_tremere" : null));
                     case "no_more" -> out.add(new Effect("no_more", -1, 0, String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
                     case "no_blood_hunt" -> out.add(new Effect("no_blood_hunt", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1,
                             null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "younger_victim_only" : null));
@@ -501,7 +502,9 @@ final class Statics {
                     case "play_from_ash_heaps" -> out.add(new Effect("play_from_ash_heaps", Prims.cardArg(g, a.get(0), env), 0, null,
                             -1, -1).with(Eval.expr(g, a.get(1), env)));
                     case "clan_requirement_cost" -> out.add(new Effect("clan_requirement_cost", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                            Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1, null,
+                            a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "blood_only" : null, -1,
+                            a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     case "sect_requirement_cost" -> out.add(new Effect("sect_requirement_cost", -1, Prims.intArg(g, a.get(2), env),
                             String.valueOf(Eval.expr(g, a.get(1), env)), Prims.seatArg(g, a.get(0), env), -1));
                     case "blood_hunt_votes_on" -> out.add(new Effect("blood_hunt_votes_on", Prims.cardArg(g, a.get(0), env),
@@ -547,7 +550,8 @@ final class Statics {
                     // allies_too rides in cardName (Transcendent Laibon: "allies and younger vampires must burn 1 blood or life")
                     case "block_cost" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env),
-                            a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env) ? "allies" : null, -1, a.size() > 5 && a.get(5) != null ? Prims.intArg(g, a.get(5), env) : -1,
+                            a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env) ? "allies" : null,
+                            a.size() > 8 && a.get(8) != null ? Prims.seatArg(g, a.get(8), env) : -1, a.size() > 5 && a.get(5) != null ? Prims.intArg(g, a.get(5), env) : -1,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "age"
                                     : a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "partial" : null,
                             a.size() > 6 && a.get(6) != null ? String.valueOf(Eval.expr(g, a.get(6), env)) : null)
@@ -1039,7 +1043,12 @@ final class Statics {
             }
             // younger_only (Ferox): only a blocker younger than the minion; older_only (Angela Preston): only against an
             // acting vampire older than the blocker
-            boolean ally = "allies".equals(e.cardName()) && g.isAlly(blocker);
+            // corrupted_by (Sergio Bueno): only a blocker with that Methuselah's corruption counters, an ally paying in life
+            boolean corrupted = e.primitive().equals("block_cost") && e.player() >= 0;
+            if (corrupted && g.card(blocker).kinds.getOrDefault("corruption@" + e.player(), 0) <= 0) {
+                continue;
+            }
+            boolean ally = ("allies".equals(e.cardName()) || corrupted) && g.isAlly(blocker);
             if (e.primitive().equals("block_cost") && e.minion() == minion && (g.isVampire(blocker) || ally)
                     && (ally || e.by() == null || e.by().equals(g.sect(blocker)))
                     && (ally || e.target() < 0 || g.capacity(blocker) < e.target())

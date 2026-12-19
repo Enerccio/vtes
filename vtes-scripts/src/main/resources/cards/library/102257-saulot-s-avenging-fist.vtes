@@ -1,0 +1,19 @@
+card 102257 "Saulot's Avenging Fist" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Salubri
+    text: """Unique archetype.
+Put this card on a Salubri you control. This Salubri gets +1 strength. This Salubri can enter combat with a non-Salubri vampire as a (D) action; if that vampire is Tremere, this is a +1 stealth action. A vampire can have only one archetype."""
+  }
+  tags unique, archetype
+  target v: vampire where v.controller == you and v.ready and v.clan == Salubri and not v.has_tagged(#archetype)
+  effect { put_on(self, v) }
+  static { strength(bearer, +1) }
+  ability "enter combat" {
+    act other directed
+    requires this == bearer
+    target t: vampire where t.ready and t.controller != you and t.clan != Salubri
+    effect { enter_combat(this, t) }
+  }
+}

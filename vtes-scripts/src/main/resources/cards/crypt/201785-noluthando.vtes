@@ -1,0 +1,12 @@
+card 201785 "Noluthando" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 8
+    disciplines: [ANI] [aus] [cel] [OBF] [PRE]
+    sect: Anarch
+    group: 7
+    text: """Anarch: Noluthando inflicts +1 damage with ranged strikes (even at close range)."""
+  }
+  static { strike_damage(self, 1, ranged_only: true) }
+}

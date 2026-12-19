@@ -1,0 +1,41 @@
+# Sabbat V5 Path of Cathari precon (set SV5:Cathari), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201735	Aelswith, The Irresistible
+1	201736	Agnieszka, Tempter of Legions
+1	201743	Coco Thorn
+1	201746	Cyan Sin
+1	201748	Devorah
+1	201751	Fotini Katsikaris
+1	201753	Glissando
+1	201754	Gostoso
+1	201758	Jürgen, The Libertine
+1	201767	Osvaldo Kühnemann
+1	201777	Verrix, Naughty Boy
+1	201778	Ximena
+
+[library] 77
+1	100058	Anarch Troublemaker
+3	100199	Blood Doll
+1	100588	Dreams of the Sphinx
+8	102320	Enthrall
+2	100652	Entrancement
+3	100680	Eyes of Argus
+4	102321	Fever Pitch
+1	102323	Forward Momentum
+4	100788	Freak Drive
+5	102328	Hedonism
+1	100945	Hungry Coyote, The
+6	102330	Kiss of Cathari
+4	101211	Mind Numb
+2	101225	Misdirection
+2	101259	My Enemy's Enemy
+3	101321	On the Qui Vive
+1	101384	Pentex(TM) Subversion
+6	102338	Seeds of Terror
+5	102341	Subversion
+5	102342	Swift Cover
+6	101949	Telepathic Misdirection
+2	102343	Terrifying Visage
+2	102063	Under Siege

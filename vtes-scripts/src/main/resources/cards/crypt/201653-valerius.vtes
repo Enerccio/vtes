@@ -1,0 +1,25 @@
+card 201653 "Valerius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 9
+    disciplines: [aus] [cel] [DOM] [FOR] [pot] [PRE]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: If Valerius is Camarilla and not a prince, he can steal the title held by a prince as a (D) action. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  // he takes the prince's city; the title holds while his counter does (lost as any title, not when he leaves play: the
+  // counter goes with him)
+  ability "steal title" {
+    act other directed at m: methuselah where m != you
+    requires this == self and self.sect == Camarilla and self.title != prince
+    target p: vampire where p.controller == m and p.title == prince
+    effect {
+      set_city(self, p.city)
+      lose_title(p)
+      add_counters(self, 1, kind: "stolen_prince")
+    }
+  }
+  static if self.counters_of("stolen_prince") >= 1 { title(self, prince, city: self.city) }
+}

@@ -1972,6 +1972,34 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     requiring both (Meia Lua, ANK 20180731-1); the argument had been read nowhere. Nonu Dis adds blood once each master
     phase (ANK 20220617). Hunger of Marduk [THA]'s 2-blood steal is marked on the vampire for the round, the card's own
     counter being lost as it goes to the ash heap. Parijat's library cost: ENGINE-CONV-040.
+- **For Fall of London, New Blood II, Fifth Edition (Companion), Thirtieth Anniversary, New Blood III and Sabbat V5**
+  (`FallOfLondonTest`, `FifthEditionCompanionTest`, `ThirtiethAnniversaryTest`, `NewBloodThreeTest`, `SabbatV5Test`: every
+  card of the six sets runs, with the promos left over and Lambach and Legion; a scenario for each kernel piece):
+  - **Blocks and intercept by who**: a block cost only for minions with a Methuselah's corruption counters
+    (`block_cost(..., corrupted_by:)`, Sergio Bueno), +1 intercept against actions aimed at Mithras or a card or member
+    of the Mithraic Mysteries (`action.targets_marked`, Mithraic Cultist), and a location locked as its ally's action is
+    announced, staying locked if the action fails (tag `announced_lock`, Mobile HQ, ANK 20221102).
+  - **The Paths of V5's Sabbat** are the Sabbat Paths the kernel already had: `m.follows(path)`, `ready_vampires(path:)`
+    (Privileged Position: two ready vampires on the Path of Power and the Inner Voice), `card.path` (Sakura, The
+    Merciless: an action requiring the Path of Death and the Soul).
+  - **Combat about to end** (`about_to_end`, Hunting the Quarry [cel]; `queue_combat` likewise): no "would end" effect
+    that starts a new round may follow it (ANK 20191219), so Telepathic Tracking is not offered after it.
+  - **A combat after the action's resolution** (Hedonism, as Siren's Lure's): its combat is a combat waiting, so Psyche! is
+    not offered before it (LSJ 20021121), Obedience can't cancel it (LSJ 19991025) and Cats' Guidance comes after it
+    (RTR 19980623).
+  - **Pool burned in an action** (`action.pool_burned_by(p)`: Věnceslava, The Implacable gains 1 pool after her action
+    made her prey burn some, not once its effects have ousted her controller, ANK 20220808).
+  - **Smaller pieces**: an ally's Discipline requirement written as alternatives (Freakish Conglomeration: "[obl] or
+    [tha]", its requirement, not Disciplines it has); a rescue cost for a non-Tremere (Saulot's Healing Touch); the
+    Salubri title of Saulot's Guiding Wisdom; a clan or Discipline requirement cost that takes off blood only, once for a
+    card requiring both (Roger de Camden).
+  - Found with them: an ability's cost that names one of its targets ("lock another copy of this ally", Bone Shambler;
+    "discard a card requiring Oblivion", Roger de Camden) was checked before the target was bound, so the ability was
+    never offered; a target "in your uncontrolled region" chosen as a card is played (Break the Bonds [pre], Feast of the
+    Soul's Secrets [DOM], Brutal Influence) had no candidate, the default domain being the cards in play; "any action ...
+    costs an additional blood or life" (Blood Cult Awareness Network, and Torpid Blood's actions by vampires in torpor) was
+    charged on leave torpor only, and now on every action as it succeeds; Roger de Camden's discount reaches allies and
+    retainers recruited or employed; old scenarios name the vampires the new prints duplicate by id.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3900,6 +3928,19 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   found was fixed (Porto de Santos and Marchesa Liliana had chosen cards in a way the engine doesn't run). Their 18
   rulings, with three earlier ones that waited for their cards (The Gate of Acheron, Meia Lua, Parijat), are tested
   (`FifthEditionRulingsTest`) but one, Parijat's cost for a cancelled block card, a convention (ENGINE-CONV-040).
+- **Fall of London, New Blood II, Fifth Edition (Companion), Thirtieth Anniversary, New Blood III and Sabbat V5**
+  (2022 to 2025, 2026-12-19): every card of the six sets (Fall of London 30 with the reprints, New Blood II 119, the
+  Companion 115, Thirtieth Anniversary 55, New Blood III 131, Sabbat V5 146), with the promos left over and Lambach and
+  Legion, scripted and run (`FallOfLondonTest`, `FifthEditionCompanionTest`, `ThirtiethAnniversaryTest`,
+  `NewBloodThreeTest`, `SabbatV5Test`; Engine kernel "For Fall of London ... Sabbat V5"). Their precons are deck files
+  (`data/decks/v5c-*.txt`, `nb3-*.txt`, `sv5-*.txt`), played by rule bots (`BotGamesTest.theNewDecksPlay`). Their rulings
+  are annotated, with two earlier ones that waited for Hedonism (Obedience, Cats' Guidance): 25 tested
+  (`FallOfLondonRulingsTest`, `FifthEditionCompanionRulingsTest`, `ThirtiethAnniversaryRulingsTest`,
+  `NewBloodThreeRulingsTest`, `SabbatV5RulingsTest`), 6 to do (Hedonism against a premature end, Heidelberg Castle, a
+  slave and Hidden Lurker; Night Terrors after a second block; Phantasmagoria's ordering).
+  300 five-seat fuzzer games from each set's cards (`-Dfuzz.set=NB2`, `V5C`, `30th`, `NB3`, `SV5`) run without a failure,
+  291, 126, 300, 206 and 206 to an oust, once the one bug they found was fixed (Dogged Pursuit read the blocker of an
+  unblocked action).
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

@@ -1,0 +1,35 @@
+card 102293 "Bone Shambler" {
+  traits {
+    type: [ALLY]
+    blood_cost: 1
+    clan: Hecata
+    disciplines: [obl]
+    text: """Zombie with 1 life. 1 strength, 1 bleed.
+[obl] This ally cannot have or use equipment or retainers. During a bleed action, you can lock another copy of this ally you control to give this ally +1 bleed.
+[OBL] As above, and during a bleed action, a Hecata you control can burn 1 blood to give this ally +1 bleed."""
+  }
+  static { cannot_have_equipment(self); cannot_employ(self) }
+  mode [obl] {
+    ability "bleed" {
+      when during_action if action.acting == self and action.kind == bleed
+      target o: minion where o.controller == you and o != self and o.name == self.name and not o.locked
+      cost { lock(o) }
+      effect { bleed(self, +1) }
+    }
+  }
+  mode [OBL] {
+    ability "bleed" {
+      when during_action if action.acting == self and action.kind == bleed
+      target o: minion where o.controller == you and o != self and o.name == self.name and not o.locked
+      cost { lock(o) }
+      effect { bleed(self, +1) }
+    }
+    ability "hecata" {
+      when during_action if action.acting == self and action.kind == bleed
+      limit 1 per action
+      target h: vampire where h.controller == you and h.clan == Hecata and h.blood >= 1
+      cost { burn_blood(h, 1) }
+      effect { bleed(self, +1) }
+    }
+  }
+}

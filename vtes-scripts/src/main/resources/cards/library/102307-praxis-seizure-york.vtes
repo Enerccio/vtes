@@ -1,0 +1,11 @@
+card 102307 "Praxis Seizure: York" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title. Requires a Camarilla vampire.
+Successful referendum means this card is put on this vampire to represent the unique Camarilla title of Prince of York."""
+  }
+  tags title
+  requires this.sect == Camarilla
+  passes { put_on(self, this) }
+  static { title(bearer, prince, city: "York") }
+}

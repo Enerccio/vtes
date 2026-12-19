@@ -1,0 +1,25 @@
+card 102258 "Saulot's Guiding Wisdom" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Salubri
+    text: """Unique archetype. Title.
+Put this card on an Independent Salubri you control to represent a unique Independent title worth 2 votes. This Salubri can lock during any referendum to force a vampire to abstain. Once each turn, this Salubri can lock before range is determined to end a combat involving another minion you control. A vampire can have only one archetype."""
+  }
+  tags unique, archetype, title
+  target v: vampire where v.controller == you and v.ready and v.clan == Salubri and v.sect == Independent and not v.has_tagged(#archetype)
+  effect { put_on(self, v) }
+  static { title(bearer, guiding_wisdom) }
+  ability "abstain" {
+    when polling
+    limit 1 per referendum
+    cost { lock(bearer) }
+    effect { coerce_votes(bearer, 1, any_age: true) }
+  }
+  ability "end combat" {
+    when before_range if not combat.involves(bearer) and combat.minion_of(you).ready
+    limit 1 per turn
+    cost { lock(bearer) }
+    effect { end_combat() }
+  }
+}

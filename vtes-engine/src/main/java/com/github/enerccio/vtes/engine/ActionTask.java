@@ -368,6 +368,11 @@ final class ActionTask extends Task {
                 if (ability || card < 0) {
                     payAnnounced(g, a);
                 }
+                // "the card is locked if used to enter combat, even if that action fails" (Mobile HQ, ANK 20221102): its
+                // lock is paid as the action is announced
+                if (ability && g.program(card).tags().contains("announced_lock") && !g.card(card).locked) {
+                    g.lock(card);
+                }
                 if (ability && play(g) != null && Prims.contains(play(g).cost(), "burn_conviction")) {
                     // "must announce which conviction he burns as part of the terms of the action" (Travis, RTR 20111202)
                     g.push(new NameConviction(acting));
@@ -719,6 +724,11 @@ final class ActionTask extends Task {
                 // "bleed actions cost Marciana 1 additional blood", paid as the action succeeds (Rulebook p. 25)
                 int extra = Torpor.kindCost(g, a.acting, a.kind) + (a.directed() ? Torpor.kindCost(g, a.acting, "directed") : 0)
                         + (a.kind.equals("hunt") ? 0 : Torpor.kindCost(g, a.acting, "non_hunt"));
+                // "costs an additional blood or life" for any action (Blood Cult Awareness Network; Torpid Blood's actions
+                // of vampires in torpor): leave torpor pays it with its own 2 blood
+                if (!a.kind.equals("leave_torpor")) {
+                    extra += Torpor.actionCost(g, a.acting);
+                }
                 // "actions to burn a location you control cost 1 additional blood" (Hiram "Hide" DeVries)
                 for (Statics.Effect e : Statics.of(g, "location_burn_cost")) {
                     if (a.aims().stream().anyMatch(x -> x.card() >= 0 && g.inPlayNow(x.card())

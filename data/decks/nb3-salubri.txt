@@ -1,0 +1,33 @@
+# New Blood III Salubri starter (set NB3:S), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201663	Abaddon
+1	201781	Barachiel
+1	201782	Djeneba
+1	201676	Malachi
+1	201680	Opikun
+1	201685	Sakhar
+
+[library] 48
+4	102349	Angel's Gift
+2	102350	Anticipation
+1	100501	Dawn Operation
+3	100680	Eyes of Argus
+3	102248	Feast of the Soul's Secrets
+2	100762	Forced Vigilance
+4	100788	Freak Drive
+1	100842	Golconda: Inner Peace
+1	100866	Guardian Angel
+4	102356	Hunting the Beast
+2	101259	My Enemy's Enemy
+2	101578	Redirection
+4	102359	Righteous Blade
+1	101780	Sight Beyond Sight
+2	101945	Taste of Vitae
+2	101950	Telepathic Tracking
+1	101958	Tension in the Ranks
+3	102262	Touch of Valeren
+3	102362	Tranquility Shield
+1	102092	Vast Wealth
+2	102113	Vessel

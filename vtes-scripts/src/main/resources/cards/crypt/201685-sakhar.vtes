@@ -1,0 +1,23 @@
+card 201685 "Sakhar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 6
+    disciplines: [AUS] [dom] [FOR]
+    sect: Independent
+    group: 7
+    text: """Independent: Sakhar can search your library for an equipment card, reveal it and move it to your hand as a +1 stealth action."""
+  }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose l: card in library(you) where l.card_type == Equipment {
+        reveal(l)
+        move_to_hand(l)
+      }
+      shuffle(library(you))
+      discard_down(you)
+    }
+  }
+}

@@ -1,0 +1,16 @@
+card 201698 "Juliet Parr" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 9
+    disciplines: [AUS] [cel] [DOM] [OBF] [pot]
+    sect: Camarilla
+    title: justicar
+    group: 7
+    text: """Camarilla Malkavian Justicar: After a referendum called by Juliet passes, you get +2 hand size until your next unlock phase. Juliet gets 1 optional maneuver each combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  on referendum_resolved if referendum.caller == self and referendum.passed {
+    lasting next_unlock { hand_size(you, +2) }
+  }
+}

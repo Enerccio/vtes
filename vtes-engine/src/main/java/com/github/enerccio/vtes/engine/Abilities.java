@@ -253,8 +253,9 @@ final class Abilities {
         }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
-                || !payable(g, play.cost(), env)
-                || !exists(g, play.targets(), 0, env, e -> limitsOk(g, play.limits(), e, card, index, seat))) {
+                // the cost is checked with the targets bound: it may name one ("lock another copy of this ally":
+                // Bone Shambler; "discard a card requiring Oblivion": Roger de Camden)
+                || !exists(g, play.targets(), 0, env, e -> payable(g, play.cost(), e) && limitsOk(g, play.limits(), e, card, index, seat))) {
             return false;
         }
         // "lock this card to take an action" (Enkil Cog): only if the minion could take one now

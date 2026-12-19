@@ -1,0 +1,16 @@
+card 102354 "Fleshforge Chamber" {
+  traits {
+    type: [MASTER]
+    clan: Tzimisce
+    text: """Unique location.
+During your master phase, you can put a ghoul (ally or retainer) from your hand on this location, face up and out of play. Tzimisce you control can play cards from this location as if from your hand (requirements and cost apply as normal)."""
+  }
+  tags unique, location, play_stored
+  effect { put_in_play(self) }
+  ability "store" {
+    when master_phase(you)
+    limit 1 per turn
+    target c: card in hand(you) where (c.card_type == Ally or c.card_type == Retainer) and c.of_kind("ghoul")
+    effect { store(c, self) }
+  }
+}

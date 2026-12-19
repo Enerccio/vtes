@@ -1,0 +1,12 @@
+card 201650 "Rose Abawi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [aus] [obf] [pre]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Rose gets +1 bleed while you control /Mithras/."""
+  }
+  static if you.controls_named("Mithras") { bleed(self, +1) }
+}

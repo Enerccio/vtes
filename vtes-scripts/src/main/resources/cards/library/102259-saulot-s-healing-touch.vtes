@@ -1,0 +1,24 @@
+card 102259 "Saulot's Healing Touch" {
+  traits {
+    type: [MASTER]
+    clan: Salubri
+    text: """Unique archetype.
+Put this card on a Salubri you control. Rescuing a non-Tremere vampire from torpor costs this Salubri -2 blood, and if the action is successful, the rescued vampire gains 1 blood. This Salubri can add 1 blood or life to another ready minion, not to exceed starting life, as a +1 stealth action. A vampire can have only one archetype."""
+  }
+  tags unique, archetype
+  target v: vampire where v.controller == you and v.ready and v.clan == Salubri and not v.has_tagged(#archetype)
+  effect { put_on(self, v) }
+  static { rescue_cost(-2, rescuer: bearer, non_tremere: true) }
+  on action_resolved if action.acting == bearer and action.kind == rescue and action.successful {
+    for each w: vampire where action.targets_minion(w) and w.ready { gain_blood(w, 1) }
+  }
+  ability "heal" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    target t: minion where t.ready and t != bearer
+    effect {
+      if t.is_vampire { gain_blood(t, 1) }
+      if not t.is_vampire and t.starting_life - t.blood >= 1 { gain_blood(t, 1) }
+    }
+  }
+}

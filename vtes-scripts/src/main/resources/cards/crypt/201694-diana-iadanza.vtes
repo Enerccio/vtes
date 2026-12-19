@@ -1,0 +1,20 @@
+card 201694 "Diana Iadanza" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 9
+    disciplines: [AUS] [CEL] [FOR] [PRE]
+    sect: Camarilla
+    title: justicar
+    group: 7
+    text: """Camarilla Toreador Justicar: During a referendum she calls, Diana can burn 1 blood to cancel a reaction card as it is played (cost is still paid). +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  // "during a referendum she calls": the polling of her own political action
+  ability "cancel" {
+    when as_played if played.card_type == Reaction and referendum_under_way() and acting_minion() == self and self.ready
+    limit 1 per referendum
+    cost { burn_blood(self, 1) }
+    effect { cancel(played, cost_paid: true) }
+  }
+}

@@ -1,0 +1,18 @@
+card 201675 "Luciano Carvalho" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [ANI] [OBF] [pre]
+    sect: Anarch
+    group: 7
+    text: """Anarch: During your discard phase, you can move an animal retainer from a vampire you control to another vampire you control."""
+  }
+  ability "move" {
+    when discard_phase(you)
+    limit 1 per turn
+    target r: card where r.card_type == Retainer and r.of_kind("animal") and r.bearer.controller == you and r.bearer.is_vampire
+    target v: vampire where v.controller == you and v.ready and v != r.bearer
+    effect { put_on(r, v) }
+  }
+}

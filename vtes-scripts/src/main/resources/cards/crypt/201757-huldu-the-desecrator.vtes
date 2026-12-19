@@ -1,0 +1,19 @@
+card 201757 "Huldu, The Desecrator" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 8
+    disciplines: [AUS] [FOR] [obf] [OBL] [tha]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat: Once each combat involving another minion you control, if Huldu is ready, she can burn 1 blood to prevent 1 damage to that minion. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "prevent" {
+    when damage_prevention if damage.target.controller == you and damage.target != self and self.ready
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { prevent(damage, 1) }
+  }
+}

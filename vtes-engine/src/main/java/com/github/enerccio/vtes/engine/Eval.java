@@ -501,6 +501,8 @@ final class Eval {
                     int minCap = args.size() > 8 && args.get(8) != null ? integer(g, args.get(8), env) : 0;
                     boolean unlocked = args.size() > 9 && args.get(9) != null && bool(g, args.get(9), env);
                     boolean infernal = args.size() > 10 && args.get(10) != null && bool(g, args.get(10), env);
+                    // path: only Sabbat vampires following it (Privileged Position)
+                    String path = args.size() > 11 && args.get(11) != null ? String.valueOf(expr(g, args.get(11), env)) : null;
                     int n = 0;
                     for (int iid : g.player(m.seat()).zone(Zone.READY)) {
                         if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan)) && (!bh || g.blackHand(iid)) && (!seraph || g.seraph(iid))
@@ -509,7 +511,7 @@ final class Eval {
                                 && (!titled || g.title(iid) != null)
                                 && (older < 0 || g.capacity(iid) < g.capacity(older))
                                 && g.capacity(iid) >= minCap && (!unlocked || !g.card(iid).locked)
-                                && (!infernal || g.infernal(iid))
+                                && (!infernal || g.infernal(iid)) && (path == null || g.follows(iid, path))
                                 && (!unique || g.unique(iid))) {
                             n++;
                         }
@@ -894,6 +896,17 @@ final class Eval {
                 }
                 yield on;
             }
+            case "targets_tagged_of" -> {
+                // a card the Methuselah controls with that tag among its targets as it is played (Mobile HQ: "an action
+                // card that targets an Operation Antigen card you control")
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                String tag = String.valueOf(expr(g, args.get(1), env));
+                boolean on = false;
+                for (Game.AsPlayed f : g.asPlayed) {
+                    on |= f.card() == iid && f.targets().stream().anyMatch(t -> g.controller(t) == seat && g.program(t).tags().contains(tag));
+                }
+                yield on;
+            }
             case "directed_at" -> g.action != null && g.action.card == iid && g.action.directed()
                     && g.action.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             case "targets" -> {
@@ -1013,6 +1026,8 @@ final class Eval {
             case "requires_title" -> java.util.regex.Pattern.compile("Requires an? [^.]*\\b(titled|princes?|justicars?|primogen|barons?"
                     + "|bishops?|archbishops?|cardinals?|prisci|priscus|regents?|Inner Circle|magaji|kholo)\\b")
                     .matcher(g.program(iid).traits().text()).find();
+            // "a vampire who follows the Path of Cathari" (Sabbat V5): a Sabbat vampire's path (Game.follows)
+            case "follows" -> g.isVampire(iid) && g.follows(iid, String.valueOf(expr(g, args.getFirst(), env)));
             case "of_kind" -> {
                 String kind = String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT);
                 // "this ally is considered a ghoul and not a mortal" (Ghouled)
@@ -1185,6 +1200,8 @@ final class Eval {
                 yield new CardRef(g.combat.opponent(iid));
             }
             case "requires_any_discipline" -> g.requiresDiscipline(iid);
+            // "a card requiring a Discipline from another ready minion" (Aniel)
+            case "has_card_requiring_discipline" -> c.attached.stream().anyMatch(g::requiresDiscipline);
             case "puts_itself_in_play" -> g.program(iid).modes().stream()
                     .anyMatch(m -> m.play() != null && Prims.contains(m.play().effect(), "put_in_play"));
             case "may_steal_tagged" -> {
@@ -1264,6 +1281,8 @@ final class Eval {
                 yield !modes.isEmpty() && modes.get(Math.max(0, Math.min(c.mode, modes.size() - 1))).selector().disciplines()
                         .stream().anyMatch(l -> l.discipline().name().equals(want));
             }
+            // "a successful action requiring the Path of Death and the Soul" (Sakura): the card's path requirement
+            case "path" -> java.util.Objects.requireNonNullElse(g.program(iid).traits().path(), "");
             case "strike_card" -> {
                 List<Ir.ModeProgram> modes = g.program(iid).modes();
                 yield !modes.isEmpty() && !modes.get(Math.min(c.mode, modes.size() - 1)).strikes().isEmpty();
@@ -1654,6 +1673,7 @@ final class Eval {
             }
             case "enters_combat" -> entersCombat(g, a);
             // the action names one of the Methuselah's minions among its targets (Talley, RTR 20080808)
+            case "pool_burned_by" -> a.poolBurned.getOrDefault(((Meth) expr(g, args.getFirst(), env)).seat(), 0);
             case "vp_gained_by" -> a.vpGained.contains(((Meth) expr(g, args.getFirst(), env)).seat());
             case "blocks_declined" -> a.blocksDeclined;
             case "corruption_burned_by" -> a.corruptionBurned.contains(((Meth) expr(g, args.getFirst(), env)).seat());
@@ -1672,6 +1692,14 @@ final class Eval {
             case "targets_minion" -> {
                 int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 yield a.aims.stream().anyMatch(x -> x.card() == m);
+            }
+            case "targets_marked" -> {
+                // a target named so, carrying the tag, or bearing a card named so or with the tag (Mithraic Cultist:
+                // "actions directed at Mithras or a Mithraic Mysteries card or member")
+                String nm = String.valueOf(expr(g, args.getFirst(), env));
+                String tag = String.valueOf(expr(g, args.get(1), env));
+                yield a.aims.stream().anyMatch(x -> x.card() >= 0 && (nm.equals(g.name(x.card())) || g.program(x.card()).tags().contains(tag)
+                        || g.card(x.card()).attached.stream().anyMatch(c -> g.program(c).tags().contains(tag))));
             }
             case "burned_minion_of" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();

@@ -1,0 +1,13 @@
+card 102359 "Righteous Blade" {
+  traits {
+    type: [EQUIPMENT]
+    clan: Salubri
+    text: """Melee weapon.
+Strike: strength+1 damage, with 1 optional press, only usable to continue combat, each combat."""
+  }
+  tags weapon, melee
+  strike "strength+1 damage" {
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+  on combat_begins if combat.involves(bearer) { grant_optional_press(bearer, 1, continue_only: true) }
+}

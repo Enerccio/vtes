@@ -143,6 +143,9 @@ public final class CombatState {
     boolean autoPress;
     /** A combat with the opposing minion is queued, to begin after this one ends (Psyche! [CEL]); only one (RTR 20020501). */
     boolean queued;
+    /** An "about to end" effect was used as the combat would end (Psyche!, Hunting the Quarry [cel]): no "would end"
+     *  effect that starts a new round can follow it (ANK 20191219). */
+    boolean aboutToEnd;
     /** The minion whose block began this combat, -1 for any other combat (a queued one, Deep Song's); and the cards on it
      *  as it began (Sniper Rifle: "the resulting combat" of the bearer's block, LSJ 20010814, LSJ 20021028). */
     int blockedBy = -1;
@@ -293,6 +296,7 @@ public final class CombatState {
         c.autoPress = autoPress;
         c.lastBlood = lastBlood.clone();
         c.queued = queued;
+        c.aboutToEnd = aboutToEnd;
         c.blockedBy = blockedBy;
         c.blockerCards = blockerCards;
         c.roundDamageDone = new ArrayList<>(roundDamageDone);

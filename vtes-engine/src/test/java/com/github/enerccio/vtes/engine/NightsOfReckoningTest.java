@@ -91,7 +91,7 @@ class NightsOfReckoningTest {
         int victor = s.ready("Anna", "Victor Pelletier", 5);
         s.c(victor).kinds.put("justicar", 1);
         assertEquals("justicar", s.g.title(victor));
-        s.ready("Bob", "Lucinde, Alastor", 8);
+        AnarchsTest.put(s, "Bob", 200873, Zone.READY, 8);
         s.turn("Anna", Phase.MINION).run();
         assertNull(s.g.title(victor), log(s));
     }

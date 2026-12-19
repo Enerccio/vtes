@@ -1,0 +1,23 @@
+card 102239 "Michael Harris, the Incinerator" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    text: """Unique mortal with 3 life. 1 strength, 1 bleed. Operation Antigen.
+Michael can search your library for an equipment card and equip with it as a +1 stealth action (requirements and cost apply as normal; shuffle afterward). If he is in combat with a vampire, you can burn 1 pool once each round before range is determined to set the range for the round."""
+  }
+  tags unique, operation_antigen
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose e: card in library(you) where e.card_type == Equipment { equip(self, e) }
+      shuffle(library(you))
+    }
+  }
+  ability "range" {
+    when before_range if combat.involves(self) and combat.opponent_of(self).is_vampire
+    limit 1 per round
+    cost { burn_pool(you, 1) }
+    effect { either { set_range(close_range) } or { set_range(long_range) } }
+  }
+}

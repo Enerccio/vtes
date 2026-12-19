@@ -1,0 +1,20 @@
+card 102355 "Go-getter" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Ravnos
+    disciplines: [obf]
+    text: """Not usable during a bleed action.
+[obf] +1 stealth.
+[OBF] Only usable after resolution of a blocked action. This vampire burns 1 blood to continue the action as if unblocked."""
+  }
+  mode [obf] {
+    requires action.kind != bleed
+    effect { stealth(this, +1) }
+  }
+  mode [OBF] {
+    requires action.kind != bleed
+    when after_combat if action.acting == this
+    cost { burn_blood(this, 1) }
+    effect { continue_as_unblocked(this, 0) }
+  }
+}

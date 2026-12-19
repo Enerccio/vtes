@@ -1,0 +1,23 @@
+card 201671 "Dominica" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 3
+    disciplines: [aus] [for]
+    sect: Independent
+    group: 7
+    text: """Independent: Dominica can search your library for a master archetype card, reveal it and move it to your hand as a +1 stealth action."""
+  }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose l: card in library(you) where l.card_type == Master and l.has_tag(#archetype) {
+        reveal(l)
+        move_to_hand(l)
+      }
+      shuffle(library(you))
+      discard_down(you)
+    }
+  }
+}

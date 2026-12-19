@@ -1,0 +1,14 @@
+card 201777 "Verrix, Naughty Boy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [AUS] [cel] [obf] [PRE] [pro]
+    sect: Sabbat
+    title: bishop
+    path: "Cathari"
+    group: 6
+    text: """Sabbat bishop: Verrix gets +1 stealth during bleed actions."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed { stealth(self, +1) }
+}

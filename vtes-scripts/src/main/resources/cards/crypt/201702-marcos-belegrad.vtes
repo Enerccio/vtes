@@ -1,0 +1,16 @@
+card 201702 "Marcos Belegrad" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [ani] [AUS] [CEL] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Bogota"
+    group: 7
+    text: """Camarilla Prince of Bogota: Methuselahs casting (including controlling a minion casting) votes or ballots against a referendum called by Marcos burn 1 pool once results are tallied."""
+  }
+  on referendum_resolved if referendum.caller == self {
+    for each m: methuselah where referendum.voted_against(m) { burn_pool(m, 1) }
+  }
+}

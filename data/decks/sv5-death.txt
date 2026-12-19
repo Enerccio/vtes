@@ -1,0 +1,47 @@
+# Sabbat V5 Path of Death and the Soul precon (set SV5:Death), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201734	Abderrahim, Death's Hand
+1	201737	Aitana, The Unholy
+1	201740	Anxo Vilela
+1	201741	Ashur-uballit, Son of the Abyss
+1	201749	El Monseñor
+1	201750	Eulogio Sánchez de los Reyes
+1	201752	Frau Schädel
+1	201757	Huldu, The Desecrator
+1	201765	Nadezhda
+1	201771	Sakura, The Merciless
+1	201779	Yurena, The Boor
+1	201780	Zbigniew, Hunter of Mekhet
+
+[library] 77
+3	100199	Blood Doll
+1	102311	Burial Site Hunting Ground
+1	100332	Charisma
+1	102313	Cursed Abattoir
+2	102314	Dance of the Dead
+1	102322	Fiorella, Empty One
+3	102324	Freakish Conglomeration
+6	102325	Gifts From Hereafter
+3	100834	Glancing Blow
+4	100845	Govern the Unaligned
+8	102326	Gravebound Drone
+2	100852	Graverobbing
+1	102327	Heartrender
+1	101067	KRCG News Radio
+3	101223	Mirror Walk
+1	101229	Mob Connections
+3	102332	Morbidity
+2	101309	Obedience
+3	102279	Pass Through Shadow
+3	102335	Putrescent Sustenance
+3	101578	Redirection
+1	101664	Rutor's Hand
+3	102281	Shadow Cloak
+4	102294	Shadow Sentinel
+4	102295	Shroud of Decay
+4	101942	Target Vitals
+2	101949	Telepathic Misdirection
+1	102142	Wall Street Night, Financial Newspaper
+3	102285	Where the Veil Thins

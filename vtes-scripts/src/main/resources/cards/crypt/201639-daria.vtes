@@ -1,0 +1,17 @@
+card 201639 "Daria" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ani] [AUS] [OBF]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Daria can lock to give another Nosferatu +1 stealth. Directed actions cost her +1 blood."""
+  }
+  static { action_cost(self, 1, directed: true) }
+  ability "stealth" {
+    when during_action if action.acting != self and action.acting.clan == Nosferatu and action.acting.controller == you
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

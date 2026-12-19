@@ -1,0 +1,21 @@
+card 201750 "Eulogio Sánchez de los Reyes" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 8
+    disciplines: [AUS] [DOM] [OBL] [THA]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat: Eulogio can look at and reorder the top 5 cards of your library, and unlock as a +1 stealth action that costs 1 blood."""
+  }
+  ability "arrange" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+    effect {
+      arrange_top(library(you), 5)
+      unlock(self)
+    }
+  }
+}

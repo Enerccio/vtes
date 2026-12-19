@@ -680,6 +680,21 @@ the lack of one: Vidal Jarbeaux), the tag
   `edge_votes(n, player:)` and `card_votes(p, n)` (Fiorenza Savona), `blood_hunt_votes_against(n, minion:)` (Jason "Son"
   Newberry), `reactions_not_replaced(m)` (Consign to Oblivion [OBL]), the tag `unmovable` (Vial of Zapathasura's Vitae),
   and the property `locked_minions` (Elen Kamjian).
+- Fall of London and New Blood II: `block_cost(..., corrupted_by: p)` (Sergio Bueno: only blockers with that Methuselah's
+  corruption counters pay), `block_cost(..., sect:)`; `action.targets_marked(card)` and the tag `mithraic` (Mithraic
+  Cultist: an action aimed at Mithras or a card or member of the Mithraic Mysteries); `played.targets_tagged_of(p, #tag)`
+  and the tags `operation_antigen` and `announced_lock` (Mobile HQ: the location's lock is paid as the action is
+  announced, kept if the action fails); `coerce_votes(..., any_age:, not_acting:, change:)`.
+- Fifth Edition (Companion), Thirtieth Anniversary, New Blood III and Sabbat V5: `m.follows("Cathari")` (a Sabbat vampire
+  on that Path), `you.ready_vampires(path:)` (Privileged Position), `card.path` (the Path a library card requires:
+  Sakura); `m.has_card_requiring_discipline` (Aniel); `rescue_cost(n, rescuer:, non_tremere: true)` (Saulot's Healing
+  Touch); the title constant `guiding_wisdom` (Saulot's Guiding Wisdom: a unique Independent title worth 2 votes);
+  `clan_requirement_cost(m, clan, n, or_discipline: [obl], blood_only: true)` (Roger de Camden: cards requiring Hecata
+  or Oblivion cost him 1 less blood, once for a card requiring both); `action.pool_burned_by(p)` (Věnceslava: pool the
+  Methuselah burned or paid during the action, by any effect); `about_to_end()` (Hunting the Quarry [cel]: used as
+  combat is about to end, so no "would end" effect that starts a new round follows; `queue_combat()` marks it too,
+  ANK 20191219); the tag `split_the_veil` for Split the Veil's shared limit. An ally card's `disciplines` may name
+  alternatives (`[obl], [tha]`: Freakish Conglomeration), its requirement, never Disciplines the ally has.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

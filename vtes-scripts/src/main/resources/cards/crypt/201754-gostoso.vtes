@@ -1,0 +1,13 @@
+card 201754 "Gostoso" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 5
+    disciplines: [for] [obf] [pot] [PRE]
+    sect: Sabbat
+    path: "Cathari"
+    group: 6
+    text: """Sabbat: After Gostoso successfully bleeds your prey (for 1 or more), he can gain 1 blood."""
+  }
+  on successful_bleed if action.acting == self and action.target == you.prey { may { gain_blood(self, 1) } }
+}

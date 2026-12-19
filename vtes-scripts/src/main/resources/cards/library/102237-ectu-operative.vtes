@@ -1,0 +1,20 @@
+card 102237 "ECTU Operative" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    text: """Mortal with 3 life. 1 strength, 0 bleed. Operation Antigen.
+ECTU Operative can strike: 1R damage. He gets 1 optional maneuver each combat. He can burn a vampire in torpor as a (D) action."""
+  }
+  tags operation_antigen
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  strike "1R" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+  ability "burn" {
+    act other directed at m: methuselah
+    requires this == self
+    target v: vampire where v.in_torpor and v.controller == m
+    effect { burn(v) }
+  }
+}

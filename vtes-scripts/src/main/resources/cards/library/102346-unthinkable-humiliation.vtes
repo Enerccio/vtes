@@ -1,0 +1,23 @@
+card 102346 "Unthinkable Humiliation" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pot], [pre]
+    path: "Power and the Inner Voice"
+    text: """[pot] or [pre] Minions must burn 1 blood or life to attempt to block this action.
+[POT] or [PRE] As above, and minions get -1 intercept."""
+  }
+  mode [pot] { effect { lasting action { block_cost(this, 1, allies_too: true) } } }
+  mode [pre] { effect { lasting action { block_cost(this, 1, allies_too: true) } } }
+  mode [POT] {
+    effect {
+      lasting action { block_cost(this, 1, allies_too: true) }
+      for each m: minion where m.ready and m.controller != you { intercept(m, -1) }
+    }
+  }
+  mode [PRE] {
+    effect {
+      lasting action { block_cost(this, 1, allies_too: true) }
+      for each m: minion where m.ready and m.controller != you { intercept(m, -1) }
+    }
+  }
+}

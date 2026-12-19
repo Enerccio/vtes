@@ -1,0 +1,15 @@
+card 102302 "Psychophagia" {
+  traits {
+    type: [ACTION]
+    clan: Hecata
+    text: """+1 stealth hunt action.
+Remove an ally in any Methuselah's ash heap from the game to gain 3 blood or to gain 2 blood and unlock."""
+  }
+  act hunt undirected { stealth(+1) }
+  target c: card in ash_heaps() where c.card_type == Ally
+  effect {
+    remove_from_game(c)
+    either { gain_blood(this, 3) }
+    or { gain_blood(this, 2); unlock(this) }
+  }
+}

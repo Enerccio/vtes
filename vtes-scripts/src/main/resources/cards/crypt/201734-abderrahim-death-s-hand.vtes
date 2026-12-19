@@ -1,0 +1,20 @@
+card 201734 "Abderrahim, Death's Hand" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 9
+    disciplines: [AUS] [DOM] [OBL] [POT] [tha]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat: During an action, Abderrahim can burn 1 blood to give an ally or younger vampire you control +1 stealth. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "stealth" {
+    when during_action if action.acting.controller == you and action.acting != self
+      and (action.acting.is_ally or action.acting.is_vampire and action.acting.capacity < self.capacity)
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(action.acting, +1) }
+  }
+}

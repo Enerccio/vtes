@@ -209,6 +209,16 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : NewBloodTest.newBlood()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Fall of London, New Blood II, Fifth Edition (Companion), Thirtieth Anniversary, New Blood III, Sabbat V5 and the
+        // promos ported with them (Lambach and Legion among them)
+        for (String set : List.of("FoL", "NB2", "V5C", "30th", "NB3", "SV5")) {
+            for (com.github.enerccio.vtes.cards.Card c : FallOfLondonTest.cards(set)) {
+                ids.putIfAbsent(c.id(), c.name());
+            }
+        }
+        for (int id : FallOfLondonTest.PROMOS) {
+            ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

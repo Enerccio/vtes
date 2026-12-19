@@ -1,0 +1,48 @@
+# Sabbat V5 Path of Power and the Inner Voice precon (set SV5:Power), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201733	Aaradhya, The Callous Tyrant
+1	201744	Concordia
+1	201747	Damian
+1	201760	Khin Aye
+1	201762	Lika, The Purger
+1	201764	Lyyli Yösydän
+1	201766	Onkabetse, Arriviste
+1	201769	Rasha Tarabzouni
+1	201770	Rexton "Savage" Abernathy
+1	201774	Suwira
+1	201776	Věnceslava, The Implacable
+1	201775	Üresség
+
+[library] 77
+3	102308	Absolute Tyranny
+2	100131	Banishment
+1	100165	Black Forest Base
+1	100294	Cardinal Benediction
+3	100307	Catatonic Fear
+2	102312	Cold War
+1	100444	Creepshow Casino
+1	100492	Daring the Dawn
+5	100518	Deflection
+4	102316	Dominant Personality
+1	100541	Día de los Muertos
+3	102318	Empires Fall
+6	100640	Enchant Kindred
+4	100788	Freak Drive
+2	101008	Iron Glare
+5	101056	Kine Resources Contested
+2	102331	Magnetic Authority
+3	101144	Majesty
+5	101321	On the Qui Vive
+1	101437	Powerbase: Madrid
+2	101490	Private Audience
+1	102334	Privileged Position
+1	101587	Regent
+4	102337	Relentlessness
+2	102063	Under Siege
+3	102345	Unholy Sacrament
+2	102346	Unthinkable Humiliation
+3	102121	Villein
+2	102131	Voter Captivation
+2	102348	War of Ages

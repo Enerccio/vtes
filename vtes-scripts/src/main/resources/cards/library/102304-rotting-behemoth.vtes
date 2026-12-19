@@ -1,0 +1,32 @@
+card 102304 "Rotting Behemoth" {
+  traits {
+    type: [ALLY]
+    blood_cost: 3
+    clan: Hecata
+    disciplines: [obl]
+    text: """Zombie with 6 life. 3 strength, 0 bleed.
+[obl] After this ally enters play, burn it unless you remove an ally or vampire in your ash heap from the game. This ally cannot gain life. This ally can enter combat with a minion as a (D) action that costs 1 life.
+[OBL] As above, and during the first round of each combat, this ally can burn 1 life to get 1 press."""
+  }
+  static { cannot_gain_blood(self) }
+  on enters_play {
+    either { choose c: card in ash_heap(you) where c.card_type == Ally or c.card_type == Vampire { remove_from_game(c) } }
+    or { burn(self) }
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.controller == m and t.ready
+    cost { burn_blood(self, 1) }
+    effect { enter_combat(self, t) }
+  }
+  mode [obl] { }
+  mode [OBL] {
+    ability "press" {
+      when combat if combat.involves(self) and combat.round == 1
+      limit 1 per combat
+      cost { burn_blood(self, 1) }
+      effect { grant_optional_press(self, 1) }
+    }
+  }
+}

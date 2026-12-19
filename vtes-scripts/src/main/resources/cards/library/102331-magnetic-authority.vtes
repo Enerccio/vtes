@@ -1,0 +1,15 @@
+card 102331 "Magnetic Authority" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dom], [pot]
+    path: "Power and the Inner Voice"
+    text: """Only usable after resolution of a political action whose referendum passed.
+[dom] or [pot] Add 2 blood to a Sabbat vampire in your uncontrolled region.
+[DOM] or [POT] Add 1 blood to each Sabbat vampire in your uncontrolled region."""
+  }
+  when after_resolution if action.kind == political and referendum.passed
+  mode [dom] { effect { choose v: vampire in uncontrolled(you) where v.sect == Sabbat { add_blood(v, 2) } } }
+  mode [pot] { effect { choose v: vampire in uncontrolled(you) where v.sect == Sabbat { add_blood(v, 2) } } }
+  mode [DOM] { effect { for each v: vampire in uncontrolled(you) where v.sect == Sabbat { add_blood(v, 1) } } }
+  mode [POT] { effect { for each v: vampire in uncontrolled(you) where v.sect == Sabbat { add_blood(v, 1) } } }
+}

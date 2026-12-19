@@ -3164,7 +3164,7 @@ class LibraryRulingsTest {
     void tegyriusAllegianceOverASectChange() {
         Scenario s = Scenario.table("Anna", "Bob");
         int abd = s.ready("Anna", "Abd al-Rashid", 5);
-        s.ready("Bob", "Tegyrius, Vizier", 8);
+        AnarchsTest.put(s, "Bob", 201352, Zone.READY, 8);
         s.turn("Anna", Phase.MINION).run("Anna: Abd al-Rashid others Tegyrius");
         assertEquals("Camarilla", s.g.sect(abd), log(s) + asked(s));
         s.c(abd).sect = "Anarch"; // the underlying sect changed by another effect

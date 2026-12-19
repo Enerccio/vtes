@@ -1,0 +1,19 @@
+card 201695 "Dónal O'Connor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [DOM] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Dublin"
+    group: 6
+    text: """Camarilla Prince of Dublin: During your minion phase, Dónal can burn 1 blood to unlock."""
+  }
+  ability "unlock" {
+    when minion_phase(you) if self.locked and self.ready
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { unlock(self) }
+  }
+}

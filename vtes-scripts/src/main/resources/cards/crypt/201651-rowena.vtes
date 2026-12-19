@@ -1,0 +1,20 @@
+card 201651 "Rowena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ani] [FOR] [pot] [PRO]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Rowena can prevent 1 non-aggravated damage each round. She can strike: combat ends in combat with a werewolf."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self and damage.aggravated == 0
+    limit 1 per round
+    effect { prevent(damage, 1) }
+  }
+  strike "combat ends" {
+    requires combat.opponent_of(self).of_kind("werewolf")
+    effect { end_combat() }
+  }
+}

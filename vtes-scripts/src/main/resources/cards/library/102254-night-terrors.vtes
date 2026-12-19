@@ -1,0 +1,21 @@
+card 102254 "Night Terrors" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    clan: Ravnos
+    disciplines: [obf] [pre]
+    text: """[obf][pre] Reduce the acting minion's stealth to 0. (The acting minion can still increase their stealth.)
+[OBF][PRE] As above, and if this vampire blocks, they can strike: combat ends during the first round of the resulting combat."""
+  }
+  // "reduce the acting minion's stealth to 0": -X stealth for the X it had (G00162)
+  mode [obf] [pre] {
+    effect { if action.stealth > 0 { stealth(action.acting, 0 - action.stealth) } }
+  }
+  mode [OBF] [PRE] {
+    effect {
+      if action.stealth > 0 { stealth(action.acting, 0 - action.stealth) }
+      on blocked if blocker == this { lasting first_round { strikes_from(this, self) } }
+    }
+    strike "combat ends" { effect { end_combat() } }
+  }
+}

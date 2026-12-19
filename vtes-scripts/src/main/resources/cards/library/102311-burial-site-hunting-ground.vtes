@@ -1,0 +1,19 @@
+card 102311 "Burial Site Hunting Ground" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    path: "Death and the Soul"
+    text: """Unique location. Hunting ground.
+During your unlock phase, a ready vampire you control who follows the Path of Death and the Soul can gain 1 blood, or a wraith or zombie ally you control can gain 1 life, not to exceed its starting life. A vampire can gain blood from only one hunting ground each turn."""
+  }
+  tags unique, location, hunting_ground
+  effect { put_in_play(self) }
+  ability "blood" {
+    when unlock_phase(you)
+    limit 1 per turn per minion shared hunting_ground
+    target v: minion where v.controller == you and v.ready
+      and (v.is_vampire and v.follows("Death and the Soul")
+        or v.is_ally and (v.of_kind("wraith") or v.of_kind("zombie")) and v.blood < v.starting_life)
+    effect { gain_blood(v, 1) }
+  }
+}

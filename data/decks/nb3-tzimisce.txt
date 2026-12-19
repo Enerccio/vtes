@@ -1,0 +1,40 @@
+# New Blood III Tzimisce starter (set NB3:T), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201669	Clara Hjortshøj
+2	201784	Máddji, Mistress of Szlachtas
+1	201678	Neserian
+1	201786	Saankaláxt
+1	201690	Whisper
+
+[library] 48
+2	100146	Beast Meld
+2	100199	Blood Doll
+1	100332	Charisma
+1	100366	Club Illusion
+1	100476	Crypt's Sons
+2	100518	Deflection
+2	100600	Earth Control
+1	100698	Fame
+1	100703	Far Mastery
+1	100720	Femur of Toomler
+1	102354	Fleshforge Chamber
+2	100771	Form of Mist
+3	102223	Form of the Bat
+4	100845	Govern the Unaligned
+2	102255	Obedient Flesh
+1	102256	One With the Land
+1	101388	Perfectionist
+1	101401	Piper
+2	101542	Rapid Change
+1	101578	Redirection
+2	102260	Sculpt the Flesh
+3	101717	Sense the Savage Way
+4	102360	Szlachta Assistant
+2	102361	Szlachta Bodyguard
+1	102078	Unlicensed Taxicab
+1	102087	Vagabond Mystic
+1	102363	Vozhd of Gravesend, The
+1	102364	Vozhd of Juiz de Fora, The
+1	102365	Vozhd of Szczecin, The

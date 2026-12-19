@@ -1,0 +1,23 @@
+card 102361 "Szlachta Bodyguard" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    clan: Tzimisce
+    text: """Ghoul with 2 life.
+The employer can lock this retainer to prevent 1 damage in combat. You can burn this retainer to have an action directed at a minion you control fail."""
+  }
+  static { starting_life(self, 2) }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer
+    by bearer.controller
+    limit 1 per round
+    cost { lock(self) }
+    effect { prevent(damage, 1) }
+  }
+  ability "fail" {
+    when during_action if action.directed and action.targets_minion_of(you)
+    by bearer.controller
+    cost { burn(self) }
+    effect { end_action(fails: true) }
+  }
+}

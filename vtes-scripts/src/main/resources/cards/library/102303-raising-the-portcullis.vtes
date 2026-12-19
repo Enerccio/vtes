@@ -1,0 +1,18 @@
+card 102303 "Raising the Portcullis" {
+  traits {
+    type: [POLITICAL ACTION]
+    clan: Lasombra
+    text: """Successful referendum means this card is put in play. While your prey controls a vampire in torpor, vampires you control get +1 bleed. Vampires can call a referendum to burn this card as a +1 stealth political action. A Methuselah can have only one Raising the Portcullis."""
+  }
+  // "a Methuselah can have only one"
+  requires you.copies_controlled(self) == 0
+  passes { put_in_play(self) }
+  static if self.in_play and you.prey.torpor_vampires >= 1 {
+    for each v: vampire where v.controller == you and v.ready { bleed(v, +1) }
+  }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    passes { burn(self) }
+  }
+}

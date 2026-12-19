@@ -1,0 +1,29 @@
+card 102358 "Phantasmagoria" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Ravnos
+    disciplines: [pre]
+    text: """+1 stealth action.
+[pre] (D) Put this card on a minion; you still control this card. The attached minion gets -1 stealth. Minions can burn this card as a (D) action.
+[PRE] As above, and if the attached minion is blocked, they burn 1 blood or life before block resolution."""
+  }
+  tags still_controlled
+  mode [pre] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.controller == m and t.ready
+    effect { put_on(self, t) }
+  }
+  mode [PRE] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.controller == m and t.ready
+    effect { put_on(self, t) }
+    on blocked if self.in_play and action.acting == bearer { burn_blood(bearer, 1) }
+  }
+  static if self.in_play { stealth(bearer, -1) }
+  ability "burn" {
+    act other directed at m: methuselah where m == self.controller and m != you
+    requires self.in_play
+    effect { burn(self) }
+  }
+}

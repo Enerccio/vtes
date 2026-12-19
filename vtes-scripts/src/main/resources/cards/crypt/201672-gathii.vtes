@@ -1,0 +1,20 @@
+card 201672 "Gathii" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [ANI] [obf] [PRE]
+    sect: Anarch
+    group: 7
+    text: """Anarch: During an action Gathii performs, you can reveal the top card of your library. If it is a master card, he burns 1 blood; otherwise, he gets +1 stealth."""
+  }
+  ability "reveal" {
+    when during_action if action.acting == self
+    limit 1 per action
+    effect {
+      let t = top(library(you))
+      reveal(t)
+      if t.card_type == Master { burn_blood(self, 1) } else { stealth(self, +1, even_if_not_needed: true) }
+    }
+  }
+}

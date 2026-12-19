@@ -1,0 +1,16 @@
+card 201659 "Keegan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ANI] [aus] [cel] [FOR] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Once each turn, Keegan can unlock after performing a successful action requiring a Gangrel."""
+  }
+  ability "unlock" {
+    when after_resolution if action.acting == self and action.successful and action.card.requires_clan(Gangrel)
+    limit 1 per turn
+    effect { unlock(self) }
+  }
+}

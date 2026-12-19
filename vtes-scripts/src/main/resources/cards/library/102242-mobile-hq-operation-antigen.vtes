@@ -1,0 +1,28 @@
+card 102242 "Mobile HQ, Operation Antigen" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location. Operation Antigen.
+An Operation Antigen ally you control can lock this location to attempt to enter combat with a vampire as a +1 stealth (D) action. You can lock this location to add enough life to an Operation Antigen ally you control to reach their starting life. You can lock this location and burn 2 pool to cancel an action card that targets an Operation Antigen card you control as it is played; its cost is not paid."""
+  }
+  tags unique, location, operation_antigen, announced_lock
+  ruling "ANK 20221102": "the card is locked if used to enter combat, even if that action fails"
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this.is_ally and this.controller == you and this.has_tag(#operation_antigen)
+    target v: vampire where v.controller == m and v.ready
+    cost { lock(self) }
+    effect { enter_combat(this, v) }
+  }
+  ability "life" {
+    when any_time
+    target a: minion where a.is_ally and a.controller == you and a.has_tag(#operation_antigen) and a.blood < a.starting_life
+    cost { lock(self) }
+    effect { gain_blood(a, a.starting_life - a.blood) }
+  }
+  ability "cancel" {
+    when as_played if played.card_type == Action and played.targets_tagged_of(you, #operation_antigen)
+    cost { lock(self); burn_pool(you, 2) }
+    effect { cancel(played) }
+  }
+}

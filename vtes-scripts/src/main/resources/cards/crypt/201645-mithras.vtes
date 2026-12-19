@@ -1,0 +1,18 @@
+card 201645 "Mithras" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 11
+    disciplines: [DOM] [FOR] [POT] [PRE] [THA]
+    sect: Independent
+    group: 6
+    text: """Independent: Younger vampires must burn 1 blood to attempt to block Mithras or to cast votes or ballots against a referendum called by him. +2 bleed. +1 strength. +2 votes."""
+  }
+  static {
+    block_cost(self, 1, younger_only: true)
+    votes_against_cost(self, 1, younger_only: true)
+    bleed(self, +2)
+    strength(self, +1)
+    standing_votes(self, 2)
+  }
+}

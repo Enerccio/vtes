@@ -1,0 +1,20 @@
+card 102327 "Heartrender" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    path: "Death and the Soul"
+    text: """Unique wraith with 1 life. 1 strength, 1 bleed.
+The Heartrender can remove itself from the game to burn a non-wraith non-zombie ally or retainer as a +1 stealth (D) action."""
+  }
+  tags unique
+  ability "burn" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target t: card where t.controller == m and t.in_play and (t.card_type == Ally or t.card_type == Retainer)
+      and not t.of_kind("wraith") and not t.of_kind("zombie")
+    effect {
+      remove_from_game(self)
+      burn(t)
+    }
+  }
+}

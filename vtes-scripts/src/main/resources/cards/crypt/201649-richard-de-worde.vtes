@@ -1,0 +1,18 @@
+card 201649 "Richard de Worde" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ANI] [OBF] [POT] [tha]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: After Richard successfully bleeds, he can look at the target Methuselah's hand, then he can burn 1 blood to discard 1 card from it."""
+  }
+  on successful_bleed if action.acting == self {
+    look_at_hand(you, action.target)
+    may {
+      burn_blood(self, 1)
+      choose c: card in hand(action.target) { discard(c) }
+    }
+  }
+}

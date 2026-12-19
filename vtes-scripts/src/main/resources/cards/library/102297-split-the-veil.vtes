@@ -1,0 +1,28 @@
+card 102297 "Split the Veil" {
+  traits {
+    type: [ACTION]
+    clan: Hecata
+    text: """+1 stealth action.
+Put this card in play with 2 counters. During your unlock phase, you can burn 1 counter from this card. You can burn counters from no more than two Split the Veil cards each unlock phase. If this card has no counters, burn it and move a wraith or zombie ally from your ash heap to your ready region with life equal to its starting life."""
+  }
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    add_counters(self, 2)
+  }
+  ability "counter" {
+    when unlock_phase(you) if self.counters >= 1
+    limit 1 per turn
+    limit 2 per turn shared split_the_veil
+    cost { remove_counters(self, 1) }
+    effect {
+      if self.counters == 0 {
+        burn(self)
+        choose c: card in ash_heap(you) where c.card_type == Ally and (c.of_kind("wraith") or c.of_kind("zombie")) {
+          move_to_ready(minion(c))
+          gain_blood(minion(c), minion(c).starting_life)
+        }
+      }
+    }
+  }
+}

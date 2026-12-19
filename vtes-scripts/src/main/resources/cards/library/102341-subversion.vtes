@@ -1,0 +1,14 @@
+card 102341 "Subversion" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [cel], [pre]
+    path: "Cathari"
+    text: """[cel] or [pre] +1 stealth.
+[CEL] or [PRE] +1 bleed (limited), or +1 stealth and +1 bleed (limited)."""
+  }
+  tags limited
+  mode [cel] { effect { stealth(this, +1) } }
+  mode [pre] { effect { stealth(this, +1) } }
+  mode [CEL] { effect { either { bleed(+1) } or { stealth(this, +1); bleed(+1) } } }
+  mode [PRE] { effect { either { bleed(+1) } or { stealth(this, +1); bleed(+1) } } }
+}

@@ -1,0 +1,21 @@
+card 102300 "Paths in Two Worlds" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obl]
+    text: """Only usable as an action to recruit or employ a wraith or zombie is announced.
+[obl] +1 stealth, even if stealth is not yet needed.
+[OBL] As above, and if the action is successful, this vampire can burn 1 blood to unlock after action resolution."""
+  }
+  when action_announced if (action.kind == recruit or action.kind == employ) and (action.card.of_kind("wraith") or action.card.of_kind("zombie"))
+  mode [obl] {
+    effect { stealth(this, +1, even_if_not_needed: true) }
+  }
+  mode [OBL] {
+    effect {
+      stealth(this, +1, even_if_not_needed: true)
+      on action_resolved if action.successful {
+        may { together { burn_blood(this, 1); unlock(this) } }
+      }
+    }
+  }
+}

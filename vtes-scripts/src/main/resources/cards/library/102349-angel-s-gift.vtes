@@ -1,0 +1,19 @@
+card 102349 "Angel's Gift" {
+  traits {
+    type: [COMBAT]
+    clan: Salubri
+    text: """Only usable before range is determined. A vampire can play only one Angel's Gift each round.
+[COMBAT] Equip this vampire with a melee weapon from your hand (requirements and cost apply as normal).
+[COMBAT] This round, this vampire gets 1 optional maneuver, only usable to get to close range."""
+  }
+  limit 1 per round per name
+  when before_range
+  mode [COMBAT] {
+    target w: card in hand(you) where w.has_tag(#weapon) and w.has_tag(#melee)
+    effect { equip(this, w) }
+  }
+  // "only usable to get to close range": a maneuver either way here
+  mode [COMBAT] {
+    effect { grant_optional_maneuver(this, 1, this_round: true) }
+  }
+}

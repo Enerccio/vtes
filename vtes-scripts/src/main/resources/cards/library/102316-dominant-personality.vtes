@@ -1,0 +1,27 @@
+card 102316 "Dominant Personality" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pot], [pre]
+    path: "Power and the Inner Voice"
+    text: """[pot] or [pre] Only usable if a minion attempts to block. The blocking minion gets -1 intercept.
+[POT] or [PRE] Only usable as the action is announced. Choose a vampire. The chosen vampire cannot block this action."""
+  }
+  mode [pot] {
+    when block_attempted
+    effect { intercept(blocker, -1) }
+  }
+  mode [pre] {
+    when block_attempted
+    effect { intercept(blocker, -1) }
+  }
+  mode [POT] {
+    when action_announced
+    target v: vampire where v.ready
+    effect { lasting action { cannot_block(v) } }
+  }
+  mode [PRE] {
+    when action_announced
+    target v: vampire where v.ready
+    effect { lasting action { cannot_block(v) } }
+  }
+}

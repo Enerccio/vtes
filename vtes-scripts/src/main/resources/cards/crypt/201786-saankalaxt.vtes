@@ -1,0 +1,18 @@
+card 201786 "Saankaláxt" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 7
+    disciplines: [ANI] [aus] [DOM] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Saankaláxt can steal an equipment as a (D) action that costs 1 blood."""
+  }
+  ability "steal equipment" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target e: card where e.card_type == Equipment and e.bearer.controller == m and self.may_hold(e)
+    cost { burn_blood(self, 1) }
+    effect { put_on(e, self) }
+  }
+}

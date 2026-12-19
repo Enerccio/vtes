@@ -1,0 +1,29 @@
+card 102326 "Gravebound Drone" {
+  traits {
+    type: [ALLY]
+    blood_cost: 2
+    disciplines: [obl]
+    path: "Death and the Soul"
+    text: """Zombie with 2 life. 1 strength, 1 bleed.
+[obl] This ally can burn 1 life to prevent 1 damage to another copy of this ally you control in combat. This ally cannot have or use equipment.
+[OBL] As above, and during a bleed action, this ally can burn 1 life from another copy of this ally you control to get +1 bleed."""
+  }
+  static { starting_life(self, 2); cannot_have_equipment(self) }
+  ability "prevent" {
+    when damage_prevention if damage.target != self and damage.target.name == self.name and damage.target.controller == you
+      and self.blood >= 1
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { prevent(damage, 1) }
+  }
+  mode [obl] { }
+  mode [OBL] {
+    ability "bleed" {
+      when during_action if action.acting == self and action.kind == bleed
+      limit 1 per action
+      target o: minion where o.controller == you and o != self and o.name == self.name and o.blood >= 1
+      cost { burn_blood(o, 1) }
+      effect { bleed(self, +1) }
+    }
+  }
+}

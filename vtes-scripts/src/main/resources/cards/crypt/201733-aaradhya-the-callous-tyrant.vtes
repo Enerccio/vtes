@@ -1,0 +1,19 @@
+card 201733 "Aaradhya, The Callous Tyrant" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 10
+    disciplines: [ANI] [DOM] [FOR] [POT] [PRE]
+    sect: Sabbat
+    title: cardinal
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat cardinal: Aaradhya can unlock after performing a successful political action (even if the referendum failed). +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "unlock" {
+    when after_resolution if action.acting == self and action.kind == political and action.successful and self.locked
+    limit 1 per action
+    effect { unlock(self) }
+  }
+}

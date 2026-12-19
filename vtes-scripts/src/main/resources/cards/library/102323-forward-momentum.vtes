@@ -1,0 +1,20 @@
+card 102323 "Forward Momentum" {
+  traits {
+    type: [MASTER]
+    path: "Cathari"
+    text: """Unique.
+Put this card in play. After a vampire who follows the Path of Cathari you control bleeds, if the bleed is successful (for 1 or more), add 1 counter to this card; otherwise, burn 1 counter from this card. After a vampire who follows the Path of Cathari you control performs an action, you can burn 2 counters from this card to unlock them."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on action_resolved if action.kind == bleed and action.acting.controller == you and action.acting.follows("Cathari") {
+    if action.bleed_successful { add_counters(self, 1) } else { if self.counters >= 1 { remove_counters(self, 1) } }
+  }
+  ability "unlock" {
+    when after_resolution if action.acting.controller == you and action.acting.follows("Cathari") and action.acting.locked
+      and self.counters >= 2
+    limit 1 per action
+    cost { remove_counters(self, 2) }
+    effect { unlock(action.acting) }
+  }
+}

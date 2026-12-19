@@ -1,0 +1,15 @@
+card 201730 "Egidia Arrú" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [DOM] [OBL] [POT] [pro]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: After a minion in combat with Egidia leaves the ready region, their controller burns 1 pool. +1 strength."""
+  }
+  static { strength(self, +1) }
+  on combat_ends if combat.involves(self) and not combat.opponent_of(self).ready {
+    burn_pool(combat.opponent_of(self).controller, 1)
+  }
+}

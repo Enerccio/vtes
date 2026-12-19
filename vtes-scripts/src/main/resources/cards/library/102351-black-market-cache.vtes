@@ -1,0 +1,23 @@
+card 102351 "Black Market Cache" {
+  traits {
+    type: [MASTER]
+    clan: Ravnos
+    text: """Unique location.
+Search your library (shuffle afterward) for up to three non-unique equipment cards and put them on this location, face up and out of play. If you would draw a card from your library, you can draw one of those cards instead. If this location has no cards on it, burn it."""
+  }
+  tags unique, location
+  effect {
+    put_in_play(self)
+    choose e: card in library(you) where e.card_type == Equipment and not e.unique { store(e, self) }
+    choose e: card in library(you) where e.card_type == Equipment and not e.unique { store(e, self) }
+    choose e: card in library(you) where e.card_type == Equipment and not e.unique { store(e, self) }
+    shuffle(library(you))
+  }
+  on replacing(you) if count(stored(self)) >= 1 {
+    may {
+      instead()
+      choose c: card in stored(self) { move_to_hand(c) }
+    }
+  }
+  on state_check if self.in_play and count(stored(self)) == 0 { burn(self) }
+}

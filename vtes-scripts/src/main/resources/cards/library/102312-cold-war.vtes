@@ -1,0 +1,29 @@
+card 102312 "Cold War" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "sabbat,titled"
+    text: """Requires a titled Sabbat vampire.
+Choose a Methuselah or a location. If this acting vampire is a cardinal or regent, you can choose both instead. Successful referendum means the chosen Methuselah burns 3 pool and the chosen location is burned."""
+  }
+  requires this.titled and this.sect == Sabbat
+  // a Methuselah or a location, a cardinal or regent both: the choices marked on the card for the terms
+  terms {
+    if this.title == cardinal or this.title == regent {
+      either {
+        choose m: methuselah where m == m { mark_player(self, m) }
+        choose l: card where l.in_play and l.has_tag(#location) { mark(self, l) }
+      } or {
+        choose m: methuselah where m == m { mark_player(self, m) }
+      } or {
+        choose l: card where l.in_play and l.has_tag(#location) { mark(self, l) }
+      }
+    } else {
+      either { choose m: methuselah where m == m { mark_player(self, m) } }
+      or { choose l: card where l.in_play and l.has_tag(#location) { mark(self, l) } }
+    }
+  }
+  passes {
+    burn_pool(self.marked_player, 3)
+    burn(self.marked_card)
+  }
+}

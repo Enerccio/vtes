@@ -1,0 +1,13 @@
+card 201748 "Devorah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 5
+    disciplines: [cel] [for] [pot] [PRE]
+    sect: Sabbat
+    path: "Cathari"
+    group: 6
+    text: """Sabbat: While you have 5 or fewer pool, Devorah gets +1 stealth."""
+  }
+  static if you.pool <= 5 { stealth(self, +1) }
+}

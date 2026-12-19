@@ -1,0 +1,15 @@
+card 201747 "Damian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [DOM] [for] [OBL] [POT] [pre]
+    sect: Sabbat
+    title: archbishop
+    city: "Pittsburgh"
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat Archbishop of Pittsburgh: While you control a ready cardinal, Damian gets +1 bleed."""
+  }
+  static if you.ready_vampires(title: cardinal) >= 1 { bleed(self, +1) }
+}

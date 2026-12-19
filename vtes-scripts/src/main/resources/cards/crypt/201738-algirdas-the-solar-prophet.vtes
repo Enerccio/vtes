@@ -1,0 +1,16 @@
+card 201738 "Algirdas, The Solar Prophet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Banu_Haqim
+    capacity: 7
+    disciplines: [ANI] [CEL] [pot] [THA]
+    sect: Sabbat
+    title: bishop
+    path: "Caine"
+    group: 6
+    text: """Sabbat bishop: Strike cards cost opposing younger vampires +1 blood."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire and combat.opponent_of(self).capacity < self.capacity {
+    strike_cost(combat.opponent_of(self), 1, cards_only: true)
+  }
+}

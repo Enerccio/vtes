@@ -1,0 +1,31 @@
+card 102262 "Touch of Valeren" {
+  traits {
+    type: [ACTION] [COMBAT]
+    blood_cost: 1
+    clan: Salubri
+    disciplines: [for]
+    text: """[for] [ACTION] +1 stealth action. Add 3 blood or life to a minion, not to exceed their starting life.
+[for] [COMBAT] Prevent all damage from the opposing minion's strike.
+[FOR] [COMBAT] Only usable by a ready vampire not involved in the combat involving another minion you control. Prevent all damage to that minion from the opposing minion's strike."""
+  }
+  mode [for] [ACTION] {
+    act other undirected { stealth(+1) }
+    target t: minion where t.ready
+    effect {
+      if t.is_vampire { gain_blood(t, 3) }
+      if not t.is_vampire and t.starting_life - t.blood >= 3 { gain_blood(t, 3) }
+      if not t.is_vampire and t.starting_life - t.blood == 2 { gain_blood(t, 2) }
+      if not t.is_vampire and t.starting_life - t.blood == 1 { gain_blood(t, 1) }
+    }
+  }
+  mode [for] [COMBAT] {
+    when damage_prevention if damage.target == this and damage.from_strike
+    effect { prevent(damage, damage.amount) }
+  }
+  mode [FOR] [COMBAT] {
+    tags bystander
+    when damage_prevention if damage.target.controller == you and damage.target != this and damage.from_strike
+      and not combat.involves(this)
+    effect { prevent(damage, damage.amount) }
+  }
+}

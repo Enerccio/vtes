@@ -1,0 +1,56 @@
+card 102328 "Hedonism" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [for], [pre]
+    path: "Cathari"
+    text: """Only usable by a ready unlocked vampire other than the acting minion if a minion attempts to block.
+[for] or [pre] That attempt fails and the blocking minion cannot attempt to block this action again. Lock this vampire and the blocking minion, and queue a combat between them.
+[FOR] or [PRE] As above, but queue no combat."""
+  }
+  requires this != action.acting and this.ready and not this.locked
+  when block_attempted
+  mode [for] {
+    effect {
+      let b = blocker
+      block_fails()
+      lasting action { cannot_block(b) }
+      lock(this)
+      lock(b)
+      // the queued combat comes after the action's resolution, still part of it, and not if the action ends before
+      // (LSJ 20090826, ANK 20170918-2)
+      let v = this
+      on action_resolved { enter_combat(v, b) }
+    }
+  }
+  mode [pre] {
+    effect {
+      let b = blocker
+      block_fails()
+      lasting action { cannot_block(b) }
+      lock(this)
+      lock(b)
+      // the queued combat comes after the action's resolution, still part of it, and not if the action ends before
+      // (LSJ 20090826, ANK 20170918-2)
+      let v = this
+      on action_resolved { enter_combat(v, b) }
+    }
+  }
+  mode [FOR] {
+    effect {
+      let b = blocker
+      block_fails()
+      lasting action { cannot_block(b) }
+      lock(this)
+      lock(b)
+    }
+  }
+  mode [PRE] {
+    effect {
+      let b = blocker
+      block_fails()
+      lasting action { cannot_block(b) }
+      lock(this)
+      lock(b)
+    }
+  }
+}

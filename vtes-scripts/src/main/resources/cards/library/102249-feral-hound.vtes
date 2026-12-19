@@ -1,0 +1,32 @@
+card 102249 "Feral Hound" {
+  traits {
+    type: [RETAINER]
+    clan: Ravnos
+    disciplines: [ani]
+    text: """Animal with 1 life.
+[ani] If the action to employ this retainer is successful, unlock this vampire during the next discard phase. You can lock this retainer to give the employer +1 intercept.
+[ANI] As above, but unlock this vampire after resolution of this action instead."""
+  }
+  mode [ani] {
+    static { starting_life(self, 1) }
+    effect { on discard_phase(you) { unlock(bearer) } }
+    ability "intercept" {
+      when block_attempted if blocker == bearer
+      by bearer.controller
+      limit 1 per action
+      cost { lock(self) }
+      effect { intercept(bearer, +1) }
+    }
+  }
+  mode [ANI] {
+    static { starting_life(self, 1) }
+    effect { on action_resolved { unlock(bearer) } }
+    ability "intercept" {
+      when block_attempted if blocker == bearer
+      by bearer.controller
+      limit 1 per action
+      cost { lock(self) }
+      effect { intercept(bearer, +1) }
+    }
+  }
+}

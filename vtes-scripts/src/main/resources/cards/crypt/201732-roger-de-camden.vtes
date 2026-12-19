@@ -1,0 +1,21 @@
+card 201732 "Roger de Camden" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 10
+    disciplines: [AUS] [FOR] [OBF] [OBL] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Edinburgh"
+    group: 6
+    text: """Camarilla Prince of Edinburgh: Cards requiring Hecata and/or Oblivion [obl] cost Roger -1 blood. Once each turn, if Roger is ready during a combat involving a minion you control, he can discard a card requiring Oblivion [obl] to give that minion 1 maneuver."""
+  }
+  static { clan_requirement_cost(self, Hecata, -1, or_discipline: [obl], blood_only: true) }
+  ability "maneuver" {
+    when combat if self.ready and combat.minion_of(you).ready
+    limit 1 per turn
+    target c: card in hand(you) where c.requires_discipline([obl])
+    cost { discard(c) }
+    effect { grant_optional_maneuver(combat.minion_of(you), 1, this_round: true) }
+  }
+}

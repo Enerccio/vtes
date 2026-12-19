@@ -1,0 +1,17 @@
+card 201706 "Silvian Popescu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [cel] [PRE]
+    sect: Camarilla
+    group: 7
+    text: """Camarilla: During your unlock phase, you can move 1 blood from a prince you control to Silvian."""
+  }
+  ability "blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target p: vampire where p.controller == you and p.ready and p.title == prince and p.blood >= 1 and p != self
+    effect { move_blood(p, self, 1) }
+  }
+}

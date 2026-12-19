@@ -1,0 +1,12 @@
+card 201784 "Máddji, Mistress of Szlachtas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 7
+    disciplines: [ANI] [DOM] [for] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Allies and retainers requiring a Tzimisce cost Máddji -1 blood or pool."""
+  }
+  static { requirement_cost(self, Tzimisce, [pro], -1, clan_only: true) }
+}

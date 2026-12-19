@@ -1702,9 +1702,8 @@
 - ruling_of: 101309  # Obedience: Cannot be used to cancel a combat queued by {102328|Hedonism} or {101786|Siren's Lure}, as it is not entering combat with an acting minion. [LSJ 19991025] [ANK 20250710]
   ref: "LSJ 19991025"
   hash: "37fca927"
-  status: not-testable
-  why: "no scripted card queues a combat"
-  needs: [102328, 101786]
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.obedienceNotAgainstHedonism]
 - ruling_of: 101309  # Obedience: Cannot be played if the opponent is not the acting vampire, for example if a slave took his place. [ANK 20171212]
   ref: "ANK 20171212"
   hash: "42d32bd7"
@@ -1764,9 +1763,8 @@
 - ruling_of: 100308  # Cats' Guidance: [ani] Is played after all combats are handled (including queued combats, eg. {102328|Hedonism} or {101507|Psyche!}). [RTR 19980623] [LSJ 20040219] [ANK 20221130] [ANK 20250613]
   ref: "RTR 19980623"
   hash: "60e46088"
-  status: not-testable
-  why: "no scripted card queues a combat"
-  needs: [102328, 101507]
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.catsGuidanceAfterTheQueuedCombat]
 - ruling_of: 100308  # Cats' Guidance: [ani] Cannot be played if the vampire is in torpor, for example if he went into torpor during the combat resulting from the block. [RBK reaction-cards]
   ref: "RBK reaction-cards"
   hash: "c347c96b"
@@ -11405,3 +11403,148 @@
   hash: "4f9be5a1"
   status: tested
   scenarios: [FifthEditionRulingsTest.evanKleinOwnActionsFlipNoCoin]
+- ruling_of: 102238  # Enhanced Coagulant: The card stays there if the strike is dodged [ANK 20220923]
+  ref: ANK 20220923
+  hash: "57cd1a45"
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.coagulantStaysWhenDodged]
+- ruling_of: 102238  # Enhanced Coagulant: Cannot be used against an ally. [ANK 20220818] [ANK 20221102]
+  ref: ANK 20220818
+  hash: "60d6df7c"
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.coagulantNotAgainstAnAlly]
+- ruling_of: 102238  # Enhanced Coagulant: Once used, it becomes a typeless card and cannot be used as a weapon anymore. [ANK 20220818]
+  ref: ANK 20220818
+  hash: "4feb9273"
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.coagulantNoWeaponOnceUsed]
+- ruling_of: 102242  # Mobile HQ, Operation Antigen: The card is locked if used to enter combat, even if that action fails. [ANK 20221102]
+  ref: ANK 20221102
+  hash: "a5409bf7"
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.mobileHqLockedEvenIfBlocked]
+- ruling_of: 201641  # Guardian, The: When using his ability, the opponent is the acting minion and play their combat effects first. [ANK 20221102]
+  ref: ANK 20221102
+  hash: "e5925aca"
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.guardianOpponentActs]
+- ruling_of: 201648  # Regina Blake: She can use her ability to pay for equipments that are locations while in play (eg. {101345|Palatial Estate}). [LSJ 20080107] [LSJ 20080114]
+  ref: LSJ 20080107
+  hash: "88efb500"
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.reginaPaysForPalatialEstate]
+- ruling_of: 200811  # Lambach: The provided action is an "equip action" [TOM 19960130]
+  ref: TOM 19960130
+  hash: "d72def7c"
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.lambachTakesAnEquipAction]
+- ruling_of: 200811  # Lambach: [MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
+  ref: ANK 20180524
+  hash: "753a265d"
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.lambachMergedIsIndependent]
+- ruling_of: 201633  # Maila: Her ability can only be used once during each of your turns. [RBK wording-templates] [ANK 20230122]
+  ref: RBK wording-templates
+  hash: "d2518f37"
+  status: tested
+  scenarios: [FallOfLondonRulingsTest.mailaOnceEachTurn]
+- ruling_of: 102247  # Break the Bonds: [pre] There must be an uncontrolled vampire, and it is chosen upon declaration. [ANK 20240706]
+  ref: ANK 20240706
+  hash: "fb2cf19b"
+  status: tested
+  scenarios: [FifthEditionCompanionRulingsTest.breakTheBondsPreNeedsAnUncontrolledVampire]
+- ruling_of: 102247  # Break the Bonds: [obf] The prey needs not control a minion, the target is chosen upon resolution. [ANK 20240706]
+  ref: ANK 20240706
+  hash: "d428eba8"
+  status: tested
+  scenarios: [FifthEditionCompanionRulingsTest.breakTheBondsObfWithNoMinion]
+- ruling_of: 102248  # Feast of the Soul's Secrets: [DOM] The target vampire is chosen when the card is played. [ANK 20240628-2]
+  ref: ANK 20240628-2
+  hash: "04246926"
+  status: tested
+  scenarios: [FifthEditionCompanionRulingsTest.feastChoosesAsPlayed]
+- ruling_of: 102248  # Feast of the Soul's Secrets: [DOM] Is affected by {100198|Blood Cult Awareness Network}, when choosing a younger vampire in your uncontrolled region. [LSJ 20060414] [ANK 20240118-2]
+  ref: LSJ 20060414
+  hash: "4e104d7b"
+  status: tested
+  scenarios: [FifthEditionCompanionRulingsTest.feastUnderBloodCultAwarenessNetwork]
+- ruling_of: 102254  # Night Terrors: [OBF][PRE] The strike: combat ends can only be used in the combat resulting from a successful block. It does not carry over to follow-up combats (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
+  ref: LSJ 20010813
+  hash: "2820de80"
+  status: tested
+  scenarios: [FifthEditionCompanionRulingsTest.nightTerrorsOnlyInTheBlocksCombat]
+- ruling_of: 102254  # Night Terrors: [OBF][PRE] The strike: combat ends is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
+  ref: LSJ 20010814-2
+  hash: "09327f69"
+  status: todo
+  why: "a scenario with Form of Mist [PRO] continuing the action and a second block"
+- ruling_of: 102263  # Unleashing the Bestial Soul: An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]
+  ref: ANK 20231028
+  hash: "5efe7e7f"
+  status: tested
+  scenarios: [FifthEditionCompanionRulingsTest.unleashingAnsweredByAWake]
+- ruling_of: 102273  # Loup: Can be used even if the stealth is not currently needed. [LSJ 20011214-2]
+  ref: LSJ 20011214-2
+  hash: "941d8c86"
+  status: tested
+  scenarios: [ThirtiethAnniversaryRulingsTest.loupWithNoStealthNeeded]
+- ruling_of: 102293  # Bone Shambler: A copy that was recruited this turn can be locked to grant the bleed bonus. [ANK 20180517]
+  ref: ANK 20180517
+  hash: "c085a436"
+  status: tested
+  scenarios: [NewBloodThreeRulingsTest.boneShamblerLocksAFreshCopy]
+- ruling_of: G00105  # Phantasmagoria: [PRE] When the attached minion is blocked, all "if blocked" effects must be applied, ordered by the acting Methuselah, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
+  ref: ANK 20220116
+  hash: "36f666fd"
+  status: todo
+  why: "ordering every if-blocked effect before any other card (Crypt's Sons, Change of Target)"
+- ruling_of: 102304  # Rotting Behemoth: When paying their last life for the action, the action is still considerd succesful, but combat immediately ends. [LSJ 20080512]
+  ref: LSJ 20080512
+  hash: "17cf7746"
+  status: tested
+  scenarios: [NewBloodThreeRulingsTest.rottingBehemothLastLife]
+- ruling_of: 102304  # Rotting Behemoth: The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Rotting Behemoth. [LSJ 20030701-2]
+  ref: LSJ 20030701-2
+  hash: "f0562375"
+  status: tested
+  scenarios: [NewBloodThreeRulingsTest.rottingBehemothMayBeBurned]
+- ruling_of: 102328  # Hedonism: [for]/[pre] Other effects that queue a combat (eg. {101507|Psyche!}) cannot be used until the Hedonism combat. [LSJ 20021121] [ANK 20250613]
+  ref: LSJ 20021121
+  hash: "546431b7"
+  status: tested
+  scenarios: [SabbatV5RulingsTest.hedonismNoPsycheBeforeItsCombat]
+- ruling_of: 102328  # Hedonism: [for]/[pre] Combat does not occur if the action ends prematurely. [LSJ 20090826]
+  ref: LSJ 20090826
+  hash: "1f87ebf9"
+  status: todo
+  why: "a scenario ending the action before resolution after Hedonism"
+- ruling_of: 102328  # Hedonism: [for]/[pre] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between combats). [ANK 20170918-2]
+  ref: ANK 20170918-2
+  hash: "84ed470d"
+  status: todo
+  why: "Heidelberg Castle between the block's combat and Hedonism's"
+- ruling_of: 102328  # Hedonism: [for]/[pre] The slave rule can be used after queuing a combat with {102328|Hedonism}. [ANK 20251103]
+  ref: ANK 20251103
+  hash: "2f859c07"
+  status: todo
+  why: "a slave's cancel of the queued Hedonism combat"
+- ruling_of: 102328  # Hedonism: [for]/[pre] {100916|Hidden Lurker} cannot be used after any subsequent block nor after the queued combat. [ANK 20250613]
+  ref: ANK 20250613
+  hash: "a7890e0b"
+  status: todo
+  why: "Hidden Lurker kept from the later combats"
+- ruling_of: 102329  # Hunting the Quarry: [cel]/[tha] effects that are played when a combat "would end" (eg. {101950|Telepathic Tracking}) cannot be play afterwards. [ANK 20191219]
+  ref: ANK 20191219
+  hash: "dab69628"
+  status: tested
+  scenarios: [SabbatV5RulingsTest.huntingTheQuarryNoWouldEndAfter]
+- ruling_of: 102330  # Kiss of Cathari: [PRE] If the strike is dodged, the opposing minion is not stunned. [LSJ 20070124]
+  ref: LSJ 20070124
+  hash: "99d80a2c"
+  status: tested
+  scenarios: [SabbatV5RulingsTest.kissOfCathariDodged]
+- ruling_of: 201776  # Věnceslava, The Implacable: Their ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK 20220808]
+  ref: ANK 20220808
+  hash: "26b7b2f0"
+  status: tested
+  scenarios: [SabbatV5RulingsTest.venceslavaNotWhenOusted]

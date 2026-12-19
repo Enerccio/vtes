@@ -1,0 +1,32 @@
+card 102247 "Break the Bonds" {
+  traits {
+    type: [ACTION]
+    disciplines: [ani], [obf], [pre]
+    text: """Requires an Anarch. More than one Discipline can be used to play this card. (D) Bleed.
+[ani] The bleed is with +1 bleed.
+[obf] If the bleed is successful, you can lock a minion controlled by the target Methuselah.
+[pre] If the bleed is successful, add 1 blood to a vampire in your uncontrolled region."""
+  }
+  tags combine_modes
+  // "More than one Discipline can be used to play this card": the modes played add up (tag combine_modes)
+  requires this.sect == Anarch
+  mode [ani] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [obf] {
+    act bleed directed
+    effect {
+      if action.bleed_successful {
+        may { choose m: minion where m.controller == action.target and m.ready and not m.locked { lock(m) } }
+      }
+    }
+  }
+  mode [pre] {
+    act bleed directed
+    // there must be an uncontrolled vampire, chosen as the action is announced (ANK 20240706)
+    target v: vampire where v.in_uncontrolled and v.owner == you
+    effect {
+      if action.bleed_successful { add_blood(v, 1) }
+    }
+  }
+}

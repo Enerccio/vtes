@@ -1,0 +1,16 @@
+card 102335 "Putrescent Sustenance" {
+  traits {
+    type: [ACTION]
+    disciplines: [obl], [tha]
+    path: "Death and the Soul"
+    text: """+1 stealth action.
+[obl] or [tha] Remove an ally in an ash heap from the game to gain 2 blood or to add 2 life to a zombie ally you control.
+[OBL] or [THA] As above, but for 3 blood or life."""
+  }
+  act other undirected { stealth(+1) }
+  target c: card in ash_heaps() where c.card_type == Ally
+  mode [obl] { effect { remove_from_game(c); either { gain_blood(this, 2) } or { choose z: minion where z.controller == you and z.is_ally and z.of_kind("zombie") { gain_blood(z, 2) } } } }
+  mode [tha] { effect { remove_from_game(c); either { gain_blood(this, 2) } or { choose z: minion where z.controller == you and z.is_ally and z.of_kind("zombie") { gain_blood(z, 2) } } } }
+  mode [OBL] { effect { remove_from_game(c); either { gain_blood(this, 3) } or { choose z: minion where z.controller == you and z.is_ally and z.of_kind("zombie") { gain_blood(z, 3) } } } }
+  mode [THA] { effect { remove_from_game(c); either { gain_blood(this, 3) } or { choose z: minion where z.controller == you and z.is_ally and z.of_kind("zombie") { gain_blood(z, 3) } } } }
+}

@@ -1,0 +1,37 @@
+# New Blood III Ravnos starter (set NB3:R), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201670	Doc Martina
+1	201783	Hafthor Thorsteinsson
+1	201675	Luciano Carvalho
+1	201785	Noluthando
+1	201683	Roberto Rivamonte
+1	201689	Trung Chau Pham
+
+[library] 48
+1	100032	AK-47
+3	100029	Aid from Bats
+1	100079	Aranthebes, The Immortal
+1	100107	Assault Rifle
+1	102351	Black Market Cache
+3	100301	Carrion Crows
+1	100374	Codex of the Edenic Groundskeepers
+3	102352	Contraband
+5	100515	Deep Song
+3	102353	Dogged Pursuit
+1	100698	Fame
+1	100742	Flamethrower
+4	102355	Go-getter
+1	100921	Hide the Mind
+1	101068	Kumpania
+2	102254	Night Terrors
+3	101321	On the Qui Vive
+2	102358	Phantasmagoria
+2	101501	Protection Racket
+1	101536	Rack, The
+1	101552	Ravnos Cache
+1	101553	Ravnos Carnival
+2	101945	Taste of Vitae
+2	101960	Terror Frenzy
+2	102113	Vessel

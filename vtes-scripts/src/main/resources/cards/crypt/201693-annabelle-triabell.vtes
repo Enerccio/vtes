@@ -1,0 +1,15 @@
+card 201693 "Annabelle Triabell" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 9
+    disciplines: [AUS] [CEL] [dom] [for] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: While Annabelle is locked, other Toreador you control get +1 stealth."""
+  }
+  static if self.locked {
+    for each v: vampire where v.controller == you and v.ready and v != self and v.clan == Toreador { stealth(v, +1) }
+  }
+}

@@ -1,0 +1,25 @@
+card 102263 "Unleashing the Bestial Soul" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    clan: Salubri
+    disciplines: [dom]
+    text: """Only usable as the action is announced.
+[dom] Choose a minion. The chosen minion cannot play reaction cards this action.
+[DOM] As above, and the next reaction card played this action costs +1 blood or life."""
+  }
+  when action_announced
+  mode [dom] {
+    target m: minion where m.ready
+    effect { cannot_play_reactions(m) }
+  }
+  mode [DOM] {
+    target m: minion where m.ready
+    effect {
+      cannot_play_reactions(m)
+      // "the next reaction card played this action costs +1 blood or life"
+      let k = action.reactions_played
+      lasting action { if action.reactions_played == k { acting_reaction_cost(action.acting, 1) } }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+card 102301 "Powerbase: Munich" {
+  traits {
+    type: [MASTER]
+    clan: Hecata
+    text: """Unique location.
+During your master phase, you can lock this location to move 1 blood from a vampire with Oblivion [obl] you control to your pool or from your pool to a ready vampire with Oblivion [obl] you control. Independent vampires can burn this location as a (D) action that costs 1 blood."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "move" {
+    when master_phase(you)
+    target v: vampire where v.controller == you and v.ready and v.has([obl])
+    cost { lock(self) }
+    effect {
+      either { if v.blood >= 1 { burn_blood(v, 1); gain_pool(you, 1) } }
+      or { if you.pool >= 1 { burn_pool(you, 1); gain_blood(v, 1) } }
+    }
+  }
+  ability "burn" {
+    act other directed at m: methuselah where m == self.controller and m != you
+    requires this.sect == Independent
+    cost { burn_blood(this, 1) }
+    effect { burn(self) }
+  }
+}

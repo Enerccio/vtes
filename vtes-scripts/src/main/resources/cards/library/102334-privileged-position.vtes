@@ -1,0 +1,17 @@
+card 102334 "Privileged Position" {
+  traits {
+    type: [MASTER]
+    path: "Power and the Inner Voice"
+    requirement: "2 Path of Power and the Inner Voice"
+    text: """Unique. Requires 2 or more ready vampires who follow the Path of Power and the Inner Voice.
+Put this card in play. After a referendum called by a vampire you control passes, you can lock this card to burn 1 pool from your prey."""
+  }
+  tags unique
+  requires you.ready_vampires(path: "Power and the Inner Voice") >= 2
+  effect { put_in_play(self) }
+  ability "burn pool" {
+    when after_resolution if action.kind == political and referendum.passed and action.acting.controller == you
+    cost { lock(self) }
+    effect { burn_pool(you.prey, 1) }
+  }
+}

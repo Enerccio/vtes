@@ -1,0 +1,46 @@
+# Fifth Edition (Companion) Tzimisce precon (set V5C:Tz), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+2	201664	Adrino Manauara
+2	201667	Branimira
+1	201669	Clara Hjortshøj
+1	201677	Marialena
+1	201678	Neserian
+1	201682	Prentis Derby
+1	201688	Susie Kano
+1	201690	Whisper
+2	201665	Ángel Guerrero
+
+[library] 77
+1	100052	Anarch Free Press, The
+1	100055	Anarch Revolt
+3	102218	Bait and Switch
+1	100135	Barrens, The
+3	100199	Blood Doll
+4	100308	Cats' Guidance
+2	102246	Childe of the Revolution
+1	100416	Constant Revolution
+3	100518	Deflection
+3	100600	Earth Control
+3	100765	Foreshadowing Destruction
+3	100771	Form of Mist
+2	102223	Form of the Bat
+6	100845	Govern the Unaligned
+1	100897	Haven Uncovered
+1	100932	Homunculus
+3	102251	Invigorate
+1	101102	Library Hunting Ground
+1	101114	Living Manse
+4	102253	Monstrous Form
+4	102255	Obedient Flesh
+4	101321	On the Qui Vive
+4	102256	One With the Land
+3	102230	Organized Resistance
+1	101350	Papillon
+2	101401	Piper
+3	101628	Revenant
+4	102260	Sculpt the Flesh
+2	102065	Underbridge Stray
+1	102267	Vozhd of Sofia, The
+2	102144	War Ghoul

@@ -2101,6 +2101,7 @@ public final class Game {
             case "regent" -> "regent"; // "the title of regent is unique" (p. 40)
             case "liaison" -> "liaison"; // "the unique Independent title of Liaison"
             case "imperator" -> "imperator"; // "the unique Camarilla title of Imperator"
+            case "guiding_wisdom" -> "guiding_wisdom"; // Saulot's Guiding Wisdom: "a unique Independent title"
             default -> null;
         };
     }
@@ -2251,7 +2252,7 @@ public final class Game {
         }
         int base = t == null ? 0 : switch (t) {
             case "primogen", "bishop", "one_vote" -> 1;
-            case "prince", "baron", "archbishop", "magaji", "kholo", "two_votes" -> 2;
+            case "prince", "baron", "archbishop", "magaji", "kholo", "two_votes", "guiding_wisdom" -> 2;
             case "justicar", "cardinal", "imperator", "three_votes" -> 3;
             case "inner_circle", "regent", "liaison" -> 4;
             default -> 0;
@@ -2321,7 +2322,7 @@ public final class Game {
             case "bishop", "archbishop", "priscus", "cardinal", "regent" -> "Sabbat";
             case "baron" -> "Anarch";
             case "magaji", "kholo" -> "Laibon";
-            case "liaison" -> "Independent";
+            case "liaison", "guiding_wisdom" -> "Independent";
             default -> null;
         };
         return needs == null || needs.equals(sect);
@@ -3106,6 +3107,9 @@ public final class Game {
     public void burnPool(Map<Integer, Integer> amounts) {
         for (Map.Entry<Integer, Integer> e : amounts.entrySet()) {
             players.get(e.getKey()).pool -= e.getValue();
+            if (e.getValue() > 0 && action != null) {
+                action.poolBurned.merge(e.getKey(), e.getValue(), Integer::sum);
+            }
             if (e.getValue() > 0) {
                 failWithdrawal(e.getKey(), "lost pool"); // even if it is made up later (Rulebook p. 38)
                 // "each time your prey loses pool" (Conniver), "each pool you lose" (Poison Pill)

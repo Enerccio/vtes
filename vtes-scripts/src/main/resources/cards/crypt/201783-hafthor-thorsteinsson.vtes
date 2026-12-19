@@ -1,0 +1,12 @@
+card 201783 "Hafthor Thorsteinsson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 7
+    disciplines: [ANI] [OBF] [pot] [PRE]
+    sect: Anarch
+    group: 7
+    text: """Anarch: +1 intercept."""
+  }
+  static { intercept(self, +1) }
+}

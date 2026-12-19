@@ -1,0 +1,37 @@
+card 102365 "Vozhd of Szczecin, The" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    clan: Tzimisce
+    text: """Unique ghoul with 5 life. 4 strength, 0 bleed.
+After this ally enters play, burn an ally or retainer you control. This ally can enter combat with a vampire as a (D) action. Once each combat, this ally can discard a card requiring Protean [pro] to prevent 2 damage. During any other Methuselah's minion phase, a Tzimisce you control can burn 1 blood to unlock this ally."""
+  }
+  tags unique
+  on enters_play {
+    if you.allies_and_retainers <= 1 { burn(self) } else {
+      choose a: card where a.in_play and a != self and a.controller == you and (a.card_type == Ally or a.card_type == Retainer) {
+        burn(a)
+      }
+    }
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.controller == m and t.ready
+    effect { enter_combat(self, t) }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self
+    limit 1 per combat
+    target c: card in hand(you) where c.requires_discipline([pro])
+    cost { discard(c) }
+    effect { prevent(damage, 2) }
+  }
+  ability "unlock" {
+    when minion_phase(any: true) if self.locked and turn_player != you
+    limit 1 per turn
+    target v: vampire where v.controller == you and v.ready and v.clan == Tzimisce and v.blood >= 1
+    cost { burn_blood(v, 1) }
+    effect { unlock(self) }
+  }
+}

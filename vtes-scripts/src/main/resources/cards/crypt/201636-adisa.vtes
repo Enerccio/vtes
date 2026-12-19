@@ -1,0 +1,18 @@
+card 201636 "Adisa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Banu_Haqim
+    capacity: 3
+    disciplines: [cel] [obf]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Adisa can enter combat with an ally or younger vampire as a (D) action. If she successfully hunts, she does not unlock as normal during her next unlock phase."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m and (t.is_ally or t.is_vampire and t.capacity < self.capacity)
+    effect { enter_combat(self, t) }
+  }
+  on successful_hunt if action.acting == self { lasting next_unlock { does_not_unlock(self) } }
+}

@@ -1,0 +1,15 @@
+card 102318 "Empires Fall" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire.
+Choose one or more Methuselahs. Successful referendum means each chosen Methuselah burns 1 pool, plus 3 additional pool if they control a ready vampire with capacity 8 or more."""
+  }
+  requires this.sect == Sabbat
+  terms { let chosen = pick_methuselahs(1) }
+  passes {
+    for each m: methuselah where chosen.of(m) >= 1 {
+      burn_pool(m, 1)
+      if m.ready_vampires(min_capacity: 8) >= 1 { burn_pool(m, 3) }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+card 201686 "Seraphina" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 8
+    disciplines: [AUS] [cel] [DOM] [FOR] [tha]
+    sect: Independent
+    group: 7
+    text: """Independent: Seraphina can add 2 blood or life to a minion you control as a +1 stealth action, not to exceed starting life."""
+  }
+  ability "add" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target t: minion where t.controller == you and t.ready
+    effect {
+      if t.is_vampire { gain_blood(t, 2) }
+      if not t.is_vampire and t.starting_life - t.blood >= 2 { gain_blood(t, 2) }
+      if not t.is_vampire and t.starting_life - t.blood == 1 { gain_blood(t, 1) }
+    }
+  }
+}

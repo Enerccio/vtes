@@ -1,0 +1,23 @@
+card 102240 "Mithraeum, London, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location. Mithraic Mysteries.
+If you do not control /Mithras/ during your influence phase, you can search your crypt for 1 copy of him, reveal it, and move it to your uncontrolled region (shuffle afterward). During your unlock phase, you can add 1 blood to /Mithras/ or a Mithraic Mysteries member (the target must be controlled)."""
+  }
+  tags unique, location, mithraic
+  ability "search" {
+    when influence_phase(you) if not you.controls_named("Mithras")
+    limit 1 per turn
+    effect {
+      choose c: card in crypt(you) where c.name == "Mithras" { reveal(c); move_to_uncontrolled(c) }
+      shuffle(crypt(you))
+    }
+  }
+  ability "blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target v: vampire where v.controller == you and (v.name == "Mithras" or v.has_named("Mithraic Cultist"))
+    effect { add_blood(v, 1) }
+  }
+}

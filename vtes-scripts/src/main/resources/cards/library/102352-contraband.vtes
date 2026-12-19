@@ -1,0 +1,25 @@
+card 102352 "Contraband" {
+  traits {
+    type: [COMBAT]
+    clan: Ravnos
+    disciplines: [obf]
+    text: """Only usable before range is determined. A vampire can play only one Contraband each combat.
+[obf] Equip this vampire with a non-unique equipment from your hand (requirements and cost apply as normal).
+[OBF] As above, and this vampire can pay up to half the cost rounded down of that equipment with their blood."""
+  }
+  limit 1 per combat per name
+  when before_range
+  mode [obf] {
+    target w: card in hand(you) where w.card_type == Equipment and not w.unique
+    effect { equip(this, w) }
+  }
+  mode [OBF] {
+    target w: card in hand(you) where w.card_type == Equipment and not w.unique
+    // "can pay up to half the cost rounded down with their blood"
+    effect {
+      either { equip(this, w) }
+      or { if w.pool_cost >= 2 and this.blood >= 1 { burn_blood(this, 1); equip(this, w, cost_change: -1) } }
+      or { if w.pool_cost >= 4 and this.blood >= 2 { burn_blood(this, 2); equip(this, w, cost_change: -2) } }
+    }
+  }
+}

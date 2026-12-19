@@ -1,0 +1,21 @@
+card 201776 "Věnceslava, The Implacable" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 9
+    disciplines: [cel] [DOM] [FOR] [POT] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Ostrava"
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat Archbishop of Ostrava: Once each turn, after resolution of an action performed by Věnceslava during which your prey burned 1 or more pool, you can gain 1 pool."""
+  }
+  ability "pool" {
+    // the prey's pool burned by anything during the action, a bleed or a referendum's terms; none if you were ousted
+    // by them, as the action then ends with no after-resolution window (ANK 20220808)
+    when after_resolution if action.acting == self and action.pool_burned_by(you.prey) >= 1
+    limit 1 per turn
+    effect { gain_pool(you, 1) }
+  }
+}

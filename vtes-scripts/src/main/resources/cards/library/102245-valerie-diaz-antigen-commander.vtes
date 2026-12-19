@@ -1,0 +1,19 @@
+card 102245 "Valerie Diaz, Antigen Commander" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    text: """Unique mortal with 3 life. 1 strength, 1 bleed. Operation Antigen.
+If Valerie is in combat with a vampire, you can burn 1 pool once each round to make her immune to all non-aggravated damage from a strike or damaging effect. Once each turn after combat involving Valerie ends, she can unlock if the opposing vampire is not ready."""
+  }
+  tags unique, operation_antigen
+  ability "immune" {
+    when before_range if combat.involves(self) and combat.opponent_of(self).is_vampire
+    limit 1 per round
+    cost { burn_pool(you, 1) }
+    effect { lasting round { immune_to_normal_damage(self) } }
+  }
+  on combat_ends if combat.involves(self) and not combat.opponent_of(self).ready and self.counters_of("valerie_turn") < 1 {
+    may { unlock(self); add_counters(self, 1, kind: "valerie_turn") }
+  }
+  on turn_ends(any: true) { set_counters(self, 0, kind: "valerie_turn") }
+}

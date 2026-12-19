@@ -1,0 +1,28 @@
+card 102299 "Dead Pool" {
+  traits {
+    type: [MASTER]
+    clan: Lasombra
+    text: """Unique.
+Put this card in play. After a vampire in combat with a Lasombra you control leaves the ready region, you can add 1 counter to this card. During a bleed action or the polling step of any referendum, a Lasombra you control can burn 1 counter from this card to get +2 bleed or +2 votes."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  // "after a vampire in combat with a Lasombra you control leaves the ready region": read as that combat ends
+  on combat_ends if combat.minion_of(you).clan == Lasombra and combat.opponent_of(combat.minion_of(you)).is_vampire
+      and not combat.opponent_of(combat.minion_of(you)).ready {
+    may { add_counters(self, 1) }
+  }
+  ability "bleed" {
+    when during_action if action.kind == bleed and action.acting.controller == you and action.acting.clan == Lasombra
+    limit 1 per action
+    cost { remove_counters(self, 1) }
+    effect { bleed(action.acting, +2) }
+  }
+  ability "votes" {
+    when polling
+    limit 1 per referendum
+    target l: vampire where l.controller == you and l.ready and l.clan == Lasombra
+    cost { remove_counters(self, 1) }
+    effect { votes(l, 2) }
+  }
+}

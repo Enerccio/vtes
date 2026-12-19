@@ -1,0 +1,19 @@
+card 102320 "Enthrall" {
+  traits {
+    type: [ACTION]
+    disciplines: [obf], [pre]
+    path: "Cathari"
+    text: """[obf] or [pre] (D) Bleed with +1 bleed.
+[OBF] or [PRE] As above, and if the bleed is successful (for 1 or more), this vampire can burn 1 blood to draw 1 card from your crypt."""
+  }
+  mode [obf] { act bleed directed { bleed(+1) } }
+  mode [pre] { act bleed directed { bleed(+1) } }
+  mode [OBF] {
+    act bleed directed { bleed(+1) }
+    effect { if action.bleed_successful and this.blood >= 1 { may { together { burn_blood(this, 1); draw_crypt(you, 1) } } } }
+  }
+  mode [PRE] {
+    act bleed directed { bleed(+1) }
+    effect { if action.bleed_successful and this.blood >= 1 { may { together { burn_blood(this, 1); draw_crypt(you, 1) } } } }
+  }
+}

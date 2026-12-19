@@ -1,0 +1,12 @@
+card 201635 "Adelino Da Silva" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 5
+    disciplines: [cel] [pot] [pre] [tha]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Rescuing an older vampire from torpor costs Adelino -2 blood."""
+  }
+  static { rescue_cost(-2, older_only: true, rescuer: self) }
+}

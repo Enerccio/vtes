@@ -1,0 +1,16 @@
+card 201648 "Regina Blake" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 5
+    disciplines: [AUS] [PRE]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Each time you play a location card, you can use up to 1 of Regina's blood to pay some or all of its blood or pool cost."""
+  }
+  ability "pay" {
+    when paying_cost if played.has_tag(#location) and played.controller == you and self.blood >= 1
+    cost { burn_blood(self, 1) }
+    effect { reduce_cost(played, 1) }
+  }
+}

@@ -1,0 +1,19 @@
+card 102238 "Enhanced Coagulant" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Weapon.
+Strike: 3 unpreventable damage and put this card on the opposing vampire; it becomes a card with "Cards requiring a Discipline cost this vampire +1 blood. After this vampire successfully hunts, burn this card"."""
+  }
+  tags weapon
+  // once put on the opposing vampire it is a card of its own there: no strike, a blood surcharge, burned after a hunt
+  strike {
+    requires self.counters_of("coagulant") == 0 and opponent.is_vampire
+    effect {
+      damage(opponent, 3, unpreventable: true)
+      if opponent.is_vampire { put_on(self, opponent); add_counters(self, 1, kind: "coagulant") }
+    }
+  }
+  static if self.counters_of("coagulant") >= 1 { blood_cost_change(bearer, 1, any_discipline: true) }
+  on successful_hunt if action.acting == bearer and self.counters_of("coagulant") >= 1 { burn(self) }
+}

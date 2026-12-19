@@ -1,0 +1,22 @@
+card 102348 "War of Ages" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "sabbat,titled"
+    text: """Unique. Requires a titled Sabbat vampire.
+Successful referendum means this card is put in play. During your prey's unlock phase, they burn 1 pool. After your prey is ousted, burn this card and gain 3 additional pool. Vampires can call a referendum to burn this card as a +1 stealth political action that costs 1 pool."""
+  }
+  tags unique
+  requires this.titled and this.sect == Sabbat
+  passes { put_in_play(self) }
+  on unlock_phase(you.prey) if self.in_play { burn_pool(you.prey, 1) }
+  on methuselah_ousted if ousted == you.prey and self.in_play {
+    burn(self)
+    gain_pool(you, 3)
+  }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    cost { burn_pool(you, 1) }
+    passes { burn(self) }
+  }
+}

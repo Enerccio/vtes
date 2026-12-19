@@ -1,0 +1,14 @@
+card 201760 "Khin Aye" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [dom] [for] [POT] [PRE]
+    sect: Sabbat
+    title: priscus
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat priscus: While your predator controls more ready minions than you, you get +1 hand size."""
+  }
+  static if you.predator.ready_minions > you.ready_minions { hand_size(you, +1) }
+}

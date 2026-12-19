@@ -125,12 +125,12 @@ class DarkSovereignsTest {
     @Test
     void donalsBlockerBurnsBlood() {
         Scenario s = Scenario.table("Anna", "Bob");
-        s.ready("Anna", "Dónal O'Connor", 4);
+        AnarchsTest.put(s, "Anna", 200364, Zone.READY, 4);
         int hector = s.ready("Bob", "Hector Sosa", 3);
         s.turn("Anna", Phase.MINION).run("Anna: Dónal O'Connor bleeds Bob", "Bob: Hector Sosa blocks");
         assertEquals(3 - 1 - 1, s.c(hector).counters, "1 burned for the block, 1 to mend the hand strike: " + log(s));
         Scenario t = Scenario.table("Anna", "Bob");
-        t.ready("Anna", "Dónal O'Connor", 4);
+        AnarchsTest.put(t, "Anna", 200364, Zone.READY, 4);
         t.ready("Bob", "Hector Sosa", 0);
         t.turn("Anna", Phase.MINION).run("Anna: Dónal O'Connor bleeds Bob", "Bob: Hector Sosa blocks");
         assertTrue(t.g.log().stream().anyMatch(l -> l.contains("blocked by Hector Sosa")), log(t));
@@ -661,7 +661,7 @@ class DarkSovereignsTest {
     void goodnightSweetPrinceMillsAPrince() {
         Scenario s = Scenario.table("Anna", "Bob");
         int andrei = s.ready("Anna", "Andrei Puxon", 3);
-        int villon = s.card("Bob", "François Villon", Zone.CRYPT);
+        int villon = AnarchsTest.put(s, "Bob", 200478, Zone.CRYPT, 0);
         s.hand("Anna", "Goodnight, Sweet Prince");
         s.turn("Anna", Phase.MASTER).run("Anna: play Goodnight, Sweet Prince", "Anna: Andrei Puxon", "Anna: Bob");
         assertTrue(s.c(andrei).locked, log(s));
@@ -712,7 +712,7 @@ class DarkSovereignsTest {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Emerson Bridges", 8);
         s.ready("Anna", "Gideon Fontaine", 3);
-        s.ready("Anna", "François Villon", 10);
+        AnarchsTest.put(s, "Anna", 200478, Zone.READY, 10);
         s.ready("Bob", "Angel", 2);
         s.hand("Anna", "Judgment: Death to the Brujah!", "Judgment: Death to the Brujah!");
         s.turn("Anna", Phase.MINION).run("Anna: Emerson Bridges plays Judgment: Death to the Brujah!");
@@ -735,7 +735,7 @@ class DarkSovereignsTest {
         s.run("Anna: Dorian Strack");
         assertTrue(s.c(dorian).locked, log(s));
         Scenario t = Scenario.table("Anna", "Bob");
-        t.ready("Anna", "François Villon", 10);
+        AnarchsTest.put(t, "Anna", 200478, Zone.READY, 10);
         int lupo = t.ready("Bob", "Lupo", 2);
         t.card("Anna", "Louvre, Paris, The", Zone.IN_PLAY);
         t.turn("Anna", Phase.MASTER).run("Anna: use Louvre, Paris, The", "Anna: Lupo");
@@ -856,7 +856,7 @@ class DarkSovereignsTest {
     void goodnightSweetPrinceOnYourOwnCrypt() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Andrei Puxon", 3);
-        int villon = s.card("Anna", "François Villon", Zone.CRYPT);
+        int villon = AnarchsTest.put(s, "Anna", 200478, Zone.CRYPT, 0);
         s.hand("Anna", "Goodnight, Sweet Prince");
         s.turn("Anna", Phase.MASTER).run("Anna: play Goodnight, Sweet Prince", "Anna: Andrei Puxon", "Anna: Anna");
         assertEquals(Zone.ASH_HEAP, s.c(villon).zone, log(s));

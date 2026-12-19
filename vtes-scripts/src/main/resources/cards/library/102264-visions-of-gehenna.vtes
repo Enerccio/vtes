@@ -1,0 +1,20 @@
+card 102264 "Visions of Gehenna" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Ravnos
+    disciplines: [pre]
+    text: """[pre] Allies cannot block this action.
+[PRE] Only usable during a bleed action. As above, with +2 bleed (limited)."""
+  }
+  mode [pre] {
+    effect { cannot_be_blocked(this, by: allies) }
+  }
+  mode [PRE] {
+    tags limited
+    requires action.kind == bleed
+    effect {
+      cannot_be_blocked(this, by: allies)
+      bleed(+2)
+    }
+  }
+}

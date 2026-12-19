@@ -1,0 +1,36 @@
+card 102362 "Tranquility Shield" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    clan: Salubri
+    disciplines: [for]
+    text: """Only usable before range is determined during the first round.
+[for] This combat, this vampire can prevent 1 damage each round. This combat, frenzy cards cannot be used on this vampire; cancel the effects of frenzy cards that have already been used on this vampire this combat.
+[FOR] As above, but this vampire can prevent 2 damage each round."""
+  }
+  when before_range if combat.round == 1
+  mode [for] {
+    effect {
+      lasting combat {
+        immune_to_tag(this, #frenzy)
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+  mode [FOR] {
+    effect {
+      lasting combat {
+        immune_to_tag(this, #frenzy)
+        grant "prevent 2" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 2) }
+        }
+      }
+    }
+  }
+}

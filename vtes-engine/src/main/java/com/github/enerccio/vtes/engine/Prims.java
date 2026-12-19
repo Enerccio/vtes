@@ -29,7 +29,7 @@ final class Prims {
             "put_ally_in_play", "copy_disciplines", "remove_named_everywhere", "remove_named", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "bleed_reduce_cost", "next_influence_transfers", "torpor_block", "block_without_combat",
-            "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range", "set_next_range", "prevent_only_by_equipment",
+            "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "about_to_end", "set_range", "set_next_range", "prevent_only_by_equipment",
             "persist_until_combat_ends", "prevent_torpor", "torpor_at_mend", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "mark_targets", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
             "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title", "mend_for",
             "change_votes", "lose_victory_point", "merge_from_crypt", "crypt_showdown",
@@ -66,7 +66,7 @@ final class Prims {
             "contested", "pick_seating", "pick_yields", "empty_crypts", "whose_turn", "acting_minion",
             "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters", "count_named", "red_list_count", "others_tagged");
     /** Properties {@link Eval} evaluates, of any owner type. */
-    static final Set<String> PROPERTIES = Set.of("printed_level", "hunted_successfully_this_turn", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by", 
+    static final Set<String> PROPERTIES = Set.of("follows", "path", "has_card_requiring_discipline", "printed_level", "targets_marked", "targets_tagged_of", "hunted_successfully_this_turn", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by", 
             "ready_minions", "locked_minions", "ready_imbued", "imbued_in_play", "ready_clans", "hunted_since_turn_of", "vampires_with_counters", "has_named", "has_tagged",
             "succeeded_this_turn", "actions_this_turn", "combat_opponent", "previous_range", "minion_of", "declares_title", "requires_any_discipline", "puts_itself_in_play",
             "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "chosen_clan", "modifier_requiring", "requires_title", "others_control_kind", "damage_dealt_by", "aggravated_dealt_by", "used_discipline", "remove_named_everywhere", "red_list_count", "count_named", "remove_named", "first_round_strikes", "lacks_discipline_for",
@@ -86,7 +86,7 @@ final class Prims {
             "controls_tagged", "controls_type", "diablerized_clan_since_turn_of", "bleeds_blocked", "became_ally", "ousted", "can_diablerise", "infernal", "red_list", "black_hand", "seraph", "marked_by_named", "played_master_from_hand", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "ranged", "dodge", "ends_combat", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
             "range_set", "hand", "failed_bleed_since_turn_of",
-            "merged", "vp_gained_by", "burned_vampire_of_since", "targets_location_or_equipment", "blocks_declined", "corruption_burned_by", "has_superior_discipline", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "borrowable_strike", "can_borrow_strike", "woken", "in_uncontrolled", "burned_from_play", "crypt_capacity", "targetable",
+            "merged", "vp_gained_by", "pool_burned_by", "burned_vampire_of_since", "targets_location_or_equipment", "blocks_declined", "corruption_burned_by", "has_superior_discipline", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "borrowable_strike", "can_borrow_strike", "woken", "in_uncontrolled", "burned_from_play", "crypt_capacity", "targetable",
             "ready_at_end", "from_uncontrolled", "of_card");
 
     private Prims() {
@@ -1517,7 +1517,14 @@ final class Prims {
                 // "queue a combat with the opposing minion" (Psyche! [CEL]): it begins after this one ends
                 if (g.combat != null && !g.combat.aborted && !g.combat.queued) {
                     g.combat.queued = true;
+                    g.combat.aboutToEnd = true;
                     g.log("a combat is queued");
+                }
+            }
+            case "about_to_end" -> {
+                // "only usable if combat is about to end" (Hunting the Quarry [cel]): no "would end" effect after it
+                if (g.combat != null) {
+                    g.combat.aboutToEnd = true;
                 }
             }
             case "new_round" -> {
@@ -1830,7 +1837,8 @@ final class Prims {
                     a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env),
                     a.size() > 4 && a.get(4) != null ? String.valueOf(Eval.expr(g, a.get(4), env)) : null,
                     a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env),
-                    a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env)));
+                    a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env),
+                    a.size() > 7 && a.get(7) != null ? String.valueOf(Eval.expr(g, a.get(7), env)) : null));
             case "abstain" -> {
                 ReferendumState r = g.referendum;
                 int v = cardArg(g, a.get(0), env);

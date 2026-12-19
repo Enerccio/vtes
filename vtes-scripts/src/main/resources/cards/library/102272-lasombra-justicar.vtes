@@ -1,0 +1,16 @@
+card 102272 "Lasombra Justicar" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+Choose a ready Camarilla Lasombra. Successful referendum means this card is put on the chosen Lasombra to represent the unique Camarilla title of Lasombra Justicar. During this referendum, each Lasombra gets +1 vote."""
+  }
+  tags title
+  terms {
+    choose t: vampire where t.ready and t.clan == Lasombra and t.sect == Camarilla
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Lasombra { votes(v, +1) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, justicar) }
+}

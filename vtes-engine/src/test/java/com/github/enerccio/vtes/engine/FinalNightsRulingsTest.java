@@ -246,7 +246,7 @@ class FinalNightsRulingsTest {
     void tegyriusAllegianceOutlastsHim() {
         Scenario s = Scenario.table("Anna", "Bob");
         int abd = s.ready("Anna", "Abd al-Rashid", 5);
-        int teg = s.ready("Bob", "Tegyrius, Vizier", 8);
+        int teg = AnarchsTest.put(s, "Bob", 201352, Zone.READY, 8);
         s.turn("Anna", Phase.MINION).run("Anna: Abd al-Rashid others Tegyrius");
         assertEquals("Camarilla", s.g.sect(abd), log(s) + asked(s));
         s.g.move(teg, Zone.ASH_HEAP, s.c(teg).owner);

@@ -1,0 +1,26 @@
+card 201666 "Aniel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 6
+    disciplines: [AUS] [DOM] [for]
+    sect: Independent
+    group: 7
+    text: """Independent: Aniel can burn 1 corruption counter or a card requiring a Discipline from another ready minion as a +1 stealth (D) action that costs 1 blood."""
+  }
+  // "another ready minion": a (D) action, so at another Methuselah's minion
+  ability "burn" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target t: minion where t.controller == m and t.ready
+      and (t.counters_of("corruption") >= 1 or t.has_card_requiring_discipline)
+    cost { burn_blood(self, 1) }
+    effect {
+      either {
+        choose p: methuselah where t.counters_of("corruption", owner: p) >= 1 { remove_counters(t, 1, kind: "corruption", owner: p) }
+      } or {
+        choose c: card where c.bearer == t and c.requires_any_discipline { burn(c) }
+      }
+    }
+  }
+}

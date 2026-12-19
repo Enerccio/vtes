@@ -1,0 +1,24 @@
+card 102322 "Fiorella, Empty One" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    path: "Death and the Soul"
+    text: """Unique wraith with 1 life. 1 strength, 1 bleed.
+Fiorella can lock to give another wraith or zombie ally you control +1 stealth or +1 intercept."""
+  }
+  tags unique
+  ability "stealth" {
+    when during_action if action.acting.controller == you and action.acting != self and action.acting.is_ally
+      and (action.acting.of_kind("wraith") or action.acting.of_kind("zombie")) and not self.locked
+    limit 1 per action
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+  ability "intercept" {
+    when block_attempted if blocker.controller == you and blocker != self and blocker.is_ally
+      and (blocker.of_kind("wraith") or blocker.of_kind("zombie")) and not self.locked
+    limit 1 per action
+    cost { lock(self) }
+    effect { intercept(blocker, +1) }
+  }
+}

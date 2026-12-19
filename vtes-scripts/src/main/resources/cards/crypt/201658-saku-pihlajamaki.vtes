@@ -1,0 +1,14 @@
+card 201658 "Saku Pihlajamäki" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [for] [POT] [PRE] [pro]
+    sect: Anarch
+    title: baron
+    city: "Helsinki"
+    group: 6
+    text: """Anarch Baron of Helsinki: Saku gets 1 optional maneuver each combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+}

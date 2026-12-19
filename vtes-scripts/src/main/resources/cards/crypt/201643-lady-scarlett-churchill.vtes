@@ -1,0 +1,12 @@
+card 201643 "Lady Scarlett Churchill" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [dom] [for] [PRE]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: You and Lady Scarlett can play cards requiring a Toreador as if she were a Toreador."""
+  }
+  static { play_as_clan(self, Toreador) }
+}

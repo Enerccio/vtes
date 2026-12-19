@@ -1,0 +1,18 @@
+card 102313 "Cursed Abattoir" {
+  traits {
+    type: [MASTER]
+    path: "Death and the Soul"
+    text: """Unique location.
+After a zombie (ally or retainer) you control is burned, you can add 1 counter to this location. During a bleed action, you can burn 1 counter from this location to give a zombie ally you control +1 bleed."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  on minion_burned if former_controller == you and minion.of_kind("zombie") { may { add_counters(self, 1) } }
+  ability "bleed" {
+    when during_action if action.kind == bleed and action.acting.controller == you and action.acting.is_ally
+      and action.acting.of_kind("zombie")
+    limit 1 per action
+    cost { remove_counters(self, 1) }
+    effect { bleed(action.acting, +1) }
+  }
+}

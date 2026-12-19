@@ -1,0 +1,15 @@
+card 201704 "Molly MacDonald" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 10
+    disciplines: [ANI] [OBF] [POT] [PRO]
+    sect: Camarilla
+    title: justicar
+    group: 7
+    text: """Camarilla Nosferatu Justicar: Molly gets +1 vote and +1 bleed if your prey controls a non-Camarilla vampire. +1 strength."""
+  }
+  static { strength(self, +1) }
+  // "controls a non-Camarilla vampire": read among the prey's ready vampires
+  static if you.prey.ready_vampires() > you.prey.ready_vampires(sect: Camarilla) { bleed(self, +1); standing_votes(self, 1) }
+}

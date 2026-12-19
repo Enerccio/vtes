@@ -1,0 +1,13 @@
+card 201634 "Abraham Mellon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [AUS] [DOM] [for] [OBF] [tha]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Abraham can play cards requiring a Tremere as if he were a Tremere. While he is ready, you get +1 hand size."""
+  }
+  static { play_as_clan(self, Tremere) }
+  static if self.ready { hand_size(you, +1) }
+}

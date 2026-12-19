@@ -1,0 +1,19 @@
+card 201681 "Phaibun" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [ani] [OBF] [PRE]
+    sect: Anarch
+    group: 7
+    text: """Anarch: Once each combat, Phaibun can discard a card at random to strike: dodge."""
+  }
+  strike "dodge" {
+    limit 1 per combat
+    // the random discard is part of using it
+    effect {
+      discard_random(hand(you), 1)
+      dodge()
+    }
+  }
+}

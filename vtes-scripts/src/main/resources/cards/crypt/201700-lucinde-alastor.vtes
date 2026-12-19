@@ -1,0 +1,30 @@
+card 201700 "Lucinde, Alastor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 10
+    disciplines: [DOM] [FOR] [obf] [pot] [PRE] [tha]
+    sect: Camarilla
+    title: justicar
+    group: 7
+    text: """Camarilla Ventrue Justicar: During your master phase, Lucinde can burn 1 blood to choose a vampire; this turn, Camarilla vampires you control can enter combat with the chosen vampire as a (D) action. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "choose" {
+    when master_phase(you) if self.ready
+    limit 1 per turn
+    target v: vampire where v.ready
+    cost { burn_blood(self, 1) }
+    effect {
+      mark(self, v)
+      set_counters(self, 1, kind: "lucinde")
+    }
+  }
+  on turn_ends { set_counters(self, 0, kind: "lucinde") }
+  ability "enter combat" {
+    act other directed at m: methuselah where m == self.marked_card.controller
+    requires this.controller == you and this.sect == Camarilla and self.counters_of("lucinde") >= 1 and self.ready
+    target t: vampire where t == self.marked_card and t.ready
+    effect { enter_combat(this, t) }
+  }
+}

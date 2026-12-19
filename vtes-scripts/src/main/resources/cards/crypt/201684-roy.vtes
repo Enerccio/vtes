@@ -1,0 +1,13 @@
+card 201684 "Roy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 2
+    disciplines: [obf]
+    sect: Anarch
+    group: 7
+    text: """Anarch: If Roy is unlocked during your discard phase, lock him. He gets +1 strength in combat with titled vampires."""
+  }
+  on discard_phase(you) if self.ready and not self.locked { lock(self) }
+  static during combat if combat.involves(self) and combat.opponent_of(self).titled { strength(self, +1) }
+}

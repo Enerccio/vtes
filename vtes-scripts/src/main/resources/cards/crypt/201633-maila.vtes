@@ -1,0 +1,18 @@
+card 201633 "Maila" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [AUS] [cel] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: If Maila is ready during your turn, you can discard a political action card [POLITICAL ACTION] to give a minion you control +1 stealth for the current action."""
+  }
+  ability "stealth" {
+    when during_action if self.ready and whose_turn() == you and action.acting.controller == you
+    limit 1 per turn
+    cost { choose c: card in hand(you) where c.card_type == Political_Action { discard(c) } }
+    effect { stealth(action.acting, +1) }
+  }
+}

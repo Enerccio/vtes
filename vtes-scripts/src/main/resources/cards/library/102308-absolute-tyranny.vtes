@@ -1,0 +1,20 @@
+card 102308 "Absolute Tyranny" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    blood_cost: 1
+    disciplines: [pot] [pre]
+    path: "Power and the Inner Voice"
+    text: """Only usable during the polling step of a political action.
+[pot][pre] This vampire gets +3 votes.
+[POT][PRE] Vampires who do not follow the Path of Power and the Inner Voice get -1 vote."""
+  }
+  when polling if referendum.political
+  mode [pot] [pre] {
+    effect { votes(this, 3) }
+  }
+  mode [POT] [PRE] {
+    effect {
+      for each v: vampire where v.ready and not v.follows("Power and the Inner Voice") { lasting referendum { votes(v, -1) } }
+    }
+  }
+}

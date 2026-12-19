@@ -1,0 +1,14 @@
+card 201660 "Ragnar Nordstrom" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ANI] [cel] [FOR] [pot] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Cards requiring Protean [pro] cost Ragnar -1 blood. Ragnar gets +1 strength in combat with an ally or younger vampire."""
+  }
+  static { blood_cost_change(self, -1, discipline: [pro]) }
+  static during combat if combat.involves(self) and (combat.opponent_of(self).is_ally
+      or combat.opponent_of(self).is_vampire and combat.opponent_of(self).capacity < self.capacity) { strength(self, +1) }
+}

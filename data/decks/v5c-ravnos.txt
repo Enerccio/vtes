@@ -1,0 +1,45 @@
+# Fifth Edition (Companion) Ravnos precon (set V5C:R) , derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201670	Doc Martina
+1	201672	Gathii
+1	201674	Jean-François
+1	201675	Luciano Carvalho
+1	201679	Oleg Kaprizov
+1	201681	Phaibun
+1	201683	Roberto Rivamonte
+1	201684	Roy
+2	201687	Sreelekha
+1	201689	Trung Chau Pham
+1	201692	Zafira
+
+[library] 77
+1	100085	Archon Investigation
+3	100199	Blood Doll
+8	102247	Break the Bonds
+4	100308	Cats' Guidance
+1	102234	City Star Taxi
+4	100362	Cloak the Gathering
+1	100366	Club Illusion
+1	100652	Entrancement
+4	102249	Feral Hound
+1	100777	Fortune Teller Shop
+1	100809	Garibaldi-Meucci Museum
+4	100863	Guard Dogs
+4	101125	Lost in Crowds
+4	101144	Majesty
+4	102254	Night Terrors
+4	101321	On the Qui Vive
+2	101342	Pack Alpha
+1	101354	Park Hunting Ground
+1	101435	Powerbase: Los Angeles
+4	101501	Protection Racket
+1	101767	Shilmulo Tarot
+4	101913	Swallowed by the Night
+1	102015	Treasured Samadji
+3	102097	Veil the Legions
+4	102264	Visions of Gehenna
+4	102265	Visions of Zapathasura
+2	102266	Voracious Vermin
+1	102166	Week of Nightmares

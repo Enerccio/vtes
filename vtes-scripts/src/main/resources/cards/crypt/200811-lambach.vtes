@@ -1,0 +1,26 @@
+card 200811 "Lambach" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 10
+    disciplines: [ANI] [AUS] [DOM] [pre] [VIC]
+    sect: Independent
+    title: two_votes
+    group: 2
+    advanced: true
+    text: """Independent. 2 votes (titled): Lambach can search your library for a card named /Eye of Hazimel/ and equip it at no cost as a +1 stealth action (shuffle afterward).
+[MERGED] Lambach can unlock after successfully performing an action to put a vampire in play."""
+  }
+  ability "eye" {
+    act equip undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose e: card in library(you) where e.name == "Eye of Hazimel" { equip(self, e, free: true) }
+      shuffle(library(you))
+    }
+  }
+  ability "unlock" {
+    when after_resolution if self.merged and action.acting == self and action.successful and action.puts_vampire_in_play
+    effect { unlock(self) }
+  }
+}

@@ -1,0 +1,16 @@
+card 102268 "Banu Haqim Justicar" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+Choose a ready Camarilla Banu Haqim. Successful referendum means this card is put on the chosen Banu Haqim to represent the unique Camarilla title of Banu Haqim Justicar. During this referendum, each Banu Haqim gets +1 vote."""
+  }
+  tags title
+  terms {
+    choose t: vampire where t.ready and t.clan == Banu_Haqim and t.sect == Camarilla
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Banu_Haqim { votes(v, +1) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, justicar) }
+}

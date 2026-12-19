@@ -1,0 +1,13 @@
+card 201772 "Serhat Gunde, Combat Junkie" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ANI] [for] [OBF] [POT] [tha]
+    sect: Sabbat
+    path: "Caine"
+    group: 6
+    text: """Sabbat: Serhat gets 1 optional press each combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

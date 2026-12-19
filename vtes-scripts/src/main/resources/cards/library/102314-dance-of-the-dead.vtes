@@ -1,0 +1,24 @@
+card 102314 "Dance of the Dead" {
+  traits {
+    type: [ACTION]
+    path: "Death and the Soul"
+    text: """+1 stealth action. Unique.
+Put this card in play with 4 counters. Once each combat, you can burn 1 counter from this card to give a wraith or zombie ally you control 1 maneuver or press. If this card has no counters, burn it."""
+  }
+  tags unique
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    add_counters(self, 4)
+  }
+  ability "maneuver or press" {
+    when combat if combat.minion_of(you).is_ally and (combat.minion_of(you).of_kind("wraith") or combat.minion_of(you).of_kind("zombie"))
+    limit 1 per combat
+    cost { remove_counters(self, 1) }
+    effect {
+      either { grant_optional_maneuver(combat.minion_of(you), 1, this_round: true) }
+      or { grant_optional_press(combat.minion_of(you), 1) }
+    }
+  }
+  on state_check if self.in_play and self.counters == 0 { burn(self) }
+}

@@ -1,0 +1,19 @@
+card 201736 "Agnieszka, Tempter of Legions" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [AUS] [for] [OBF] [pot] [PRE] [PRO]
+    sect: Sabbat
+    title: archbishop
+    city: "Gdansk"
+    path: "Cathari"
+    group: 6
+    text: """Sabbat Archbishop of Gdansk: Agnieszka can burn 1 blood to strike: combat ends. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  strike "combat ends" {
+    cost { burn_blood(self, 1) }
+    effect { end_combat() }
+  }
+}

@@ -1,0 +1,19 @@
+card 201745 "Crossbreaker" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ANI] [OBF] [POT] [THA]
+    sect: Sabbat
+    title: bishop
+    path: "Caine"
+    group: 6
+    text: """Sabbat bishop: Once each round of combat, Crossbreaker can burn 1 blood to make the damage from his hand strikes aggravated that round."""
+  }
+  ability "aggravated" {
+    when before_range if combat.involves(self)
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_hand_strikes(self) } }
+  }
+}

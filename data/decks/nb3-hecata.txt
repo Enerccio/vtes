@@ -1,0 +1,31 @@
+# New Blood III Hecata starter (set NB3:H), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201725	"Mother" Anja Giovanni
+1	201718	Gebeyehu Abdu
+1	201731	Hel-Blá
+1	201723	Monica Giovanni
+1	201732	Roger de Camden
+1	201728	Tommaso Sforza
+
+[library] 48
+6	102293	Bone Shambler
+1	102298	Cappadocian Crypt
+1	100588	Dreams of the Sphinx
+2	100680	Eyes of Argus
+1	100824	Giant's Blood
+2	101175	Martyr's Resilience
+2	101217	Minion Tap
+2	101259	My Enemy's Enemy
+4	102279	Pass Through Shadow
+4	102300	Paths in Two Worlds
+1	102301	Powerbase: Munich
+2	102302	Psychophagia
+4	102304	Rotting Behemoth
+2	102281	Shadow Cloak
+3	102294	Shadow Sentinel
+4	102297	Split the Veil
+2	102282	Stygian Shroud
+3	101949	Telepathic Misdirection
+2	102285	Where the Veil Thins

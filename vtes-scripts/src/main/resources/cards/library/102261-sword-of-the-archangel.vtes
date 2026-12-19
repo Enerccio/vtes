@@ -1,0 +1,23 @@
+card 102261 "Sword of the Archangel" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    clan: Salubri
+    text: """Unique melee weapon.
+Strike: strength+1 aggravated damage. Once each combat, this Salubri can burn 1 blood to cancel a grapple or aim card as it is played by the opposing minion, and its cost is not paid. Once each turn, if the opposing vampire is burned during this weapon's strike resolution and the bearer remains ready, the bearer can unlock at the end of combat."""
+  }
+  tags unique, weapon, melee
+  strike "strength+1 aggravated damage" {
+    effect { damage(opponent, bearer.strength + 1, aggravated: true) }
+  }
+  ability "cancel" {
+    when as_played if bearer.in_combat and played.played_by != bearer and played.played_by.in_combat and (played.has_tag(#grapple) or played.has_tag(#aim))
+    by bearer.controller
+    limit 1 per combat
+    cost { burn_blood(bearer, 1) }
+    effect { cancel(played, cost_paid: false) }
+  }
+  on combat_ends if combat.burned(combat.opponent_of(bearer)) and bearer.ready and bearer.locked {
+    may { unlock(bearer) }
+  }
+}

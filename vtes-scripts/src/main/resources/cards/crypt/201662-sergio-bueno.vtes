@@ -1,0 +1,14 @@
+card 201662 "Sergio Bueno" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [aus] [OBF] [pot] [PRE] [PRO]
+    sect: Anarch
+    title: baron
+    city: "Santo Domingo"
+    group: 6
+    text: """Anarch Baron of Santo Domingo: Minions with 1 or more of your corruption counters must burn 1 blood or life to attempt to block Sergio."""
+  }
+  static { block_cost(self, 1, corrupted_by: you) }
+}

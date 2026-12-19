@@ -1,0 +1,9 @@
+card 102345 "Unholy Sacrament" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    text: """Add 3 blood to a titled Sabbat vampire in your uncontrolled region."""
+  }
+  target v: vampire in uncontrolled(you) where v.sect == Sabbat and v.titled
+  effect { add_blood(v, 3) }
+}

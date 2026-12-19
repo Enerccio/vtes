@@ -1,0 +1,16 @@
+card 201637 "Ayse Dhanial" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 4
+    disciplines: [aus] [dom] [tha]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: If Ayse is ready, you can use a discard phase action to add 1 blood to her."""
+  }
+  ability "blood" {
+    when discard_phase(you) if self.ready
+    cost { spend_discard_phase_action(you) }
+    effect { gain_blood(self, 1) }
+  }
+}

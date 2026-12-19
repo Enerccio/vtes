@@ -1,0 +1,20 @@
+card 201705 "Nikolaus Vermeulen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ANI] [for] [obf] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Brussels"
+    group: 6
+    text: """Camarilla Prince of Brussels: During your influence phase, you can burn the Edge to add 1 blood to a Nosferatu in your uncontrolled region."""
+  }
+  ability "blood" {
+    when influence_phase(you) if you.has_edge
+    limit 1 per turn
+    target v: vampire in uncontrolled(you) where v.clan == Nosferatu
+    cost { burn_edge(you) }
+    effect { add_blood(v, 1) }
+  }
+}

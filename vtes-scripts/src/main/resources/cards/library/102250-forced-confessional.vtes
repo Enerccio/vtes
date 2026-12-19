@@ -1,0 +1,21 @@
+card 102250 "Forced Confessional" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Salubri
+    disciplines: [dom]
+    text: """Only usable if a minion attempts to block.
+[dom] The blocking minion gets -1 intercept.
+[DOM] That attempt fails and the blocking minion cannot attempt to block this action again."""
+  }
+  when block_attempted
+  mode [dom] {
+    effect { intercept(blocker, -1) }
+  }
+  mode [DOM] {
+    effect {
+      let b = blocker
+      block_fails()
+      lasting action { cannot_block(b) }
+    }
+  }
+}

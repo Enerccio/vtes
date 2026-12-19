@@ -1,0 +1,22 @@
+card 102306 "Umbrous Clutch" {
+  traits {
+    type: [ACTION]
+    disciplines: [obl]
+    text: """+1 stealth action.
+[obl] (D) Enter combat with a minion.
+[OBL] As above, and this acting vampire gets 1 optional maneuver during that combat."""
+  }
+  mode [obl] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.controller == m and t.ready
+    effect { enter_combat(this, t) }
+  }
+  mode [OBL] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.controller == m and t.ready
+    effect {
+      grant_optional_maneuver(this, 1)
+      enter_combat(this, t)
+    }
+  }
+}

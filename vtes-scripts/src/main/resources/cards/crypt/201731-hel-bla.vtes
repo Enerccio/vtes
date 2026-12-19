@@ -1,0 +1,22 @@
+card 201731 "Hel-Blá" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 9
+    disciplines: [AUS] [FOR] [obf] [OBL] [POT]
+    sect: Independent
+    group: 6
+    text: """Independent: Hel-Blá can move an ally requiring Hecata or Oblivion [obl] from your ash heap to your ready region, locked with life equal to its starting life as a +1 stealth action that costs 1 blood."""
+  }
+  ability "raise ally" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target c: card in ash_heap(you) where c.card_type == Ally and (c.requires_clan(Hecata) or c.requires_discipline([obl]))
+    cost { burn_blood(self, 1) }
+    effect {
+      move_to_ready(minion(c))
+      gain_blood(minion(c), minion(c).starting_life)
+      lock(minion(c))
+    }
+  }
+}

@@ -1,0 +1,13 @@
+card 201687 "Sreelekha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 8
+    disciplines: [ANI] [FOR] [OBF] [PRE]
+    sect: Anarch
+    group: 7
+    text: """Anarch: If Sreelekha is ready at the start of your discard phase, you get +1 discard phase action. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  on discard_phase(you) if self.ready { gain_discard_phase_action(you, 1) }
+}

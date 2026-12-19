@@ -1,0 +1,20 @@
+card 201703 "Modius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [AUS] [CEL] [obf] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Gary"
+    group: 7
+    text: """Camarilla Prince of Gary: During the polling step of any referendum, Modius can discard a master card to get +1 vote."""
+  }
+  ability "vote" {
+    when polling if self.ready
+    limit 1 per referendum
+    target c: card in hand(you) where c.card_type == Master
+    cost { discard(c) }
+    effect { votes(self, 1) }
+  }
+}

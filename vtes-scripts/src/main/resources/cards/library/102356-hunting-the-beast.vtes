@@ -1,0 +1,25 @@
+card 102356 "Hunting the Beast" {
+  traits {
+    type: [ACTION]
+    clan: Salubri
+    disciplines: [aus]
+    text: """+1 stealth action.
+[aus] (D) Enter combat with a vampire.
+[AUS] As above, and at the end of that combat, if this vampire is ready and the opposing vampire is not, add 2 blood to a Salubri in your uncontrolled region."""
+  }
+  mode [aus] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target v: vampire where v.controller == m and v.ready
+    effect { enter_combat(this, v) }
+  }
+  mode [AUS] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target v: vampire where v.controller == m and v.ready
+    effect {
+      on combat_ends if this.ready and not v.ready {
+        choose u: vampire in uncontrolled(you) where u.clan == Salubri { add_blood(u, 2) }
+      }
+      enter_combat(this, v)
+    }
+  }
+}

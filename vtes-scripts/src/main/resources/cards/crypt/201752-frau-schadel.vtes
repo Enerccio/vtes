@@ -1,0 +1,13 @@
+card 201752 "Frau Schädel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [aus] [dom] [for] [OBL] [THA]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat: Frau Schädel gets +1 stealth during recruit and employ actions."""
+  }
+  static during during_action if action.acting == self and (action.kind == recruit or action.kind == employ) { stealth(self, +1) }
+}

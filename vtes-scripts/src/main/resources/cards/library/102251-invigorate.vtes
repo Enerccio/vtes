@@ -1,0 +1,14 @@
+card 102251 "Invigorate" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [ani], [dom], [pro]
+    text: """Requires an Anarch.
+[ani] This Anarch gets +1 strength this action.
+[dom] This Anarch cannot be blocked by allies this action.
+[pro] This Anarch's hand strikes are aggravated this action."""
+  }
+  requires this.sect == Anarch
+  mode [ani] { effect { lasting action { strength(this, +1) } } }
+  mode [dom] { effect { cannot_be_blocked(this, by: allies) } }
+  mode [pro] { effect { lasting action { aggravated_hand_strikes(this) } } }
+}

@@ -438,6 +438,11 @@ final class CombatTask extends Task {
                                 g.name(minion(sd)) + ": choose a strike", options, false));
                     }
                     g.log(g.name(minion(sd)) + " has no strike");
+                    if (additionalPair) {
+                        // an additional strike the minion can't use is spent all the same (Wind Dance [THA]'s dodge
+                        // with no dodge to make), or the round would come back to it forever (found by the fuzzer)
+                        c.additional[sd] = 0;
+                    }
                     turn = rechoosing ? 2 : turn + 1;
                 }
                 rechoosing = false;
@@ -1836,6 +1841,10 @@ final class CombatTask extends Task {
         if (g.combat != null && (Prims.contains(play.effect(), "queue_combat") || Prims.contains(play.effect(), "new_round"))
                 && (Statics.has(g, "cannot_enter_combat", g.combat.minions[0]) || Statics.has(g, "cannot_enter_combat", g.combat.minions[1]))) {
             return false; // no new combat or round with a minion that cannot be in combat (Heaven's Gate, ANK 20220429)
+        }
+        // "combat would end ... instead, start a new round" can't follow an "about to end" effect (ANK 20191219)
+        if (g.combat != null && g.combat.aboutToEnd && Prims.contains(play.effect(), "new_round")) {
+            return false;
         }
         if (g.combat != null && g.combat.rangeSet && Prims.contains(play.effect(), "set_range")) {
             return false; // once the round's range is set, no other effect can reset it (G00127, RTR 19970630: High Ground)

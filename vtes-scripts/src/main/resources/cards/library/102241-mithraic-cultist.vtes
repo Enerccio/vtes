@@ -1,0 +1,12 @@
+card 102241 "Mithraic Cultist" {
+  traits {
+    type: [MASTER]
+    text: """Trifle.
+Put this card on a vampire you control who is not /Mithras/. This vampire is a Mithraic Mysteries member. This vampire gets +1 vote while you control /Mithras/. This vampire gets +1 intercept during actions directed at /Mithras/ or a Mithraic Mysteries card or member. A vampire can have only one Mithraic Cultist."""
+  }
+  tags trifle, mithraic
+  target v: vampire where v.controller == you and v.name != "Mithras" and not v.has_named("Mithraic Cultist")
+  effect { put_on(self, v) }
+  static if you.controls_named("Mithras") { standing_votes(bearer, 1) }
+  static during during_action if action.targets_marked("Mithras", #mithraic) { intercept(bearer, +1) }
+}

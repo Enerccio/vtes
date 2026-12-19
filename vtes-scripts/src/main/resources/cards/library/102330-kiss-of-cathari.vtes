@@ -1,0 +1,30 @@
+card 102330 "Kiss of Cathari" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obf], [pre]
+    path: "Cathari"
+    text: """[obf] or [pre] Strike: combat ends.
+[OBF] or [PRE] As above, and after combat ends, if the range is close, stun the opposing minion."""
+  }
+  mode [obf] { strike { effect { end_combat() } } }
+  mode [pre] { strike { effect { end_combat() } } }
+  mode [OBF] {
+    strike {
+      effect {
+        let o = opponent
+        if combat.range == close_range { on combat_ends { lock(o); lasting next_unlock { does_not_unlock(o) } } }
+        end_combat()
+      }
+    }
+  }
+  mode [PRE] {
+    strike {
+      effect {
+        let o = opponent
+        if combat.range == close_range { on combat_ends { lock(o); lasting next_unlock { does_not_unlock(o) } } }
+        end_combat()
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+card 201673 "Ilonka" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 7
+    disciplines: [AUS] [DOM] [FOR] [tha]
+    sect: Independent
+    group: 7
+    text: """Independent: Once each turn, if Ilonka is ready after a successful bleed against you, she can look at the acting minion's controller's hand, then she can discard 1 card at random from it."""
+  }
+  ability "look" {
+    when after_resolution if action.kind == bleed and action.successful and action.target == you and self.ready
+    limit 1 per turn
+    effect {
+      look_at_hand(you, action.acting.controller)
+      may { discard_random(hand(action.acting.controller), 1) }
+    }
+  }
+}

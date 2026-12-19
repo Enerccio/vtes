@@ -1,0 +1,32 @@
+card 102353 "Dogged Pursuit" {
+  traits {
+    type: [REACTION]
+    clan: Ravnos
+    disciplines: [ani]
+    text: """Only usable by a locked vampire.
+[ani] This vampire unlocks and attempts to block. If this vampire does not block this action, lock them after action resolution.
+[ANI] As above, and if this vampire does not block this action, put this card on them after action resolution. This vampire can burn this card to get +1 intercept. A vampire can have only one Dogged Pursuit."""
+  }
+  requires this.locked
+  mode [ani] {
+    effect {
+      attempt_block(this)
+      on action_resolved if not (action.blocked and action.blocker == this) { lock(this) }
+    }
+  }
+  mode [ANI] {
+    effect {
+      attempt_block(this)
+      on action_resolved if not (action.blocked and action.blocker == this) {
+        lock(this)
+        if this.copies_on(self) == 0 { put_on(self, this) }
+      }
+    }
+    ability "intercept" {
+      when block_attempted if blocker == bearer
+      by bearer.controller
+      cost { burn(self) }
+      effect { intercept(bearer, +1) }
+    }
+  }
+}

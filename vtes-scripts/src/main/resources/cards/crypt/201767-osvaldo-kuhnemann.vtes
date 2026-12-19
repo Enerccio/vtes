@@ -1,0 +1,15 @@
+card 201767 "Osvaldo Kühnemann" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [CEL] [for] [pot] [PRE]
+    sect: Sabbat
+    path: "Cathari"
+    group: 6
+    text: """Sabbat: Osvaldo gets +1 bleed against a Methuselah controlling a Toreador or Ventrue."""
+  }
+  // the Methuselah bled controls a ready Toreador or Ventrue (one in torpor not read)
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(clan: Toreador) + action.target.ready_vampires(clan: Ventrue) >= 1 { bleed(self, +1) }
+}

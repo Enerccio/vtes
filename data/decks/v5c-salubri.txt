@@ -1,0 +1,49 @@
+# Fifth Edition (Companion) Salubri precon (set V5C:Sal), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+2	201663	Abaddon
+1	201666	Aniel
+1	201668	Castellan
+1	201671	Dominica
+1	201673	Ilonka
+2	201676	Malachi
+1	201680	Opikun
+1	201685	Sakhar
+1	201686	Seraphina
+1	201691	Yael
+
+[library] 77
+1	100058	Anarch Troublemaker
+2	100199	Blood Doll
+4	100236	Bonding
+1	100243	Bowl of Convergence
+3	100518	Deflection
+2	100519	Delaying Tactics
+2	100598	Eagle's Sight
+2	100644	Enhanced Senses
+4	100680	Eyes of Argus
+4	102248	Feast of the Soul's Secrets
+4	102250	Forced Confessional
+4	100788	Freak Drive
+4	100845	Govern the Unaligned
+1	100866	Guardian Angel
+3	100918	Hidden Strength
+3	100973	Indomitability
+1	101014	Ivory Bow
+1	101067	KRCG News Radio
+1	102252	Meditative Grove
+2	101259	My Enemy's Enemy
+2	101321	On the Qui Vive
+1	101439	Powerbase: Montreal
+2	101649	Rolling with the Punches
+1	102257	Saulot's Avenging Fist
+1	102258	Saulot's Guiding Wisdom
+1	102259	Saulot's Healing Touch
+2	101712	Seduction
+1	102261	Sword of the Archangel
+4	101949	Telepathic Misdirection
+3	102262	Touch of Valeren
+4	102263	Unleashing the Bestial Soul
+2	102113	Vessel
+4	102169	Weighted Walking Stick

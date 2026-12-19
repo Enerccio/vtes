@@ -1,0 +1,13 @@
+card 201751 "Fotini Katsikaris" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [DOM] [for] [OBF] [pot]
+    sect: Sabbat
+    path: "Cathari"
+    group: 6
+    text: """Sabbat: After Fotini successfully bleeds (for 1 or more), you get +1 hand size until your next discard phase."""
+  }
+  on successful_bleed if action.acting == self { lasting turn { hand_size(you, +1) } }
+}

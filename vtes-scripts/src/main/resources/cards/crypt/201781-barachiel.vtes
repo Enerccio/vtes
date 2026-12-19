@@ -1,0 +1,17 @@
+card 201781 "Barachiel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 7
+    disciplines: [ani] [AUS] [DOM] [FOR]
+    sect: Independent
+    group: 7
+    text: """Independent: Barachiel can enter combat with a minion as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.controller == m and t.ready
+    effect { enter_combat(self, t) }
+  }
+}

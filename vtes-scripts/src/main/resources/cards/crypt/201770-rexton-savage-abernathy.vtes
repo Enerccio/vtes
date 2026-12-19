@@ -1,0 +1,15 @@
+card 201770 "Rexton \"Savage\" Abernathy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [cel] [DOM] [POT] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Geneva"
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat Archbishop of Geneva: Allies and vampires with capacity 3 or less cannot block Rexton."""
+  }
+  static { cannot_be_blocked(self, by: allies); cannot_be_blocked_by_capacity(self, 3) }
+}

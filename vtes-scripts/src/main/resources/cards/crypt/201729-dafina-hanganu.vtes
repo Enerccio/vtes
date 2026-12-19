@@ -1,0 +1,19 @@
+card 201729 "Dafina Hanganu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [DOM] [for] [OBL] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Constanza"
+    group: 6
+    text: """Camarilla Prince of Constanza: Dafina can enter combat with a minion as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.controller == m and t.ready
+    effect { enter_combat(self, t) }
+  }
+}

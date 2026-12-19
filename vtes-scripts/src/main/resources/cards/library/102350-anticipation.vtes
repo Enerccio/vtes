@@ -1,0 +1,20 @@
+card 102350 "Anticipation" {
+  traits {
+    type: [COMBAT]
+    clan: Salubri
+    disciplines: [aus]
+    text: """[aus] Strike: hand strike or use a melee weapon strike. This strike is at +2 damage.
+[AUS] Burn 1 blood to cancel the opposing minion's strike card as it is played, and its cost is not paid (the minion chooses a strike again)."""
+  }
+  mode [aus] {
+    strike {
+      effect { hand_strike(bonus: 2) }
+    }
+  }
+  mode [AUS] {
+    tags cancel_as_played
+    when as_played if played.card_type == Combat and played.played_by == combat.opponent_of(this) and played.strike_card
+    cost { burn_blood(this, 1) }
+    effect { cancel(played, cost_paid: false) }
+  }
+}

@@ -1,0 +1,14 @@
+card 201656 "Oluwafunmilayo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [AUS] [CEL] [OBF] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Lagos"
+    group: 6
+    text: """Camarilla Prince of Lagos: Oluwafunmilayo gets +1 intercept during political actions."""
+  }
+  static during during_action if action.kind == political { intercept(self, +1) }
+}

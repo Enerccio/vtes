@@ -1,0 +1,15 @@
+card 201758 "Jürgen, The Libertine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [AUS] [CEL] [obf] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Mannheim"
+    path: "Cathari"
+    group: 6
+    text: """Sabbat Archbishop of Mannheim: Minions must burn 1 blood or life to attempt to block Jürgen."""
+  }
+  static { block_cost(self, 1, allies_too: true) }
+}

@@ -1,0 +1,22 @@
+card 102324 "Freakish Conglomeration" {
+  traits {
+    type: [ALLY]
+    blood_cost: 2
+    disciplines: [obl], [tha]
+    path: "Death and the Soul"
+    text: """Zombie with 3 life. 3 strength, 1 bleed.
+[obl] or [tha] During your unlock phase, this ally burns 1 life. This ally can enter combat with a minion as a (D) action.
+[OBL] or [THA] As above, but this ally has 4 life."""
+  }
+  on unlock_phase(you) { burn_blood(self, 1) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.controller == m and t.ready
+    effect { enter_combat(self, t) }
+  }
+  mode [obl] { static { starting_life(self, 3) } }
+  mode [tha] { static { starting_life(self, 3) } }
+  mode [OBL] { static { starting_life(self, 4) } }
+  mode [THA] { static { starting_life(self, 4) } }
+}

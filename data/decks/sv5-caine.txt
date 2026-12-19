@@ -1,0 +1,42 @@
+# Sabbat V5 Path of Caine precon (set SV5:Caine), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201738	Algirdas, The Solar Prophet
+1	201739	Anousha, The Maniac
+1	201742	Berenguela, The Vicious
+1	201745	Crossbreaker
+1	201755	Grażyna "Butcher" Olesińska
+1	201756	Hekla "Bonecrusher" Jónasdóttir
+1	201759	Kalyani, Agent of Doom
+1	201761	Lawbringer
+1	201763	Loyiso, The Ruthless
+1	201768	Przemysław, War Beast
+1	201772	Serhat Gunde, Combat Junkie
+1	201773	Surapong
+
+[library] 77
+2	100006	Abbot
+3	102309	Abuse of Power
+2	102310	Augury of Doom
+4	102315	Dance with the Devil
+1	100526	Depravity
+2	102317	Dread Mastiff
+4	102319	Ensnare a Beast
+2	100726	Fiendish Tongue
+1	100897	Haven Uncovered
+6	102329	Hunting the Quarry
+1	101242	Monster
+3	102333	Pillars Fall
+8	102336	Rage of Apedemak
+4	101717	Sense the Savage Way
+4	102339	Sentry Signal
+8	102340	Soulgrinder
+4	101945	Taste of Vitae
+1	101958	Tension in the Ranks
+2	102344	Twisted Bloodhound
+2	102063	Under Siege
+3	102345	Unholy Sacrament
+3	102121	Villein
+6	102347	Wall of Filth
+1	102199	Yawp Court

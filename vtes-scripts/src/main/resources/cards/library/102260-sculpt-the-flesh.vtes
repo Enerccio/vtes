@@ -1,0 +1,27 @@
+card 102260 "Sculpt the Flesh" {
+  traits {
+    type: [COMBAT]
+    clan: Tzimisce
+    disciplines: [pro]
+    text: """[pro] Strike: hand strike, aggravated.
+[PRO] Strike: hand strike at +1 damage and put this card on the opposing minion. During their unlock phase, the attached minion burns 1 blood or life. Minions can burn this card as a +1 stealth action."""
+  }
+  mode [pro] {
+    strike { effect { hand_strike(aggravated: true) } }
+  }
+  mode [PRO] {
+    strike {
+      effect {
+        hand_strike(bonus: 1)
+        put_on(self, opponent)
+      }
+    }
+    on unlock_phase(bearer.controller) if self.in_play {
+      burn_blood(bearer, 1)
+    }
+    ability "burn" {
+      act other undirected { stealth(+1) }
+      effect { burn(self) }
+    }
+  }
+}

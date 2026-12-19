@@ -1,0 +1,17 @@
+card 102336 "Rage of Apedemak" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani], [pot]
+    path: "Caine"
+    text: """Frenzy. Only usable before range is determined. A vampire can play only one Rage of Apedemak each combat.
+[ani] or [pot] This combat, you get +1 hand size and this vampire's hand strikes inflict +1 damage.
+[ANI] or [POT] As above, but this vampire's hand strikes inflict +2 damage."""
+  }
+  tags frenzy
+  limit 1 per combat per name
+  when before_range
+  mode [ani] { effect { lasting combat { hand_size(you, +1); strike_damage(this, 1, hand_only: true) } } }
+  mode [pot] { effect { lasting combat { hand_size(you, +1); strike_damage(this, 1, hand_only: true) } } }
+  mode [ANI] { effect { lasting combat { hand_size(you, +1); strike_damage(this, 2, hand_only: true) } } }
+  mode [POT] { effect { lasting combat { hand_size(you, +1); strike_damage(this, 2, hand_only: true) } } }
+}

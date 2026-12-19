@@ -1,0 +1,13 @@
+card 102342 "Swift Cover" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [cel], [obf]
+    path: "Cathari"
+    text: """[cel] or [obf] Strike: dodge.
+[CEL] or [OBF] +1 stealth."""
+  }
+  mode [cel] { strike { effect { dodge() } } }
+  mode [obf] { strike { effect { dodge() } } }
+  mode [CEL] { effect { stealth(this, +1) } }
+  mode [OBF] { effect { stealth(this, +1) } }
+}

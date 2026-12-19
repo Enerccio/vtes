@@ -1,0 +1,48 @@
+card 102347 "Wall of Filth" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pro], [tha]
+    path: "Caine"
+    text: """Only usable before range is determined.
+[pro] or [tha] Put this card on this vampire. This vampire can burn this card to prevent 2 non-aggravated damage in combat. A vampire can have only one Wall of Filth.
+[PRO] or [THA] As above, but to prevent 2 damage in combat."""
+  }
+  when before_range
+  holding_limit 1
+  mode [pro] {
+    effect { put_on(self, this) }
+    ability "prevent" {
+      when damage_prevention if damage.target == bearer and damage.aggravated == 0
+      by bearer.controller
+      cost { burn(self) }
+      effect { prevent(damage, 2) }
+    }
+  }
+  mode [tha] {
+    effect { put_on(self, this) }
+    ability "prevent" {
+      when damage_prevention if damage.target == bearer and damage.aggravated == 0
+      by bearer.controller
+      cost { burn(self) }
+      effect { prevent(damage, 2) }
+    }
+  }
+  mode [PRO] {
+    effect { put_on(self, this) }
+    ability "prevent" {
+      when damage_prevention if damage.target == bearer
+      by bearer.controller
+      cost { burn(self) }
+      effect { prevent(damage, 2) }
+    }
+  }
+  mode [THA] {
+    effect { put_on(self, this) }
+    ability "prevent" {
+      when damage_prevention if damage.target == bearer
+      by bearer.controller
+      cost { burn(self) }
+      effect { prevent(damage, 2) }
+    }
+  }
+}

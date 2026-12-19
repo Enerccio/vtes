@@ -1,0 +1,30 @@
+# New Blood III Lasombra starter (set NB3:L), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201710	Azucena
+1	201729	Dafina Hanganu
+1	201730	Egidia Arrú
+1	201712	Gnaeus Aemilius Augustinus
+1	201714	María del Toro
+1	201716	Yewon Ong
+
+[library] 48
+2	100199	Blood Doll
+1	102299	Dead Pool
+3	100518	Deflection
+1	100549	Disarm
+1	100852	Graverobbing
+1	100897	Haven Uncovered
+6	100959	Immortal Grapple
+1	101229	Mob Connections
+1	101242	Monster
+2	101353	Parity Shift
+1	102303	Raising the Portcullis
+4	101698	Scouting Mission
+3	101706	Second Tradition: Domain
+2	102294	Shadow Sentinel
+6	102305	Shadow Shift
+3	101945	Taste of Vitae
+6	101993	Torn Signpost
+4	102306	Umbrous Clutch

@@ -1,0 +1,20 @@
+card 102337 "Relentlessness" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [cel], [for]
+    path: "Power and the Inner Voice"
+    text: """[cel] or [for] +1 stealth.
+[CEL] or [FOR] Only usable if a minion attempts to block. That attempt fails and the blocking minion cannot attempt to block this action again."""
+  }
+  mode [cel] { effect { stealth(this, +1) } }
+  mode [for] { effect { stealth(this, +1) } }
+  mode [CEL] {
+    when block_attempted
+    effect { let b = blocker; block_fails(); lasting action { cannot_block(b) } }
+  }
+  mode [FOR] {
+    when block_attempted
+    effect { let b = blocker; block_fails(); lasting action { cannot_block(b) } }
+  }
+}

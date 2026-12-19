@@ -37,7 +37,17 @@ final class Choices {
                 }
             }
             case CARD, MINION, VAMPIRE -> {
-                for (int iid : cards(g, zone, env)) {
+                List<Integer> domain = cards(g, zone, env);
+                // a condition naming the uncontrolled region widens the default domain to it ("add 1 blood to a vampire
+                // in your uncontrolled region", chosen as the card is played: Break the Bonds [pre], Feast of the
+                // Soul's Secrets [DOM], Brutal Influence)
+                if (zone == null && where != null && where.toString().contains("in_uncontrolled")) {
+                    domain = new ArrayList<>(domain);
+                    for (PlayerState p : g.players) {
+                        domain.addAll(p.zone(Zone.UNCONTROLLED));
+                    }
+                }
+                for (int iid : domain) {
                     // a card attempting to block as a vampire (Unleash Hell's Fury) is a minion for the cards that
                     // affect its attempt (KRCG News Radio's intercept, ANK 20211112-2)
                     boolean blocking = g.action != null && g.action.blocker == iid && g.blocksAsVampire(iid) >= 0;

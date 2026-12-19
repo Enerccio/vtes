@@ -1,0 +1,15 @@
+card 201663 "Abaddon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 8
+    disciplines: [AUS] [cel] [DOM] [FOR] [pot]
+    sect: Independent
+    group: 7
+    text: """Independent: Abaddon gets 1 optional maneuver and 1 optional press each combat."""
+  }
+  on combat_begins if combat.involves(self) {
+    grant_optional_maneuver(self, 1)
+    grant_optional_press(self, 1)
+  }
+}

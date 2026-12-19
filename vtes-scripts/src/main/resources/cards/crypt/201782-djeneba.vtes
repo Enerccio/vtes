@@ -1,0 +1,13 @@
+card 201782 "Djeneba" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 9
+    disciplines: [ANI] [AUS] [DOM] [FOR] [obf]
+    sect: Independent
+    group: 7
+    text: """Independent: In combat, strike cards cost the opposing minion +1 blood or life. +1 stealth."""
+  }
+  static { stealth(self, +1) }
+  static during combat if combat.involves(self) { strike_cost(combat.opponent_of(self), 1, cards_only: true) }
+}

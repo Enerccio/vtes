@@ -1,0 +1,15 @@
+card 201759 "Kalyani, Agent of Doom" {
+  traits {
+    type: [VAMPIRE]
+    clan: Banu_Haqim
+    capacity: 7
+    disciplines: [ANI] [CEL] [obf] [pot] [THA]
+    sect: Sabbat
+    title: bishop
+    path: "Caine"
+    group: 6
+    text: """Sabbat bishop: Kalyani gets -1 stealth when hunting. +1 strength."""
+  }
+  static { strength(self, +1) }
+  static during during_action if action.acting == self and action.kind == hunt { stealth(self, -1) }
+}

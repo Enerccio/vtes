@@ -1,0 +1,17 @@
+card 102298 "Cappadocian Crypt" {
+  traits {
+    type: [MASTER]
+    clan: Hecata
+    text: """Unique location.
+You can lock this location after resolution of a successful action requiring Hecata or Oblivion [obl] to add 1 blood to a Hecata you control."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "blood" {
+    when after_resolution if action.successful and action.acting.controller == you
+      and (action.card.requires_clan(Hecata) or action.card_requires([obl]))
+    target h: vampire where h.controller == you and h.ready and h.clan == Hecata
+    cost { lock(self) }
+    effect { gain_blood(h, 1) }
+  }
+}

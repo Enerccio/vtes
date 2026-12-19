@@ -1,0 +1,16 @@
+card 102271 "Confiscation" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a titled vampire.
+Choose an equipment and a vampire. Successful referendum means the chosen vampire takes control of the chosen equipment."""
+  }
+  requires this.titled
+  terms {
+    choose e: card where e.card_type == Equipment and e.in_play
+    choose v: vampire where v.ready
+  }
+  passes {
+    take_control(e, v.controller)
+    put_on(e, v)
+  }
+}

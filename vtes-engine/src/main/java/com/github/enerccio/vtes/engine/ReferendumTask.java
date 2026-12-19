@@ -682,7 +682,7 @@ final class ReferendumTask extends Task {
         }
         int cost = 0;
         for (Statics.Effect e : Statics.of(g, "votes_against_cost")) {
-            if (e.minion() == g.referendum.caller) {
+            if (e.minion() == g.referendum.caller && (e.cardName() == null || g.capacity(v) < g.capacity(e.minion()))) {
                 cost += e.amount();
             }
         }

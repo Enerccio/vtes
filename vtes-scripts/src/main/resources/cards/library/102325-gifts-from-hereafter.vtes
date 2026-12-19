@@ -1,0 +1,29 @@
+card 102325 "Gifts From Hereafter" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dom], [obl]
+    path: "Death and the Soul"
+    text: """Only usable by a ready unlocked vampire other than the acting wraith or zombie ally.
+[dom] or [obl] The acting ally gets +1 bleed (limited).
+[DOM] or [OBL] As above, and after action resolution, this vampire can burn 1 blood to unlock the acting ally."""
+  }
+  tags limited
+  requires this != action.acting and this.ready and not this.locked and action.acting.is_ally
+    and (action.acting.of_kind("wraith") or action.acting.of_kind("zombie"))
+  mode [dom] { effect { bleed(action.acting, +1) } }
+  mode [obl] { effect { bleed(action.acting, +1) } }
+  mode [DOM] {
+    effect {
+      bleed(action.acting, +1)
+      let a = action.acting
+      on action_resolved { if this.blood >= 1 { may { together { burn_blood(this, 1); unlock(a) } } } }
+    }
+  }
+  mode [OBL] {
+    effect {
+      bleed(action.acting, +1)
+      let a = action.acting
+      on action_resolved { if this.blood >= 1 { may { together { burn_blood(this, 1); unlock(a) } } } }
+    }
+  }
+}

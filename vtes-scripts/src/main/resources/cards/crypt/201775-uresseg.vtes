@@ -1,0 +1,15 @@
+card 201775 "Üresség" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [dom] [for] [POT] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Budapest"
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat Archbishop of Budapest: While your prey has 10 or fewer pool, Üresség gets +1 vote and +1 bleed."""
+  }
+  static if you.prey.pool <= 10 { bleed(self, +1); standing_votes(self, 1) }
+}

@@ -1036,7 +1036,7 @@ class CamarillaEditionRulingsTest {
     @Test
     void annabelleTriabellsBleedForLaterToreadors() {
         Scenario s = Scenario.table("Anna", "Bob");
-        int annabelle = s.ready("Anna", "Annabelle Triabell", 4);
+        int annabelle = AnarchsTest.put(s, "Anna", 200103, Zone.READY, 4);
         s.turn("Anna", Phase.MINION).run("Anna: useact:" + annabelle + ":0:" + annabelle);
         assertTrue(log(s).contains("Annabelle Triabell's action"), log(s));
         int kathy = s.ready("Anna", "Kathy Glens", 3);

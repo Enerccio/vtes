@@ -43,7 +43,11 @@ final class Torpor {
             if (e.target() >= 0 && e.target() != rescued) {
                 continue; // "rescuing Mitchell from torpor costs +1 blood"
             }
-            if (e.by() == null || g.capacity(rescued) > g.capacity(acting)) {
+            if ("non_tremere".equals(e.by())) {
+                if (!g.clans(rescued).contains("Tremere")) {
+                    cost += e.amount(); // "rescuing a non-Tremere vampire from torpor costs this Salubri -2 blood"
+                }
+            } else if (e.by() == null || g.capacity(rescued) > g.capacity(acting)) {
                 cost += e.amount();
             }
         }

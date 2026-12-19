@@ -1,0 +1,13 @@
+card 201740 "Anxo Vilela" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [AUS] [dom] [obl] [THA]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat: While you have the Edge, Anxo gets +1 strength."""
+  }
+  static if you.has_edge { strength(self, +1) }
+}

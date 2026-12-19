@@ -1,0 +1,18 @@
+card 201641 "Guardian, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 4
+    disciplines: [ani] [cel] [pot]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: The Guardian cannot perform directed actions unless you control a ready unique older Nosferatu. The Guardian can lock after resolution of a successful bleed against you to enter combat with the acting minion."""
+  }
+  static if you.ready_vampires(clan: Nosferatu, unique: true, min_capacity: self.capacity + 1) == 0 { cannot_take_directed_actions(self) }
+  ability "enter combat" {
+    when after_resolution if action.kind == bleed and action.successful and action.target == you and self.ready and not self.locked
+      and action.acting.ready
+    cost { lock(self) }
+    effect { enter_combat(self, action.acting, acting: action.acting) }
+  }
+}

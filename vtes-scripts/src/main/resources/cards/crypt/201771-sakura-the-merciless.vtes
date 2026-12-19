@@ -1,0 +1,19 @@
+card 201771 "Sakura, The Merciless" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 7
+    disciplines: [aus] [DOM] [OBL] [pot] [THA]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat: During your turn, Sakura can burn 1 blood to unlock after performing a successful action requiring the Path of Death and the Soul."""
+  }
+  ability "unlock" {
+    when after_resolution if action.acting == self and action.successful and whose_turn() == you
+      and action.card.path == "Death and the Soul" and self.locked
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { unlock(self) }
+  }
+}

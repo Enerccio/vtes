@@ -608,6 +608,10 @@ final class CardPlays {
                 && (Statics.has(g, "cannot_enter_combat", g.combat.minions[0]) || Statics.has(g, "cannot_enter_combat", g.combat.minions[1]))) {
             return false;
         }
+        // "combat would end ... instead, start a new round" can't follow an "about to end" effect (ANK 20191219)
+        if (g.combat != null && g.combat.aboutToEnd && Prims.contains(play.effect(), "new_round")) {
+            return false;
+        }
         if (!requiresMet(g, play, env, p.minion)) {
             return false;
         }
@@ -926,6 +930,21 @@ final class CardPlays {
             if (clan || disc) {
                 pool = Math.max(0, pool + e.amount());
                 blood = Math.max(0, blood + e.amount());
+            }
+        }
+        // "cards requiring Hecata and/or Oblivion cost Roger -1 blood" (Roger de Camden): an ally or retainer too, once
+        // for a card requiring both
+        for (Statics.Effect e : Statics.of(g, "clan_requirement_cost")) {
+            if (e.minion() != minion) {
+                continue;
+            }
+            boolean disc = e.value() instanceof DisciplineLevel d && program.traits().disciplines().stream()
+                    .anyMatch(alt -> alt.stream().anyMatch(l -> l.discipline() == d.discipline()));
+            if (requiresClan(program, e.cardName()) || disc) {
+                blood = Math.max(0, blood + e.amount());
+                if (!"blood_only".equals(e.by())) {
+                    pool = Math.max(0, pool + e.amount());
+                }
             }
         }
         return new int[]{blood, pool};
@@ -1740,7 +1759,9 @@ final class CardPlays {
         }
         // "cards requiring a Gargoyle cost Chalcedony 1 fewer blood or pool"
         for (Statics.Effect e : Statics.of(g, "clan_requirement_cost")) {
-            if (minion >= 0 && cost > 0 && e.minion() == minion && requiresClan(program, e.cardName())) {
+            // or_discipline: "cards requiring Hecata and/or Oblivion" (Roger de Camden), once for a card requiring both
+            if (minion >= 0 && cost > 0 && e.minion() == minion && (requiresClan(program, e.cardName())
+                    || e.value() instanceof DisciplineLevel dl && required.stream().anyMatch(d -> d.discipline() == dl.discipline()))) {
                 cost = Math.max(0, cost + e.amount());
             }
         }
@@ -1893,7 +1914,7 @@ final class CardPlays {
         }
         int by = env.get("this") instanceof Eval.CardRef r ? r.iid() : -1;
         for (Statics.Effect e : Statics.of(g, "clan_requirement_cost")) {
-            if (by >= 0 && cost > 0 && e.minion() == by && requiresClan(program, e.cardName())) {
+            if (by >= 0 && cost > 0 && e.minion() == by && !"blood_only".equals(e.by()) && requiresClan(program, e.cardName())) {
                 cost = Math.max(0, cost + e.amount());
             }
         }

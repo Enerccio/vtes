@@ -1,0 +1,16 @@
+card 201654 "Tegyrius, Vizier" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 10
+    disciplines: [AUS] [CEL] [FOR] [PRE] [THA]
+    sect: Camarilla
+    title: two_votes
+    group: 6
+    text: """Camarilla. 2 votes (titled): While /Victoria Ash/ is in your ready region, Tegyrius gets +2 votes. +1 strength."""
+  }
+  static {
+    strength(self, +1)
+  }
+  static if you.controls_named("Victoria Ash", ready: true) { standing_votes(self, 2) }
+}

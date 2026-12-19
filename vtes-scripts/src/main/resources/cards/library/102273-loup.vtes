@@ -1,0 +1,15 @@
+card 102273 "Loup" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Toreador
+    text: """Only one Loup can be played each turn.
+Put this card in play. Toreador get +1 stealth. Burn this card at the end of the turn or after a Toreador performs a successful action."""
+  }
+  limit 1 per turn per name
+  effect { put_in_play(self) }
+  static if self.in_play {
+    for each v: vampire where v.ready and v.clan == Toreador { stealth(v, +1) }
+  }
+  on turn_ends if self.in_play { burn(self) }
+  on action_resolved if self.in_play and action.successful and action.acting.clan == Toreador { burn(self) }
+}

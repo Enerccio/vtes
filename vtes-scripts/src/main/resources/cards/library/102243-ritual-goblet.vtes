@@ -1,0 +1,18 @@
+card 102243 "Ritual Goblet" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique.
+This vampire gets +1 level of Blood Sorcery [tha]. Rescuing a vampire from torpor costs this vampire -1 blood. Once each turn, this vampire can unlock after rescuing a vampire from torpor."""
+  }
+  tags unique
+  static {
+    discipline(bearer, [tha])
+    rescue_cost(-1, rescuer: bearer)
+  }
+  ability "unlock" {
+    when after_resolution if action.acting == bearer and action.kind == rescue and action.successful
+    limit 1 per turn
+    effect { unlock(bearer) }
+  }
+}

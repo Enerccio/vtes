@@ -1,0 +1,33 @@
+card 102363 "Vozhd of Gravesend, The" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    clan: Tzimisce
+    text: """Unique ghoul with 5 life. 4 strength, 0 bleed.
+After this ally enters play, burn an ally or retainer you control. This ally can enter combat with a vampire as a (D) action. This ally can prevent 1 damage each round of combat. During combat, this ally can burn 1 life to cancel a strike card as it is played by the opposing minion, and its cost is not paid (the minion chooses a strike again)."""
+  }
+  tags unique
+  on enters_play {
+    if you.allies_and_retainers <= 1 { burn(self) } else {
+      choose a: card where a.in_play and a != self and a.controller == you and (a.card_type == Ally or a.card_type == Retainer) {
+        burn(a)
+      }
+    }
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.controller == m and t.ready
+    effect { enter_combat(self, t) }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self
+    limit 1 per round
+    effect { prevent(damage, 1) }
+  }
+  ability "cancel" {
+    when as_played if played.card_type == Combat and played.strike_card and played.played_by != self and played.played_by.in_combat and self.in_combat
+    cost { burn_blood(self, 1) }
+    effect { cancel(played, cost_paid: false) }
+  }
+}

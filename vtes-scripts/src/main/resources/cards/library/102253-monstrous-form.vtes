@@ -1,0 +1,27 @@
+card 102253 "Monstrous Form" {
+  traits {
+    type: [ACTION] [COMBAT]
+    disciplines: [dom] [pro]
+    text: """[dom][pro] Only usable before range is determined. This vampire gets +1 strength this combat. A vampire can play only one Monstrous Form each round.
+[DOM][PRO] +1 stealth action. Put this card on this vampire. During combat, you can lock this card to give this vampire +1 strength this round, or 1 maneuver or press."""
+  }
+  mode [dom] [pro] {
+    when before_range
+    limit 1 per round per name
+    effect { lasting combat { strength(this, +1) } }
+  }
+  mode [DOM] [PRO] {
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+    ability "strength" {
+      when combat if combat.involves(bearer)
+      limit 1 per round
+      cost { lock(self) }
+      effect {
+        either { lasting round { strength(bearer, +1) } }
+        or { grant_optional_maneuver(bearer, 1, this_round: true) }
+        or { grant_optional_press(bearer, 1) }
+      }
+    }
+  }
+}

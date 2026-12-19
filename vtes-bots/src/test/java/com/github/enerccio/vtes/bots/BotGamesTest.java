@@ -132,9 +132,11 @@ class BotGamesTest {
                 "sp-pact-with-nephandi.txt", "sp-libertine-ball.txt", "v5-hecata.txt", "v5-lasombra.txt",
                 "v5-malkavian.txt", "v5-nosferatu.txt", "v5-ventrue.txt", "v5a-brujah.txt", "v5a-banu-haqim.txt",
                 "v5a-gangrel.txt", "v5a-ministry.txt", "nb-malkavian.txt", "nb-nosferatu.txt", "nb-toreador.txt",
-                "nb-tremere.txt", "nb-ventrue.txt");
+                "nb-tremere.txt", "nb-ventrue.txt", "v5c-ravnos.txt", "v5c-salubri.txt", "v5c-tzimisce.txt",
+                "nb3-hecata.txt", "nb3-lasombra.txt", "nb3-ravnos.txt", "nb3-salubri.txt", "nb3-tzimisce.txt",
+                "sv5-caine.txt", "sv5-cathari.txt", "sv5-death.txt", "sv5-power.txt");
         StringBuilder report = new StringBuilder();
-        for (long seed = 1; seed <= 54; seed++) {
+        for (long seed = 1; seed <= 66; seed++) {
             String a = files.get((int) (seed % files.size()));
             String b = files.get((int) ((seed + 1) % files.size()));
             List<Deck> decks = new ArrayList<>();

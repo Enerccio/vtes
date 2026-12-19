@@ -1,0 +1,11 @@
+card 102305 "Shadow Shift" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obl]
+    text: """[obl] Additional strike (limited).
+[OBL] Maneuver."""
+  }
+  tags limited
+  mode [obl] { effect { additional_strike(this, 1, limited: true) } }
+  mode [OBL] { effect { maneuver() } }
+}

@@ -1,0 +1,18 @@
+card 201640 "Darius Shirazi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [AUS] [DOM] [obf]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Darius can steal a non-electronic, non-vehicle, non-weapon equipment as a (D) action."""
+  }
+  ability "steal equipment" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target e: card where e.card_type == Equipment and e.bearer.controller == m and not e.has_tag(#electronic)
+      and not e.has_tag(#vehicle) and not e.has_tag(#weapon) and self.may_hold(e)
+    effect { put_on(e, self) }
+  }
+}

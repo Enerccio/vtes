@@ -117,7 +117,8 @@ final class TraitCompiler {
                 case "burn_option" -> burn = bool(t);
                 case "requirement" -> requirement = string(t);
                 case "clan" -> clans = clans(t, crypt);
-                case "disciplines" -> disciplines = disciplines(t, !crypt && !ally);
+                // an ally's are the requirement too, never Disciplines it has: "[obl] or [tha]" (Freakish Conglomeration)
+                case "disciplines" -> disciplines = disciplines(t, !crypt);
                 case "capacity" -> capacity = integer(t);
                 case "sect" -> sect = constant(t, Type.SECT);
                 case "title" -> title = constant(t, Type.TITLE);

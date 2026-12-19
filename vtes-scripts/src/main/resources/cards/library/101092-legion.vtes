@@ -1,0 +1,33 @@
+card 101092 "Legion" {
+  traits {
+    type: [ACTION]
+    requirement: "capacity 8 or more"
+    text: """Requires a ready vampire with capacity above 7. +1 stealth action.
+Put this card on this acting vampire. This non-Sterile vampire can put a Master Discipline card from your hand or ash heap in play to represent a fledgling with 1 level of that Discipline and discard the rest of your hand as a +2 stealth action. The fledgling is a 1-capacity, non-unique vampire of the same clan {and sect} as this vampire. The fledgling cannot act or block or play cards if this vampire is not ready."""
+  }
+  requires this.capacity > 7
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  // the fledgling: a Master: Discipline card standing for a vampire (G00113), tied to the vampire Legion is on
+  ability "fledgling" {
+    act other undirected { stealth(+2) }
+    requires this == bearer and not this.sterile
+    effect {
+      let b = bearer
+      either {
+        choose c: card in hand(you) where c.master_discipline {
+          become_vampire(c, 1, b.sect, clan_of: b, placeholder: true)
+          let v = minion(c)
+          lasting game { if not b.ready { cannot_act(v); cannot_block(v); cannot_play_cards(v) } }
+        }
+      } or {
+        choose c: card in ash_heap(you) where c.master_discipline {
+          become_vampire(c, 1, b.sect, clan_of: b, placeholder: true)
+          let v = minion(c)
+          lasting game { if not b.ready { cannot_act(v); cannot_block(v); cannot_play_cards(v) } }
+        }
+      }
+      for each d: card in hand(you) { discard(d) }
+    }
+  }
+}

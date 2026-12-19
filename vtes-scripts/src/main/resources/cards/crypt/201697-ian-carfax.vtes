@@ -1,0 +1,16 @@
+card 201697 "Ian Carfax" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [AUS] [DOM] [for] [pro] [THA]
+    sect: Camarilla
+    title: justicar
+    group: 7
+    text: """Camarilla Tremere Justicar: Once each turn after a combat involving Ian ends, he can unlock if the opposing minion is not ready. +1 intercept."""
+  }
+  static { intercept(self, +1) }
+  on combat_ends if combat.involves(self) and self.ready and self.locked and not combat.opponent_of(self).ready {
+    may { unlock(self) }
+  }
+}

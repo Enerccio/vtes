@@ -1,0 +1,12 @@
+card 201670 "Doc Martina" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [ANI] [for] [OBF] [pre]
+    sect: Anarch
+    group: 7
+    text: """Anarch: Rescuing a vampire from torpor costs Doc Martina -1 blood."""
+  }
+  static { rescue_cost(-1, rescuer: self) }
+}

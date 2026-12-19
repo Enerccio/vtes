@@ -1,0 +1,19 @@
+card 201646 "Oskar Anasov" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ANI] [cel] [OBF] [pot]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: During an action, Oskar can burn 1 blood to give a vampire you control +1 intercept. +1 stealth."""
+  }
+  static { stealth(self, +1) }
+  ability "intercept" {
+    when during_action if self.ready
+    limit 1 per action
+    target v: vampire where v.controller == you and v.ready
+    cost { burn_blood(self, 1) }
+    effect { intercept(v, +1) }
+  }
+}

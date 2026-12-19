@@ -1,0 +1,15 @@
+card 102360 "Szlachta Assistant" {
+  traits {
+    type: [RETAINER]
+    clan: Tzimisce
+    text: """Ghoul with 2 life.
+The employer can burn this retainer to reduce the cost of a ghoul ally requiring a Tzimisce they recruit by 2 blood or pool."""
+  }
+  static { starting_life(self, 2) }
+  ability "reduce" {
+    when paying_cost if played.card_type == Ally and played.of_kind("ghoul") and played.requires_clan(Tzimisce) and played.played_by == bearer
+    by bearer.controller
+    cost { burn(self) }
+    effect { reduce_cost(played, 2) }
+  }
+}

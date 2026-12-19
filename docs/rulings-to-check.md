@@ -114,3 +114,19 @@ what the engine does, and why. When one is checked, write the source next to it,
 - **Elen Kamjian**: "a locked minion" counts minions in torpor too.
 - **Vial of Zapathasura's Vitae**: burned however it leaves play, its last bearer goes to torpor if still a vampire in play.
 - **Consign to Oblivion [OBL]**: only reaction cards of other Methuselahs are held back, not the acting Methuselah's.
+
+### Fall of London, New Blood II, Fifth Edition (Companion), Thirtieth Anniversary, New Blood III, Sabbat V5
+- **Ashur-uballit**: "+1 life for zombies that enter play" while he is ready applies to every zombie at the table, not
+  only his controller's.
+- **Dead Pool**: "after a vampire in combat with a Lasombra you control leaves the ready region" is read as that combat
+  ends, with the opposing vampire no longer ready.
+- **Angel's Gift**: the maneuver of its second use is not limited to getting to close range.
+- **Osvaldo**: "+1 bleed against a Methuselah who controls a Toreador or Ventrue" counts their ready vampires only, not
+  those in torpor.
+- **Hunting the Quarry [cel]**, **Psyche!**: once either is used as the combat would end, no effect that starts a new
+  round can follow (ANK 20191219 names Telepathic Tracking only).
+- **Cold War**: the chosen Methuselah and location are marked on the card as the terms are chosen.
+- **Contraband**: its blood payment as the card's effect says, with no ruling on who pays it.
+- **Diana Iadanza**: "a referendum she calls" is the polling of her own political action.
+- **Phaibun**: the random discard is part of using the dodge, not a cost that could be paid without it.
+

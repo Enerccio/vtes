@@ -1,0 +1,12 @@
+card 102343 "Terrifying Visage" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    path: "Cathari"
+    text: """Put this card on a ready vampire who follows the Path of Cathari. If this vampire is blocked, the blocking minion's controller burns 1 pool before block resolution. A vampire can have only one Terrifying Visage."""
+  }
+  holding_limit 1
+  target v: vampire where v.controller == you and v.ready and v.follows("Cathari")
+  effect { put_on(self, v) }
+  on blocked if action.acting == bearer { burn_pool(blocker.controller, 1) }
+}

@@ -1,0 +1,22 @@
+card 102338 "Seeds of Terror" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obf], [pre]
+    path: "Cathari"
+    text: """Only usable as the action is announced.
+[obf] or [pre] Minions must burn 1 blood to attempt to block this action.
+[OBF] or [PRE] As above, and choose a vampire. The chosen vampire cannot block this action."""
+  }
+  when action_announced
+  mode [obf] { effect { lasting action { block_cost(this, 1) } } }
+  mode [pre] { effect { lasting action { block_cost(this, 1) } } }
+  mode [OBF] {
+    target v: vampire where v.ready
+    effect { lasting action { block_cost(this, 1); cannot_block(v) } }
+  }
+  mode [PRE] {
+    target v: vampire where v.ready
+    effect { lasting action { block_cost(this, 1); cannot_block(v) } }
+  }
+}

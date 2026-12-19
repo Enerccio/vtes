@@ -1,0 +1,20 @@
+card 201652 "Sri Sansa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [aus] [DOM] [tha]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: During your unlock phase, you can move 1 blood or life between Sri and a mortal or mage ally you control, not to exceed their starting life."""
+  }
+  ability "move" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target a: minion where a.is_ally and a.controller == you and (a.of_kind("mortal") or a.of_kind("mage"))
+    effect {
+      either { if self.blood >= 1 and a.blood < a.starting_life { move_blood(self, a, 1) } }
+      or { if a.blood >= 1 { move_blood(a, self, 1) } }
+    }
+  }
+}
