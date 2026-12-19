@@ -498,7 +498,7 @@ class KeepersOfTraditionRulingsTest {
     @Test
     void mouthpieceGivesBasicDominate() {
         Scenario s = Scenario.table("Anna", "Bob");
-        s.ready("Anna", "Hiram \"Hide\" DeVries", 3);
+        int hiram = s.ready("Anna", "Hiram \"Hide\" DeVries", 3);
         int j = s.ready("Anna", "Johannes Castelein", 5);
         s.c(j).locked = true;
         s.ready("Anna", "Hardestadt", 5);
@@ -513,6 +513,11 @@ class KeepersOfTraditionRulingsTest {
         assertFalse(s.asked("Bob", "action.react").stream()
                 .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Mouthpiece"))), log(s));
         assertTrue(s.pool("Bob") < pool, log(s));
+        // LSJ 20100527: no [dom] action card with it; the grant lasts only the action, so Hiram, unlocked, is not offered one
+        s.c(hiram).locked = false;
+        s.hand("Anna", "Govern the Unaligned");
+        s.turn("Anna", Phase.MINION);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Hiram") && l.contains("Govern the Unaligned")), s.labels().toString());
     }
 
     /**
