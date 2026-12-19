@@ -1853,7 +1853,20 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     equipment that is a location; equipping the Journal of Hrorsh puts no counter on it (LSJ 20100207-2); Catacombs, Local
     1111 and Winchester Mansion are locations (Helen Fairchild may have them, LSJ 20050315); Pressing Flesh takes an ally
     from any ash heap; Raw Recruit burns the blood and cards on its vampire (LSJ 20100302-2); Iron Heart reads the mode a
-    card is played with (Virtuosa at [mel] is no Presence card, PIB 20130704).
+    card is played with (Virtuosa at [mel] is no Presence card, PIB 20130704). A vampire whose burn is averted in a running
+    combat while ready (Byzar under Amaranth's diablerie) goes to torpor at the next torpor step of that combat, so
+    Amaranth may be played on him again (`CombatState.torporAgain`). Cards in a combat card's "as played" window may come
+    from a ready minion outside the combat (tag `bystander`) or one in torpor (`from_torpor`): Bliss. Damage an effect
+    deals in the torpor, additional-strike or press step, not a strike's, is resolved at the round's end (Potio
+    Martyrium). A cost of X reads as 0 where a card's cost is compared (Reanimated Corpse for Summon History). Morphean
+    Blow goes on the opponent only once the combat has ended, so Telepathic Tracking drops it. Momentary Delay is offered
+    after a slave took the blocker's combat; Hay Ride's card is played after the block's combat and never replaced; Byzar
+    yielded in a contest is burned; Raw Recruit's second action is an action to put a vampire into play (no sterile
+    vampire, Blood Cult Awareness Network's -1 stealth, LSJ 20011212); Blessed Resilience takes only a vampire burned from
+    play (`card.burned_from_play`, ANK 20210813).
+  - Not yet: Fractura's hand strikes, Decompose, Morphean Blow [VAL]'s continuation, The Rising's pool against Kindred
+    Spirits' own gain, Great Symposium, Guide and Mentor, the Amulet of Temporal Perception's once each turn, Dark Steel,
+    Mind of the Wilds after the first round, Mikael Birkholm's aim, Momentary Delay's order against Freak Drive.
 - **For Danse Macabre** (`DanseMacabreTest`: every card of the set runs, 34 cards; a scenario for each kernel piece):
   - **Black Hand for the rest of the game** (Gerald FitzGerald: `gains_black_hand` in a `lasting game`).
   - **An action card aimed at you as it is played** (`played.directed_at(p)`, `played.targets_card_of(p)`): Esprit de
@@ -3747,6 +3760,14 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   and run (`EbonyKingdomTest`, Engine kernel "For Ebony Kingdom"), so all of its new cards run. Its 36 rulings are
   annotated, a scenario owed for most (`EbonyKingdomRulingsTest`), with two earlier ones that waited for Abactor and
   Ilomba. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=EK`) run without a failure, 299 to an oust.
+- **Heirs to the Blood** (2010, 2026-12-19): 173 new cards with the storyline promos of May 2010, 329 with the reprints,
+  scripted and run (`HeirsToTheBloodTest`, Engine kernel "For Heirs to the Blood"). Of its 146 rulings, 110 are tested
+  (`HeirsToTheBloodRulingsTest`), 2 not testable, and 34 wait for a kernel piece each names (Mikael Birkholm's aim from the
+  library, Slake the Thirst's answers to every gain of blood, Striga). 300 five-seat fuzzer games from its cards
+  (`-Dfuzz.set=HttB`) run without a failure, 220 to an oust.
+- **Danse Macabre** (2013, 2026-12-19): 34 cards, scripted and run (`DanseMacabreTest`, Engine kernel "For Danse
+  Macabre"), its rulings all tested (`DanseMacabreRulingsTest`). 300 five-seat fuzzer games from its cards
+  (`-Dfuzz.set=DM`) run without a failure, 291 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

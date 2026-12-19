@@ -647,6 +647,13 @@ the lack of one: Vidal Jarbeaux), the tag
   (Inceptor); `play_as_title(m, prince, named: "Blood Hunt", from_ash_heap: true)` and the title constant `imperator`
   (Imperator); `action.vp_gained_by(p)` (Edge of the World); `v.burned_vampire_of_since(p)` (Rubicon); a delayed
   `on block_failed` in an effect (Familial Bond).
+- Heirs to the Blood: `no_pool_gain_own_turn(p)` (The Rising); `no_equipment_intercept(m)` (Din of the Damned);
+  `cannot_use_ranged_strikes(m)` (Shadowed Eyes); `no_votes_for_blood_hunt(m)` (Warding the Beast); `votes_against_cost(m,
+  n)` (De Sade); `m.may_steal_tagged(other, #tag)` (Fast Hands: the other minion has such equipment this minion may have);
+  `card.burned_from_play` (Blessed Resilience: in an ash heap, burned from play, not from an uncontrolled region or a
+  contest).
+- Danse Macabre: `played.directed_at(p)` and `played.targets_card_of(p)` (Esprit de Corps: the card being played is an
+  action directed at that Methuselah, or names a card they control); `allocate(n, vampires: true)` (Public Vilification).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
