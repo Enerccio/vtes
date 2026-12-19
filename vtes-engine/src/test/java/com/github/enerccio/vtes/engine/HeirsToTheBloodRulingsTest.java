@@ -804,4 +804,37 @@ class HeirsToTheBloodRulingsTest {
         assertEquals(Zone.TORPOR, s.c(byzar).zone(), log(s) + asked(s));
         assertEquals(1, (int) s.c(byzar).kinds.getOrDefault("burn", 0), log(s));
     }
+
+    /** Rötschreck played on Ayelech, Bliss [dom][pre] in Dana's hand, Dana's vampire outside the combat. */
+    private static Scenario blissTable(boolean torpor) {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl", "Dana");
+        s.ready("Anna", "Ayelech", 4);
+        int tamoszius = s.ready("Bob", "Tamoszius", 4);
+        s.on("Bob", "Flamethrower", tamoszius);
+        s.hand("Carl", "Rötschreck");
+        if (torpor) {
+            s.torpor("Dana", "Anvil", 2);
+        } else {
+            s.ready("Dana", "Anvil", 2);
+        }
+        s.hand("Dana", "Bliss");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks",
+                "Bob: Flamethrower: 2R aggravated damage", "Carl: play Rötschreck", "Carl: Ayelech",
+                "Dana: play Bliss [dom][pre] with Anvil");
+        return s;
+    }
+
+    /** Bliss [dom][pre] is played by a minion of a Methuselah not involved in the combat (ANK 20181101). */
+    @Test
+    void blissFromOutsideTheCombat() {
+        Scenario s = blissTable(false);
+        assertTrue(log(s).contains("Rötschreck is cancelled"), log(s) + asked(s));
+    }
+
+    /** Bliss [dom][pre] is played by a vampire in torpor during a combat (LSJ 20020416). */
+    @Test
+    void blissFromTorpor() {
+        Scenario s = blissTable(true);
+        assertTrue(log(s).contains("Rötschreck is cancelled"), log(s) + asked(s));
+    }
 }

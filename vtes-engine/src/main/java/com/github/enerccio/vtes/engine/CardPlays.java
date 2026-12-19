@@ -329,6 +329,14 @@ final class CardPlays {
                             minions.add(m);
                         }
                     }
+                    // and a minion outside the combat, for a card that says so (tag bystander: Bliss, ANK 20181101),
+                    // one in torpor too (tag from_torpor, LSJ 20020416)
+                    for (int m : g.readyMinions(seat)) {
+                        if (!minions.contains(m)) {
+                            minions.add(m);
+                        }
+                    }
+                    minions.addAll(g.player(seat).zone(Zone.TORPOR));
                     type = CardType.COMBAT;
                 } else if (a != null) {
                     // during an action: cancels "as it is played" by a ready minion, an action modifier for the acting
@@ -360,6 +368,11 @@ final class CardPlays {
                         continue;
                     }
                     if (w == Window.COMBAT_STEP && m >= 0 && g.card(m).zone == Zone.TORPOR && !program.tags().contains("from_torpor")) {
+                        continue;
+                    }
+                    if (w == Window.AS_PLAYED && g.combat != null && m >= 0 && g.combat.side(m) < 0
+                            && (!program.tags().contains("bystander")
+                            || g.card(m).zone == Zone.TORPOR && !program.tags().contains("from_torpor"))) {
                         continue;
                     }
                     if (a != null && m >= 0 && m != a.acting && type == CardType.ACTION_MODIFIER && w != Window.AS_PLAYED

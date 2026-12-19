@@ -5,6 +5,8 @@ card 100189 "Bliss" {
     text: """[dom][pre] [COMBAT][REACTION] Cancel a frenzy card as it is played. Usable by a vampire not involved in the current combat, if any.
 [DOM][PRE] [COMBAT] Strike: combat ends."""
   }
+  // "usable by a vampire not involved in the current combat", one in torpor too (LSJ 20020416, ANK 20181101)
+  tags bystander, from_torpor
   mode [dom][pre] {
     tags cancel_as_played
     when as_played if played.has_tag(#frenzy)
