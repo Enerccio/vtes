@@ -886,4 +886,53 @@ class HeirsToTheBloodRulingsTest {
         assertEquals(Zone.TORPOR, s.c(aaron).zone(), log(s));
         assertEquals(Zone.ASH_HEAP, s.c(g).zone(), log(s));
     }
+
+    /** Karsh [MERGED] is Imperator, the same unique title Imperator gives: another Imperator contests it (ANK 20190407). */
+    @Test
+    void mergedKarshIsImperator() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.pool("Anna", 10);
+        int base = s.g.newCard(200757, s.seat("Anna"), Zone.READY);
+        s.c(base).counters = 4;
+        int adv = s.g.newCard(200758, s.seat("Anna"), Zone.UNCONTROLLED);
+        s.turn("Anna", Phase.INFLUENCE);
+        s.g.player(s.seat("Anna")).transfers = 4;
+        s.run("Anna: merge Karsh with Karsh");
+        assertEquals(adv, s.c(base).merged, log(s));
+        assertEquals("imperator", s.g.title(base), log(s));
+        assertEquals(3, s.g.votes(base), log(s));
+        int cat = s.ready("Bob", "Catherine du Bois", 4);
+        s.on("Bob", "Imperator", cat);
+        assertNull(s.g.title(base), "contested: " + log(s));
+        assertNull(s.g.title(cat), log(s));
+    }
+
+    /** Infamous Insurgent does not require an Anarch: Mata Hari's "as any sect" can't put it on her (ANK 20220718). */
+    @Test
+    void infamousInsurgentNotOnMataHari() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mata Hari", 6);
+        s.hand("Anna", "Infamous Insurgent");
+        s.turn("Anna", Phase.MASTER);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Infamous Insurgent")), s.labels().toString());
+    }
+
+    /** Cavalier reads the cost as modified: an action card made free (The Ankara Citadel) costs no blood (PIB 20150725). */
+    @Test
+    void cavalierModifiedCost() {
+        for (boolean ankara : new boolean[] {false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int cat = s.ready("Anna", "Catherine du Bois", 5);
+            s.on("Anna", "Cavalier", cat);
+            if (ankara) {
+                s.on("Anna", "Ankara Citadel, Turkey, The", cat);
+            }
+            s.hand("Anna", "Govern the Unaligned");
+            s.ready("Bob", "Ayelech", 3);
+            s.uncontrolled("Anna", "Arika", 0);
+            s.turn("Anna", Phase.MINION).run("Anna: Catherine du Bois plays Govern the Unaligned [dom]");
+            boolean offered = s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Cavalier")));
+            assertEquals(!ankara, offered, "ankara=" + ankara + "\n" + log(s) + asked(s));
+        }
+    }
 }

@@ -10398,8 +10398,8 @@
 - ruling_of: 100310  # Cavalier: Takes the modified cost into account if it has been modified (eg. by {101807|The Slow Withering} or {100071|The Ankara Citadel, Turkey}). [PIB 20150725] [LSJ 20100429]
   ref: PIB 20150725
   hash: "adcbbb9e"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.cavalierModifiedCost]
 - ruling_of: 100310  # Cavalier: Applies even if the vampire it's on is not the one paying the cost (eg. rescuing from torpor). [LSJ 20100315]
   ref: LSJ 20100315
   hash: "2c7f0056"
@@ -10488,8 +10488,8 @@
 - ruling_of: 100975  # Infamous Insurgent: It does not require an anarch so it cannot be played on vampires that can fake requirements for you (eg. {200955|Mata Hari}). [ANK 20220718]
   ref: ANK 20220718
   hash: "de6f899c"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.infamousInsurgentNotOnMataHari]
 - ruling_of: 101020  # Jar of Skin Eaters: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
   ref: ANK 20190203
   hash: "7df17024"
@@ -10848,8 +10848,8 @@
 - ruling_of: 200758  # Karsh: [MERGED] Imperator is a unique Camarilla title worth 3 votes, it is the same as the one granted by {100960|Imperator}. [ANK 20190407]
   ref: ANK 20190407
   hash: "174ec3bd"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.mergedKarshIsImperator]
 - ruling_of: 200988  # Mikael Birkholm: The "first" aim implies working down from the top of the library. [LSJ 20100511]
   ref: LSJ 20100511
   hash: "abb0ec9e"
