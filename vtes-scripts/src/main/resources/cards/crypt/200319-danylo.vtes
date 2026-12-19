@@ -14,7 +14,8 @@ card 200319 "Danylo" {
     requires this == self
     cost { burn_pool(you, 1) }
     effect {
-      choose l: card in library(you) where l.has_tag(#location) {
+      // not equipment that is a location in play (LSJ 20080114)
+      choose l: card in library(you) where l.has_tag(#location) and l.card_type != Equipment {
         reveal(l)
         move_to_hand(l)
       }

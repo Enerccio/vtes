@@ -4,7 +4,7 @@ card 102184 "Winchester Mansion" {
     text: """This equipment card represents a location and does not count as equipment while in play. Unique.
 The vampire with this location has superior Dementation [DEM]. At the end of your master phase, if you did not play a master card from your hand this phase, this vampire burns 1 blood."""
   }
-  tags unique, not_equipment_in_play
+  tags unique, location, not_equipment_in_play
   static { discipline(bearer, [DEM]) }
   on master_phase_ends if not you.played_master_from_hand { burn_blood(bearer, 1) }
 }

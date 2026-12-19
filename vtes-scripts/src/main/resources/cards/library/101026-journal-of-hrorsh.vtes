@@ -7,7 +7,8 @@ card 101026 "Journal of Hrorsh" {
 Add 1 counter to this card after this Salubri performs a successful action. Burn these counters if this card is moved. You can remove this ready Salubri from the game to move these counters to your pool, except during an action."""
   }
   tags unique
-  on action_resolved if action.acting == bearer and action.successful and bearer.clan == Salubri { add_counters(self, 1) }
+  // equipping it is no such action (LSJ 20100207-2)
+  on action_resolved if action.acting == bearer and action.successful and bearer.clan == Salubri and action.card != self { add_counters(self, 1) }
   ability "pool" {
     when any_time if not in_action() and bearer.ready and bearer.clan == Salubri
     by bearer.controller

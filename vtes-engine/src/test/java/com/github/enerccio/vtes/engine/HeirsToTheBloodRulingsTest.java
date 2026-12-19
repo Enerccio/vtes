@@ -131,4 +131,133 @@ class HeirsToTheBloodRulingsTest {
         s.turn("Anna", Phase.INFLUENCE).run("Anna: move Grotesque to the ready region");
         assertEquals(Zone.REMOVED, s.c(g).zone(), log(s));
     }
+
+    /** Helen Fairchild may equip with equipment that is a location in play (LSJ 20050315). */
+    @Test
+    void helenFairchildTakesALocquipment() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int helen = s.ready("Anna", "Helen Fairchild", 4);
+        int manse = s.card("Anna", "Catacombs", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Helen Fairchild equips with Catacombs");
+        assertEquals(helen, s.c(manse).host, log(s));
+    }
+
+    /** Danylo can't fetch equipment that is a location in play (LSJ 20080114). */
+    @Test
+    void danyloFetchesNoLocquipment() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Danylo", 4);
+        s.card("Anna", "Catacombs", Zone.LIBRARY);
+        s.card("Anna", "Ventrue Headquarters", Zone.LIBRARY);
+        s.card("Anna", "Elysium: The Arboretum", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).run("Anna: Danylo action: search", "Anna: Ventrue Headquarters");
+        assertTrue(offered(s, "Anna", "Elysium: The Arboretum"), log(s));
+        assertFalse(offered(s, "Anna", "Catacombs"), log(s));
+    }
+
+    /** Anu Diptinatpa's +1 bleed is only for a bleeding acting minion (ANK 20220502). */
+    @Test
+    void anuOnlyOnABleed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Anu Diptinatpa", 4);
+        s.ready("Anna", "Ayelech", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech hunts");
+        assertFalse(offered(s, "Anna", "use Anu Diptinatpa"), log(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Anu Diptinatpa", 4);
+        t.ready("Anna", "Ayelech", 4);
+        t.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob");
+        assertTrue(offered(t, "Anna", "use Anu Diptinatpa"), log(t));
+    }
+
+    /** Thicker than Blood: the Blood Brother keeps the blood he had in the uncontrolled region (LSJ 20100206-2). */
+    @Test
+    void thickerThanBloodKeepsTheBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Barry", 3);
+        int jerry = s.card("Anna", "Jerry", Zone.UNCONTROLLED);
+        s.c(jerry).counters = 2;
+        s.hand("Anna", "Thicker than Blood");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Thicker than Blood", "Anna: Barry", "Anna: Jerry");
+        assertEquals(Zone.READY, s.c(jerry).zone(), log(s));
+        assertEquals(2, s.c(jerry).counters, log(s));
+    }
+
+    /** Journal of Hrorsh: equipping it puts no counter on it (LSJ 20100207-2). */
+    @Test
+    void journalOfHrorshNoCounterForEquipping() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Matthias", 4);
+        int j = s.card("Anna", "Journal of Hrorsh", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Matthias equips with Journal of Hrorsh");
+        assertEquals(0, s.c(j).counters, log(s));
+    }
+
+    /** Lord of Serenity [for] is not the rescue action: no blood is paid for the rescue, only the card's 3 (ANK 20181017). */
+    @Test
+    void lordOfSerenityPaysNoBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int t = s.ready("Anna", "Blanche Hill", 4);
+        int a = s.torpor("Anna", "Ayelech", 1);
+        s.hand("Anna", "Lord of Serenity");
+        s.turn("Anna", Phase.MINION).run("Anna: Blanche Hill plays Lord of Serenity [for]", "Anna: yes", "Anna: Ayelech");
+        assertEquals(Zone.READY, s.c(a).zone(), log(s));
+        assertEquals(1, s.c(t).counters, log(s));
+        assertEquals(1, s.c(a).counters, log(s));
+    }
+
+    /** Warding the Beast [val] is not the rescue action: no blood is paid (ANK 20181017). */
+    @Test
+    void wardingTheBeastPaysNoBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int d = s.ready("Anna", "Dela Eden", 4);
+        int a = s.torpor("Anna", "Ayelech", 1);
+        s.hand("Anna", "Warding the Beast");
+        s.turn("Anna", Phase.MINION).run("Anna: Dela Eden plays Warding the Beast [val]", "Anna: Ayelech");
+        assertEquals(Zone.READY, s.c(a).zone(), log(s));
+        assertEquals(4, s.c(d).counters, log(s));
+    }
+
+    /** Shattering Crescendo [mel] needs a second Shattering Crescendo in hand (LSJ 20100208-2). */
+    @Test
+    void shatteringCrescendoNeedsASecondCopy() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angela Preston", 4);
+        s.ready("Bob", "Ayelech", 4);
+        s.hand("Anna", "Shattering Crescendo");
+        s.turn("Anna", Phase.MINION);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Shattering Crescendo [mel]")), s.labels().toString());
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Angela Preston", 4);
+        t.ready("Bob", "Ayelech", 4);
+        t.hand("Anna", "Shattering Crescendo");
+        t.hand("Anna", "Shattering Crescendo");
+        t.turn("Anna", Phase.MINION);
+        assertTrue(t.labels().stream().anyMatch(l -> l.contains("Shattering Crescendo [mel]")), t.labels().toString());
+    }
+
+    /** Great Symposium fetches one Kiasyd, not any number (ANK 20210304). */
+    @Test
+    void greatSymposiumFetchesOneKiasyd() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bartholomew", 4);
+        int a = s.card("Anna", "Dame Hollerton", Zone.CRYPT);
+        int b = s.card("Anna", "Greer Worder", Zone.CRYPT);
+        s.hand("Anna", "Great Symposium");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Great Symposium", "Anna: Dame Hollerton", "Anna: Dame Hollerton", "Anna: Dame Hollerton", "Anna: Dame Hollerton");
+        assertEquals(Zone.UNCONTROLLED, s.c(a).zone(), log(s));
+        assertEquals(Zone.CRYPT, s.c(b).zone(), log(s));
+        assertEquals(3, s.c(a).counters, log(s));
+    }
+
+    /** Great Symposium: a search that finds nothing still distributes the 3 blood (LSJ 20100306). */
+    @Test
+    void greatSymposiumWithAFailedSearch() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bartholomew", 4);
+        int a = s.card("Anna", "Dame Hollerton", Zone.UNCONTROLLED);
+        s.hand("Anna", "Great Symposium");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Great Symposium", "Anna: Dame Hollerton", "Anna: Dame Hollerton", "Anna: Dame Hollerton");
+        assertEquals(3, s.c(a).counters, log(s));
+    }
 }

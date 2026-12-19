@@ -13,15 +13,19 @@ card 101761 "Shattering Crescendo" {
     effect { damage(t, 1, unpreventable: true) }
   }
   mode [mel] {
+    // the second copy must be in hand (LSJ 20100208-2)
+    requires count(hand(you), named: "Shattering Crescendo") >= 2
     act other directed at m: methuselah where m != you
-    cost { choose c: card in hand(you) where c.name == "Shattering Crescendo" { discard(c) } }
+    cost { choose c: card in hand(you) where c.name == "Shattering Crescendo" and c != self { discard(c) } }
     effect {
       for each c: card in select(ready_region(m), 2) { damage(minion(c), 2, unpreventable: true) }
     }
   }
   mode [MEL] {
+    // the second copy must be in hand (LSJ 20100208-2)
+    requires count(hand(you), named: "Shattering Crescendo") >= 2
     act other directed at m: methuselah where m != you
-    cost { choose c: card in hand(you) where c.name == "Shattering Crescendo" { discard(c) } }
+    cost { choose c: card in hand(you) where c.name == "Shattering Crescendo" and c != self { discard(c) } }
     effect {
       for each c: card in select(ready_region(m), 2) { damage(minion(c), 3, unpreventable: true) }
     }

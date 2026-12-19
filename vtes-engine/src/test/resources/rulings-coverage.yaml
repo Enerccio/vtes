@@ -10443,13 +10443,13 @@
 - ruling_of: 100853  # Great Symposium: Search the crypt for only one Kiasyd, not any number. [ANK 20210304]
   ref: ANK 20210304
   hash: "63a51708"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.greatSymposiumFetchesOneKiasyd]
 - ruling_of: 100853  # Great Symposium: The search can fail, you still get to distribute 3 blood. [LSJ 20100306]
   ref: LSJ 20100306
   hash: "45ca5f35"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.greatSymposiumWithAFailedSearch]
 - ruling_of: 100856  # Gremlins: [myt] Is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "0ccad6ab"
@@ -10513,8 +10513,8 @@
 - ruling_of: 101026  # Journal of Hrorsh: Equipping it does not put a counter on it [LSJ 20100207-2]
   ref: LSJ 20100207-2
   hash: "699ec554"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.journalOfHrorshNoCounterForEquipping]
 - ruling_of: 101077  # Lead Fist: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
@@ -10523,8 +10523,8 @@
 - ruling_of: 101123  # Lord of Serenity: [for] Is not the default action, no blood is paid for the rescue. [ANK 20181017]
   ref: ANK 20181017
   hash: "b654e699"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.lordOfSerenityPaysNoBlood]
 - ruling_of: G00080  # Lord of Serenity: [for] If the action is unblocked when it resolves and all targets are no longer in torpor, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect).
   ref: ANK 20210124
   hash: "a4c49bd8"
@@ -10678,8 +10678,8 @@
 - ruling_of: 101761  # Shattering Crescendo: [mel], [MEL] Requires to have the second in hand to play it. [LSJ 20100208-2] [LSJ 20100823]
   ref: LSJ 20100208-2
   hash: "0ddeba68"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.shatteringCrescendoNeedsASecondCopy]
 - ruling_of: 101797  # Slake the Thirst: If multiple effects make you gain blood, even due to a single card (eg. {101579|Redistribution}), you choose on which effect to apply Slake the Thirst. [LSJ 20100203]
   ref: LSJ 20100203
   hash: "37212cf4"
@@ -10728,8 +10728,8 @@
 - ruling_of: 101969  # Thicker than Blood: The vampire coming out of uncontrolled keeps the cards and blood he has, if any. [LSJ 20100206-2]
   ref: LSJ 20100206-2
   hash: "e91b79d2"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.thickerThanBloodKeepsTheBlood]
 - ruling_of: 102093  # Vaticination: You do not get to see the card drawn as replacement. [PIB 20121031]
   ref: PIB 20121031
   hash: "b4639a3d"
@@ -10748,8 +10748,8 @@
 - ruling_of: 102146  # Warding the Beast: [val] Is not the default action, no blood is paid for the rescue. [ANK 20181017]
   ref: ANK 20181017
   hash: "523c730e"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.wardingTheBeastPaysNoBlood]
 - ruling_of: 200104  # Annazir: He cannot perform the action provided by his ability twice in the same turn. [ANK 20220615]
   ref: ANK 20220615
   hash: "203f31a6"
@@ -10763,8 +10763,8 @@
 - ruling_of: 200119  # Anu Diptinatpa: Her ability can only be used on an acting bleeding minion. [ANK 20220502]
   ref: ANK 20220502
   hash: "b76d1639"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.anuOnlyOnABleed]
 - ruling_of: 200136  # Arishat: Her ability applies to Priscus votes and ballots. [LSJ 19971001]
   ref: LSJ 19971001
   hash: "baf0cde5"
@@ -10828,8 +10828,8 @@
 - ruling_of: 200319  # Danylo: Cannot fetch equipments that are locations while in play (locquipments). [LSJ 20080114] [ANK 20221210]
   ref: LSJ 20080114
   hash: "e73a6de8"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.danyloFetchesNoLocquipment]
 - ruling_of: 200541  # Grotesque: If Grotesque enters play when you control no locations (or no selectable locations), it immediately removes itself from the game. [LSJ 20091216]
   ref: LSJ 20091216
   hash: "9c8ec5ac"
@@ -10843,8 +10843,8 @@
 - ruling_of: 200585  # Helen Fairchild: She can equip with an equipment that is a location when in play. [LSJ 20050315]
   ref: LSJ 20050315
   hash: "82d6aec4"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.helenFairchildTakesALocquipment]
 - ruling_of: 200758  # Karsh: [MERGED] Imperator is a unique Camarilla title worth 3 votes, it is the same as the one granted by {100960|Imperator}. [ANK 20190407]
   ref: ANK 20190407
   hash: "174ec3bd"
