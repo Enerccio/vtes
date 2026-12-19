@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.engine;
 
 import org.junit.jupiter.api.Test;
 
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.asked;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.offered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -716,5 +717,91 @@ class HeirsToTheBloodRulingsTest {
         s.burnPool("Anna", 30);
         assertTrue(s.ousted("Anna"), log(s));
         assertEquals(Zone.REMOVED, s.c(a).zone(), log(s));
+    }
+
+    /** Asguresh cancels Dodge: its "do not replace until after combat" goes with it, and it is replaced at once (LSJ 20011023). */
+    @Test
+    void asgureshCancelDropsTheDelay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Asguresh", 4);
+        s.ready("Bob", "Tamoszius", 4);
+        int dodge = s.card("Bob", "Dodge", Zone.HAND);
+        int ayelech = s.card("Bob", "Ayelech", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).until("Anna: Asguresh bleeds Bob").until("Bob: Tamoszius blocks")
+                .until("Bob: strike with Dodge").until("Anna: use Asguresh \"cancel\"");
+        s.g.next(); // Bob chooses another strike
+        String l = log(s);
+        assertTrue(l.contains("Dodge is cancelled"), l);
+        assertFalse(s.g.delayed.stream().anyMatch(d -> d.card() == dodge), l);
+        assertEquals(Zone.HAND, s.c(ayelech).zone(), l);
+    }
+
+    /** Asguresh cancels a limited additional strike: the limit is not used, so another may be played (LSJ 20100206). */
+    @Test
+    void asgureshCancelLeavesTheLimit() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Asguresh", 4);
+        s.ready("Bob", "Artemis", 6);
+        s.hand("Bob", "Acrobatics", "Acrobatics");
+        s.turn("Anna", Phase.MINION).run("Anna: Asguresh bleeds Bob", "Bob: Artemis blocks",
+                "Bob: play Acrobatics [cel] with Artemis", "Anna: use Asguresh \"cancel\"");
+        assertTrue(log(s).contains("Acrobatics is cancelled"), log(s));
+        assertTrue(offered(s, "Bob", "Acrobatics [cel]"), log(s) + asked(s));
+    }
+
+    /** Asguresh cancels only cards played from hand: not the weapon Disguised Weapon equips (RTR 20001020). */
+    @Test
+    void asgureshNotTheDisguisedWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Asguresh", 4);
+        s.ready("Bob", "Artemis", 6);
+        s.hand("Bob", "Disguised Weapon", ".44 Magnum");
+        s.turn("Anna", Phase.MINION).run("Anna: Asguresh bleeds Bob", "Bob: Artemis blocks",
+                "Bob: play Disguised Weapon [obf] with Artemis", "Bob: .44 Magnum");
+        assertTrue(log(s).contains("Artemis is equipped with .44 Magnum"), log(s) + asked(s));
+        assertEquals(1, asked(s).split("Asguresh \"cancel\"", -1).length - 1, asked(s));
+    }
+
+    /** Death Seeker cancels a card played at the end of the round (Disarm), as it is played (ANK 20180910-2). */
+    @Test
+    void deathSeekerCancelsDisarm() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int adonai = s.ready("Anna", "Adonai", 6);
+        int agatha = s.ready("Bob", "Agatha", 4);
+        s.on("Bob", ".44 Magnum", agatha);
+        s.hand("Anna", "Death Seeker");
+        s.hand("Bob", "Disarm");
+        s.turn("Anna", Phase.MINION).run("Anna: Adonai bleeds Bob", "Bob: Agatha blocks", "Bob: .44 Magnum: 2R damage",
+                "Bob: play Disarm [pot] with Agatha", "Bob: Adonai",
+                "Anna: play Death Seeker with Adonai");
+        assertTrue(log(s).contains("Disarm is cancelled"), log(s) + asked(s));
+        assertNotEquals(Zone.TORPOR, s.c(adonai).zone(), log(s));
+    }
+
+    /** Byzar burned by Amaranth comes back in torpor, and another Amaranth may be played on him (ANK 20210424). */
+    @Test
+    void byzarAmaranthTwice() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Branimira", 3);
+        int byzar = s.ready("Bob", "Byzar", 0);
+        s.hand("Anna", "Amaranth", "Amaranth");
+        s.pool("Anna", 9);
+        s.turn("Anna", Phase.MINION).run("Anna: Branimira bleeds Bob", "Bob: Byzar blocks", "Anna: play Amaranth",
+                "Bob: use Byzar \"instead\"", "Anna: play Amaranth", "Bob: use Byzar \"instead\"");
+        assertEquals(Zone.TORPOR, s.c(byzar).zone(), log(s) + asked(s));
+        assertEquals(2, (int) s.c(byzar).kinds.getOrDefault("burn", 0), log(s));
+    }
+
+    /** Byzar burned by aggravated damage goes to torpor, and the damage left is lost (ANK 20210424). */
+    @Test
+    void byzarAggravatedDamageLost() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ayelech", 4);
+        s.on("Anna", "Flamethrower", a);
+        int byzar = s.ready("Bob", "Byzar", 0);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Byzar blocks", "Anna: Flamethrower",
+                "Bob: use Byzar \"instead\"");
+        assertEquals(Zone.TORPOR, s.c(byzar).zone(), log(s) + asked(s));
+        assertEquals(1, (int) s.c(byzar).kinds.getOrDefault("burn", 0), log(s));
     }
 }

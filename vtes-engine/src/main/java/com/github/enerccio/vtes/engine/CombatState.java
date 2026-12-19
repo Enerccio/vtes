@@ -88,6 +88,11 @@ public final class CombatState {
     int torporCandidate = -1;
     /** The vampire that diablerizes the torpor candidate instead (Amaranth), set in the torpor_replacement window; -1. */
     int diablerist = -1;
+    /**
+     * The vampire a diablerie in combat (Amaranth) failed to burn: it goes to torpor again, through the torpor_replacement
+     * window, so another Amaranth may be played (Byzar, ANK 20210424); -1 if none.
+     */
+    int torporAgain = -1;
     /** The range was set for this round: the determine range step is skipped (Immortal Grapple [POT]'s next round). */
     boolean rangeSet;
     /** The round that is at close range with no determine range step (Immortal Grapple [POT]); -1 if none. */
@@ -259,6 +264,7 @@ public final class CombatState {
         c.toTorpor = new ArrayList<>(toTorpor);
         c.burned = new ArrayList<>(burned);
         c.torporCandidate = torporCandidate;
+        c.torporAgain = torporAgain;
         c.diablerist = diablerist;
         c.rangeSet = rangeSet;
         c.closeNextRound = closeNextRound;

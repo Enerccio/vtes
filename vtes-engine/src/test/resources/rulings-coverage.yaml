@@ -10423,8 +10423,8 @@
 - ruling_of: 100510  # Death Seeker: Can be used to cancel a card played at the end of a round (eg. {100549|Disarm}) or "when combat would end" (eg. {101507|Psyche!}): it then counts as having been played during that ending round. [ANK 20180910-2] [ANK 20180910-3]
   ref: ANK 20180910-2
   hash: "c7ea6cf1"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.deathSeekerCancelsDisarm]
 - ruling_of: 100542  # Diabolic Lure: [DAI] The opponent burns pool whether or not the pact counters reach capacity. [LSJ 20100205-2] [ANK 20221007]
   ref: LSJ 20100205-2
   hash: "375c4a4f"
@@ -10783,18 +10783,18 @@
 - ruling_of: 200145  # Asguresh: If a canceled card had a "Do Not Replace Until" clause on it (or alternate replacement like {101869|Steely Tenacity}), that clause is canceled as well and the card is replaced normally. [LSJ 20011023] [LSJ 20080630]
   ref: LSJ 20011023
   hash: "0c2b02c9"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.asgureshCancelDropsTheDelay]
 - ruling_of: 200145  # Asguresh: If his ability is used to cancel a limited effect (additional strike), then the limit is not triggered and another limited effect can be used. [LSJ 20100206] [LSJ 20030224]
   ref: LSJ 20100206
   hash: "6aadebb7"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.asgureshCancelLeavesTheLimit]
 - ruling_of: 200145  # Asguresh: Can only cancel minion cards played from the hand in the normal fashion (eg. not weapons played via {100555|Disguised Weapon}). [RTR 20001020]
   ref: RTR 20001020
   hash: "e39bbb62"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.asgureshNotTheDisguisedWeapon]
 - ruling_of: 200229  # Byzar: His ability will make a diablerie unsuccessful (blood and equipment stay on him). [LSJ 20100228]
   ref: LSJ 20100228
   hash: "dae88c92"
@@ -10803,13 +10803,13 @@
 - ruling_of: 200229  # Byzar: When he burns from aggravated damage, additional damage is lost. [ANK 20210424]
   ref: ANK 20210424
   hash: "d6c976c5"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.byzarAggravatedDamageLost]
 - ruling_of: 200229  # Byzar: If {100043|Amaranth} burns him and he comes back in torpor, another {100043|Amaranth} can be played. [ANK 20210424]
   ref: ANK 20210424
   hash: "df832d35"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.byzarAmaranthTwice]
 - ruling_of: 200229  # Byzar: His ability does not apply if he's not controlled (ie. uncontrolled or yielded in a contest). [LSJ 20100423]
   ref: LSJ 20100423
   hash: "4ce3b18c"

@@ -1059,6 +1059,13 @@ final class CombatTask extends Task {
             }
             case TORPOR -> {
                 // "should go into torpor": cards that do something instead (Decapitate [POT]) come first
+                if (c.torporAgain >= 0) {
+                    List<Integer> again = new ArrayList<>();
+                    again.add(c.torporAgain);
+                    again.addAll(wounded);
+                    wounded = List.copyOf(again);
+                    c.torporAgain = -1;
+                }
                 while (!wounded.isEmpty()) {
                     int v = wounded.getFirst();
                     if (g.card(v).zone != Zone.READY) {

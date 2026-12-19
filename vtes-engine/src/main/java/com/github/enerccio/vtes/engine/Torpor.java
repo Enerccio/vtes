@@ -277,7 +277,12 @@ final class Torpor {
                     g.burnAverted = false;
                     g.log(g.name(victim) + " is saved from the diablerie: it is unsuccessful");
                     if (g.card(victim).zone == Zone.READY) {
-                        g.sendToTorpor(victim); // it was going to torpor (Amaranth; Ashes to Ashes [for], LSJ 19970224)
+                        if (g.combat != null && !g.combat.ended && g.combat.side(victim) >= 0) {
+                            // it goes to torpor again, so another Amaranth may be played (Byzar, ANK 20210424)
+                            g.combat.torporAgain = victim;
+                        } else {
+                            g.sendToTorpor(victim); // it was going to torpor (Amaranth; Ashes to Ashes [for], LSJ 19970224)
+                        }
                     }
                     done = true;
                     return AGAIN;
