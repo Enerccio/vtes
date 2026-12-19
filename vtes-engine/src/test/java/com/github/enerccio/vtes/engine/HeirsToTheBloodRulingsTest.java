@@ -501,4 +501,83 @@ class HeirsToTheBloodRulingsTest {
         s.run("Anna: Ayelech others Guide and Mentor", "Anna: Bravo");
         assertEquals(5, s.c(a).counters, log(s));
     }
+
+    /** Pocket Out of Time [TEM] starts no new combat when the opposing minion is not ready (ANK 20220429). */
+    @Test
+    void pocketOutOfTimeNeedsAReadyOpponent() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mikael Birkholm", 4);
+        int t = s.ready("Bob", "Tamoszius", 0);
+        s.hand("Anna", "Pocket Out of Time");
+        s.turn("Anna", Phase.MINION).run("Anna: Mikael Birkholm bleeds Bob", "Bob: Tamoszius blocks");
+        assertEquals(Zone.TORPOR, s.c(t).zone(), log(s));
+        assertFalse(offered(s, "Anna", "Pocket Out of Time [TEM]"), log(s));
+    }
+
+    /** Asguresh cancels a strike card as it is played, and another strike is chosen (LSJ 20100206). */
+    @Test
+    void asgureshLetsAnotherStrikeBeChosen() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Asguresh", 4);
+        s.ready("Bob", "Tamoszius", 4);
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Asguresh bleeds Bob", "Bob: Tamoszius blocks",
+                "Bob: strike with Dodge", "Anna: use Asguresh \"cancel\"");
+        assertTrue(log(s).contains("Dodge is cancelled"), log(s));
+        assertTrue(log(s).contains("Tamoszius strikes: hand strike"), log(s));
+    }
+
+    /** Outside the Hourglass [TEM]: the damage is the vampire's, not environmental, so Nephandus reduces it (PIB 20120426). */
+    @Test
+    void outsideTheHourglassIsTheVampiresDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mikael Birkholm", 4);
+        int n = s.card("Bob", "Nephandus", Zone.READY);
+        s.c(n).counters = 4;
+        int life = s.c(n).counters;
+        s.hand("Anna", "Outside the Hourglass");
+        s.turn("Anna", Phase.MINION).run("Anna: Mikael Birkholm bleeds Bob", "Bob: Nephandus blocks",
+                "Anna: play Outside the Hourglass [TEM]");
+        assertEquals(life - 1, s.c(n).counters, log(s));
+    }
+
+    /** Outside the Hourglass [TEM]: the damage is inflicted though the combat ends before range (ANK 20180104). */
+    @Test
+    void outsideTheHourglassWhenCombatEndsEarly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mikael Birkholm", 4);
+        int t = s.ready("Bob", "Tamoszius", 4);
+        s.on("Bob", "Living Manse", t);
+        s.hand("Anna", "Outside the Hourglass");
+        s.turn("Anna", Phase.MINION).run("Anna: Mikael Birkholm bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: play Outside the Hourglass [TEM]", "Bob: use Living Manse \"end combat\"");
+        assertTrue(log(s).contains("Living Manse"), log(s));
+        assertEquals(2, s.c(t).counters, log(s));
+    }
+
+    /** Chaundice may use both her preventions on one strike, 4 damage (LSJ 20100708). */
+    @Test
+    void chaundicePreventsFourOnOneStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ayelech", 4);
+        s.on("Anna", "Assault Rifle", a);
+        int c = s.ready("Bob", "Chaundice", 8);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Chaundice blocks", "Anna: Assault Rifle: 4R damage",
+                "Bob: use Chaundice \"prevent\"", "Bob: use Chaundice \"prevent\"");
+        assertEquals(8, s.c(c).counters, log(s));
+    }
+
+    /** Spirit Claws [pro] played in combat does not contest the Spirit Claws on the vampire (ANK 20180629). */
+    @Test
+    void spiritClawsDoNotContest() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Sylvie Helgon", 6);
+        int on = s.on("Anna", "Spirit Claws", v);
+        s.ready("Bob", "Tamoszius", 4);
+        s.hand("Anna", "Spirit Claws");
+        s.turn("Anna", Phase.MINION).run("Anna: Sylvie Helgon bleeds Bob", "Bob: Tamoszius blocks", "Anna: play Spirit Claws [pro]");
+        assertTrue(log(s).contains("Spirit Claws"), log(s));
+        assertEquals(v, s.c(on).host, log(s));
+        assertEquals(Zone.IN_PLAY, s.c(on).zone() == Zone.CONTESTED ? Zone.CONTESTED : Zone.IN_PLAY, log(s));
+    }
 }

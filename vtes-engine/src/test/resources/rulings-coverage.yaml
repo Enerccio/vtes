@@ -10583,13 +10583,13 @@
 - ruling_of: 101338  # Outside the Hourglass: The damage is inflicted by the minion (not environmental). [PIB 20120426]
   ref: PIB 20120426
   hash: "a9fecf8e"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.outsideTheHourglassIsTheVampiresDamage]
 - ruling_of: 101338  # Outside the Hourglass: The damage is applied even if the combat ends prematurely (eg. {100954|Illusions of the Kindred}) [ANK 20180104] [LSJ 19971110]
   ref: ANK 20180104
   hash: "2befef4c"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.outsideTheHourglassWhenCombatEndsEarly]
 - ruling_of: 101405  # Pocket Out of Time: [TEM] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "86fa098f"
@@ -10598,8 +10598,8 @@
 - ruling_of: 101405  # Pocket Out of Time: [TEM] Cannot be used to start a new combat if the opponent is not ready. [ANK 20220429]
   ref: ANK 20220429
   hash: "08a8561b"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.pocketOutOfTimeNeedsAReadyOpponent]
 - ruling_of: 101425  # Potio Martyrium: The damage is done during combat, the opponent can use combat cards to prevent it. [LSJ 20100205]
   ref: LSJ 20100205
   hash: "635b2c3d"
@@ -10703,8 +10703,8 @@
 - ruling_of: 101847  # Spirit Claws: [SPI][PRO] The [pro] and [spi][pro] versions do not contest with it. [ANK 20180629]
   ref: ANK 20180629
   hash: "3c7f8e67"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.spiritClawsDoNotContest]
 - ruling_of: 101887  # Strix: [STR] The bleed is considered successful and the Edge gained. The action is resolved before entering combat, effects happening "after action resolution" happen after combat. [ANK 20200221]
   ref: ANK 20200221
   hash: "2f5bec00"
@@ -10778,8 +10778,8 @@
 - ruling_of: 200145  # Asguresh: If his ability is used to cancel a strike, another strike is chosen. [LSJ 20100206]
   ref: LSJ 20100206
   hash: "dab509e7"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.asgureshLetsAnotherStrikeBeChosen]
 - ruling_of: 200145  # Asguresh: If a canceled card had a "Do Not Replace Until" clause on it (or alternate replacement like {101869|Steely Tenacity}), that clause is canceled as well and the card is replaced normally. [LSJ 20011023] [LSJ 20080630]
   ref: LSJ 20011023
   hash: "0c2b02c9"
@@ -10823,8 +10823,8 @@
 - ruling_of: 200269  # Chaundice: Can use her ability to prevent 4 damage on a single strike. [LSJ 20100708]
   ref: LSJ 20100708
   hash: "29fb337b"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.chaundicePreventsFourOnOneStrike]
 - ruling_of: 200319  # Danylo: Cannot fetch equipments that are locations while in play (locquipments). [LSJ 20080114] [ANK 20221210]
   ref: LSJ 20080114
   hash: "e73a6de8"
