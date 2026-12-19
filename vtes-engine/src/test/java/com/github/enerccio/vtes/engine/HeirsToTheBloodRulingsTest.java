@@ -580,4 +580,51 @@ class HeirsToTheBloodRulingsTest {
         assertEquals(v, s.c(on).host, log(s));
         assertEquals(Zone.IN_PLAY, s.c(on).zone() == Zone.CONTESTED ? Zone.CONTESTED : Zone.IN_PLAY, log(s));
     }
+
+    /** Iron Heart cancels only a card played with Presence: not Virtuosa played at [mel] (PIB 20130704). */
+    @Test
+    void ironHeartReadsTheModePlayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angela Preston", 6);
+        s.ready("Bob", "Annazir", 6);
+        s.hand("Anna", "Virtuosa", "Virtuosa");
+        s.hand("Bob", "Iron Heart");
+        s.turn("Anna", Phase.MINION).run("Anna: Angela Preston bleeds Bob", "Anna: play Virtuosa [mel]");
+        assertFalse(offered(s, "Bob", "Iron Heart"), log(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Angela Preston", 6);
+        t.ready("Bob", "Annazir", 6);
+        t.hand("Anna", "Virtuosa");
+        t.hand("Bob", "Iron Heart");
+        t.turn("Anna", Phase.MINION).run("Anna: Angela Preston bleeds Bob", "Bob: Annazir blocks", "Anna: play Virtuosa [pre]");
+        assertTrue(offered(t, "Bob", "Iron Heart"), log(t));
+    }
+
+    /** Jar of Skin Eaters' strike does not burn it when a combat-ends strike ends combat first (LSJ 20001127-2). */
+    @Test
+    void jarOfSkinEatersNotBurnedWhenCombatEnds() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ayelech", 4);
+        int jar = s.on("Anna", "Jar of Skin Eaters", a);
+        s.c(jar).counters = 1;
+        s.ready("Bob", "Tamoszius", 4);
+        s.hand("Bob", "Majesty");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: Jar of Skin Eaters: 3R aggravated damage", "Bob: strike with Majesty [pre]");
+        assertTrue(log(s).contains("Majesty"), log(s));
+        assertEquals(a, s.c(jar).host, log(s));
+    }
+
+    /** Jar of Skin Eaters' action, blocked, does not force the minion to strike with the Jar (LSJ 19971215). */
+    @Test
+    void jarOfSkinEatersActionBlocked() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ayelech", 4);
+        int jar = s.on("Anna", "Jar of Skin Eaters", a);
+        s.c(jar).counters = 1;
+        s.ready("Bob", "Tamoszius", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech others Jar of Skin Eaters", "Anna: Bob", "Anna: Tamoszius", "Bob: Tamoszius blocks", "Anna: hand strike");
+        assertTrue(log(s).contains("Ayelech strikes: hand strike"), log(s));
+        assertEquals(a, s.c(jar).host, log(s));
+    }
 }

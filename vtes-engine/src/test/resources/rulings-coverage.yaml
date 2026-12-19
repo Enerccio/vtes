@@ -5550,8 +5550,8 @@
 - ruling_of: 101009  # Iron Heart: Cannot be used to cancel a card that could be played with [pre] (or [dom]) but has not been (eg. {102124|Virtuosa} play with [mel]). [PIB 20130704]
   ref: PIB 20130704
   hash: "f3a38c8b"
-  status: todo
-  why: "Heirs to the Blood: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.ironHeartReadsTheModePlayed]
 - ruling_of: 101072  # Lapse: [TEM] The opponent cannot play or use the maneuver from a strike (eg. {100001|.44 Magnum}, {101982|Thrown Gate}), since they cannot strike. [LSJ 20001126]
   ref: LSJ 20001126
   hash: "70472d3b"
@@ -10498,8 +10498,8 @@
 - ruling_of: 101020  # Jar of Skin Eaters: Using the Jar action does not force the minion to strike with it if he is blocked. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "c7b47fc7"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.jarOfSkinEatersActionBlocked]
 - ruling_of: 101020  # Jar of Skin Eaters: {100819|Ghoul Retainer} is not the bearer so he can use the Jar even if it has no counter on it. [ANK 20171003]
   ref: ANK 20171003
   hash: "15ffaec7"
@@ -10508,8 +10508,8 @@
 - ruling_of: 101020  # Jar of Skin Eaters: When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
   ref: LSJ 20001127-2
   hash: "6c412e02"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.jarOfSkinEatersNotBurnedWhenCombatEnds]
 - ruling_of: 101026  # Journal of Hrorsh: Equipping it does not put a counter on it [LSJ 20100207-2]
   ref: LSJ 20100207-2
   hash: "699ec554"

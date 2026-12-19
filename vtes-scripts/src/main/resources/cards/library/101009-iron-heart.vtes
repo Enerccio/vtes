@@ -7,12 +7,13 @@ card 101009 "Iron Heart" {
 [POT][PRE] As [pot][pre] above, but cancel an action modifier that requires Dominate [dom]."""
   }
   tags cancel_as_played
+  // the card as played: Virtuosa played at [mel] is not a card requiring Presence (PIB 20130704)
   mode [pot][pre] {
-    when as_played if played.card_type == Action_Modifier and played.requires_discipline([pre])
+    when as_played if played.card_type == Action_Modifier and played.played_requiring([pre])
     effect { cancel(played, cost_paid: false) }
   }
   mode [POT][PRE] {
-    when as_played if played.card_type == Action_Modifier and played.requires_discipline([dom])
+    when as_played if played.card_type == Action_Modifier and played.played_requiring([dom])
     effect { cancel(played, cost_paid: false) }
   }
 }
