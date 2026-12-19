@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.offered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -393,5 +394,111 @@ class HeirsToTheBloodRulingsTest {
         s.run("Anna: Aidan Lyle others Raw Recruit");
         assertTrue(s.g.isVampire(rr), log(s));
         assertFalse(s.g.unique(rr), log(s));
+    }
+
+    /** Death Seeker cancels a strike card as it is played, and another strike is chosen (LSJ 20100206). */
+    @Test
+    void deathSeekerLetsAnotherStrikeBeChosen() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adonai", 4);
+        s.ready("Bob", "Tamoszius", 4);
+        s.hand("Anna", "Death Seeker");
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Adonai bleeds Bob", "Bob: Tamoszius blocks",
+                "Bob: strike with Dodge", "Anna: play Death Seeker with Adonai");
+        assertTrue(log(s).contains("Dodge is cancelled"), log(s));
+        assertTrue(log(s).contains("Tamoszius strikes: hand strike"), log(s));
+    }
+
+    /** Hide the Heart [val]: an ally has no blood to pay, so its action fails (LSJ 20050216). */
+    @Test
+    void hideTheHeartAnAllyCannotPay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adonai", 4);
+        s.card("Bob", "Rock Cat", Zone.READY);
+        s.hand("Anna", "Hide the Heart");
+        s.pool("Anna", 20);
+        s.turn("Bob", Phase.MINION).run("Bob: Rock Cat bleeds Anna", "Anna: play Hide the Heart [val] with Adonai");
+        assertEquals(20, s.g.player(0).pool, log(s));
+    }
+
+    /** Hide the Heart [VAL]: reducing a bleed against another Methuselah locks the vampire (ANK 20230817). */
+    @Test
+    void hideTheHeartLocksForAnotherMethuselah() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        int adonai = s.ready("Anna", "Adonai", 4);
+        s.ready("Bob", "Ayelech", 4);
+        s.hand("Anna", "Hide the Heart");
+        s.pool("Cara", 20);
+        s.turn("Bob", Phase.MINION).run("Bob: Ayelech bleeds Cara", "Anna: play Hide the Heart [VAL] with Adonai");
+        assertTrue(s.c(adonai).locked, log(s));
+        assertEquals(20, s.g.player(2).pool, log(s));
+    }
+
+    /** Loving Agony [val] dodged does no damage after combat (LSJ 19980526). */
+    @Test
+    void lovingAgonyDodged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adonai", 4);
+        int t = s.ready("Bob", "Tamoszius", 4);
+        s.hand("Anna", "Loving Agony");
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Adonai bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: strike with Loving Agony [val]", "Bob: strike with Dodge");
+        assertEquals(4, s.c(t).counters, log(s));
+    }
+
+    /** Loving Agony [val]'s damage is the vampire's, not environmental, so Nephandus reduces it (RTR 19970630). */
+    @Test
+    void lovingAgonyIsTheVampiresDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adonai", 4);
+        int n = s.card("Bob", "Nephandus", Zone.READY);
+        int life = s.c(n).counters;
+        s.hand("Anna", "Loving Agony");
+        s.turn("Anna", Phase.MINION).run("Anna: Adonai bleeds Bob", "Bob: Nephandus blocks",
+                "Anna: strike with Loving Agony [val]");
+        assertEquals(life, s.c(n).counters, log(s));
+    }
+
+    /** Morphean Blow [val] dodged: the card is not put on the opposing minion (RTR 20041202). */
+    @Test
+    void morpheanBlowDodged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adonai", 4);
+        int t = s.ready("Bob", "Tamoszius", 4);
+        int mb = s.card("Anna", "Morphean Blow", Zone.HAND);
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Adonai bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: strike with Morphean Blow [val]", "Bob: strike with Dodge");
+        assertNotEquals(t, s.c(mb).host, log(s));
+    }
+
+    /** Diabolic Lure [DAI]: the acting minion's controller burns 1 pool even when the counters stay below capacity (LSJ 20100205-2). */
+    @Test
+    void diabolicLureBurnsPoolBelowCapacity() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arishat", 4);
+        int t = s.ready("Bob", "Tamoszius", 4);
+        s.hand("Anna", "Diabolic Lure");
+        s.pool("Bob", 20);
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds Anna", "Anna: Arishat blocks",
+                "Anna: play Diabolic Lure [DAI] with Arishat");
+        assertEquals(19, s.g.player(1).pool, log(s));
+        assertEquals(4, (int) s.c(t).kinds.getOrDefault("pact", 0), log(s));
+    }
+
+    /** Guide and Mentor may be used by a vampire that already has an archetype (PIB 20110914). */
+    @Test
+    void guideAndMentorWithAnArchetype() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ayelech", 4);
+        s.on("Anna", "Cavalier", a);
+        s.card("Anna", "Guide and Mentor", Zone.IN_PLAY);
+        s.card("Anna", "Bravo", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Guide and Mentor")), s.labels().toString());
+        s.run("Anna: Ayelech others Guide and Mentor", "Anna: Bravo");
+        assertEquals(5, s.c(a).counters, log(s));
     }
 }

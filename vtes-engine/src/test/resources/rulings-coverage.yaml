@@ -10418,8 +10418,8 @@
 - ruling_of: 100510  # Death Seeker: If used to cancel a strike, another strike is chosen. [RBK cancel-a-card] [LSJ 20100206]
   ref: RBK cancel-a-card
   hash: "fcd2a6b8"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.deathSeekerLetsAnotherStrikeBeChosen]
 - ruling_of: 100510  # Death Seeker: Can be used to cancel a card played at the end of a round (eg. {100549|Disarm}) or "when combat would end" (eg. {101507|Psyche!}): it then counts as having been played during that ending round. [ANK 20180910-2] [ANK 20180910-3]
   ref: ANK 20180910-2
   hash: "c7ea6cf1"
@@ -10428,8 +10428,8 @@
 - ruling_of: 100542  # Diabolic Lure: [DAI] The opponent burns pool whether or not the pact counters reach capacity. [LSJ 20100205-2] [ANK 20221007]
   ref: LSJ 20100205-2
   hash: "375c4a4f"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.diabolicLureBurnsPoolBelowCapacity]
 - ruling_of: 100648  # Ensconced: [VIS][REACTION] The action still continues until the end of combat. The acting minion stays the same, effects applied during the action still applies during combat. [LSJ 20070217]
   ref: LSJ 20070217
   hash: "9848220e"
@@ -10458,8 +10458,8 @@
 - ruling_of: 100869  # Guide and Mentor: A vampire may use Guide and Mentor to search and gain a blood even if that vampire already has an archetype [PIB 20110914]
   ref: PIB 20110914
   hash: "942928d4"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.guideAndMentorWithAnArchetype]
 - ruling_of: 100899  # Hay Ride: Must be played after combat if the action is blocked [RTR 19980623]
   ref: RTR 19980623
   hash: "1102a044"
@@ -10473,13 +10473,13 @@
 - ruling_of: 100920  # Hide the Heart: [val] An ally has life, not blood, he cannot pay. [LSJ 20050216] [ANK 20190701]
   ref: LSJ 20050216
   hash: "17a1f673"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.hideTheHeartAnAllyCannotPay]
 - ruling_of: 100920  # Hide the Heart: [VAL] To reduce a bleed against another Methuselah, you need to be unlocked. [RBK wording-templates] [ANK 20230817]
   ref: RBK wording-templates
   hash: "1f833eba"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.hideTheHeartLocksForAnotherMethuselah]
 - ruling_of: 100944  # Hunger Moon: If the vampire gains no blood from their hunt, it's not successful, so Hunger Moon's effect does not apply. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "a73faf05"
@@ -10538,8 +10538,8 @@
 - ruling_of: 101128  # Loving Agony: [val] [VAL] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]
   ref: RTR 19970630
   hash: "2f632319"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.lovingAgonyIsTheVampiresDamage]
 - ruling_of: 101128  # Loving Agony: [val] [VAL] If the combat continues or a new combat begins, no damage is done. The vampire can still burn 1 blood to unlock. [RTR 20020501]
   ref: RTR 20020501
   hash: "d7f86409"
@@ -10548,8 +10548,8 @@
 - ruling_of: 101128  # Loving Agony: [val] [VAL] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202] [PIB 20130319]
   ref: LSJ 19980526
   hash: "b32597cb"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.lovingAgonyDodged]
 - ruling_of: 101128  # Loving Agony: [VAL] The blood to unlock can be paid until the end of combat, including after other effects that are played at the end of round. [ANK 20180618]
   ref: ANK 20180618
   hash: "a17e042f"
@@ -10578,8 +10578,8 @@
 - ruling_of: 101244  # Morphean Blow: [val] If the strike is dodged, the card is not put on the opposing minion. [RTR 20041202]
   ref: RTR 20041202
   hash: "20b70224"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.morpheanBlowDodged]
 - ruling_of: 101338  # Outside the Hourglass: The damage is inflicted by the minion (not environmental). [PIB 20120426]
   ref: PIB 20120426
   hash: "a9fecf8e"
