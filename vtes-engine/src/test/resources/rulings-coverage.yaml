@@ -10393,8 +10393,8 @@
 - ruling_of: 100310  # Cavalier: Cards and effects that can be played "after resolution" (and only them) can be played after the unlock effect. [ANK 20190113]
   ref: ANK 20190113
   hash: "ca98b417"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.cavalierThenFreakDrive]
 - ruling_of: 100310  # Cavalier: Takes the modified cost into account if it has been modified (eg. by {101807|The Slow Withering} or {100071|The Ankara Citadel, Turkey}). [PIB 20150725] [LSJ 20100429]
   ref: PIB 20150725
   hash: "adcbbb9e"

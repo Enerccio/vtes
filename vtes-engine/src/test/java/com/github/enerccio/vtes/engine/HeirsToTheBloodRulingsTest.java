@@ -1095,4 +1095,21 @@ class HeirsToTheBloodRulingsTest {
         assertTrue(o.contains("Anisa") || s.c(ready).zone() == Zone.READY, o + log(s));
         assertFalse(o.contains("Babalawo"), o);
     }
+
+    /** After Cavalier's unlock, cards usable "after resolution" may still be played (Freak Drive), and only they (ANK 20190113). */
+    @Test
+    void cavalierThenFreakDrive() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cat = s.ready("Anna", "Catherine du Bois", 5);
+        s.on("Anna", "Cavalier", cat);
+        s.hand("Anna", "Govern the Unaligned", "Freak Drive");
+        s.ready("Bob", "Ayelech", 3);
+        s.uncontrolled("Anna", "Arika", 0);
+        s.turn("Anna", Phase.MINION).run("Anna: Catherine du Bois plays Govern the Unaligned [dom]", "Anna: use Cavalier");
+        assertFalse(s.c(cat).locked(), log(s) + asked(s));
+        // the after-resolution window after the unlock still offers Freak Drive
+        long withFreak = s.asked.stream().filter(q -> q.kind().equals("action.after")
+                && q.options().stream().anyMatch(o -> o.label().contains("Freak Drive"))).count();
+        assertEquals(2, withFreak, asked(s));
+    }
 }
