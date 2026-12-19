@@ -10408,8 +10408,8 @@
 - ruling_of: 100330  # Charge of the Buffalo: [spi]/[SPI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "58cf33f3"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.chargeOfTheBuffaloBonusIsAggravated]
 - ruling_of: 100487  # Dagger: Still allows to fetch a second Dagger if equipped in a non-standard way (eg. {100825|Gift of Bellona}). [LSJ 20100421]
   ref: LSJ 20100421
   hash: "a410d253"
@@ -10603,13 +10603,13 @@
 - ruling_of: 101425  # Potio Martyrium: The damage is done during combat, the opponent can use combat cards to prevent it. [LSJ 20100205]
   ref: LSJ 20100205
   hash: "635b2c3d"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.potioMartyriumDamagePrevented]
 - ruling_of: 101425  # Potio Martyrium: The damage does not depend on range. [ANK 20181024]
   ref: ANK 20181024
   hash: "c9f3639c"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.potioMartyriumAtLongRange]
 - ruling_of: 101481  # Pressing Flesh: Can be used on an Imbued, it comes back as a zombie ally and is not an Imbued anymore. It has no Creed and cannot use Virtues, nor does it get Convictions. [LSJ 20100211]
   ref: LSJ 20100211
   hash: "6c5dd92f"

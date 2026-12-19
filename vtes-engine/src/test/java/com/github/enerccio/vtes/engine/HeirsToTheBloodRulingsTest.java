@@ -837,4 +837,53 @@ class HeirsToTheBloodRulingsTest {
         Scenario s = blissTable(true);
         assertTrue(log(s).contains("Rötschreck is cancelled"), log(s) + asked(s));
     }
+
+    /** Charge of the Buffalo [spi]: its +1 is of the strike's type, aggravated after Claws of the Dead (TOM 19960225). */
+    @Test
+    void chargeOfTheBuffaloBonusIsAggravated() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Nettie Hale", 6);
+        int apache = s.ready("Bob", "Apache Jones", 5);
+        int skin = s.on("Bob", "Ablative Skin", apache);
+        s.c(skin).counters = 3;
+        s.hand("Anna", "Charge of the Buffalo", "Claws of the Dead");
+        s.turn("Anna", Phase.MINION).run("Anna: Nettie Hale plays Charge of the Buffalo [spi]", "Anna: Apache Jones",
+                "Anna: play Claws of the Dead [pro] with Nettie Hale");
+        assertTrue(log(s).contains("Claws of the Dead"), log(s) + asked(s));
+        assertEquals(Zone.TORPOR, s.c(apache).zone(), log(s));
+        assertFalse(offered(s, "Bob", "Ablative Skin"), "nothing normal to prevent: " + asked(s) + log(s));
+        assertEquals(3, s.c(skin).counters, log(s));
+    }
+
+    /** Potio Martyrium's damage does not depend on the range: at long range too (ANK 20181024). */
+    @Test
+    void potioMartyriumAtLongRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Alejandro Aguirre", 4);
+        int g = s.ready("Anna", "Grotesque", 1);
+        s.on("Anna", "Potio Martyrium", g);
+        int agatha = s.ready("Bob", "Agatha", 4);
+        s.on("Bob", ".44 Magnum", agatha);
+        s.turn("Bob", Phase.MINION).run("Bob: Agatha bleeds Anna", "Anna: Grotesque blocks", "Bob: .44 Magnum",
+                "Bob: .44 Magnum: 2R damage");
+        assertTrue(log(s).contains("range: long"), log(s) + asked(s));
+        assertEquals(Zone.TORPOR, s.c(agatha).zone(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(g).zone(), log(s));
+    }
+
+    /** Potio Martyrium's damage is done in combat: the opposing minion may prevent it with combat cards (LSJ 20100205). */
+    @Test
+    void potioMartyriumDamagePrevented() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Alejandro Aguirre", 4);
+        int g = s.ready("Anna", "Grotesque", 0);
+        s.on("Anna", "Potio Martyrium", g);
+        int aaron = s.ready("Bob", "Aaron Bathurst", 4);
+        s.hand("Bob", "Resilience");
+        s.turn("Bob", Phase.MINION).run("Bob: Aaron Bathurst bleeds Anna", "Anna: Grotesque blocks",
+                "Bob: take the damage", "Bob: play Resilience [for] with Aaron Bathurst");
+        assertTrue(log(s).contains("Bob: play Resilience"), log(s) + asked(s));
+        assertEquals(Zone.TORPOR, s.c(aaron).zone(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(g).zone(), log(s));
+    }
 }

@@ -1273,7 +1273,9 @@ final class Prims {
                         c.aggravated[side] += ammoAggravated; // Dragon's Breath Rounds
                     }
                     c.fromStrike[side] = Boolean.TRUE.equals(env.get("$strike"));
-                    if ("round_ends".equals(c.step) || "combat_would_end".equals(c.step)) {
+                    // dealt at the end of the round, or once the round's damage was resolved, by a trigger of a minion
+                    // going to torpor (Potio Martyrium): resolved at the round's end, before its cards
+                    if ("round_ends".equals(c.step) || "combat_would_end".equals(c.step) || !Boolean.TRUE.equals(env.get("$strike")) && List.of("torpor_replacement", "additional", "press").contains(c.step)) {
                         c.damageAtRoundEnd = true;
                     }
                     c.weapon[side] = env.get("$weapon") instanceof Integer w ? w : -1;
