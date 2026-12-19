@@ -260,4 +260,84 @@ class HeirsToTheBloodRulingsTest {
         s.turn("Anna", Phase.MASTER).run("Anna: play Great Symposium", "Anna: Dame Hollerton", "Anna: Dame Hollerton", "Anna: Dame Hollerton");
         assertEquals(3, s.c(a).counters, log(s));
     }
+
+    /** The Rising: any pool a Methuselah would gain is gaining pool (ANK 20181105): Off Kilter's goes to the bank without the Edge. */
+    @Test
+    void theRisingTakesOffKiltersPool() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Abebe", 4);
+        s.card("Anna", "Rising, The", Zone.IN_PLAY);
+        s.hand("Anna", "Off Kilter");
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.MINION).run("Anna: Abebe plays Off Kilter");
+        assertEquals(10, s.g.player(0).pool, log(s));
+        assertEquals(0, s.g.edge, log(s));
+    }
+
+    /** The Rising: Off Kilter's additional pool is lost, the Edge being burned before it is gained (LSJ 20100207). */
+    @Test
+    void theRisingAndOffKiltersEdge() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Abebe", 4);
+        s.card("Anna", "Rising, The", Zone.IN_PLAY);
+        s.hand("Anna", "Off Kilter");
+        s.pool("Anna", 10);
+        s.edge("Anna");
+        s.turn("Anna", Phase.MINION).run("Anna: Abebe plays Off Kilter", "Anna: yes");
+        assertEquals(11, s.g.player(0).pool, log(s));
+        assertEquals(-1, s.g.edge, log(s));
+    }
+
+    /**
+     * Byzar's replacement leaves Sacrificial Lamb nothing (LSJ 20100423, LSJ 20091217): he goes to torpor, the acting
+     * vampire gains no blood and his equipment stays on him.
+     */
+    @Test
+    void sacrificialLambOnByzar() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int aaron = s.ready("Anna", "Aaron Bathurst", 4);
+        int byzar = s.torpor("Anna", "Byzar", 1);
+        int vest = s.on("Anna", "Kevlar Vest", byzar);
+        s.hand("Anna", "Sacrificial Lamb");
+        s.turn("Anna", Phase.MINION).run("Anna: Aaron Bathurst plays Sacrificial Lamb [obf]", "Anna: Byzar", "Anna: yes",
+                "Anna: use Byzar \"instead\"");
+        assertEquals(Zone.TORPOR, s.c(byzar).zone(), log(s));
+        assertEquals(1, s.c(aaron).counters, log(s)); // only the card's 3 blood paid
+        assertEquals(byzar, s.c(vest).host, log(s));
+    }
+
+    /** Gremlins [myt] is directed at the Methuselah controlling the equipment (LSJ 20090324). */
+    @Test
+    void gremlinsDirectedAtTheEquipmentsController() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Greer Worder", 4);
+        s.ready("Bob", "Ayelech", 4);
+        int t = s.ready("Cara", "Tamoszius", 4);
+        s.on("Cara", "Kevlar Vest", t);
+        s.hand("Anna", "Gremlins");
+        s.turn("Anna", Phase.MINION).run("Anna: Greer Worder plays Gremlins [myt]", "Anna: Kevlar Vest");
+        assertTrue(offered(s, "Cara", "Tamoszius blocks"), log(s));
+        assertFalse(offered(s, "Bob", "Ayelech blocks"), log(s));
+    }
+
+    /** Cavalier works when another vampire pays the action's blood: a rescue (LSJ 20100315). */
+    @Test
+    void cavalierAfterARescue() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ayelech", 4);
+        s.on("Anna", "Cavalier", a);
+        s.torpor("Anna", "Tamoszius", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech rescues Tamoszius", "Anna: Ayelech pays 2");
+        assertTrue(offered(s, "Anna", "use Cavalier"), log(s));
+    }
+
+    /** Summon History: X is chosen as the card is played, each X a play of its own (LSJ 20100314). */
+    @Test
+    void summonHistoryChoosesX() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Gwyedd", 4);
+        s.hand("Anna", "Summon History");
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().filter(l -> l.contains("Summon History")).count() > 2, s.labels().toString());
+    }
 }

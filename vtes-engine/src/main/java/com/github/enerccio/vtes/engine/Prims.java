@@ -930,6 +930,8 @@ final class Prims {
                 int t = cardArg(g, a.get(0), env);
                 if (GuardTask.guarded(g, t, you)) {
                     g.push(new GuardTask(t)); // Guardian Ghoul may be burned instead
+                } else if (EffectBurnTask.wanted(g, t)) {
+                    g.push(new EffectBurnTask(t)); // "if this vampire would be burned" (Byzar, Reform Body)
                 } else {
                     g.burn(t);
                 }

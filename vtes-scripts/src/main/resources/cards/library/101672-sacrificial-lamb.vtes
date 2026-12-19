@@ -14,11 +14,16 @@ card 101672 "Sacrificial Lamb" {
       let c = v.capacity
       // the equipment moves before the burn would burn it; not a Soul Gem, which applies instead (LSJ 19970516)
       may {
-        for each e: card where e.bearer == v and e.card_type == Equipment and e.name != "Soul Gem of Etrius" { put_on(e, this) }
+        for each e: card where e.bearer == v and e.card_type == Equipment and e.name != "Soul Gem of Etrius" {
+          mark(e, v)
+          put_on(e, this)
+        }
       }
       burn(v)
-      // "not considered diablerie": no blood hunt; no blood if it did not burn (LSJ 20100423)
-      if not v.in_torpor { gain_blood(this, c) }
+      // "not considered diablerie": no blood hunt; no blood and no equipment if it did not burn (LSJ 20100423)
+      if v.in_torpor {
+        for each e: card where e.bearer == this and e.marked == v { put_on(e, v) }
+      } else { gain_blood(this, c) }
     }
   }
   mode [OBF] {
@@ -28,11 +33,16 @@ card 101672 "Sacrificial Lamb" {
       let c = v.capacity
       // the equipment moves before the burn would burn it; not a Soul Gem, which applies instead (LSJ 19970516)
       may {
-        for each e: card where e.bearer == v and e.card_type == Equipment and e.name != "Soul Gem of Etrius" { put_on(e, this) }
+        for each e: card where e.bearer == v and e.card_type == Equipment and e.name != "Soul Gem of Etrius" {
+          mark(e, v)
+          put_on(e, this)
+        }
       }
       burn(v)
-      // "not considered diablerie": no blood hunt; no blood if it did not burn (LSJ 20100423)
-      if not v.in_torpor { gain_blood(this, c) }
+      // "not considered diablerie": no blood hunt; no blood and no equipment if it did not burn (LSJ 20100423)
+      if v.in_torpor {
+        for each e: card where e.bearer == this and e.marked == v { put_on(e, v) }
+      } else { gain_blood(this, c) }
     }
   }
 }

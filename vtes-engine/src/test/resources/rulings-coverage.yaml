@@ -3114,8 +3114,8 @@
 - ruling_of: 101672  # Sacrificial Lamb: a target that does not burn gives no blood and no equipment
   ref: "LSJ 20100423"
   hash: "e4d70bcb"
-  status: todo
-  why: "Heirs to the Blood: a scenario with Byzar is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.sacrificialLambOnByzar]
 - ruling_of: G00080  # Sacrificial Lamb: a target no longer in torpor makes the action fizzle
   ref: "ANK 20210124"
   hash: "45687c70"
@@ -10403,8 +10403,8 @@
 - ruling_of: 100310  # Cavalier: Applies even if the vampire it's on is not the one paying the cost (eg. rescuing from torpor). [LSJ 20100315]
   ref: LSJ 20100315
   hash: "2c7f0056"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.cavalierAfterARescue]
 - ruling_of: 100330  # Charge of the Buffalo: [spi]/[SPI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "58cf33f3"
@@ -10453,8 +10453,8 @@
 - ruling_of: 100856  # Gremlins: [myt] Is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "0ccad6ab"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.gremlinsDirectedAtTheEquipmentsController]
 - ruling_of: 100869  # Guide and Mentor: A vampire may use Guide and Mentor to search and gain a blood even if that vampire already has an archetype [PIB 20110914]
   ref: PIB 20110914
   hash: "942928d4"
@@ -10638,8 +10638,8 @@
 - ruling_of: 101640  # Rising, The: Anything that would increase the pool amount is considered "gaining pool". [ANK 20181105]
   ref: ANK 20181105
   hash: "583d1056"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.theRisingTakesOffKiltersPool]
 - ruling_of: 101640  # Rising, The: Methuselahs do not gain the pool granted by a bleed action (eg. {101055|Kindred Spirits}) if they do not have the edge or a VP beforehand. [LSJ 20100206-2]
   ref: LSJ 20100206-2
   hash: "3486f904"
@@ -10658,8 +10658,8 @@
 - ruling_of: 101640  # Rising, The: {101316|Off Kilter}'s additional pool cannot be gained if you do not have a VP (edge is burned before pool is gained). [LSJ 20100207]
   ref: LSJ 20100207
   hash: "0b6f6e2a"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.theRisingAndOffKiltersEdge]
 - ruling_of: 101673  # Safe Passage: [obe] The additional cost does not apply to reaction powers [POWER][REACTION]. [ANK 20180805]
   ref: ANK 20180805
   hash: "280e588b"
@@ -10718,8 +10718,8 @@
 - ruling_of: 101897  # Summon History: You must decide the value of X (blood cost) when playing the card. [LSJ 20100314]
   ref: LSJ 20100314
   hash: "78ea379e"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.summonHistoryChoosesX]
 - ruling_of: 101897  # Summon History: If used to fetch a card with a variable cost of X, X is zero (eg. {101563|Reanimated Corpse}), whatever cost was announced and paid for Summon History. [PIB 20111101]
   ref: PIB 20111101
   hash: "7078a70d"
@@ -10818,8 +10818,8 @@
 - ruling_of: 200229  # Byzar: His ability is a replacement effect. It prevents any effect triggering after the vampire burns (eg. {101672|Sacrificial Lamb}), but still allows burn conditions to be met (eg. {101028|Judgment: Camarilla Segregation}). [LSJ 20091217] [LSJ 20091217-2]
   ref: LSJ 20091217
   hash: "06840f37"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.sacrificialLambOnByzar]
 - ruling_of: 200269  # Chaundice: Can use her ability to prevent 4 damage on a single strike. [LSJ 20100708]
   ref: LSJ 20100708
   hash: "29fb337b"
