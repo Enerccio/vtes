@@ -1,0 +1,19 @@
+card 201716 "Yewon Ong" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [DOM] [for] [OBL] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Singapore"
+    group: 6
+    text: """Camarilla Prince of Singapore: During the polling step of any referendum, Yewon can discard a card requiring Oblivion [obl] to get +1 vote."""
+  }
+  ability "+1 vote" {
+    when polling if self.ready
+    limit 1 per referendum
+    cost { choose c: card in hand(you) where c.requires_discipline([obl]) { discard(c) } }
+    effect { votes(self, 1) }
+  }
+}

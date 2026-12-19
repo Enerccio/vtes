@@ -1,0 +1,17 @@
+card 201800 "Hope" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [aus] [dom]
+    sect: Camarilla
+    group: 7
+    text: """Camarilla: During a bleed action, Hope can burn 1 blood to get +1 stealth or +1 bleed."""
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { either { stealth(+1) } or { bleed(+1) } }
+  }
+}

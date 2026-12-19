@@ -199,6 +199,16 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : SabbatPreconstructedTest.sabbatPreconstructed()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Fifth Edition, Fifth Edition: Anarch and New Blood, with the promos of 2020 and 2021, the whole sets
+        for (com.github.enerccio.vtes.cards.Card c : FifthEditionTest.fifthEdition()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
+        for (com.github.enerccio.vtes.cards.Card c : FifthEditionAnarchTest.fifthEditionAnarch()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
+        for (com.github.enerccio.vtes.cards.Card c : NewBloodTest.newBlood()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

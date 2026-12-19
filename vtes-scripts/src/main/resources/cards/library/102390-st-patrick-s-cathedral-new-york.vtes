@@ -1,0 +1,16 @@
+card 102390 "St. Patrick's Cathedral, New York" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Lasombra
+    text: """Unique location.
+During your unlock phase, you can lock this location to look at and reorder the top 3 cards of your library. You can then move them to the bottom of your library (in the same order)."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "arrange" {
+    when unlock_phase(you)
+    cost { lock(self) }
+    effect { arrange_top(library(you), 3) }
+  }
+}

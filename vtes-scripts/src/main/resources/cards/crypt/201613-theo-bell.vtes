@@ -1,0 +1,18 @@
+card 201613 "Theo Bell" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [aus] [CEL] [dom] [POT] [PRE]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Theo can enter combat with a minion as a (D) action. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+}

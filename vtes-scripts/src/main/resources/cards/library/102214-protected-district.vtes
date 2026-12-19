@@ -1,0 +1,16 @@
+card 102214 "Protected District" {
+  traits {
+    type: [REACTION]
+    text: """Requires a primogen. Only usable during a bleed action against you or during the polling step of a political action.
+Reduce the bleed amount by 3 or this vampire gains +3 votes against the referendum."""
+  }
+  requires this.title == primogen
+  mode "bleed" {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-3) }
+  }
+  mode "votes" {
+    when polling if referendum.political
+    effect { votes(this, 3) }
+  }
+}

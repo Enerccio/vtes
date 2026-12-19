@@ -1,0 +1,13 @@
+card 201532 "Andi Liu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [aus] [DOM] [obf] [pre]
+    sect: Camarilla
+    title: prince
+    city: "Taipei"
+    group: 6
+    text: """Camarilla Prince of Taipei."""
+  }
+}

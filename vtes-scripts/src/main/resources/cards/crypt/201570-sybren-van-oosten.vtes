@@ -1,0 +1,14 @@
+card 201570 "Sybren van Oosten" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [dom] [FOR] [PRE] [tha]
+    sect: Camarilla
+    title: prince
+    city: "Rotterdam"
+    group: 6
+    text: """Camarilla Prince of Rotterdam: You can unlock Sybren after a referendum called by him passes."""
+  }
+  on referendum_resolved if referendum.caller == self and referendum.passed and self.locked { may { unlock(self) } }
+}

@@ -1,0 +1,15 @@
+card 201616 "Fiorenza Savona" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [aus] [DOM] [for] [PRE]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: If you burn the Edge for a vote, you get +1 vote. If you burn a political action card for a vote, you get +1 vote."""
+  }
+  static {
+    edge_votes(1, player: you)
+    card_votes(you, 1)
+  }
+}

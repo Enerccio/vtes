@@ -1,0 +1,17 @@
+card 201632 "Nathaniel Bordruff" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ani] [DOM] [OBF] [POT]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Nathaniel can enter combat with a locked vampire as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.locked and t.controller != you
+    effect { enter_combat(self, t) }
+  }
+}

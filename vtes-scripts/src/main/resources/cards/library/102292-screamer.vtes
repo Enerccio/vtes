@@ -1,0 +1,24 @@
+card 102292 "Screamer" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    clan: Hecata
+    text: """Wraith with 1 life. 1 strength, 1 bleed.
+You can burn this ally to give a minion controlled by your predator or prey -1 stealth. You can burn this ally as an action directed at an ally you control is announced to have it fail."""
+  }
+  ability "stealth" {
+    when during_action if action.acting.controller == you.prey or action.acting.controller == you.predator
+    effect {
+      burn(self)
+      stealth(action.acting, -1)
+    }
+  }
+  ability "fail" {
+    when action_announced if action.directed
+    target a: minion where a.is_ally and a.controller == you and action.targets_minion(a)
+    effect {
+      burn(self)
+      end_action(fails: true)
+    }
+  }
+}

@@ -1,0 +1,20 @@
+card 102379 "Emboldened Councilor" {
+  traits {
+    type: [REACTION]
+    text: """Requires a primogen.
+[REACTION] +1 intercept.
+[REACTION] Only usable by a locked primogen. This primogen unlocks and attempts to block."""
+  }
+  requires this.title == primogen
+  mode [REACTION] {
+    when during_action
+    effect { intercept(+1) }
+  }
+  mode [REACTION] {
+    requires this.locked
+    effect {
+      unlock(this)
+      attempt_block(this)
+    }
+  }
+}

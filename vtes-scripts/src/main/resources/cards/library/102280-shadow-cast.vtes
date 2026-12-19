@@ -1,0 +1,27 @@
+card 102280 "Shadow Cast" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obl]
+    text: """[obl] +1 stealth.
+[OBL] Only usable after resolution of a successful directed action. Put this card on this vampire. During an action directed at the same Methuselah or same set of Methuselahs, this vampire can burn this card to get +1 stealth."""
+  }
+  mode [obl] {
+    when during_action if action.acting == this
+    effect { stealth(+1) }
+  }
+  mode [OBL] {
+    when after_resolution if action.acting == this and action.successful and action.directed
+    effect {
+      put_on(self, this)
+      mark_targets(self)
+    }
+  }
+  ability "stealth" {
+    when during_action if action.acting == bearer and action.directed_at_marked(self)
+    limit 1 per action
+    effect {
+      stealth(bearer, +1)
+      burn(self)
+    }
+  }
+}

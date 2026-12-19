@@ -1,0 +1,21 @@
+card 201725 "\"Mother\" Anja Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 8
+    disciplines: [AUS] [dom] [FOR] [OBL] [pot]
+    sect: Independent
+    group: 6
+    text: """Independent: Once each turn, if she is ready, Anja can burn 1 blood after another Hecata you control performs a successful action requiring Hecata or Oblivion [obl] to unlock that Hecata."""
+  }
+  on action_resolved if action.acting != self and action.acting.controller == you and action.acting.clan == Hecata
+      and action.successful and self.ready and action.acting.locked and self.blood >= 1 and self.counters_of("anja_turn") < 1
+      and (action.card_requires([obl]) or action.card.requires_clan(Hecata)) {
+    may {
+      burn_blood(self, 1)
+      unlock(action.acting)
+      add_counters(self, 1, kind: "anja_turn")
+    }
+  }
+  on turn_ends(any: true) { set_counters(self, 0, kind: "anja_turn") }
+}

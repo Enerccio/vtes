@@ -53,7 +53,7 @@ public final class Catalog {
             "weapon", "gun", "melee", "path", "derivative", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "government", "trophy", "skin", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost", "announced_count", "kept_after_new_combat",
             "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
-            "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "double_mend",
+            "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "unmovable", "double_mend",
             "play_stored_magazine");
 
     public record Const(String name, Type type, Object value) {
@@ -815,8 +815,9 @@ public final class Catalog {
         modifier("gun_additional_strike", "Once each round when the bearer strikes with this gun, it gets an optional "
                 + "additional strike (limited), only usable to strike with this gun (Caseless Rounds).", req("weapon", CARD));
         modifier("weapon_cost", "Weapons cost that much more pool (Centralized Background Check).", req("amount", INT));
-        modifier("must_bleed", "The minion's only action is a bleed, while it can take one (Chain of Command).",
-                req("minion", MINION));
+        modifier("must_bleed", "The minion's only action is a bleed, while it can take one (Chain of Command); basic: only "
+                + "the basic bleed, and a minion that bled before it applied is stuck that turn (Elen Kamjian).",
+                req("minion", MINION), opt("basic", BOOL));
         modifier("untargetable_without", "Minions without the Discipline at that level cannot take actions directed at the "
                 + "minion (Sleep Unseen).", req("minion", MINION), req("discipline", DISCIPLINE));
         modifier("weapon_damage_by_range", "The weapon's strikes inflict close more damage at close range and long more at "
@@ -846,8 +847,9 @@ public final class Catalog {
                 req("discipline", DISCIPLINE), opt("or", DISCIPLINE));
         modifier("maneuvers_presses_only", "The minion may use maneuvers and presses only from cards requiring Obfuscate, "
                 + "Thaumaturgy or flight (Target Leg).", req("minion", MINION));
-        modifier("blood_hunt_votes_against", "Blood hunt referendums get that many votes against (Urban Jungle).",
-                req("amount", INT));
+        modifier("blood_hunt_votes_against", "Blood hunt referendums get that many votes against (Urban Jungle); with "
+                + "minion, only when that vampire casts its votes against (Jason \"Son\" Newberry).", req("amount", INT),
+                opt("minion", MINION));
         modifier("kind_cost", "Allies and retainers of the kind (\"wraith\", \"mage\") cost the minion more or less blood "
                 + "or pool (Erebus: -1, \"blood or pool\": off each of the two costs the card has, ENGINE-CONV-027); of: \"pool\" or \"blood\" when the "
                 + "card names one (Grimgroth: \"2 fewer pool\", so a blood cost stays); actions_only: only on a recruit or "
@@ -868,6 +870,8 @@ public final class Catalog {
                 + "than the rescuer (Torpid Blood); rescuer: only for that rescuer (Frondator: 1 fewer, group G00075); "
                 + "rescued: only rescuing that vampire (Mitchell, The Headhunter).",
                 req("blood", INT), opt("older_only", BOOL), opt("rescuer", MINION), opt("rescued", MINION));
+        modifier("reactions_not_replaced", "In a lasting action: reaction cards played during the minion's action are not "
+                + "replaced until the end of the action (Consign to Oblivion [OBL]).", req("minion", MINION));
         modifier("delayed_discipline_replacement", "Cards requiring a Discipline that the minion plays during an action are "
                 + "not replaced until the end of that action or until a Methuselah's hand is empty, whichever comes first "
                 + "(Blood Weakens).", req("minion", MINION));
@@ -1175,6 +1179,10 @@ public final class Catalog {
                 + "minion calls; one without the blood cannot vote against (De Sade).", req("minion", MINION), req("blood", INT));
         modifier("no_votes_for_blood_hunt", "The vampire cannot cast votes or ballots in favor of blood hunt referendums "
                 + "(Warding the Beast [VAL], for the action).", req("minion", MINION));
+        modifier("no_votes_against", "The vampire cannot cast votes or ballots against a referendum called by a vampire "
+                + "with that title (Samira: a prince).", req("minion", MINION), req("caller_title", TITLE));
+        modifier("block_library_cost", "Minions must burn the top card of their Methuselah's library to attempt to block the "
+                + "minion; one whose library is empty cannot (Parijat, the Dark Oracle).", req("minion", MINION));
         modifier("no_votes_against_blood_hunt", "The vampire cannot cast votes or ballots against blood hunt referendums "
                 + "(Troius).", req("minion", MINION));
         modifier("cannot_vote", "The vampire cannot cast votes or ballots in the current referendum (Closed Session).",
@@ -1316,8 +1324,10 @@ public final class Catalog {
                 req("minion", MINION), req("amount", INT));
         modifier("damage_taken_bonus", "Each strike or damaging effect made against the minion in combat inflicts that much more "
                 + "damage, environmental damage and damage dealt after combat included (Dam the Heart's River [qui]: ANK 20181128, ANK 20170111).", req("minion", MINION), req("amount", INT));
-        modifier("edge_votes", "In the referendum, burning the Edge is worth that many more votes (Eat the Rich).",
-                req("amount", INT));
+        modifier("edge_votes", "In the referendum, burning the Edge is worth that many more votes (Eat the Rich); with "
+                + "player, only that Methuselah's (Fiorenza Savona).", req("amount", INT), opt("player", METHUSELAH));
+        modifier("card_votes", "A political action card the Methuselah discards for a vote is worth that many more votes "
+                + "(Fiorenza Savona).", req("player", METHUSELAH), req("amount", INT));
         modifier("bleed_reduce_cost", "In an act block: during the action, minion cards that reduce the bleed or change its target cost that "
                 + "much more blood or life (Suspension of Disbelief [CHI]).", req("amount", INT));
         modifier("combat_acting_swapped", "While the minion is in combat, the opposing minion is considered the acting minion "
@@ -2001,6 +2011,7 @@ public final class Catalog {
                 + "(Fast Hands: no strike to steal a weapon that Helen Fairchild, who cannot have equipment, could not take).",
                 req("from", MINION), req("tag", TAG));
         prop(METHUSELAH, "ready_minions", INT, "Ready minions the Methuselah controls (Shahid).");
+        prop(METHUSELAH, "locked_minions", INT, "Locked minions the Methuselah controls, ready or in torpor (Elen Kamjian).");
         prop(METHUSELAH, "ready_imbued", INT, "Ready imbued the Methuselah controls (\"Requires a ready imbued\").");
         prop(METHUSELAH, "imbued_in_play", INT, "1 if any Methuselah controls a ready imbued, else 0 (Blood Cult Awareness Network: "
                 + "\"requires a ready imbued in play\"); the same for every Methuselah.");

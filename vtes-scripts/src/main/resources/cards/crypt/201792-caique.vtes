@@ -1,0 +1,12 @@
+card 201792 "Caique" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [dom]
+    sect: Anarch
+    group: 7
+    text: """Anarch: After Caique enters combat, discard 1 card at random."""
+  }
+  on combat_begins if combat.involves(self) { discard_random(hand(you), 1) }
+}

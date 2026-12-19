@@ -1,0 +1,15 @@
+card 201793 "Carter Vanderweyden" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [DOM] [OBF] [pro]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: During referendums he calls, Carter gets +1 vote for each other primogen you control."""
+  }
+  static during during_action if action.acting == self and action.kind == political {
+    standing_votes(self, you.ready_vampires(title: primogen) - 1)
+  }
+}

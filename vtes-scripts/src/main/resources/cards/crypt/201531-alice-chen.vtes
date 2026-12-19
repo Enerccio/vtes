@@ -1,0 +1,13 @@
+card 201531 "Alice Chen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [dom] [FOR] [obf] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Nairobi"
+    group: 6
+    text: """Camarilla Prince of Nairobi."""
+  }
+}

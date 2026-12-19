@@ -1,0 +1,19 @@
+card 201819 "Thomas Arturo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [AUS] [cel] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: Thomas can lock a titled vampire controlled by another Methuselah as a +1 stealth (D) action that costs 1 blood."""
+  }
+  ability "lock" {
+    act other directed { stealth(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+    target t: vampire where t.ready and not t.locked and t.titled and t.controller != you
+    effect { lock(t) }
+  }
+}

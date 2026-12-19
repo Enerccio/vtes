@@ -1,0 +1,16 @@
+card 201790 "Bruxa Branca" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 5
+    disciplines: [AUS] [FOR]
+    sect: Independent
+    group: 7
+    text: """Independent: Once each turn, Bruxa Branca can get +1 intercept for the current action."""
+  }
+  ability "intercept" {
+    when during_action if action.acting != self
+    limit 1 per turn
+    effect { lasting action { intercept(self, +1) } }
+  }
+}

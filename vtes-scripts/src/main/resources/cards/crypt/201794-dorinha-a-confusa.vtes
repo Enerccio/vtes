@@ -1,0 +1,12 @@
+card 201794 "Dorinha, a Confusa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [obl]
+    sect: Anarch
+    group: 7
+    text: """Anarch: Action cards cost Dorinha +1 blood."""
+  }
+  static { blood_cost_change(self, +1, card_type: Action) }
+}

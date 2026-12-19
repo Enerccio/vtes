@@ -1251,12 +1251,16 @@ final class CardPlays {
                     || program.traits().disciplines().stream().anyMatch(gr -> gr.size() == 1 && !gr.getFirst().superior())
                     : sel.size() == 1 && !sel.getFirst().superior();
         }
+        if (sel.size() > 1 && sel.stream().anyMatch(d -> !g.has(minion, d) && exclusiveGrant(g, minion, d))) {
+            return false; // Grey Thorne: "Celerity or Potence", not a card requiring both (ANK 20180731-1)
+        }
         if (!sel.isEmpty()) {
             return sel.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d) || asSuperior(g, program, minion, d)
                     || anyBasic(g, minion, d) || chosenSuperior(g, minion, d) || inscribed(g, program, minion, d) || echoed(g, program, minion, d));
         }
         List<List<DisciplineLevel>> groups = program.traits().disciplines();
-        return groups.isEmpty() || groups.stream().anyMatch(gr -> gr.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d)
+        return groups.isEmpty() || groups.stream().anyMatch(gr -> !(gr.size() > 1 && gr.stream().anyMatch(d -> !g.has(minion, d)
+                && exclusiveGrant(g, minion, d))) && gr.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d)
                 || asSuperior(g, program, minion, d) || anyBasic(g, minion, d) || chosenSuperior(g, minion, d)
                 || inscribed(g, program, minion, d) || echoed(g, program, minion, d)));
     }
@@ -1509,6 +1513,12 @@ final class CardPlays {
      * An ally that "can play cards requiring basic X ... as a vampire" (Rulebook p. 11, G00011: Infernal Servitor [DAI]):
      * the basic level of X, for the requirements of the cards it plays. Each grant combines with the others ("and/or").
      */
+    /** The minion plays cards requiring this Discipline as a vampire only through an exclusive grant. */
+    private static boolean exclusiveGrant(Game g, int minion, DisciplineLevel d) {
+        return !g.isVampire(minion) && Statics.of(g, "play_as_vampire").stream().anyMatch(e -> e.minion() == minion && e.amount() == 1
+                && e.value() instanceof DisciplineLevel l && l.discipline() == d.discipline());
+    }
+
     static boolean asVampire(Game g, int minion, DisciplineLevel d) {
         if (d.superior() || g.isVampire(minion)) {
             return false;

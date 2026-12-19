@@ -1,0 +1,34 @@
+card 102291 "Pit of Contemplation" {
+  traits {
+    type: [ACTION]
+    clan: Hecata
+    text: """+1 stealth action. Unique.
+Put this card in play with 1 counter. Hecata you control can add 1 counter to this card as a +1 stealth action. During your unlock phase, you can burn this card to move a vampire controlled by your predator or prey with capacity less than X to their owner's uncontrolled region, where X is the number of counters on this card. Vampires can burn this card as a (D) action."""
+  }
+  tags unique
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    add_counters(self, 1, kind: "pit")
+  }
+  ability "counter" {
+    act other undirected { stealth(+1) }
+    requires this.controller == self.controller and this.clan == Hecata
+    effect { add_counters(self, 1, kind: "pit") }
+  }
+  ability "banish" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target v: vampire where v.ready and (v.controller == you.prey or v.controller == you.predator)
+      and v.capacity < self.counters_of("pit")
+    effect {
+      burn(self)
+      move_to_uncontrolled(v)
+    }
+  }
+  ability "burn" {
+    act other directed
+    requires this.is_vampire and this.controller != self.controller
+    effect { burn(self) }
+  }
+}

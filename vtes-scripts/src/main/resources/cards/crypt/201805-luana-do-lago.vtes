@@ -1,0 +1,14 @@
+card 201805 "Luana do Lago" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ANI] [OBF] [pot]
+    sect: Camarilla
+    title: prince
+    city: "Brasília"
+    group: 7
+    text: """Camarilla Prince of Brasília: +1 hand size."""
+  }
+  static { hand_size(you, +1) }
+}

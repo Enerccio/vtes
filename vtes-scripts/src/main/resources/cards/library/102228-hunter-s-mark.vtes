@@ -1,0 +1,25 @@
+card 102228 "Hunter's Mark" {
+  traits {
+    type: [ACTION]
+    disciplines: [cel] [tha]
+    text: """[cel][tha] (D) Enter combat with a minion. This acting vampire gets 1 optional press during that combat.
+[CEL][THA] As above, and the opposing minion cannot strike: combat ends during the first round of that combat."""
+  }
+  mode [cel][tha] {
+    act other directed at m: methuselah where m != you
+    target t: minion where t.ready and t.controller == m
+    effect {
+      grant_optional_press(this, 1)
+      enter_combat(this, t)
+    }
+  }
+  mode [CEL][THA] {
+    act other directed at m: methuselah where m != you
+    target t: minion where t.ready and t.controller == m
+    effect {
+      grant_optional_press(this, 1)
+      lasting first_round { cannot_use_combat_ends(t) }
+      enter_combat(this, t)
+    }
+  }
+}

@@ -350,8 +350,9 @@ public final class Game {
     /** "While the bearer is ready, this equipment cannot be moved or stolen" (Eye of Hazimel, tag unmovable_while_ready). */
     boolean unmovable(int iid) {
         CardInstance c = card(iid);
-        return c.zone == Zone.ON_CARD && c.host >= 0 && card(c.host).zone == Zone.READY
-                && program(iid).tags().contains("unmovable_while_ready");
+        // "cannot be moved or stolen" at all (Vial of Zapathasura's Vitae, tag unmovable)
+        return c.zone == Zone.ON_CARD && c.host >= 0 && (program(iid).tags().contains("unmovable")
+                || card(c.host).zone == Zone.READY && program(iid).tags().contains("unmovable_while_ready"));
     }
 
     boolean inPlayNow(int iid) {
@@ -2950,6 +2951,14 @@ public final class Game {
         if (until == null && action != null && minion >= 0 && requiresDiscipline(card)
                 && Statics.has(this, "delayed_discipline_replacement", minion)) {
             delayed.add(new Delayed(seat, "end_of_action", action.id, card, actingIf(minion)));
+            log(name(card) + " is not replaced until the end of the action");
+            return;
+        }
+        if (until == null && action != null && card >= 0 && seat != action.actingSeat
+                && CardRegistry.is(program(card), com.github.enerccio.vtes.cards.CardType.REACTION)
+                && Statics.has(this, "reactions_not_replaced", action.acting)) {
+            // "reaction cards ... are not replaced until the end of the action" (Consign to Oblivion [OBL])
+            delayed.add(new Delayed(seat, "after_action", action.id, card, minion));
             log(name(card) + " is not replaced until the end of the action");
             return;
         }

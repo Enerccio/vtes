@@ -1,0 +1,18 @@
+card 201596 "Kalinda" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 6
+    disciplines: [CEL] [OBF] [tha]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: During your turn, you can burn the Edge to unlock Kalinda."""
+  }
+  ability "unlock" {
+    when any_time if whose_turn() == you and self.locked and you.has_edge
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { unlock(self) }
+  }
+}

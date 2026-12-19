@@ -1,0 +1,10 @@
+card 102278 "Ominous Chorus" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    clan: Lasombra
+    text: """Only usable during the polling step of a political action.
+This Lasombra gets +3 votes."""
+  }
+  when polling if referendum.political
+  effect { votes(this, 3) }
+}

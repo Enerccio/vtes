@@ -1,0 +1,14 @@
+card 201627 "Evan Klein" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 5
+    disciplines: [aus] [dom] [OBF] [pre]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: As a minion announces an action directed at Evan, flip a coin; if it is tails, the action fails."""
+  }
+  on action_taken if action.directed and action.targets_minion(self) {
+    if not coin_flip() { end_action(fails: true) }
+  }
+}

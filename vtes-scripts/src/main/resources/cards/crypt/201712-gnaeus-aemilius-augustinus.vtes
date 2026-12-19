@@ -1,0 +1,16 @@
+card 201712 "Gnaeus Aemilius Augustinus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 9
+    disciplines: [DOM] [OBL] [POT] [PRO] [tha]
+    sect: Camarilla
+    title: prince
+    city: "Lima"
+    group: 6
+    text: """Camarilla Prince of Lima: If Aemilius is ready during your unlock phase, your prey chooses a ready minion they control; the chosen minion takes 1 unpreventable damage."""
+  }
+  on unlock_phase(you) if self.ready {
+    choose m: minion where m.controller == you.prey and m.ready by you.prey { damage(m, 1, unpreventable: true) }
+  }
+}

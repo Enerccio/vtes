@@ -1,0 +1,18 @@
+card 201799 "Hellene Panhard" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [AUS] [DOM] [FOR] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "New York"
+    group: 7
+    text: """Camarilla Prince of New York: After a referendum called by Hellene fails, stun her."""
+  }
+  // "stun": locked, and no unlock in the next unlock phase (ENGINE-CONV-036)
+  on referendum_resolved if referendum.caller == self and not referendum.passed {
+    lock(self)
+    lasting next_unlock { does_not_unlock(self) }
+  }
+}

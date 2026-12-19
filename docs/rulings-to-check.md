@@ -105,3 +105,12 @@ what the engine does, and why. When one is checked, write the source next to it,
   blocking; her new combat is with the other side's minion.
 - **Hecate**: the burned card is the top card of the library of the Methuselah she bled.
 - **Achilles' Heel**: put on another Methuselah's vampire; its burn action is directed at its controller.
+
+### Fifth Edition, Fifth Edition: Anarch and New Blood
+- **Hellene Panhard**, **Father Anthony**: "stun" read as ENGINE-CONV-036 (lock, and no unlock in the next unlock phase).
+- **Amici Noctis**: its blood and pool as the card's effect says, with no ruling on a Methuselah with no Lasombra.
+- **Faruq Abd al-Qadir**: "cannot strike: combat ends" keeps the opposing minion from choosing any combat-ends strike.
+- **Evan Klein**: tails makes the action fail as it is announced; it reached resolution, so it can't be taken again.
+- **Elen Kamjian**: "a locked minion" counts minions in torpor too.
+- **Vial of Zapathasura's Vitae**: burned however it leaves play, its last bearer goes to torpor if still a vampire in play.
+- **Consign to Oblivion [OBL]**: only reaction cards of other Methuselahs are held back, not the acting Methuselah's.

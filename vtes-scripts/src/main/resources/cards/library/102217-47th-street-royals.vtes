@@ -1,0 +1,16 @@
+card 102217 "47th Street Royals" {
+  traits {
+    type: [ALLY]
+    clan: Brujah
+    text: """Unique mortal with 2 life. 1 strength, 0 bleed.
+You can burn 47th Street Royals to reduce a bleed against you by 3."""
+  }
+  tags unique
+  ability "reduce" {
+    when during_action if action.kind == bleed and action.target == you
+    effect {
+      burn(self)
+      bleed(-3)
+    }
+  }
+}

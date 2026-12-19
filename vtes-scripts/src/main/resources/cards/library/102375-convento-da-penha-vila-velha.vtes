@@ -1,0 +1,19 @@
+card 102375 "Convento da Penha, Vila Velha" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location.
+During a political action, any Methuselah can lock this location to give an acting vampire they control +1 stealth; other Methuselahs must give you 1 pool to use this effect."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "stealth" {
+    when during_action if action.kind == political and action.acting.is_vampire
+    by action.acting.controller
+    cost { lock(self) }
+    effect {
+      if action.acting.controller != self.controller { move_pool(action.acting.controller, self.controller, 1) }
+      stealth(action.acting, +1)
+    }
+  }
+}

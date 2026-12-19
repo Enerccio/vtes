@@ -1,0 +1,14 @@
+card 201726 "Parijat, the Dark Oracle" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 7
+    disciplines: [AUS] [DOM] [FOR] [OBL]
+    sect: Independent
+    group: 6
+    text: """Independent: While Parijat is ready, minions must burn the top card of their library to attempt to block wraith or zombie allies."""
+  }
+  static if self.ready {
+    for each a: minion where a.is_ally and (a.of_kind("wraith") or a.of_kind("zombie")) { block_library_cost(a) }
+  }
+}

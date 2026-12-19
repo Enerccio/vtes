@@ -1,0 +1,46 @@
+card 102381 "Hálito Negro" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obl], [tha]
+    path: "Death and the Soul"
+    text: """[obl] or [tha] Strike: 2R damage on the opposing minion and 1R damage on all retainers on the opposing minion.
+[OBL] or [THA] Strike: 3R damage on the opposing minion and 2R damage on all retainers on the opposing minion."""
+  }
+  mode [obl] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 2)
+        for each r: card where r.bearer == opponent and r.card_type == Retainer { damage_retainer(r, 1) }
+      }
+    }
+  }
+  mode [tha] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 2)
+        for each r: card where r.bearer == opponent and r.card_type == Retainer { damage_retainer(r, 1) }
+      }
+    }
+  }
+  mode [OBL] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 3)
+        for each r: card where r.bearer == opponent and r.card_type == Retainer { damage_retainer(r, 2) }
+      }
+    }
+  }
+  mode [THA] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 3)
+        for each r: card where r.bearer == opponent and r.card_type == Retainer { damage_retainer(r, 2) }
+      }
+    }
+  }
+}

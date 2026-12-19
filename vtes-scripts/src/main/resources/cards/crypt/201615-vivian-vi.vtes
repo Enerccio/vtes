@@ -1,0 +1,13 @@
+card 201615 "Vivian VI" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [obf] [PRE] [PRO] [tha]
+    sect: Anarch
+    title: baron
+    city: "Johannesburg"
+    group: 6
+    text: """Anarch Baron of Johannesburg."""
+  }
+}

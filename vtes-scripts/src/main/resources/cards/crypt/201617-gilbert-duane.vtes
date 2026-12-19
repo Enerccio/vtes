@@ -1,0 +1,26 @@
+card 201617 "Gilbert Duane" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [DOM] [OBF]
+    sect: Anarch
+    title: baron
+    city: "Miami"
+    group: 6
+    text: """Anarch Baron of Miami: During your influence phase, Gilbert can burn 1 blood to reveal and remove the top card of your crypt from the game. If it is a Malkavian, a non-titled vampire you control becomes Anarch."""
+  }
+  ability "reveal" {
+    when influence_phase(you) if self.ready
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect {
+      let t = top(crypt(you))
+      reveal(t)
+      remove_from_game(t)
+      if vampire(t).clan == Malkavian {
+        choose v: vampire where v.controller == you and v.ready and not v.titled { set_sect(v, Anarch) }
+      }
+    }
+  }
+}

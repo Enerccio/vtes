@@ -1,0 +1,22 @@
+card 201528 "Bolesław Gutowski" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [ani] [aus] [cel] [dom] [obf] [pre]
+    sect: Anarch
+    group: 6
+    text: """Anarch: During an action he performs, Bolesław can burn 1 blood to reveal the top card of your crypt, then shuffle your crypt. If it is a copy of Bolesław, he gets +1 stealth; otherwise, he gets +1 strength."""
+  }
+  ability "reveal" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect {
+      let t = top(crypt(you))
+      reveal(t)
+      if t.name == "Bolesław Gutowski" { lasting action { stealth(self, +1) } } else { lasting action { strength(self, +1) } }
+      shuffle(crypt(you))
+    }
+  }
+}

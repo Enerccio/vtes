@@ -1,0 +1,20 @@
+card 201796 "Eduardo, o Oráculo Mascarado" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [AUS] [DOM] [FOR] [OBF]
+    sect: Camarilla
+    title: primogen
+    group: 7
+    text: """Camarilla primogen: During the polling step of any referendum, if Eduardo is ready, he can discard 1 card at random to get +2 votes."""
+  }
+  ability "+2 votes" {
+    when polling if self.ready
+    limit 1 per referendum
+    effect {
+      discard_random(hand(you), 1)
+      votes(self, 2)
+    }
+  }
+}

@@ -1,0 +1,43 @@
+# V5 Anarch Brujah precon (set V5A:B), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+2	201576	Aline Gädeke
+1	200132	Ariane
+2	201579	Atiena
+1	201581	Brandon Grime
+1	201585	Elen Kamjian
+1	201609	Octane
+1	201610	Rayne
+1	201612	Siarhei Levchenko
+1	201613	Theo Bell
+1	201614	Valeriya Zinovieva
+
+[library] 77
+1	102217	47th Street Royals
+1	100052	Anarch Free Press, The
+2	102218	Bait and Switch
+4	100199	Blood Doll
+1	100297	Carfax Abbey
+1	100303	Carver's Meat Packing and Storage
+2	100519	Delaying Tactics
+4	100597	Dust Up
+6	100640	Enchant Kindred
+1	100698	Fame
+1	100794	Frontal Assault
+1	100866	Guardian Angel
+1	100897	Haven Uncovered
+2	100913	Heroic Might
+6	100959	Immortal Grapple
+6	102229	Line Brawl
+2	101239	Monkey Wrench
+2	101321	On the Qui Vive
+6	102230	Organized Resistance
+2	101523	Pursuit
+5	101532	Quickness
+4	102215	Roundhouse
+2	101772	Show of Force
+4	101798	Slam
+4	101945	Taste of Vitae
+5	101993	Torn Signpost
+1	102150	Warzone Hunting Ground

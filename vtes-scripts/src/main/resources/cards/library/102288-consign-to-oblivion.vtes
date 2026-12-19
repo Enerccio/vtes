@@ -1,0 +1,20 @@
+card 102288 "Consign to Oblivion" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obl]
+    text: """Only usable as the action is announced.
+[obl] Reaction cards cost +1 blood or life.
+[OBL] As above, and those cards are not replaced until the end of the action."""
+  }
+  when action_announced if action.acting == this
+  mode [obl] { effect { lasting action { acting_reaction_cost(this, 1) } } }
+  mode [OBL] {
+    effect {
+      lasting action {
+        acting_reaction_cost(this, 1)
+        reactions_not_replaced(this)
+      }
+    }
+  }
+}

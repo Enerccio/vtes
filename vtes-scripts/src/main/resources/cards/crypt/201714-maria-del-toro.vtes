@@ -1,0 +1,13 @@
+card 201714 "María del Toro" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 7
+    disciplines: [DOM] [OBL] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Barcelona"
+    group: 6
+    text: """Camarilla Prince of Barcelona."""
+  }
+}

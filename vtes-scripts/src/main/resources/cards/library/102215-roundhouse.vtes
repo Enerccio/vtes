@@ -1,0 +1,10 @@
+card 102215 "Roundhouse" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """[pot] Strike: hand strike at +2 damage.
+[POT] Strike: hand strike at +3 damage."""
+  }
+  mode [pot] { strike { effect { hand_strike(bonus: 2) } } }
+  mode [POT] { strike { effect { hand_strike(bonus: 3) } } }
+}

@@ -1,0 +1,18 @@
+card 102274 "Amici Noctis" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Lasombra
+    text: """Only usable after resolution of a political action whose referendum passed.
+For each vote by which the referendum passed, distribute 1 blood from the blood bank among the ready Lasombra you control and your pool. A vampire cannot gain more than 1 blood this way. You cannot gain more than 1 pool this way or more than 2 pool this way if this acting Lasombra is titled."""
+  }
+  when after_resolution if action.kind == political and action.acting.clan == Lasombra
+  requires referendum.passed
+  effect {
+    let n = referendum.margin
+    let p = 0
+    for each v: vampire where v.ready and v.controller == you and v.clan == Lasombra and n >= 1 {
+      may { gain_blood(v, 1) }
+    }
+    if action.acting.titled { gain_pool(you, 2) } else { gain_pool(you, 1) }
+  }
+}

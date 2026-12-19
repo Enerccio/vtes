@@ -1,0 +1,16 @@
+card 201813 "Qadir al-Asmai" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [aus] [CEL] [pot] [PRE]
+    sect: Camarilla
+    group: 7
+    text: """Camarilla: Once each game, during your unlock phase, Qadir can equip with a weapon card from your hand."""
+  }
+  ability "equip" {
+    when unlock_phase(you)
+    limit 1 per game
+    effect { choose w: card in hand(you) where w.has_tag(#weapon) { equip(self, w) } }
+  }
+}

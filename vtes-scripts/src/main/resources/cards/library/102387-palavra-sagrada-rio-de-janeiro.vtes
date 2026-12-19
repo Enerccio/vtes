@@ -1,0 +1,17 @@
+card 102387 "Palavra Sagrada, Rio de Janeiro" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Caitiff
+    text: """Unique location.
+During an action, you can lock a ready Caitiff you control to give another vampire you control +1 stealth or +1 intercept."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "help" {
+    when during_action
+    cost { choose c: vampire where c.controller == you and c.ready and not c.locked and c.clan == Caitiff { lock(c) } }
+    target v: vampire where v.controller == you and v.ready
+    effect { either { stealth(v, +1) } or { intercept(v, +1) } }
+  }
+}

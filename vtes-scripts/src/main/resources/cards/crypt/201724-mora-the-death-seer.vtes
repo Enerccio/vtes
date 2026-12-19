@@ -1,0 +1,17 @@
+card 201724 "Mora, the Death Seer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 7
+    disciplines: [ani] [AUS] [FOR] [OBL]
+    sect: Independent
+    group: 6
+    text: """Independent: If Mora is ready during your discard phase, you can move a library card from your ash heap to the bottom of your library. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "recycle" {
+    when discard_phase(you) if self.ready
+    limit 1 per turn
+    effect { choose c: card in ash_heap(you) where c.library_card { move_to_library(c, bottom: true) } }
+  }
+}

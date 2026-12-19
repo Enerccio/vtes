@@ -1,0 +1,19 @@
+card 102296 "Spectral Servitor" {
+  traits {
+    type: [ALLY]
+    blood_cost: 1
+    disciplines: [obl]
+    text: """Wraith with 1 life. 1 strength, 1 bleed.
+[obl] This ally can perform actions the turn it is recruited. Unlock this vampire if this is their first successful recruit ally action this turn. This ally can play non-action cards requiring {basic} Oblivion [obl] as a vampire. During your unlock phase, burn this ally.
+[OBL] As above, but during your unlock phase, you can burn 1 pool instead of burning this ally."""
+  }
+  mode [obl] {
+    static { play_as_vampire(self, [obl], not_card_type: Action) }
+    on unlock_phase(you) { burn(self) }
+  }
+  mode [OBL] {
+    static { play_as_vampire(self, [obl], not_card_type: Action) }
+    on unlock_phase(you) { either { burn_pool(you, 1) } or { burn(self) } }
+  }
+  tags acts_when_recruited
+}

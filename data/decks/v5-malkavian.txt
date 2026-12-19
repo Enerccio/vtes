@@ -1,0 +1,36 @@
+# V5 Malkavian precon (set V5:M), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+2	201530	Alexander Silverson
+2	201532	Andi Liu
+1	201533	Ashley
+1	201543	Colette
+2	201544	Donny Kowalczyk
+1	201546	Dr. Stephen Norton
+1	201548	Gelasia Fotiou
+1	201559	Meaghan
+1	201569	Sully
+
+[library] 77
+1	100108	Asylum Hunting Ground
+1	100135	Barrens, The
+4	100199	Blood Doll
+4	100236	Bonding
+4	100362	Cloak the Gathering
+4	100401	Conditioning
+5	100518	Deflection
+1	100588	Dreams of the Sphinx
+1	100620	Elder Library
+5	100680	Eyes of Argus
+4	100687	Faceless Night
+2	100765	Foreshadowing Destruction
+12	100845	Govern the Unaligned
+2	101104	Life in the City
+4	101125	Lost in Crowds
+5	101321	On the Qui Vive
+4	101627	Revelations
+4	101857	Spying Mission
+4	101913	Swallowed by the Night
+5	101949	Telepathic Misdirection
+1	102180	Wider View

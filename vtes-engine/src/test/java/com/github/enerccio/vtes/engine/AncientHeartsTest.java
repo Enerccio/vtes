@@ -71,7 +71,7 @@ class AncientHeartsTest {
     @Test
     void kalindaBleeds() {
         Scenario s = Scenario.table("Anna", "Bob");
-        int kalinda = s.ready("Anna", "Kalinda", 3);
+        int kalinda = AnarchsTest.put(s, "Anna", 200745, Zone.READY, 3);
         s.turn("Anna", Phase.MINION).run("Anna: Kalinda action: bleed", "Anna: Bob");
         assertEquals(28, s.pool("Bob"), log(s) + asked(s));
         assertEquals(1, s.c(kalinda).counters, log(s));
@@ -102,7 +102,7 @@ class AncientHeartsTest {
     @Test
     void contract() {
         Scenario s = Scenario.table("Anna", "Bob");
-        s.ready("Anna", "Kalinda", 3);
+        AnarchsTest.put(s, "Anna", 200745, Zone.READY, 3);
         int brachah = s.ready("Bob", "Brachah", 3);
         s.ready("Bob", "Iliana", 3);
         s.hand("Anna", "Contract");
@@ -344,7 +344,7 @@ class AncientHeartsTest {
     void khabarHonorNeedsAContract() {
         for (boolean contract : new boolean[] {true, false}) {
             Scenario s = Scenario.table("Anna", "Bob");
-            int kalinda = s.ready("Anna", "Kalinda", 5);
+            int kalinda = AnarchsTest.put(s, "Anna", 200745, Zone.READY, 5);
             int itzahk = s.ready("Bob", "Itzahk Levine", 3);
             if (contract) {
                 int c = s.on("Bob", "Contract", itzahk);

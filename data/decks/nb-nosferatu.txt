@@ -1,0 +1,38 @@
+# New Blood Nosferatu starter (set NB:N), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201626	Cedrick Calhoun
+1	201545	Dowager, The
+1	201549	Horace Radcliffe
+1	201553	Larissa Moreira
+1	201555	Lenny Burkhead
+1	201632	Nathaniel Bordruff
+
+[library] 49
+1	100093	Army of Rats
+3	100199	Blood Doll
+2	100301	Carrion Crows
+2	100308	Cats' Guidance
+2	102213	Creeping Sabotage
+3	100515	Deep Song
+1	100698	Fame
+4	100760	Forced Awakening
+2	100959	Immortal Grapple
+1	101070	Labyrinth, The
+1	101125	Lost in Crowds
+1	101254	Murder of Crows
+1	101340	Owl Companion
+1	101424	Potence
+1	101483	Preternatural Strength
+2	102214	Protected District
+2	101547	Rat's Warning
+2	101550	Raven Spy
+6	102215	Roundhouse
+1	101857	Spying Mission
+2	101913	Swallowed by the Night
+2	101945	Taste of Vitae
+2	101984	Tier of Souls
+1	102065	Underbridge Stray
+1	102189	WMRH Talk Radio
+2	102216	Warrens, The

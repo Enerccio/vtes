@@ -1,0 +1,26 @@
+card 102279 "Pass Through Shadow" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obl]
+    text: """[obl] Strike: combat ends.
+[OBL] Strike: combat ends. After combat ends, put this card on this vampire. This vampire can burn this card to get +1 stealth."""
+  }
+  mode [obl] { strike { effect { end_combat() } } }
+  mode [OBL] {
+    strike {
+      effect {
+        end_combat()
+        on combat_ends { put_on(self, this) }
+      }
+    }
+  }
+  ability "stealth" {
+    when during_action if action.acting == bearer
+    limit 1 per action
+    effect {
+      stealth(bearer, +1)
+      burn(self)
+    }
+  }
+}

@@ -1,0 +1,18 @@
+card 102225 "Form of the Wolf" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pro]
+    text: """Only usable before range is determined. A vampire can play only one Form of the Wolf each combat.
+[pro] This vampire gets +1 strength this combat.
+[PRO] As above, and this vampire gains 1 optional press this combat."""
+  }
+  when before_range
+  limit 1 per combat per minion
+  mode [pro] { effect { lasting combat { strength(this, +1) } } }
+  mode [PRO] {
+    effect {
+      lasting combat { strength(this, +1) }
+      grant_optional_press(this, 1)
+    }
+  }
+}

@@ -1,0 +1,13 @@
+card 201545 "Dowager, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ANI] [aus] [OBF] [pot]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: The Dowager gets +1 intercept during directed actions."""
+  }
+  static during during_action if action.directed and action.acting.controller != you { intercept(self, +1) }
+}

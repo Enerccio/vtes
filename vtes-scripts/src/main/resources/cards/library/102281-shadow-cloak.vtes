@@ -1,0 +1,18 @@
+card 102281 "Shadow Cloak" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obl]
+    text: """[obl] +1 stealth.
+[OBL] Only usable after resolution of a successful action. Put this card on this vampire. Minions without Auspex [aus] cannot perform actions directed at this vampire. During your unlock phase, burn this card."""
+  }
+  mode [obl] {
+    when during_action if action.acting == this
+    effect { stealth(+1) }
+  }
+  mode [OBL] {
+    when after_resolution if action.acting == this and action.successful
+    effect { put_on(self, this) }
+  }
+  static { untargetable_without(bearer, [aus]) }
+  on unlock_phase(you) { burn(self) }
+}

@@ -1,0 +1,20 @@
+card 201618 "Okulos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ani] [OBF] [pot]
+    sect: Independent
+    group: 7
+    text: """Independent: Once each turn, Okulos can burn 1 blood to draw 1 card (discard down afterward)."""
+  }
+  ability "draw" {
+    when any_time
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect {
+      draw(you, 1)
+      discard_down(you)
+    }
+  }
+}

@@ -1,0 +1,15 @@
+card 201801 "Julia Sowinski" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 5
+    disciplines: [DOM] [obl] [pot]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: If Julia successfully bleeds, you get +1 transfer this turn."""
+  }
+  on action_resolved if action.acting == self and action.kind == bleed and action.bleed_successful {
+    lasting turn { transfers(you, +1) }
+  }
+}

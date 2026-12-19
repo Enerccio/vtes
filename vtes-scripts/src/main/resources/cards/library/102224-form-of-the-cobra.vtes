@@ -1,0 +1,15 @@
+card 102224 "Form of the Cobra" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [pro]
+    text: """[pro] [COMBAT] Strike: steal 1 blood or life (becoming blood).
+[PRO] [ACTION MODIFIER] Only usable as the action is announced. +1 stealth, even if stealth is not yet needed."""
+  }
+  mode [pro][COMBAT] {
+    strike { effect { steal_blood(opponent, this, 1) } }
+  }
+  mode [PRO][ACTION MODIFIER] {
+    when action_announced if action.acting == this
+    effect { stealth(+1, even_if_not_needed: true) }
+  }
+}

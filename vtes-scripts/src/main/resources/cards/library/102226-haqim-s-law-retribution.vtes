@@ -1,0 +1,14 @@
+card 102226 "Haqim's Law: Retribution" {
+  traits {
+    type: [MASTER]
+    clan: Assamite
+    text: """Put this card in play. During a bleed action, an Assamite you control can discard a combat card to get +1 bleed."""
+  }
+  effect { put_in_play(self) }
+  ability "bleed" {
+    when during_action if action.kind == bleed and action.acting.controller == you and action.acting.clan == Assamite
+    limit 1 per action
+    cost { choose c: card in hand(you) where c.card_type == Combat { discard(c) } }
+    effect { bleed(action.acting, +1) }
+  }
+}

@@ -1,0 +1,40 @@
+# V5 Anarch Banu Haqim precon (set V5A:Bh), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201578	Asmin Kobane
+1	201580	Bijou
+1	201587	Farah Sarroub
+1	201589	Greg Mazouni
+1	201596	Kalinda
+1	201598	Kasim Bayar
+2	201604	Kassandra Tassaki
+1	201599	Khadija Al-Kindi
+1	201607	Nayarana
+2	201594	Warmaksan
+
+[library] 77
+1	100162	Biothaumaturgic Experiment
+2	100208	Blood Rage
+5	100744	Flash
+2	100747	Fleetness
+4	102226	Haqim's Law: Retribution
+10	102227	Hunger of Marduk
+4	102228	Hunter's Mark
+1	101171	Market Square
+1	101249	Mr. Winthrop
+4	101321	On the Qui Vive
+2	101353	Parity Shift
+4	101487	Priority Contract
+4	101523	Pursuit
+4	101532	Quickness
+2	101588	Rego Motum
+2	101610	Resist Earth's Grasp
+1	101664	Rutor's Hand
+8	101706	Second Tradition: Domain
+2	101829	Soul Burn
+6	101913	Swallowed by the Night
+1	101958	Tension in the Ranks
+1	102066	Underworld Hunting Ground
+4	102121	Villein
+2	102139	Walk of Flame

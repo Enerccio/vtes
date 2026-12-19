@@ -1,0 +1,13 @@
+card 201585 "Elen Kamjian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 4
+    disciplines: [CEL] [POT]
+    sect: Anarch
+    group: 6
+    text: """Anarch: If you control a locked minion, Elen must bleed with +1 bleed as a (D) action unless she must hunt."""
+  }
+  static if you.locked_minions >= 1 { must_bleed(self, basic: true) }
+  static during during_action if action.acting == self and action.kind == bleed and you.locked_minions >= 1 { bleed(self, +1) }
+}

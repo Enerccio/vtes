@@ -1,0 +1,17 @@
+card 102370 "Backroom Deal" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Requires a ready primogen. Only one Backroom Deal can be played each action.
+[ACTION MODIFIER] +1 stealth.
+[ACTION MODIFIER] Only usable by a ready primogen other than the acting Camarilla vampire. The acting Camarilla vampire gets +1 stealth."""
+  }
+  requires you.ready_vampires(title: primogen) >= 1
+  limit 1 per action per name
+  mode [ACTION MODIFIER] {
+    effect { stealth(+1) }
+  }
+  mode [ACTION MODIFIER] {
+    requires this.title == primogen and this != action.acting and action.acting.sect == Camarilla
+    effect { stealth(action.acting, +1) }
+  }
+}

@@ -1,0 +1,11 @@
+card 102216 "Warrens, The" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    clan: Nosferatu
+    text: """Only usable during an action directed at you (or a card you control).
++2 intercept, with an additional +1 intercept if this Nosferatu is titled."""
+  }
+  when during_action if action.directed_at(you)
+  effect { if this.titled { intercept(+3) } else { intercept(+2) } }
+}

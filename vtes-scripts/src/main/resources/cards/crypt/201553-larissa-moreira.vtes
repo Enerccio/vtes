@@ -1,0 +1,18 @@
+card 201553 "Larissa Moreira" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ANI] [OBF] [pot]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: During a bleed action, Larissa can discard a card requiring Animalism [ani] to get +1 bleed."""
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { choose c: card in hand(you) where c.requires_discipline([ani]) { discard(c) } }
+    effect { bleed(+1) }
+  }
+}

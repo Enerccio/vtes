@@ -1,0 +1,19 @@
+card 201798 "Gianni D'Angelo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ANI] [dom] [obf] [pot]
+    sect: Camarilla
+    group: 7
+    text: """Camarilla: Once each turn, Gianni can burn 1 blood to give another Camarilla vampire you control +1 intercept."""
+  }
+  ability "intercept" {
+    when during_action if action.acting.controller != you
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect {
+      choose v: vampire where v.controller == you and v != self and v.sect == Camarilla and v.ready { lasting action { intercept(v, +1) } }
+    }
+  }
+}

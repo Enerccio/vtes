@@ -1,0 +1,23 @@
+card 201821 "Tubarão" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [dom] [OBF]
+    sect: Anarch
+    title: baron
+    city: "Recife"
+    group: 7
+    text: """Anarch Baron of Recife: During the polling step of any referendum, you can reveal the top card of your crypt, then move it to the bottom; if it is an older vampire, Tubarão gets +1 vote."""
+  }
+  ability "reveal" {
+    when polling if self.ready
+    limit 1 per referendum
+    effect {
+      let t = top(crypt(you))
+      reveal(t)
+      move_to_crypt(t, bottom: true)
+      if t.crypt_capacity > self.capacity { votes(self, 1) }
+    }
+  }
+}

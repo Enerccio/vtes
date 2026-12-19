@@ -1,0 +1,18 @@
+card 102366 "Porto de Santos" {
+  traits {
+    type: [MASTER]
+    text: """Each Methuselah can play only one Porto de Santos in a game.
+Gain 1 pool. Each Methuselah looks at up to 3 cards from the top of their crypt and moves one of those cards to their uncontrolled region and the others to the bottom of their crypt."""
+  }
+  limit 1 per game per player
+  effect {
+    gain_pool(you, 1)
+    for each m: methuselah {
+      for each l: card in top_cards(crypt(m), 3) { look_at(m, l) }
+      choose c: card in top_cards(crypt(m), 3) by m {
+        move_to_uncontrolled(c)
+        for each d: card in top_cards(crypt(m), 2) { move_to_crypt(d, bottom: true) }
+      }
+    }
+  }
+}

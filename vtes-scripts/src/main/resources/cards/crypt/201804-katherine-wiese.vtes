@@ -1,0 +1,20 @@
+card 201804 "Katherine Wiese" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [FOR] [POT] [PRE]
+    sect: Camarilla
+    group: 7
+    text: """Camarilla: Once each turn, Katherine can burn 2 blood as she announces a directed action to lock a younger vampire controlled by the target Methuselah. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "lock" {
+    when action_announced if action.acting == self and action.directed
+    limit 1 per turn
+    cost { burn_blood(self, 2) }
+    effect {
+      choose v: vampire where v.ready and not v.locked and v.younger_than(self) and action.directed_at(v.controller) { lock(v) }
+    }
+  }
+}

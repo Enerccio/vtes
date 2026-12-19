@@ -1,0 +1,13 @@
+card 201544 "Donny Kowalczyk" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [AUS] [cel] [dom] [obf]
+    sect: Camarilla
+    title: prince
+    city: "Pittsburgh"
+    group: 6
+    text: """Camarilla Prince of Pittsburgh."""
+  }
+}

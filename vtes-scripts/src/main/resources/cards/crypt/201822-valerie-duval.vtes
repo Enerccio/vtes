@@ -1,0 +1,17 @@
+card 201822 "Valerie Duval" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [DOM] [FOR] [POT] [PRE]
+    sect: Camarilla
+    group: 7
+    text: """Camarilla: Valerie can enter combat with a younger non-Camarilla vampire as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.controller != you and t.sect != Camarilla and t.younger_than(self)
+    effect { enter_combat(self, t) }
+  }
+}

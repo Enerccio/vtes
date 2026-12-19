@@ -1,0 +1,14 @@
+card 201808 "Maria Quitéria" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [AUS] [CEL] [POT] [PRE]
+    sect: Sabbat
+    path: "Cathari"
+    group: 6
+    text: """Sabbat: Maria gets 1 optional additional strike (limited) each combat."""
+  }
+  tags limited
+  static during combat if combat.involves(self) { optional_additional_strike(self, 1, limited: true) }
+}

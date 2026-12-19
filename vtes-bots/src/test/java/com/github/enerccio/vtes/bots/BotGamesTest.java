@@ -129,7 +129,10 @@ class BotGamesTest {
                 "Saulot for EC.txt", "v5-toreador.txt", "v5-tremere.txt", "unnamed.txt", "Carna with Guns.txt",
                 "fakir matador.txt", "sw-brujah-antitribu.txt", "sw-lasombra.txt", "sw-tzimisce.txt",
                 "sw-ventrue-antitribu.txt", "sp-den-of-fiends.txt", "sp-parliament-of-shadows.txt",
-                "sp-pact-with-nephandi.txt", "sp-libertine-ball.txt");
+                "sp-pact-with-nephandi.txt", "sp-libertine-ball.txt", "v5-hecata.txt", "v5-lasombra.txt",
+                "v5-malkavian.txt", "v5-nosferatu.txt", "v5-ventrue.txt", "v5a-brujah.txt", "v5a-banu-haqim.txt",
+                "v5a-gangrel.txt", "v5a-ministry.txt", "nb-malkavian.txt", "nb-nosferatu.txt", "nb-toreador.txt",
+                "nb-tremere.txt", "nb-ventrue.txt");
         StringBuilder report = new StringBuilder();
         for (long seed = 1; seed <= 54; seed++) {
             String a = files.get((int) (seed % files.size()));

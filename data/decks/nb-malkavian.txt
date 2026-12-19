@@ -1,0 +1,36 @@
+# New Blood Malkavian starter (set NB:M), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201530	Alexander Silverson
+1	201532	Andi Liu
+1	201544	Donny Kowalczyk
+1	201546	Dr. Stephen Norton
+1	201627	Evan Klein
+1	201628	Jason "Son" Newberry
+
+[library] 49
+1	100059	Anarchist Uprising
+1	100135	Barrens, The
+2	100199	Blood Doll
+2	100362	Cloak the Gathering
+1	100391	Conceal
+2	100518	Deflection
+2	100617	Elder Impersonation
+1	100620	Elder Library
+1	100632	Elysium: The Palace of Versailles
+2	100680	Eyes of Argus
+2	100687	Faceless Night
+2	100769	Forgotten Labyrinth
+4	101056	Kine Resources Contested
+2	101125	Lost in Crowds
+1	101154	Malkavian Justicar
+2	101292	No Trace
+2	101318	Old Friends
+3	101353	Parity Shift
+6	101698	Scouting Mission
+1	101711	Secure Haven
+2	101949	Telepathic Misdirection
+2	101951	Telepathic Vote Counting
+2	101978	Threats
+3	102137	Wake with Evening's Freshness

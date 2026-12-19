@@ -1,0 +1,13 @@
+card 201815 "Samira" {
+  traits {
+    type: [VAMPIRE]
+    clan: Banu_Haqim
+    capacity: 5
+    disciplines: [cel] [OBF] [pre] [tha]
+    sect: Camarilla
+    title: primogen
+    group: 7
+    text: """Camarilla primogen: Samira cannot cast votes or ballots against referendums called by a prince."""
+  }
+  static { no_votes_against(self, prince) }
+}

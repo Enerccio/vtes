@@ -238,7 +238,7 @@ Added for Gehenna:
   1 blood), `no_replacement_while_acting(m)`, `burn_instead_of_torpor(m)` (Hector Trelane), `held_in_torpor(v)` (Carver's
   hostages: no leave torpor, rescue or diablerie), `gun_additional_strike(gun)` (Caseless Rounds: an optional additional
   strike, limited, once each round when the bearer strikes with the gun, only with it), `weapon_cost(m, -1)`,
-  `must_bleed(m)` (Chain of Command's vampires, in a `lasting turn`), `untargetable_without(m, [obt])`,
+  `must_bleed(m[, basic: true])` (Chain of Command's vampires, in a `lasting turn`; `basic`: only the basic bleed, Elen Kamjian), `untargetable_without(m, [obt])`,
   `weapon_damage_by_range(gun, close, long)`; `kind_cost(..., except_tag:)`, `blocker_cost(..., vampires_only: true)`,
   `directed_action_cost(..., except_clan:)`, `cost_change(..., blood:)`, `become_ally(..., placeholder: true)` (the card is a
   textless ally: Spell of Life's mummies, Khazar's Diary's wraiths; with `removed: true` removed from the game when it would
@@ -676,6 +676,10 @@ the lack of one: Vidal Jarbeaux), the tag
   `clan_blood_cost_change(..., player: p)` (Angelique: only that Methuselah's vampires); `choose_circle(card)` on any card
   (Achilles' Heel names a circle, read by `same_circle`); `put_ally_in_play(..., cost_change: -1)` (Children of Stone
   [VIS]); the tag `burns_leaving_ready` (Righteous Aura: burned before its vampire leaves the ready region).
+- Fifth Edition, Anarch and New Blood: `no_votes_against(m, title)` (Samira), `block_library_cost(m)` (Parijat),
+  `edge_votes(n, player:)` and `card_votes(p, n)` (Fiorenza Savona), `blood_hunt_votes_against(n, minion:)` (Jason "Son"
+  Newberry), `reactions_not_replaced(m)` (Consign to Oblivion [OBL]), the tag `unmovable` (Vial of Zapathasura's Vitae),
+  and the property `locked_minions` (Elen Kamjian).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

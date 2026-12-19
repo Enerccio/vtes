@@ -1,0 +1,14 @@
+card 201814 "Rey, o Mentor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [CEL] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Juiz de Fora"
+    group: 6
+    text: """Camarilla Prince of Juiz de Fora: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

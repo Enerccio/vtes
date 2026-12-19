@@ -1,0 +1,21 @@
+card 102286 "Aggressive Corpse" {
+  traits {
+    type: [ALLY]
+    blood_cost: 2
+    clan: Hecata
+    text: """Zombie with 3 life. 2 strength, 0 bleed.
+This ally can enter combat with a minion as a (D) action. This ally cannot be the target of directed actions requiring Dominate [dom] or Presence [pre]. In combat, strikes made by this ally cannot be dodged. This ally cannot gain life (instead, any life it would gain goes to the blood bank)."""
+  }
+  static {
+    untargetable(self, requiring: [dom])
+    untargetable(self, requiring: [pre])
+    cannot_gain_blood(self)
+  }
+  static during combat if combat.involves(self) { undodgeable_strikes(self) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+}

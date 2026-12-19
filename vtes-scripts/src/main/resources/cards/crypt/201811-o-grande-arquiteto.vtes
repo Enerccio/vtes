@@ -1,0 +1,21 @@
+card 201811 "O Grande Arquiteto" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [CEL] [FOR] [PRE] [PRO]
+    sect: Sabbat
+    path: "Cathari"
+    group: 7
+    text: """Sabbat: Once each turn, after O Grande Arquiteto performs a successful directed action, he can put 1 corruption counter on a minion controlled by the target Methuselah."""
+  }
+  on action_resolved if action.acting == self and action.directed and action.successful and self.counters_of("arq_turn") < 1 {
+    may {
+      choose m: minion where m.ready and action.directed_at(m.controller) and m.controller != you {
+        add_counters(m, 1, kind: "corruption", owner: you)
+        add_counters(self, 1, kind: "arq_turn")
+      }
+    }
+  }
+  on turn_ends(any: true) { set_counters(self, 0, kind: "arq_turn") }
+}

@@ -1,0 +1,20 @@
+card 102294 "Shadow Sentinel" {
+  traits {
+    type: [REACTION]
+    disciplines: [obl]
+    text: """A vampire can play only one Shadow Sentinel between their unlock phases.
+[obl] Only usable by a locked vampire. This vampire wakes.
+[OBL] Usable by a locked vampire. Choose a locked wraith or zombie ally you control. The chosen ally wakes."""
+  }
+  limit 1 per unlock_cycle per minion
+  mode [obl] {
+    tags wake
+    requires this.locked
+    effect { wake(this) }
+  }
+  mode [OBL] {
+    tags wake, usable_locked
+    target a: minion where a.is_ally and a.controller == you and a.locked and (a.of_kind("wraith") or a.of_kind("zombie"))
+    effect { wake(a) }
+  }
+}

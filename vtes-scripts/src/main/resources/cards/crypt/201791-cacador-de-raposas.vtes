@@ -1,0 +1,14 @@
+card 201791 "Caçador de Raposas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Banu_Haqim
+    capacity: 7
+    disciplines: [ANI] [OBF] [THA]
+    sect: Sabbat
+    title: archbishop
+    city: "Belo Horizonte"
+    path: "Caine"
+    group: 7
+    text: """Sabbat Archbishop of Belo Horizonte."""
+  }
+}

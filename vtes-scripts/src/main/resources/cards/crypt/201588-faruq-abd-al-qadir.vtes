@@ -1,0 +1,15 @@
+card 201588 "Faruq Abd al-Qadir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [cel] [obf] [POT] [PRE] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Minions with any of your corruption counters in combat with Faruq cannot strike: combat ends. +1 strength."""
+  }
+  static { strength(self, +1) }
+  static during combat if combat.involves(self) and combat.opponent_of(self).counters_of("corruption", owner: you) >= 1 {
+    cannot_use_combat_ends(combat.opponent_of(self))
+  }
+}

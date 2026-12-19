@@ -1,0 +1,27 @@
+card 102380 "Father Anthony" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    text: """Unique mortal with 2 life. 1 strength, 0 bleed.
+While Father Anthony is in combat with a vampire, cards requiring 1 or more Disciplines cost that vampire +1 blood. Once each combat, Father Anthony can strike: dodge or strike: stun the opposing minion."""
+  }
+  tags unique
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire {
+    blood_cost_change(combat.opponent_of(self), +1, any_discipline: true)
+  }
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+  // "stun": locked, and no unlock in the next unlock phase (ENGINE-CONV-036)
+  strike "stun" {
+    limit 1 per combat
+    effect {
+      let o = opponent
+      on combat_ends {
+        lock(o)
+        lasting next_unlock { does_not_unlock(o) }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+card 201628 "Jason \"Son\" Newberry" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [DOM] [OBF] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: Jason gets +2 votes when casting votes against blood hunt referendums. +1 bleed."""
+  }
+  static {
+    bleed(self, +1)
+    blood_hunt_votes_against(2, minion: self)
+  }
+}

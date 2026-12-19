@@ -1,0 +1,14 @@
+card 201530 "Alexander Silverson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [AUS] [DOM] [OBF] [pre]
+    sect: Camarilla
+    title: prince
+    city: "Birmingham"
+    group: 6
+    text: """Camarilla Prince of Birmingham: Vampires must burn 1 blood to cast votes and ballots against referendums called by Alexander."""
+  }
+  static { votes_against_cost(self, 1) }
+}

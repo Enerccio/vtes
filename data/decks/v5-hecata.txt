@@ -1,0 +1,45 @@
+# V5 Hecata precon (set V5:H), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201725	"Mother" Anja Giovanni
+1	201717	Alek König
+1	201718	Gebeyehu Abdu
+1	201719	Hiromitsu Asano
+1	201720	Holliday "Burgundy" Hall
+1	201721	Lenelle, Mambo of Birmingham
+1	201722	Marchesa Liliana
+1	201723	Monica Giovanni
+1	201724	Mora, the Death Seer
+1	201726	Parijat, the Dark Oracle
+1	201727	Peter St. John
+1	201728	Tommaso Sforza
+
+[library] 77
+6	102286	Aggressive Corpse
+1	102287	Biotech Company Hunting Ground
+1	100327	Channel 10
+4	102288	Consign to Oblivion
+1	100435	Coven, The
+1	100444	Creepshow Casino
+3	100680	Eyes of Argus
+3	102289	Family Gathering
+4	100788	Freak Drive
+2	102290	Gate of Acheron, The
+1	102277	Oblivion
+4	102279	Pass Through Shadow
+1	101388	Perfectionist
+2	102291	Pit of Contemplation
+3	101475	Precognition
+4	101649	Rolling with the Punches
+2	102292	Screamer
+3	102280	Shadow Cast
+3	102281	Shadow Cloak
+3	102294	Shadow Sentinel
+6	102295	Shroud of Decay
+4	102296	Spectral Servitor
+3	102282	Stygian Shroud
+3	101949	Telepathic Misdirection
+3	102284	Truth in Darkness
+3	102121	Villein
+3	102285	Where the Veil Thins

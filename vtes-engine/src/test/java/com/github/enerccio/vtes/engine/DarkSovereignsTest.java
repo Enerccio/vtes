@@ -1172,7 +1172,7 @@ class DarkSovereignsTest {
         assertTrue(t.g.log().contains("Roreca Quaid steals 2 from Sir Walter Nash"), log(t));
         assertEquals(Zone.READY, t.c(roreca).zone, log(t));
         Scenario u = Scenario.table("Anna", "Bob");
-        u.ready("Anna", "Gilbert Duane", 3);
+        AnarchsTest.put(u, "Anna", 200517, Zone.READY, 3);
         int card = u.card("Bob", "Tremere Convocation", Zone.IN_PLAY);
         u.turn("Anna", Phase.MINION).run("Anna: Gilbert Duane burns Tremere Convocation");
         assertEquals(Zone.ASH_HEAP, u.c(card).zone, log(u));

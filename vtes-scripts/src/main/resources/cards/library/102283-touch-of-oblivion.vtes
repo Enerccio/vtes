@@ -1,0 +1,29 @@
+card 102283 "Touch of Oblivion" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [obl]
+    text: """[obl] Strike: put this card on the opposing minion with 2 counters. The attached minion burns 1 counter from this card instead of unlocking as normal. If this card has no counters, burn it.
+[OBL] Strike: send the opposing vampire to torpor or burn the opposing ally."""
+  }
+  mode [obl] {
+    strike {
+      effect {
+        put_on(self, opponent)
+        add_counters(self, 2, kind: "touch")
+      }
+    }
+  }
+  mode [OBL] {
+    strike {
+      effect {
+        if opponent.is_vampire { send_to_torpor(vampire(opponent)) } else { burn(opponent) }
+      }
+    }
+  }
+  static { does_not_unlock(bearer) }
+  on unlock_phase(bearer.controller) {
+    remove_counters(self, 1, kind: "touch")
+    if self.counters_of("touch") <= 0 { burn(self) }
+  }
+}

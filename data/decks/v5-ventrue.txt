@@ -1,0 +1,38 @@
+# V5 Ventrue precon (set V5:V), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201529	Alexa Draper
+2	201531	Alice Chen
+1	201539	Brock Sterling
+1	201541	Chelsea Blake
+2	201550	Horst von Brühl
+1	201557	Madison
+1	201562	Naomi Stewart
+1	201565	Oshri Dahan
+2	201570	Sybren van Oosten
+
+[library] 77
+1	100058	Anarch Troublemaker
+1	100065	Ancilla Empowerment
+4	100157	Bewitching Oration
+3	100199	Blood Doll
+4	100401	Conditioning
+1	100492	Daring the Dawn
+6	100518	Deflection
+8	100640	Enchant Kindred
+6	100788	Freak Drive
+4	100918	Hidden Strength
+1	100984	Information Highway
+4	100999	Intimidation
+7	101056	Kine Resources Contested
+6	101144	Majesty
+1	101225	Misdirection
+5	101353	Parity Shift
+4	101706	Second Tradition: Domain
+1	102084	Uptown Hunting Ground
+1	102109	Ventrue Headquarters
+1	102126	Visit from the Capuchin
+2	102131	Voter Captivation
+4	102137	Wake with Evening's Freshness
+2	102180	Wider View

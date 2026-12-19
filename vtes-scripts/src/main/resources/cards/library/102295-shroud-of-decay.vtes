@@ -1,0 +1,25 @@
+card 102295 "Shroud of Decay" {
+  traits {
+    type: [ACTION]
+    disciplines: [obl]
+    text: """[obl] (D) Bleed with +1 bleed. If the bleed is successful (for 1 or more), the target Methuselah discards 2 cards of their choice.
+[OBL] (D) Remove 7 cards in your prey's ash heap from the game to burn 3 of their pool."""
+  }
+  mode [obl] {
+    act bleed directed { bleed(+1) }
+    effect {
+      if action.bleed_successful {
+        choose a: card in hand(action.target) by action.target { discard(a) }
+        choose b: card in hand(action.target) by action.target { discard(b) }
+      }
+    }
+  }
+  mode [OBL] {
+    act other directed at m: methuselah where m == you.prey
+    requires count(ash_heap(you.prey)) >= 7
+    effect {
+      for each c: card in select(ash_heap(m), 7, exact: true) { remove_from_game(c) }
+      burn_pool(m, 3)
+    }
+  }
+}

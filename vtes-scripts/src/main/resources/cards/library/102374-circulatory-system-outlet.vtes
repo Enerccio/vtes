@@ -1,0 +1,21 @@
+card 102374 "Circulatory System Outlet" {
+  traits {
+    type: [MASTER]
+    text: """Unique location. Hunting ground.
+During your unlock phase, a ready vampire you control with no blood can gain 1 blood. A vampire can gain blood from only one hunting ground each turn. Vampires can steal this location as a (D) action."""
+  }
+  tags unique, location, hunting_ground
+  effect { put_in_play(self) }
+  ability {
+    when unlock_phase(you)
+    target v: vampire where v.ready and v.controller == you and v.blood == 0
+    limit 1 per turn
+    limit 1 per turn per minion shared hunting_ground
+    effect { gain_blood(v, 1) }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire and this.controller != self.controller
+    effect { take_control(self, this.controller) }
+  }
+}

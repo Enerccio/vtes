@@ -1,0 +1,14 @@
+card 201591 "Hesha Ruhadze" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [ani] [aus] [obf] [PRE] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Hesha gets +1 bleed for each unique equipment attached to him."""
+  }
+  static {
+    for each e: card where e.bearer == self and e.card_type == Equipment and e.unique { bleed(self, +1) }
+  }
+}

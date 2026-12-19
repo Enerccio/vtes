@@ -1,0 +1,24 @@
+card 102227 "Hunger of Marduk" {
+  traits {
+    type: [COMBAT]
+    clan: Assamite
+    disciplines: [tha]
+    text: """Only usable before range is determined.
+[tha] This round, this vampire can strike, ranged: steal 1 blood or life (becoming blood).
+[THA] As above, but for 2 blood or life (becoming blood)."""
+  }
+  when before_range
+  mode [tha] { effect { lasting round { strikes_from(this, self) } } }
+  // the card goes to the ash heap, losing its counters: the superior use is marked on the vampire for the round
+  mode [THA] {
+    effect {
+      lasting round { strikes_from(this, self) }
+      add_counters(this, 1, kind: "marduk")
+      on round_ends { set_counters(this, 0, kind: "marduk") }
+    }
+  }
+  strike "steal" {
+    range ranged
+    effect { steal_blood(opponent, this, 1 + this.counters_of("marduk")) }
+  }
+}

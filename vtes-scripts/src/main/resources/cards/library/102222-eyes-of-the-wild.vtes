@@ -1,0 +1,24 @@
+card 102222 "Eyes of the Wild" {
+  traits {
+    type: [REACTION]
+    clan: Gangrel
+    text: """Only usable by a locked Gangrel.
+This Gangrel unlocks and attempts to block. During this action, this Gangrel can burn 1 blood to get +1 intercept. Lock this Gangrel after action resolution if they did not block this action."""
+  }
+  requires this.locked and this.clan == Gangrel
+  tags usable_locked
+  effect {
+    unlock(this)
+    attempt_block(this)
+    let g = this
+    lasting action {
+      grant "intercept" {
+        when during_action
+        limit 1 per action
+        cost { burn_blood(g, 1) }
+        effect { intercept(g, +1) }
+      }
+    }
+    on action_resolved if not action.blocked_by(g) { lock(g) }
+  }
+}

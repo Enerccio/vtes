@@ -1948,6 +1948,30 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   merged vampire keeps the vampire traits its base card's text names (Black Hand, Seraph, Red List, infernal), since the
   base card's text applies (Rulebook p. 36): merged Yazid Tamari is an Anarch, Black Hand and a Seraph (ANK 20180524,
   `SabbatPreconstructedRulingsTest`).
+- **For Fifth Edition, Fifth Edition: Anarch and New Blood** (`FifthEditionTest`, `FifthEditionAnarchTest`,
+  `NewBloodTest`: every card of the three sets runs, with the Secrets of New York and New Blood Brazil bundles and the
+  promos of 2020 and 2021; 147 new cards, a scenario for each kernel piece):
+  - **Votes**: a primogen that cannot cast votes against a referendum a prince calls (`no_votes_against(m, prince)`,
+    Samira); the Edge and a discarded political action card worth one more vote for one Methuselah (`edge_votes(n,
+    player:)`, `card_votes`, Fiorenza Savona); votes against a blood hunt counted only when the vampire casts against
+    (`blood_hunt_votes_against(n, minion:)`, Jason "Son" Newberry).
+  - **Blocks**: a block attempt that burns the top card of the blocker's library, none with an empty library
+    (`block_library_cost`, Parijat, the Dark Oracle's wraith and zombie allies).
+  - **Replacement**: reaction cards played during the minion's action are not replaced until it ends
+    (`reactions_not_replaced`, Consign to Oblivion [OBL]).
+  - **Smaller pieces**: a card that can't be moved at all (tag `unmovable`, Vial of Zapathasura's Vitae, its Ravnos sent
+    to torpor as it is burned), `m.locked_minions` (Elen Kamjian must bleed while her Methuselah controls a locked minion),
+    a stun after a failed referendum (Hellene Panhard, ENGINE-CONV-036), Evan Klein's coin as an action is aimed at him,
+    and the two "Only usable during X or during Y" modes of Protected District, which the script check now allows.
+  - A card's requirements checked again as its action resolves (the fizzle check) bind the acting minion as `this`: a
+    card of combined modes (The Platinum Protocol) had stopped the game there (found by the bot games with the new decks).
+  - **Found by its rulings** (`FifthEditionRulingsTest`): a minion that must take the basic bleed (`must_bleed(m, basic:
+    true)`, Elen Kamjian) is not offered a bleed action card in its place (Flurry of Action, ANK 20211009-2), and is stuck
+    for the turn when the bleed becomes mandatory after it has bled another way; unlocked after its forced bleed, it is
+    free (LSJ 20090226). An ally's "Celerity or Potence" grant (`exclusive: true`, Grey Thorne) now keeps it from a card
+    requiring both (Meia Lua, ANK 20180731-1); the argument had been read nowhere. Nonu Dis adds blood once each master
+    phase (ANK 20220617). Hunger of Marduk [THA]'s 2-blood steal is marked on the vampire for the round, the card's own
+    counter being lost as it goes to the ash heap. Parijat's library cost: ENGINE-CONV-040.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -2274,6 +2298,14 @@ text" (Roll, LSJ 20080723), but a later ruling on the Capuchin says that with an
 Tenacity, a card of the same group, G00089) "you choose which applies" (ANK 20200905). The engine follows the later
 ruling: both "instead" effects are offered, and the drawing Methuselah picks one (Roll back to hand, or a counter burned
 from the Capuchin).
+
+### ENGINE-CONV-040: Parijat's library cost for a block card that is cancelled (Convention)
+While Parijat, the Dark Oracle is ready, a minion burns the top card of its library to attempt to block a wraith or zombie
+ally. Two rulings disagree on a card that declares the block (Eagle's Sight) and is cancelled as it is played: the cancel
+group says its cost "must be burned, even if Eagle's Sight was canceled" (G00155, ANK 20260216), and a later ruling on
+Parijat says the cost "is paid if the card is not cancelled and after the replacement card has been drawn"
+(ANK 20260317). The engine follows the later ruling: the card is burned as the block is attempted, after the card's
+replacement, so a cancelled block card burns nothing.
 
 ### ENGINE-CONV-036: what "stun" means (Convention)
 Mind Numb (Ancient Hearts) says "Stun an unlocked vampire", and neither the V5 rulebook nor the rulings define stun. The
@@ -3858,6 +3890,16 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Promo Pack 2, are scripted and run (`SabbatPreconstructedTest`); the two rulings those promos bring (merged Menele and
   Yazid Tamari) are tested (`SabbatPreconstructedRulingsTest`). 300 five-seat fuzzer games from its cards
   (`-Dfuzz.set=SP`) run without a failure, 218 to an oust.
+- **Fifth Edition, Fifth Edition: Anarch and New Blood** (2020 to 2022, 2026-12-19): 147 new cards (Fifth Edition's
+  Hecata, Lasombra and the reworked clans with the Secrets of New York and New Blood Brazil bundles and the promos of
+  2020; Anarch's Brujah, Banu Haqim, Gangrel and Ministry with the promos of 2021; New Blood's starters), scripted and run
+  (`FifthEditionTest`, `FifthEditionAnarchTest`, `NewBloodTest`, Engine kernel "For Fifth Edition, Fifth Edition: Anarch
+  and New Blood"). Their precons are deck files (`data/decks/v5-*.txt`, `v5a-*.txt`, `nb-*.txt`: 12 crypt and 77 library
+  cards each, New Blood's starters 6 and 49), played by rule bots (`BotGamesTest.theNewDecksPlay`). 300 five-seat fuzzer games from
+  each set's cards (`-Dfuzz.set=V5`, `V5A`, `NB`) run without a failure, 241, 145 and 98 to an oust, once the one bug they
+  found was fixed (Porto de Santos and Marchesa Liliana had chosen cards in a way the engine doesn't run). Their 18
+  rulings, with three earlier ones that waited for their cards (The Gate of Acheron, Meia Lua, Parijat), are tested
+  (`FifthEditionRulingsTest`) but one, Parijat's cost for a cancelled block card, a convention (ENGINE-CONV-040).
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage
@@ -4227,6 +4269,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-035: damage outside combat is resolved at once, with no prevention step.
 - ENGINE-CONV-036: "stun" (Mind Numb) is lock and no unlock in the next unlock phase; no source found.
 - ENGINE-CONV-037: Choir burns as its controller's influence phase ends, so Hanging Fermata may come at any time in it.
+- ENGINE-CONV-040: Parijat's library cost is not paid for a cancelled block card (ANK 20260317 over G00155's example).
 - ENGINE-CONV-039: every ready imbued at the table may answer the burning of an incapacitated imbued (the appendix says "each ready imbued").
 - ENGINE-CONV-038: a card that replaces itself (Roll) under Visit from the Capuchin: the player chooses which replacement applies (ANK 20200905 over LSJ 20080723).
 - ENGINE-CONV-032: a card won at an auction that was on another's minion and that the winner has no minion to hold is burned.

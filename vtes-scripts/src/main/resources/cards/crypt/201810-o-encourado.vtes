@@ -1,0 +1,17 @@
+card 201810 "O Encourado" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ANI] [for] [OBF] [POT]
+    sect: Camarilla
+    title: primogen
+    group: 7
+    text: """Camarilla primogen: O Encourado can prevent 1 aggravated damage each round."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self and damage.aggravated >= 1
+    limit 1 per round
+    effect { prevent(damage, 1) }
+  }
+}

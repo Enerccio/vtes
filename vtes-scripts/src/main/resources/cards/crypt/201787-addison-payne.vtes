@@ -1,0 +1,13 @@
+card 201787 "Addison Payne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [DOM] [FOR] [obf] [pot] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: Addison can play cards requiring a prince as if he were a prince."""
+  }
+  static { play_as_title(self, prince) }
+}

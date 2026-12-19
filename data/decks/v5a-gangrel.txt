@@ -1,0 +1,44 @@
+# V5 Anarch Gangrel precon (set V5A:G), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	200303	Crow
+1	201583	Dario Ziggler
+1	201590	Hanna Nokelainen
+1	201592	Indira
+1	201595	Joaquín de Cádiz
+1	201597	Kamile Paukstys
+2	201601	Martina Srnankova
+2	201602	Massimiliano
+1	201606	Nathan Turner
+1	201611	Ruslan Fedorenko
+
+[library] 77
+1	100054	Anarch Railroad
+1	100126	Backways
+2	100145	Bear's Skin
+4	100199	Blood Doll
+6	100301	Carrion Crows
+4	100308	Cats' Guidance
+2	100356	Claws of the Dead
+2	100416	Constant Revolution
+6	102219	Deep Ecology
+6	100515	Deep Song
+1	102220	Double Deuce
+4	100600	Earth Control
+1	100609	Ecoterrorists
+6	102222	Eyes of the Wild
+1	100698	Fame
+2	102223	Form of the Bat
+2	102225	Form of the Wolf
+1	100897	Haven Uncovered
+4	100918	Hidden Strength
+2	101254	Murder of Crows
+5	101321	On the Qui Vive
+4	101501	Protection Racket
+1	101536	Rack, The
+2	101550	Raven Spy
+1	101632	Rewilding
+1	101811	Smiling Jack, The Anarch
+4	101972	Thing
+1	102212	Zoo Hunting Ground

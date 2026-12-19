@@ -1,0 +1,20 @@
+card 102284 "Truth in Darkness" {
+  traits {
+    type: [REACTION]
+    disciplines: [obl]
+    text: """[obl] +1 intercept.
+[OBL] As above, and if this vampire blocks, they can burn 1 blood to unlock after block resolution."""
+  }
+  mode [obl] {
+    when during_action
+    effect { intercept(+1) }
+  }
+  mode [OBL] {
+    when during_action
+    effect {
+      intercept(+1)
+      let b = this
+      on blocked if action.blocker == b { may { burn_blood(b, 1); unlock(b) } }
+    }
+  }
+}

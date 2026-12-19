@@ -1,0 +1,13 @@
+card 201587 "Farah Sarroub" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 7
+    disciplines: [aus] [CEL] [obf] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Detroit"
+    group: 6
+    text: """Camarilla Prince of Detroit."""
+  }
+}

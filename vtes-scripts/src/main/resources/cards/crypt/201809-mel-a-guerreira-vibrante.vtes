@@ -1,0 +1,17 @@
+card 201809 "Mel, a Guerreira Vibrante" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [CEL] [DOM] [POT] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Campina Grande"
+    group: 6
+    text: """Camarilla Prince of Campina Grande: Mel cannot block vampires with a city title."""
+  }
+  static during during_action if action.acting.is_vampire
+      and (action.acting.title == prince or action.acting.title == baron or action.acting.title == archbishop) {
+    cannot_block(self)
+  }
+}

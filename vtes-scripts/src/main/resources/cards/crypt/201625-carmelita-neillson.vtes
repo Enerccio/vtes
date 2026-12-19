@@ -1,0 +1,12 @@
+card 201625 "Carmelita Neillson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 5
+    disciplines: [AUS] [cel] [pre]
+    sect: Camarilla
+    group: 7
+    text: """Camarilla: While Carmelita is ready, you get +1 hand size."""
+  }
+  static if self.ready { hand_size(you, +1) }
+}

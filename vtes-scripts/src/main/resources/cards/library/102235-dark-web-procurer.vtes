@@ -1,0 +1,17 @@
+card 102235 "Dark Web Procurer" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Assamite
+    text: """Mortal with 1 life. 1 strength, 1 bleed.
+Dark Web Procurer can search your library (shuffle afterward) for a non-unique equipment card costing 1 or fewer pool and equip with it as a +1 stealth action (requirements and cost apply as normal)."""
+  }
+  ability "equip" {
+    act equip undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose e: card in library(you) where e.card_type == Equipment and not e.unique and e.pool_cost <= 1 { equip(self, e) }
+      shuffle(library(you))
+    }
+  }
+}

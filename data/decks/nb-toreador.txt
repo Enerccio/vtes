@@ -1,0 +1,33 @@
+# New Blood Toreador starter (set NB:To), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201625	Carmelita Neillson
+1	201540	Catalina Vega
+1	201547	Flávio Gonçalves
+1	201631	Mateo García
+1	201561	Mkhokheli
+1	201564	Nik Sikko
+
+[library] 49
+2	100031	Aire of Elation
+1	100095	Art Museum
+2	100157	Bewitching Oration
+1	100414	Conservative Agitation
+1	100570	Domain Challenge
+1	100594	Dummy Corporation
+5	100640	Enchant Kindred
+1	100652	Entrancement
+3	101056	Kine Resources Contested
+6	101144	Majesty
+2	101217	Minion Tap
+2	101321	On the Qui Vive
+3	101353	Parity Shift
+4	101610	Resist Earth's Grasp
+1	101686	Scalpel Tongue
+1	101692	Scorn of Adonis
+3	101706	Second Tradition: Domain
+2	101948	Telepathic Counter
+2	101949	Telepathic Misdirection
+4	101989	Toreador Grand Ball
+2	102131	Voter Captivation

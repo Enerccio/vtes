@@ -1,0 +1,17 @@
+card 201629 "Kevin Jackson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [DOM] [FOR] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Chicago"
+    group: 7
+    text: """Camarilla Prince of Chicago: Kevin gets +1 strength in combat with a Brujah. Brujah get +1 strength in combat with him."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire and combat.opponent_of(self).clan == Brujah {
+    strength(self, +1)
+    strength(combat.opponent_of(self), +1)
+  }
+}

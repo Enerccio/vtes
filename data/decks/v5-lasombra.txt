@@ -1,0 +1,42 @@
+# V5 Lasombra precon (set V5:L), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201708	Aintzane Arriaga
+1	201709	Araceli "Celia" Rivera
+1	201710	Azucena
+1	201711	Braden White
+2	201712	Gnaeus Aemilius Augustinus
+1	201713	Kamaluddin
+2	201714	María del Toro
+1	201715	Rinaldo Albizzi
+2	201716	Yewon Ong
+
+[library] 77
+4	102274	Amici Noctis
+1	100065	Ancilla Empowerment
+2	102275	Arms of Ahriman
+2	102270	Camarilla's Iron Fist
+6	100518	Deflection
+1	100629	Elysian Fields
+2	102276	Expulsion
+7	100845	Govern the Unaligned
+1	100984	Information Highway
+3	101056	Kine Resources Contested
+1	102277	Oblivion
+4	102278	Ominous Chorus
+2	101353	Parity Shift
+4	102279	Pass Through Shadow
+1	101415	Political Hunting Ground
+1	101430	Power Structure
+2	101215	Puppet Master
+6	101706	Second Tradition: Domain
+4	102280	Shadow Cast
+4	102281	Shadow Cloak
+2	101805	Sleeping Mind, The
+4	102282	Stygian Shroud
+2	101896	Sudden Reversal
+2	102283	Touch of Oblivion
+2	102284	Truth in Darkness
+3	102121	Villein
+4	102285	Where the Veil Thins

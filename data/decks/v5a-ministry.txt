@@ -1,0 +1,42 @@
+# V5 Anarch Ministry precon (set V5A:Min), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201577	Aluc Romas de Leon
+1	201582	Crystal Lynn
+1	201584	Doctor Morocco
+1	201586	Elisha Tucker
+1	201588	Faruq Abd al-Qadir
+1	201591	Hesha Ruhadze
+1	201593	Jenny Silver
+1	201600	Marcel
+1	201603	Melech
+1	201605	Milton Fox
+1	201608	Nonu Dis
+1	201615	Vivian VI
+
+[library] 77
+4	100199	Blood Doll
+1	100366	Club Illusion
+1	100374	Codex of the Edenic Groundskeepers
+1	100588	Dreams of the Sphinx
+5	100601	Earth Meld
+7	100640	Enchant Kindred
+6	102221	Enchanting Gaze
+2	100652	Entrancement
+4	100687	Faceless Night
+4	100771	Form of Mist
+4	102224	Form of the Cobra
+1	100903	Heart of Nizchetus
+1	100904	Heart of the City
+1	101014	Ivory Bow
+4	101125	Lost in Crowds
+4	101321	On the Qui Vive
+1	101326	Opium Den
+5	102231	Party Out Of Bounds
+7	102232	Platinum Protocol, The
+6	102233	Revelation of the Serpent
+4	101857	Spying Mission
+1	101953	Temple Hunting Ground
+2	102041	True Love's Face
+1	102180	Wider View

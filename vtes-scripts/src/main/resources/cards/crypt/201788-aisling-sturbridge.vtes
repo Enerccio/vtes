@@ -1,0 +1,23 @@
+card 201788 "Aisling Sturbridge" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [AUS] [cel] [dom] [obf] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: Once each turn, after Aisling performs a successful action, she can discard a card requiring Thaumaturgy [tha] to unlock."""
+  }
+  // once each turn, after a successful action: discard a Thaumaturgy card to unlock
+  on action_resolved if action.acting == self and action.successful and self.locked and self.counters_of("aisling_turn") < 1 {
+    may {
+      choose c: card in hand(you) where c.requires_discipline([tha]) {
+        discard(c)
+        unlock(self)
+        add_counters(self, 1, kind: "aisling_turn")
+      }
+    }
+  }
+  on turn_ends(any: true) { set_counters(self, 0, kind: "aisling_turn") }
+}

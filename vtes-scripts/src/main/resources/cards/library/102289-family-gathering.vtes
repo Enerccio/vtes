@@ -1,0 +1,17 @@
+card 102289 "Family Gathering" {
+  traits {
+    type: [MASTER]
+    clan: Hecata
+    text: """Trifle.
+Reveal the top card of your crypt. If it is a Hecata, draw it and add 1 blood to it; otherwise, move it to the bottom of your crypt."""
+  }
+  tags trifle
+  effect {
+    let t = top(crypt(you))
+    reveal(t)
+    if vampire(t).clan == Hecata {
+      move_to_uncontrolled(t)
+      add_blood(vampire(t), 1)
+    } else { move_to_crypt(t, bottom: true) }
+  }
+}

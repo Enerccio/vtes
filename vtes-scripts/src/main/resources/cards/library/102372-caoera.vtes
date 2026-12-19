@@ -1,0 +1,18 @@
+card 102372 "Cãoera" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Nosferatu
+    text: """Unique animal with 2 life. 2 strength, 0 bleed.
+This ally can steal 1 blood or life from a minion controlled by another Methuselah as a +1 stealth (D) action. This ally gets +1 bleed for each life above 2 it has. This ally gets 1 optional maneuver each combat."""
+  }
+  tags unique
+  static { bleed(self, self.blood - 2) }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  ability "steal" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target t: minion where t.controller == m and t.blood >= 1
+    effect { steal_blood(t, self, 1) }
+  }
+}

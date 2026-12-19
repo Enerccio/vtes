@@ -1,0 +1,12 @@
+card 201795 "Durok" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 7
+    disciplines: [ANI] [aus] [CEL] [dom] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Durok gets +1 intercept during actions directed at a card you control."""
+  }
+  static during during_action if action.directed and action.targets_card_of(you) { intercept(self, +1) }
+}

@@ -1,0 +1,24 @@
+card 102378 "Double Spiral Corporation" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+You can lock this location to discard a card. During your influence phase, you can lock this location to get +1 transfer. Vampires can steal this location as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "discard" {
+    when any_time
+    cost { lock(self) }
+    effect { choose c: card in hand(you) { discard(c) } }
+  }
+  ability "transfer" {
+    when influence_phase(you)
+    cost { lock(self) }
+    effect { lasting turn { transfers(you, +1) } }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire and this.controller != self.controller
+    effect { take_control(self, this.controller) }
+  }
+}

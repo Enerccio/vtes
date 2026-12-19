@@ -1,0 +1,17 @@
+card 201710 "Azucena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 5
+    disciplines: [DOM] [OBL] [pot]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Azucena gets +1 intercept against younger Lasombra and -1 intercept against older Lasombra."""
+  }
+  static during during_action if action.acting.is_vampire and action.acting.clan == Lasombra and action.acting.younger_than(self) {
+    intercept(self, +1)
+  }
+  static during during_action if action.acting.is_vampire and action.acting.clan == Lasombra and self.younger_than(action.acting) {
+    intercept(self, -1)
+  }
+}

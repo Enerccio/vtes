@@ -1,0 +1,22 @@
+card 102367 "Aaron Fletcher, Silent Investor" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    text: """Unique mortal with 1 life. 1 strength, 1 bleed.
+Put up to three equipment cards from your hand and/or ash heap on Aaron, face down and out of play (you can look at the cards at any time). Minions you control can equip with one of those cards (face up) as a +1 stealth equip action."""
+  }
+  tags unique
+  on enters_play {
+    may { either { choose c: card in hand(you) where c.card_type == Equipment { store(c, self) } }
+      or { choose c: card in ash_heap(you) where c.card_type == Equipment { store(c, self) } } }
+    may { either { choose c: card in hand(you) where c.card_type == Equipment { store(c, self) } }
+      or { choose c: card in ash_heap(you) where c.card_type == Equipment { store(c, self) } } }
+    may { either { choose c: card in hand(you) where c.card_type == Equipment { store(c, self) } }
+      or { choose c: card in ash_heap(you) where c.card_type == Equipment { store(c, self) } } }
+  }
+  ability "equip" {
+    act equip undirected { stealth(+1) }
+    requires this.controller == self.controller and count(stored(self)) >= 1
+    effect { choose e: card in stored(self) where this.may_hold(e) { equip(this, e) } }
+  }
+}

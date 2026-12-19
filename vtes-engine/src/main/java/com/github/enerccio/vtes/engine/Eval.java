@@ -463,6 +463,9 @@ final class Eval {
                 case "used_discard_action" -> g.turnPlayer == m.seat() && g.discardActionUsed;
                 case "victory_points" -> g.player(m.seat()).vp.whole();
                 case "ready_minions" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isMinion).count();
+                // "if you control a locked minion" (Elen Kamjian): in the ready region or torpor
+                case "locked_minions" -> (int) java.util.stream.Stream.of(Zone.READY, Zone.TORPOR)
+                        .flatMap(z -> g.player(m.seat()).zone(z).stream()).filter(x -> g.isMinion(x) && g.card(x).locked).count();
                 case "imbued_in_play" -> java.util.stream.IntStream.range(0, g.players.size()).anyMatch(s -> !g.player(s).ousted
                         && g.player(s).zone(Zone.READY).stream().anyMatch(g::isImbued)) ? 1 : 0;
                 case "ready_imbued" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isImbued).count();

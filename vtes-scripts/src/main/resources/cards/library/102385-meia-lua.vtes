@@ -1,0 +1,22 @@
+card 102385 "Meia Lua" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel] [pot]
+    text: """[cel][pot] Strike: dodge or strike: hand strike at +1 damage.
+[CEL][POT] Strike: dodge, with 1 additional strike: hand strike at +2 damage (limited)."""
+  }
+  tags limited
+  mode [cel][pot] {
+    strike "dodge" { effect { dodge() } }
+    strike "hand strike" { effect { hand_strike(bonus: 1) } }
+  }
+  mode [CEL][POT] {
+    strike {
+      effect {
+        dodge()
+        additional_strike(this, 1, limited: true, hand_only: true)
+        lasting round { strike_damage(this, 2, hand_only: true) }
+      }
+    }
+  }
+}

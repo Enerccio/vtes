@@ -1,0 +1,24 @@
+card 201721 "Lenelle, Mambo of Birmingham" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 6
+    disciplines: [aus] [FOR] [OBL]
+    sect: Independent
+    group: 6
+    text: """Independent: Lenelle can exchange a card from your hand for a library card in your ash heap as a +1 stealth action that costs 1 blood."""
+  }
+  ability "exchange" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+    effect {
+      choose c: card in hand(you) {
+        choose d: card in ash_heap(you) where d.library_card and d != c {
+          move_to_ash_heap(c)
+          move_to_hand(d)
+        }
+      }
+    }
+  }
+}

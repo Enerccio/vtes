@@ -1,0 +1,41 @@
+# V5 Nosferatu precon (set V5:N), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201534	Aunt Linda
+1	201536	Baixinho
+2	201537	Belinde
+1	201545	Dowager, The
+1	201549	Horace Radcliffe
+2	201553	Larissa Moreira
+2	201555	Lenny Burkhead
+1	201568	Ryan
+1	201573	Wauneka
+
+[library] 77
+2	100301	Carrion Crows
+4	100308	Cats' Guidance
+4	102213	Creeping Sabotage
+6	100515	Deep Song
+1	100698	Fame
+4	100863	Guard Dogs
+1	100866	Guardian Angel
+1	100897	Haven Uncovered
+4	100959	Immortal Grapple
+4	100995	Instinctive Reaction
+1	101070	Labyrinth, The
+4	101125	Lost in Crowds
+2	101254	Murder of Crows
+5	101321	On the Qui Vive
+2	101483	Preternatural Strength
+4	102214	Protected District
+2	101550	Raven Spy
+1	101564	Rebel
+8	102215	Roundhouse
+1	101808	Slum Hunting Ground
+1	101811	Smiling Jack, The Anarch
+4	101945	Taste of Vitae
+2	102065	Underbridge Stray
+4	102113	Vessel
+4	102216	Warrens, The
+1	102149	Warsaw Station

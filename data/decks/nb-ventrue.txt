@@ -1,0 +1,34 @@
+# New Blood Ventrue starter (set NB:V), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201529	Alexa Draper
+1	201531	Alice Chen
+1	201624	Amelia Locke
+1	201629	Kevin Jackson
+1	201557	Madison
+1	201562	Naomi Stewart
+
+[library] 49
+2	100199	Blood Doll
+4	100401	Conditioning
+1	100492	Daring the Dawn
+4	100518	Deflection
+1	100572	Dominate
+2	100573	Dominate Kine
+4	100640	Enchant Kindred
+1	100727	Fifth Tradition: Hospitality
+1	100782	Fourth Tradition: The Accounting
+5	100788	Freak Drive
+2	101104	Life in the City
+6	101144	Majesty
+2	101211	Mind Numb
+1	101225	Misdirection
+1	101411	Political Ally
+1	101613	Restoration
+2	101706	Second Tradition: Domain
+1	101712	Seduction
+1	101801	Slaughtering the Herd
+2	101817	Soak
+2	101819	Social Charm
+3	102137	Wake with Evening's Freshness

@@ -1,0 +1,14 @@
+card 201807 "Marcela" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [CEL] [PRO]
+    sect: Sabbat
+    title: archbishop
+    city: "São José"
+    path: "Caine"
+    group: 6
+    text: """Sabbat Archbishop of São José."""
+  }
+}

@@ -5058,7 +5058,7 @@ class LibraryRulingsTest {
     void monsterAndSilsilaInEitherOrder() {
         for (boolean monsterFirst : new boolean[] {true, false}) {
             Scenario s = Scenario.table("Anna", "Bob");
-            int kalinda = s.ready("Anna", "Kalinda", 2);
+            int kalinda = AnarchsTest.put(s, "Anna", 200745, Zone.READY, 2);
             s.on("Anna", "Monster", kalinda);
             int brachah = s.ready("Bob", "Brachah", 0);
             int contract = s.on("Anna", "Contract", brachah);

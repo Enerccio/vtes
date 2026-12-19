@@ -1,0 +1,21 @@
+card 201608 "Nonu Dis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [for] [OBF] [PRE] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: If Nonu Dis is ready during your master phase, you can add 1 blood to a ready Follower of Set you control after playing a master card. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  // once each master phase (ANK 20220617)
+  on card_played if played.card_type == Master and played.controller == you and in_phase("master", you) and self.ready
+      and self.counters_of("nonu_turn") < 1 {
+    may {
+      choose v: vampire where v.controller == you and v.ready and v.clan == Follower_of_Set { gain_blood(v, 1) }
+      add_counters(self, 1, kind: "nonu_turn")
+    }
+  }
+  on turn_ends(any: true) { set_counters(self, 0, kind: "nonu_turn") }
+}

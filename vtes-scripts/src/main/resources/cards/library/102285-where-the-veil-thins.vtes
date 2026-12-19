@@ -1,0 +1,19 @@
+card 102285 "Where the Veil Thins" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obl]
+    text: """[obl] +1 stealth.
+[OBL] As above, and minions without Oblivion [obl] must burn 1 blood to attempt to block (allies cannot burn blood)."""
+  }
+  mode [obl] {
+    when during_action if action.acting == this
+    effect { stealth(+1) }
+  }
+  mode [OBL] {
+    when during_action if action.acting == this
+    effect {
+      stealth(+1)
+      lasting action { block_cost(this, 1, without: [obl], allies_too: true) }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+card 102290 "Gate of Acheron, The" {
+  traits {
+    type: [ACTION]
+    clan: Hecata
+    text: """+1 stealth action. Unique.
+Put this card in play with 1 counter. During your unlock phase, add 1 counter to this card. During your prey's unlock phase, for each counter on this card, they burn 1 pool or remove a library card at random in their ash heap from the game. Hecata you control with capacity 4 or more can add 1 counter to this card as a +1 stealth action. Vampires can burn this card as a (D) action."""
+  }
+  tags unique
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    add_counters(self, 1, kind: "gate")
+  }
+  on unlock_phase(you) { add_counters(self, 1, kind: "gate") }
+  on unlock_phase(any: true) if turn_player == self.controller.prey {
+    if self.counters_of("gate") >= 1 {
+      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
+    }
+    if self.counters_of("gate") >= 2 {
+      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
+    }
+    if self.counters_of("gate") >= 3 {
+      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
+    }
+    if self.counters_of("gate") >= 4 {
+      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
+    }
+    if self.counters_of("gate") >= 5 {
+      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
+    }
+    if self.counters_of("gate") >= 6 {
+      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
+    }
+    if self.counters_of("gate") >= 7 {
+      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
+    }
+    if self.counters_of("gate") >= 8 {
+      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
+    }
+  }
+  ability "counter" {
+    act other undirected { stealth(+1) }
+    requires this.controller == self.controller and this.clan == Hecata and this.capacity >= 4
+    effect { add_counters(self, 1, kind: "gate") }
+  }
+  ability "burn" {
+    act other directed
+    requires this.is_vampire and this.controller != self.controller
+    effect { burn(self) }
+  }
+}

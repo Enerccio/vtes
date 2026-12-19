@@ -1,0 +1,13 @@
+card 201594 "Warmaksan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 5
+    disciplines: [cel] [obf] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Algiers"
+    group: 6
+    text: """Camarilla Prince of Algiers."""
+  }
+}

@@ -1,0 +1,17 @@
+card 102282 "Stygian Shroud" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obl]
+    text: """Only usable if a minion attempts to block.
+[obl] The blocking minion gets -1 intercept.
+[OBL] Burn 1 blood to have that attempt fail; the blocking minion cannot attempt to block this action again."""
+  }
+  when block_attempted if action.acting == this
+  mode [obl] { effect { intercept(action.blocker, -1) } }
+  mode [OBL] {
+    effect {
+      burn_blood(this, 1)
+      block_fails()
+    }
+  }
+}

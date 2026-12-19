@@ -1,0 +1,20 @@
+card 201803 "Kali" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [ani] [obf] [PRE]
+    sect: Independent
+    group: 6
+    text: """Independent: Once each turn, if Kali is ready, you can discard 1 card at random to reduce the cost of a location card or equipment card you play by 1 pool."""
+  }
+  ability "reduce" {
+    when paying_cost if (played.has_tag(#location) or played.card_type == Equipment) and played.controller == you
+      and self.ready and played.pool_cost >= 1
+    limit 1 per turn
+    effect {
+      discard_random(hand(you), 1)
+      reduce_cost(played, 1)
+    }
+  }
+}

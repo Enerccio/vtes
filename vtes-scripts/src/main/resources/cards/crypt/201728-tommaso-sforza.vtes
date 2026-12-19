@@ -1,0 +1,20 @@
+card 201728 "Tommaso Sforza" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 7
+    disciplines: [AUS] [dom] [for] [OBL] [THA]
+    sect: Independent
+    group: 6
+    text: """Independent: Once each turn, if he is ready, Tommaso can burn 1 blood before range is determined in a combat involving a wraith or zombie ally you control to end that combat."""
+  }
+  ability "end combat" {
+    when before_range if self.ready and (combat.acting.controller == you and combat.acting.is_ally
+      and (combat.acting.of_kind("wraith") or combat.acting.of_kind("zombie"))
+      or combat.opponent_of(combat.acting).controller == you and combat.opponent_of(combat.acting).is_ally
+      and (combat.opponent_of(combat.acting).of_kind("wraith") or combat.opponent_of(combat.acting).of_kind("zombie")))
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { end_combat() }
+  }
+}

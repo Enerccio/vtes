@@ -1,0 +1,13 @@
+card 201715 "Rinaldo Albizzi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 7
+    disciplines: [DOM] [OBL] [POT] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen: +1 intercept."""
+  }
+  static { intercept(self, +1) }
+}

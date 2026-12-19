@@ -1,0 +1,17 @@
+card 201802 "Kaiser" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ANI] [for] [OBF] [POT] [pro]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Once each action, if Kaiser is ready, he can discard a card requiring 1 or more Disciplines to reduce a bleed against you by 1."""
+  }
+  ability "reduce" {
+    when during_action if self.ready and action.kind == bleed and action.target == you
+    limit 1 per action
+    cost { choose c: card in hand(you) where c.requires_any_discipline { discard(c) } }
+    effect { bleed(-1) }
+  }
+}

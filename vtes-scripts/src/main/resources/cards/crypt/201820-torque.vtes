@@ -1,0 +1,20 @@
+card 201820 "Torque" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [CEL] [POT] [pre]
+    sect: Anarch
+    title: baron
+    city: "New York"
+    group: 7
+    text: """Anarch Baron of New York: Torque gets 1 optional additional strike (limited) each combat. Titled vampires can enter combat with him as a (D) action."""
+  }
+  tags limited
+  static during combat if combat.involves(self) { optional_additional_strike(self, 1, limited: true) }
+  ability "enter combat" {
+    act other directed
+    requires this.is_vampire and this.titled and this.controller != you
+    effect { enter_combat(this, self) }
+  }
+}

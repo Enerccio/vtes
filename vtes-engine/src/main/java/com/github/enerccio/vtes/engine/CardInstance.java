@@ -22,6 +22,8 @@ public final class CardInstance {
     int counters;
     /** The turn number this minion last took a bleed action, -1 for never (one bleed each turn, Rulebook p. 20). */
     int bledTurn = -1;
+    /** The turn its bleed was the one a basic must_bleed forced (Elen Kamjian). */
+    int forcedBledTurn = -1;
     /** The turn it last took a political action: one each turn (Rulebook p. 22). */
     int politicalTurn = -1;
     /** The actions taken this turn ({@link ActionState#key}), and the turn they belong to (Rulebook p. 24). */
@@ -250,6 +252,7 @@ public final class CardInstance {
         c.counters = counters;
         c.convictionTurn = convictionTurn;
         c.bledTurn = bledTurn;
+        c.forcedBledTurn = forcedBledTurn;
         c.politicalTurn = politicalTurn;
         c.actedKeys = actedKeys;
         c.actedTurn = actedTurn;

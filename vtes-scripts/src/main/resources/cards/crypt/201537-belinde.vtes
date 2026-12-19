@@ -1,0 +1,13 @@
+card 201537 "Belinde" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ani] [aus] [OBF] [pot]
+    sect: Camarilla
+    title: prince
+    city: "Copenhagen"
+    group: 6
+    text: """Camarilla Prince of Copenhagen."""
+  }
+}

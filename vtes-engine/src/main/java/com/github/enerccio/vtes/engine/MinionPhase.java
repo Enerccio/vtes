@@ -65,6 +65,9 @@ final class MinionPhase extends Task {
             if (g.isVampire(m) && c.counters < Torpor.announceCost(g, m, null, -1)) {
                 continue; // it can't burn the blood to attempt any action (Seeds of Corruption)
             }
+            if (!mustHunt && basicBleedOnly(g, m) && c.bledTurn == g.turnNumber && c.forcedBledTurn != g.turnNumber) {
+                continue; // a bleed made mandatory after she has bled this turn: stuck (Elen Kamjian, ANK 20211009-2)
+            }
             if (!mustHunt && Statics.of(g, "must_take_card_action").stream().filter(e -> e.minion() == m).count() >= 2) {
                 continue; // "if a minion has two of those, he is stuck and cannot act" (Lunatic Eruption, LSJ 20041103)
             }
@@ -160,7 +163,8 @@ final class MinionPhase extends Task {
             }
         }
         if (!bleeders.isEmpty()) {
-            for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, bleeders)) {
+            // a bleed action card doesn't meet a basic must_bleed (Elen Kamjian: not Flurry of Action, ANK 20211009-2)
+            for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, bleeders.stream().filter(m -> !basicBleedOnly(g, m)).toList())) {
                 if (a.kind().equals("bleed")) {
                     options.add(Question.Option.of(a.id(), a.label()));
                 }
@@ -522,4 +526,9 @@ final class MinionPhase extends Task {
         }
     }
 
+
+    /** The minion must take the basic bleed (must_bleed with basic: true, Elen Kamjian). */
+    static boolean basicBleedOnly(Game g, int m) {
+        return Statics.of(g, "must_bleed").stream().anyMatch(e -> e.minion() == m && e.amount() == 1);
+    }
 }

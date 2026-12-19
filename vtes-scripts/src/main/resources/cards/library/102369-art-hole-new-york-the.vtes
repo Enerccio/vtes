@@ -1,0 +1,24 @@
+card 102369 "Art Hole, New York, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    requirement: "primogen"
+    text: """Unique location. Requires a ready primogen.
+After a primogen you control performs a successful action, you can lock this location to unlock that primogen. Titled Camarilla vampires can steal this location as a (D) action."""
+  }
+  tags unique, location
+  requires you.ready_vampires(title: primogen) >= 1
+  effect { put_in_play(self) }
+  on action_resolved if action.successful and action.acting.controller == you and action.acting.title == primogen
+      and action.acting.locked and not self.locked {
+    may {
+      lock(self)
+      unlock(action.acting)
+    }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire and this.titled and this.sect == Camarilla and this.controller != self.controller
+    effect { take_control(self, this.controller) }
+  }
+}

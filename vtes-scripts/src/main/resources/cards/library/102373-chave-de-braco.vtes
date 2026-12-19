@@ -1,0 +1,31 @@
+card 102373 "Chave de Braço" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """Grapple.
+[pot] Strike: hand strike at +2 damage.
+[POT] As above, and at the end of the round, if the range is close and this vampire has successfully inflicted more damage than the opposing minion, put this card on the opposing minion. The attached minion gets -2 strength. They can burn 2 blood or 1 life to burn this card."""
+  }
+  tags grapple
+  mode [pot] { strike { effect { hand_strike(bonus: 2) } } }
+  mode [POT] {
+    strike {
+      effect {
+        hand_strike(bonus: 2)
+        let o = opponent
+        on round_ends if combat.range == close_range and combat.damage_inflicted_by(this) > combat.damage_inflicted_by(o) {
+          put_on(self, o)
+        }
+      }
+    }
+  }
+  static { strength(bearer, -2) }
+  ability "burn" {
+    when any_time
+    by bearer.controller
+    effect {
+      either { burn_blood(bearer, 2) } or { burn_blood(bearer, 1) }
+      burn(self)
+    }
+  }
+}

@@ -1,0 +1,15 @@
+card 201812 "Padraic Conroy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [AUS] [dom] [obf]
+    sect: Anarch
+    group: 7
+    text: """Anarch: If Padraic blocks an older vampire, discard 1 card at random before range is determined during the first round of the resulting combat."""
+  }
+  on combat_begins if combat.from_block_by(self) and combat.opponent_of(self).is_vampire
+      and self.younger_than(combat.opponent_of(self)) {
+    discard_random(hand(you), 1)
+  }
+}

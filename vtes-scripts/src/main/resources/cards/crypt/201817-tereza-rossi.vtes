@@ -1,0 +1,15 @@
+card 201817 "Tereza Rossi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [DOM] [for] [POT] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Curitiba"
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat Archbishop of Curitiba: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

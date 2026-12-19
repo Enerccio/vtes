@@ -1,0 +1,14 @@
+card 102384 "Lambreta" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Vehicle.
+If the bearer is acting, you can lock this vehicle to give a blocking minion -1 intercept for the current action. A minion can have only one vehicle."""
+  }
+  tags vehicle
+  holding_limit 1 tag vehicle
+  ability "intercept" {
+    when during_action if action.acting == bearer and action.attempting
+    cost { lock(self) }
+    effect { lasting action { intercept(action.blocker, -1) } }
+  }
+}

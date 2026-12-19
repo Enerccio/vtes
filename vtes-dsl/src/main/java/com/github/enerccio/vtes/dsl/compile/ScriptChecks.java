@@ -263,9 +263,10 @@ public final class ScriptChecks {
                 // range": High Ground), not a line marker
                 // or one of two effects joined by "or (D)", the second directed (Black Hand Ritual), or a cancel offered
                 // beside the card's other effect ("maneuver or press or burn 1 blood to cancel": Groundfighting)
-                // ("Or play when ...": Determine)
+                // ("Or play when ...": Determine), or one of two windows the text names ("Only usable during a bleed
+                // action against you or during the polling step": Protected District)
                 if (!text.contains("Alternatively") && !text.contains("\nOr play when") && !text.contains("play before range is determined to")
-                        && !text.contains(" or (D) ") && !text.matches("(?s).* or burn (\\d+|a) blood to cancel .*") && !typeOnly) {
+                        && !text.contains(" or (D) ") && !text.matches("(?s).*Only usable during [^.]* or during .*") && !text.matches("(?s).* or burn (\\d+|a) blood to cancel .*") && !typeOnly) {
                     out.add(Diagnostic.error(mode.pos(), "a mode with no marker needs an \"Alternatively\" in the card text"));
                 }
                 continue;

@@ -1,0 +1,16 @@
+card 201797 "Elie Sansaricq" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [dom] [OBF] [PRE] [PRO] [tha]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Once each combat, after Elie successfully inflicts any damage on the opposing minion, put 1 corruption counter on that minion."""
+  }
+  on damage_inflicted if minion.in_combat and minion.combat_opponent == self and self.counters_of("elie_combat") < 1 {
+    add_counters(minion, 1, kind: "corruption", owner: you)
+    add_counters(self, 1, kind: "elie_combat")
+  }
+  on combat_ends { set_counters(self, 0, kind: "elie_combat") }
+}

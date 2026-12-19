@@ -1,0 +1,14 @@
+card 201614 "Valeriya Zinovieva" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [cel] [POT] [pre] [pro]
+    sect: Anarch
+    title: baron
+    city: "Moscow"
+    group: 6
+    text: """Anarch Baron of Moscow: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

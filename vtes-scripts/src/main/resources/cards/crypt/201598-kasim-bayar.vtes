@@ -1,0 +1,19 @@
+card 201598 "Kasim Bayar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [aus] [CEL] [OBF] [pot] [THA]
+    sect: Camarilla
+    title: justicar
+    group: 6
+    text: """Camarilla Assamite Justicar: Once each combat, Kasim can discard a political action card [POLITICAL ACTION] before range is determined to get +2 strength that combat. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "strength" {
+    when before_range if combat.involves(self)
+    limit 1 per combat
+    cost { choose c: card in hand(you) where c.card_type == Political_Action { discard(c) } }
+    effect { lasting combat { strength(self, +2) } }
+  }
+}

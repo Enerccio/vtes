@@ -1,0 +1,36 @@
+# New Blood Tremere starter (set NB:Tr), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 6
+1	201623	Abraham DuSable
+1	201535	Ayelech
+1	201542	Chrysanthemum
+1	201556	Lloyd Brooks
+1	201630	Mason Ha
+1	201572	Trevon Parker
+
+[library] 49
+3	100077	Apportation
+1	100081	Arcane Library
+2	100199	Blood Doll
+2	100201	Blood Fury
+2	100236	Bonding
+1	100329	Chantry
+2	100644	Enhanced Senses
+2	100680	Eyes of Argus
+1	100743	Flaming Candle
+3	100760	Forced Awakening
+1	100785	Fragment of the Book of Nod
+1	101014	Ivory Bow
+1	101143	Magic of the Smith
+1	101195	Melange
+1	101475	Precognition
+2	101588	Rego Motum
+1	101662	Rumor Mill, Tabloid Newspaper, The
+6	101698	Scouting Mission
+1	101816	Sniper Rifle
+2	101850	Spirit's Touch
+4	101949	Telepathic Misdirection
+2	101950	Telepathic Tracking
+5	101966	Theft of Vitae
+2	101978	Threats

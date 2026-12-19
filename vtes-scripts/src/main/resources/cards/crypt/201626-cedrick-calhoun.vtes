@@ -1,0 +1,14 @@
+card 201626 "Cedrick Calhoun" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ANI] [DOM] [OBF] [pot]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: If the referendum of a political action called by Cedrick is canceled or fails, he goes to torpor after resolution."""
+  }
+  on referendum_resolved if referendum.caller == self and not referendum.passed {
+    on action_resolved { if self.ready { send_to_torpor(self) } }
+  }
+}

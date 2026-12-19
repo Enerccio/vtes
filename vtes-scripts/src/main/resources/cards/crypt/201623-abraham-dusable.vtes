@@ -1,0 +1,17 @@
+card 201623 "Abraham DuSable" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 8
+    disciplines: [AUS] [DOM] [FOR] [THA]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: During an action, Abraham can discard a card requiring Blood Sorcery [tha] to get +1 intercept or +1 stealth."""
+  }
+  ability "discard" {
+    when during_action if action.acting == self or action.acting.controller != you
+    limit 1 per action
+    cost { choose c: card in hand(you) where c.requires_discipline([tha]) { discard(c) } }
+    effect { either { intercept(self, +1) } or { stealth(self, +1) } }
+  }
+}

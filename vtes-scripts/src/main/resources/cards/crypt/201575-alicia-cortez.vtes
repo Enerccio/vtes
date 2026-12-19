@@ -1,0 +1,21 @@
+card 201575 "Alicia Cortez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [CEL] [DOM] [OBT]
+    sect: Camarilla
+    title: prince
+    city: "Tampa"
+    group: 4
+    text: """Camarilla Prince of Tampa: After Alicia performs a successful directed action, you can discard a political action card [POLITICAL ACTION] to lock a younger vampire controlled by (one of) the target Methuselah(s)."""
+  }
+  on action_resolved if action.acting == self and action.directed and action.successful {
+    may {
+      choose c: card in hand(you) where c.card_type == Political_Action {
+        discard(c)
+        choose v: vampire where v.ready and not v.locked and v.younger_than(self) and action.directed_at(v.controller) { lock(v) }
+      }
+    }
+  }
+}

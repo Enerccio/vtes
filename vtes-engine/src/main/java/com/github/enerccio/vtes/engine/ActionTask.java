@@ -331,6 +331,8 @@ final class ActionTask extends Task {
                 a.victim = victim;
                 a.key = ability ? "ability:" + card + ":" + mode : card >= 0 ? "card:" + g.card(card).cardId : basicKey(kind, at, victim);
                 g.taken(acting, a.key);
+                // a basic bleed the minion had to take (Elen Kamjian), read before it locks for the action
+                boolean forced = card < 0 && kind.equals("bleed") && MinionPhase.basicBleedOnly(g, acting);
                 prevBled = g.card(acting).bledTurn;
                 prevPolitical = g.card(acting).politicalTurn;
                 if ((ability || card < 0) && !noLock(g, acting, kind)) {
@@ -346,6 +348,9 @@ final class ActionTask extends Task {
                 }
                 if (kind.equals("bleed")) {
                     g.card(acting).bledTurn = g.turnNumber;
+                    if (forced) {
+                        g.card(acting).forcedBledTurn = g.turnNumber;
+                    }
                 } else if (kind.equals("political")) {
                     g.card(acting).politicalTurn = g.turnNumber;
                     // "only one can be played or called in a game": counted as it is played
@@ -1627,7 +1632,13 @@ final class ActionTask extends Task {
             return g.name(acting) + " no longer meets the card's requirements";
         }
         Ir.Play p = play(g);
-        if (p != null && !CardPlays.requiresMet(g, p, env, acting)) {
+        Map<String, Object> e = env;
+        if (!e.containsKey("this")) {
+            // the acting minion, read now (a card of combined modes, Mask of a Thousand Faces)
+            e = new java.util.HashMap<>(env);
+            e.put("this", new Eval.CardRef(acting));
+        }
+        if (p != null && !CardPlays.requiresMet(g, p, e, acting)) {
             return g.name(acting) + " no longer meets the card's requirements";
         }
         List<Ir.Target> ts = targets(g);
@@ -1676,6 +1687,15 @@ final class ActionTask extends Task {
     /** "Vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]), paid as the attempt is declared. */
     static void payBlockCost(Game g, ActionState a) {
         a.attempted.add(a.blocker);
+        if (g.isMinion(a.blocker) && Statics.of(g, "block_library_cost").stream().anyMatch(e -> e.minion() == a.acting)) {
+            // Parijat: the top card of the blocker's Methuselah's library is burned as the attempt is declared
+            List<Integer> lib = g.player(g.controller(a.blocker)).zone(Zone.LIBRARY);
+            if (!lib.isEmpty()) {
+                int top = lib.getFirst();
+                g.log(g.name(a.blocker) + " burns " + g.name(top) + " from the top of the library to attempt to block");
+                g.burn(top);
+            }
+        }
         int cost = g.isMinion(a.blocker) ? Statics.blockCost(g, a.acting, a.blocker) : 0;
         if (cost > 0) {
             // what it can: a "burn what they can" cost may be more than the blood left (Archon, LSJ 19970707)

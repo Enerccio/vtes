@@ -1,0 +1,23 @@
+card 102229 "Line Brawl" {
+  traits {
+    type: [ACTION]
+    disciplines: [cel], [pot], [pre]
+    text: """Requires an Anarch.
+[cel] (D) Steal 1 pool from another Methuselah.
+[pot] (D) Enter combat with a minion.
+[pre] (D) Bleed with +1 bleed."""
+  }
+  requires this.sect == Anarch
+  mode [cel] {
+    act other directed at m: methuselah where m != you
+    effect { move_pool(m, you, 1) }
+  }
+  mode [pot] {
+    act other directed at m: methuselah where m != you
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+  mode [pre] {
+    act bleed directed { bleed(+1) }
+  }
+}

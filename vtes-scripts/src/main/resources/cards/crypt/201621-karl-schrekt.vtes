@@ -1,0 +1,16 @@
+card 201621 "Karl Schrekt" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 10
+    disciplines: [AUS] [DOM] [FOR] [PRE] [THA]
+    sect: Camarilla
+    title: two_votes
+    group: 6
+    text: """Camarilla. 2 votes (titled): Karl can play cards requiring a justicar as if he were a justicar. +1 intercept."""
+  }
+  static {
+    play_as_title(self, justicar)
+    intercept(self, +1)
+  }
+}

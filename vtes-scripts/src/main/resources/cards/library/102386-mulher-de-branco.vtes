@@ -1,0 +1,20 @@
+card 102386 "Mulher de Branco" {
+  traits {
+    type: [ALLY]
+    clan: Hecata
+    text: """Unique wraith with 1 life. 0 strength, 0 bleed.
+Burn this ally unless you remove three cards in your ash heap from the game. After a minion successfully bleeds you (for 1 or more), you can shuffle this ally into your library to inflict 2 damage on the acting minion."""
+  }
+  tags unique
+  on enters_play {
+    either { for each c: card in select(ash_heap(you), 3, exact: true) { remove_from_game(c) } }
+    or { burn(self) }
+  }
+  on action_resolved if action.kind == bleed and action.target == you and action.bleed_successful {
+    may {
+      move_to_library(self)
+      shuffle(library(you))
+      damage(action.acting, 2)
+    }
+  }
+}

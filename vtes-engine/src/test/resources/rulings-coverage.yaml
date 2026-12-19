@@ -1871,9 +1871,8 @@
 - ruling_of: "G00155"  # Emergency Preparations: the cost of a cancelled non-action card is still paid
   ref: "RBK cancel-a-card"
   hash: "d7f1d81d"
-  status: not-testable
-  why: "the example needs Parijat, the Dark Oracle (and a Wraith to block), not scripted"
-  needs: [201726]
+  status: convention
+  convention: ENGINE-CONV-040
 - ruling_of: 101019  # Jake Washington: not an ally in the ash heap
   ref: "LSJ 20071014"
   hash: "89b58123"
@@ -1923,9 +1922,8 @@
 - ruling_of: "G00138"  # Week of Nightmares: its action requires the listed clan/sect/capacity/title
   ref: "LSJ 20080604"
   hash: "68b0c33a"
-  status: not-testable
-  why: "the examples need Open War or The Gate of Acheron, not scripted"
-  needs: [101324, 102290]
+  status: tested
+  scenarios: [FifthEditionRulingsTest.gateOfAcheronActionRequiresHecata]
 - ruling_of: 101248  # Mozambique Allure: not with a Laibon and an empty crypt
   ref: "LSJ 20070411-2"
   hash: "d2eb1c93"
@@ -9715,9 +9713,8 @@
 - ruling_of: 100858  # Grey Thorne: Can play cards requiring [cel] or [pot] but not both. [ANK 20180731-1]
   ref: ANK 20180731-1
   hash: "803f5ab3"
-  status: not-testable
-  why: "no scripted card requires both Celerity and Potence"
-  needs: [102385]
+  status: tested
+  scenarios: [FifthEditionRulingsTest.greyThorneCannotPlayMeiaLua]
 - ruling_of: 100858  # Grey Thorne: Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]
   ref: RBK allies
   hash: "209c18b9"
@@ -11318,3 +11315,93 @@
   hash: "110ae639"
   status: tested
   scenarios: [SabbatPreconstructedRulingsTest.yazidTamariBecomesAnarchAsHeMerges]
+- ruling_of: 102280  # Shadow Cast: [OBL] If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire is not considered as part of that set of Methuselahs. [LSJ 20100527]
+  ref: LSJ 20100527
+  hash: "3cc0bddc"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.shadowCastSetLeavesOutItsController]
+- ruling_of: 102295  # Shroud of Decay: [OBL] The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]
+  ref: LSJ 20090710
+  hash: "2a9a9313"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.shroudOfDecayChoosesTheCards]
+- ruling_of: 102283  # Touch of Oblivion: [OBL] an opposing vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
+  ref: LSJ 20090622-2
+  hash: "e120f47f"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.touchOfOblivionWounds]
+- ruling_of: G00067  # Bolesław Gutowski: Can be used when stealth is not yet needed. Any stealth that would be gained is not gained (as no stealth is needed). [ANK 20231031]
+  ref: ANK 20231031
+  hash: "0e713f98"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.boleslawUsableWithoutStealthNeeded]
+- ruling_of: 201726  # Parijat, the Dark Oracle: If a card forces a block attempt (eg, {101706|Second Tradition: Domain}), burning the top of their library is part of the cost of playing the card. The cost is paid if the card is not cancelled and after the replacement card has been drawn. [ANK 20260317]
+  ref: ANK 20260317
+  hash: "51de55e4"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.parijatBlockCardPaysAfterTheReplacement]
+- ruling_of: 201726  # Parijat, the Dark Oracle: If you cannot burn a card from the top of your library (e.g., your library is empty), you cannot attempt to block wraith or zombie allies while Parijat is ready. [ANK 20260317]
+  ref: ANK 20260317
+  hash: "5b9f25d2"
+  status: tested
+  scenarios: [FifthEditionTest.parijatNoBlockWithAnEmptyLibrary]
+- ruling_of: 102226  # Haqim's Law: Retribution: Can only be used once per action (multiple Haqim's Law: Retribution can each be used once). [ANK 20221102-2]
+  ref: ANK 20221102-2
+  hash: "9e24e007"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.haqimsLawOncePerActionEachCopy]
+- ruling_of: 102226  # Haqim's Law: Retribution: If used by a Banu Haqim and another takes the action over with {101179|Mask of a Thousand Faces}, they cannot use it again. [ANK 20221102-2]
+  ref: ANK 20221102-2
+  hash: "2ce4bba4"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.haqimsLawNotAgainAfterAMask]
+- ruling_of: 102226  # Haqim's Law: Retribution: Can only be used by an acting bleeding minion. [ANK 20220502]
+  ref: ANK 20220502
+  hash: "af328547"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.haqimsLawOnlyOnABleed]
+- ruling_of: 102227  # Hunger of Marduk: The provided strike can be chosen and used more than once during the round. [ANK 20220207]
+  ref: ANK 20220207
+  hash: "3ebb14e4"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.hungerOfMardukStrikesTwice]
+- ruling_of: 201585  # Elen Kamjian: If she unlocks after having performed her mandatory bleed, she is free to take any action. [LSJ 20090226] [ANK 20211009-2]
+  ref: LSJ 20090226
+  hash: "6a7f9211"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.elenFreeAfterHerForcedBleed]
+- ruling_of: 201585  # Elen Kamjian: Another bleed action (eg. {100752|Flurry of Action}) does not count as the bleed action her ability forces her to take. [ANK 20211009-2]
+  ref: ANK 20211009-2
+  hash: "ffe673a0"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.elenFlurryIsNotHerBleed]
+- ruling_of: 201585  # Elen Kamjian: If her ability makes a bleed mandatory but she has performed a bleed already this turn, she is stuck and cannot act. [ANK 20211009-2]
+  ref: ANK 20211009-2
+  hash: "6116aebc"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.elenStuckAfterHerBleed]
+- ruling_of: 201621  # Karl Schrekt: If Karl changes sect, he is still considered Camarilla when playing a card requiring a Justicar. (e.g. he can vote when playing {100364|Closed Session} after going Anarch) [LSJ 20050128]
+  ref: LSJ 20050128
+  hash: "00f3badd"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.karlAnarchStillJusticar]
+- ruling_of: 201621  # Karl Schrekt: When he changes Sects, he can't play votes that "requires a titled camarilla Vampire" (e.g. {102270|Camarilla's Iron Fist}) [ANK 20250410]
+  ref: ANK 20250410
+  hash: "cfb0b276"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.karlAnarchNoIronFist]
+- ruling_of: 201608  # Nonu Dis: His ability can be used only once per master phase. [ANK 20220617]
+  ref: ANK 20220617
+  hash: "eac366bc"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.nonuDisOncePerMasterPhase]
+- ruling_of: 201613  # Theo Bell: Can be merged with {201363|Theo Bell (G2 ADV)} if you get to control one (eg. {100852|Graverobbing}). [ANK 20220805-2]
+  ref: ANK 20220805-2
+  hash: "e28a32d7"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.theoBellMerges]
+- ruling_of: 201627  # Evan Klein: Actions from minions of the same controller targeting him are undirected, so they are not affected by his ability. [LSJ 20030214-2]
+  ref: LSJ 20030214-2
+  hash: "4f9be5a1"
+  status: tested
+  scenarios: [FifthEditionRulingsTest.evanKleinOwnActionsFlipNoCoin]

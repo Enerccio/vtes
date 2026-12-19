@@ -1,0 +1,19 @@
+card 201529 "Alexa Draper" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [DOM] [for] [pot] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Melbourne"
+    group: 6
+    text: """Camarilla Prince of Melbourne: During the polling step of any referendum, Alexa can discard a card requiring Dominate [dom] to get +1 vote."""
+  }
+  ability "+1 vote" {
+    when polling if self.ready
+    limit 1 per referendum
+    cost { choose c: card in hand(you) where c.requires_discipline([dom]) { discard(c) } }
+    effect { votes(self, 1) }
+  }
+}

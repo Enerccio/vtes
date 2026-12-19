@@ -1,0 +1,14 @@
+card 102388 "Respected Representative" {
+  traits {
+    type: [MASTER]
+    text: """Title.
+Add 1 blood to a non-titled non-Caitiff Camarilla vampire with capacity 4 or more you control and put this card on them to represent the Camarilla title of primogen."""
+  }
+  tags title
+  target v: vampire where v.controller == you and v.ready and not v.titled and v.clan != Caitiff and v.sect == Camarilla and v.capacity >= 4
+  effect {
+    add_blood(v, 1)
+    put_on(self, v)
+  }
+  static { title(bearer, primogen) }
+}

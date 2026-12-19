@@ -1,0 +1,20 @@
+card 102377 "Destilaria Estrela da Paraíba" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Nosferatu
+    text: """Unique location.
+During an action directed at you (or a card you control), you can lock this location to give a Nosferatu you control +1 intercept; if that Nosferatu blocks, you get +1 hand size during the resulting combat."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "intercept" {
+    when during_action if action.directed_at(you)
+    cost { lock(self) }
+    target n: vampire where n.controller == you and n.ready and n.clan == Nosferatu
+    effect {
+      intercept(n, +1)
+      on blocked if action.blocker == n { lasting combat { hand_size(you, +1) } }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+card 102276 "Expulsion" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a primogen or prince.
+Choose up to two minions. Successful referendum means the chosen minions cannot play reaction cards, block or cast votes or ballots this turn."""
+  }
+  terms {
+    choose a: minion where a.ready
+    choose b: minion where b.ready and b != a
+  }
+  passes {
+    lasting turn {
+      cannot_play_reactions(a)
+      cannot_block(a)
+      cannot_vote(a)
+      cannot_play_reactions(b)
+      cannot_block(b)
+      cannot_vote(b)
+    }
+  }
+}

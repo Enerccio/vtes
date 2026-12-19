@@ -1,0 +1,20 @@
+card 102391 "Vial of Zapathasura's Vitae" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    clan: Ravnos
+    text: """Unique.
+Choose Animalism [ani], Obfuscate [obf] or Presence [pre]. This Ravnos gets +1 strength and +1 level of the chosen Discipline. This equipment cannot be moved or stolen. If this equipment is burned, send this vampire to torpor."""
+  }
+  tags unique, unmovable
+  requires this.clan == Ravnos
+  effect {
+    put_on(self, this)
+    choose_discipline(self)
+  }
+  static {
+    strength(bearer, +1)
+    chosen_discipline_level(bearer, self)
+  }
+  on leaves_play if self.last_bearer.is_vampire { send_to_torpor(vampire(self.last_bearer)) }
+}

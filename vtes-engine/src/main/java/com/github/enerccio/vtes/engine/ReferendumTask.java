@@ -115,6 +115,15 @@ final class ReferendumTask extends Task {
     }
 
     /** Who called it: they may not discard a political action card for a vote (p. 28); nobody for a blood hunt. */
+    /** "Cannot cast votes or ballots against referendums called by a prince" (Samira): the caller's title now. */
+    private boolean noVotesAgainst(Game g, int v) {
+        if (bloodHunt() || g.action == null || !g.isMinion(g.action.acting)) {
+            return false;
+        }
+        String title = g.title(g.action.acting);
+        return Statics.of(g, "no_votes_against").stream().anyMatch(e -> e.minion() == v && e.cardName().equals(title));
+    }
+
     private int caller(Game g) {
         return bloodHunt() ? -1 : g.action.actingSeat;
     }
@@ -311,8 +320,19 @@ final class ReferendumTask extends Task {
                     int n = c.getKey().startsWith("minion:") ? Math.max(0, g.votes(Integer.parseInt(c.getKey().substring(7))))
                             : r.extra.getOrDefault(c.getKey(), 1);
                     if (c.getKey().startsWith("edge:")) {
+                        int seat = Integer.parseInt(c.getKey().substring(5));
                         for (Statics.Effect e : Statics.of(g, "edge_votes")) {
-                            n += e.amount(); // "burning the Edge is worth 1 additional vote" (Eat the Rich)
+                            if (e.player() < 0 || e.player() == seat) {
+                                n += e.amount(); // "burning the Edge is worth 1 additional vote" (Eat the Rich, Fiorenza)
+                            }
+                        }
+                    }
+                    if (c.getKey().startsWith("card:")) {
+                        int seat = Integer.parseInt(c.getKey().substring(5));
+                        for (Statics.Effect e : Statics.of(g, "card_votes")) {
+                            if (e.player() == seat) {
+                                n += e.amount(); // "if you burn a political action card for a vote, +1 vote" (Fiorenza)
+                            }
                         }
                     }
                     if (c.getKey().startsWith("minion:")) {
@@ -408,7 +428,11 @@ final class ReferendumTask extends Task {
                 }
                 if (bloodHunt()) {
                     for (Statics.Effect e : Statics.of(g, "blood_hunt_votes_against")) {
-                        r.votesAgainst += e.amount(); // Urban Jungle
+                        if (e.minion() < 0) {
+                            r.votesAgainst += e.amount(); // Urban Jungle
+                        } else if (Boolean.FALSE.equals(r.cast.get("minion:" + e.minion()))) {
+                            r.votesAgainst += e.amount(); // Jason "Son" Newberry, casting his votes against
+                        }
                     }
                     for (Statics.Effect e : Statics.of(g, "blood_hunt_votes_on")) {
                         if (e.minion() == diablerist) {
@@ -506,6 +530,9 @@ final class ReferendumTask extends Task {
                     out.add(Question.Option.of("vote:minion:" + v + ":against", label + " against")); // Warding the Beast [VAL]
                 } else {
                     votes(out, "minion:" + v, label);
+                    if (noVotesAgainst(g, v)) {
+                        out.removeIf(o -> o.id().equals("vote:minion:" + v + ":against")); // Samira, against a prince's
+                    }
                     if (g.card(v).counters < againstCost(g, v)) {
                         out.removeIf(o -> o.id().equals("vote:minion:" + v + ":against")); // De Sade: no blood to pay
                     }

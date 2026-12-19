@@ -1,0 +1,17 @@
+card 102213 "Creeping Sabotage" {
+  traits {
+    type: [ACTION]
+    blood_cost: X
+    clan: Nosferatu
+    text: """+1 stealth action.
+X is the number of copies of this card you control. Put this card in play. During your unlock phase, your prey burns 1 pool. Minions can burn this card as a (D) action."""
+  }
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  on unlock_phase(you) { burn_pool(you.prey, 1) }
+  ability "burn" {
+    act other directed
+    requires this.controller != self.controller
+    effect { burn(self) }
+  }
+}

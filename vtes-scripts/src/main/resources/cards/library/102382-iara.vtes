@@ -1,0 +1,23 @@
+card 102382 "Iara" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Malkavian
+    text: """Unique changeling with 3 life. 1 strength, 1 bleed.
+During an action performed by a minion you control, you can lock Iara to give a blocking minion -1 intercept; if that action is blocked, instead of resolving the block, Iara enters combat with and locks the blocking minion."""
+  }
+  tags unique
+  ability "intercept" {
+    when during_action if action.acting.controller == you and action.attempting
+    cost { lock(self) }
+    effect {
+      intercept(action.blocker, -1)
+      let b = action.blocker
+      on blocked if action.blocker == b {
+        block_without_combat()
+        lock(b)
+        enter_combat(self, b)
+      }
+    }
+  }
+}

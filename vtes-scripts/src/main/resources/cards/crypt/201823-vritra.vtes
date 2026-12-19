@@ -1,0 +1,19 @@
+card 201823 "Vritra" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 7
+    disciplines: [ANI] [aus] [DOM] [PRO]
+    sect: Independent
+    group: 6
+    text: """Independent: If a Methuselah controls more locations than you do, Vritra can steal one of those locations as a (D) action that costs 1 blood. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "steal" {
+    act other directed
+    requires this == self
+    cost { burn_blood(self, 1) }
+    target l: card where l.has_tag(#location) and l.controller != you and l.controller.controls_tagged(#location) > you.controls_tagged(#location)
+    effect { take_control(l, you) }
+  }
+}
