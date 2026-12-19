@@ -9,7 +9,8 @@ card 101275 "Netwar" {
   }
   requires this.sect == Anarch
   mode [aus] {
-    when during_action
+    // another Methuselah targeted declares or declines a block first (LSJ 20100507)
+    when during_action if not action.directed or action.target == you or action.block_decided(action.target)
     effect { look_at_hand(you, action.acting.controller) }
   }
   mode [chi] {

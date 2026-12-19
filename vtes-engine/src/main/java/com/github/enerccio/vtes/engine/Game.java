@@ -150,6 +150,8 @@ public final class Game {
     /** The combat in progress, null if none. */
     CombatState combat;
     int nextCombatId;
+    /** The damage_taken_bonus of the combat that has just ended, while its end is resolved (Catatonic Fear's damage). */
+    Map<Integer, Integer> endingBonus;
     /** The bindings an {@link EffectTask} ended with, read by the task under it (the referendum's terms). */
     Map<String, Object> effectEnv = Map.of();
     /** Delayed triggers ({@code on} inside an effect): alive while the action they were made in is (catalog: on). */
@@ -719,6 +721,7 @@ public final class Game {
         g.effectEnv = effectEnv;
         g.combat = combat == null ? null : combat.copy();
         g.nextCombatId = nextCombatId;
+        g.endingBonus = endingBonus == null ? null : new java.util.HashMap<>(endingBonus);
         g.triggers = new ArrayList<>(triggers);
         g.delayed = new ArrayList<>(delayed);
         g.repeatDue = new ArrayList<>(repeatDue);

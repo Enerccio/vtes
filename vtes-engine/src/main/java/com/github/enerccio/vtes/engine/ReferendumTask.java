@@ -278,6 +278,16 @@ final class ReferendumTask extends Task {
             case RESOLVE -> {
                 state = State.END;
                 ReferendumState r = g.referendum;
+                // a vampire that gained a corruption counter after casting votes against Khay'tall's referendum: its
+                // votes are cancelled and it abstains (PIB 20141026-2)
+                for (String k : List.copyOf(r.cast.keySet())) {
+                    if (k.startsWith("minion:") && !r.cast.get(k) && withCounters(g, Integer.parseInt(k.substring(7)))) {
+                        int v = Integer.parseInt(k.substring(7));
+                        r.cast.remove(k);
+                        r.abstained.add(v);
+                        g.log(g.name(v) + "'s votes against are cancelled: it abstains");
+                    }
+                }
                 // "any Tremere who are not abstaining cast votes and ballots with Astrid (unless Astrid abstains)"
                 Map<String, Boolean> cast = new java.util.LinkedHashMap<>(r.cast);
                 for (Statics.Effect e : Statics.of(g, "votes_with")) {

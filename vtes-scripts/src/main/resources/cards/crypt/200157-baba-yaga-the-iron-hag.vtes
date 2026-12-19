@@ -9,9 +9,16 @@ card 200157 "Baba Yaga, the Iron Hag" {
     text: """Independent: Once each turn, Baba Yaga can unlock when she successfully recruits an ally or employs a retainer. Once each round, she can burn 1 blood to make the damage from her hand strikes aggravated that round. +1 strength. +1 bleed."""
   }
   static { strength(self, +1); bleed(self, +1) }
-  on action_resolved if action.acting == self and action.successful and (action.kind == recruit or action.kind == employ) {
-    may { unlock(self) }
+  // "once each turn": a counter of the turn, cleared as it ends
+  on action_resolved if action.acting == self and action.successful and (action.kind == recruit or action.kind == employ)
+      and self.counters_of("unlocked") == 0 {
+    may { unlock(self); set_counters(self, 1, kind: "unlocked") }
   }
+  // in a non-normal way too (Pack Alpha: PIB 20150105-2)
+  on employed_by_effect if minion == self and self.counters_of("unlocked") == 0 {
+    may { unlock(self); set_counters(self, 1, kind: "unlocked") }
+  }
+  on turn_ends { set_counters(self, 0, kind: "unlocked") }
   ability "aggravated" {
     when before_range if combat.involves(self)
     limit 1 per round

@@ -60,12 +60,22 @@ final class EmployTask extends Task {
             Integer life = g.program(retainer).traits().life();
             g.card(retainer).counters = life == null ? 1 : life;
             g.log(g.name(retainer) + " is put into play");
+            raiseEmployed(g);
             return DONE;
         }
         g.putOn(retainer, minion);
         g.card(retainer).entryChooser = -1;
         g.card(retainer).counters = Rearrange.startingLife(g, retainer);
         g.log(g.name(retainer) + " is put on " + g.name(minion));
+        raiseEmployed(g);
         return DONE;
+    }
+
+    /** Recruited or employed by a minion outside an action (Pack Alpha, Piper): Baba Yaga's unlock hears it. */
+    private void raiseEmployed(Game g) {
+        if (minion >= 0) {
+            g.raise("employed_by_effect", -1, minion, java.util.Map.of("minion", new Eval.CardRef(minion),
+                    "card", new Eval.CardRef(retainer)));
+        }
     }
 }

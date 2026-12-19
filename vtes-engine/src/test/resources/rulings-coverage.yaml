@@ -665,8 +665,8 @@
 - ruling_of: 100709  # FBI Special Affairs Division: Does not trigger if the ally is considered the acting minion during th
   ref: "ANK 20180913-2"
   hash: "43192a10"
-  status: todo
-  why: "no scenario yet with Nar-Sheptha making the ally the acting minion"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.fbiNotWhenTheAllyIsActing]
 - ruling_of: 100709  # FBI Special Affairs Division: Does trigger if the ally burns by himself at the end of combat (eg. {1
   ref: "LSJ 20100527"
   hash: "bd4dfd1e"
@@ -781,8 +781,8 @@
 - ruling_of: 101501  # Protection Racket: The additional intercept is gained or lost if the acting vampire changes sect dur
   ref: "ANK 20190416"
   hash: "15d0e2f6"
-  status: todo
-  why: "no scenario yet with The Red Question during the action"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.protectionRacketFollowsTheActingMinion]
 - ruling_of: 100232  # Bollix: [tha] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: "TOM 19960225"
   hash: "f179a693"
@@ -1146,8 +1146,8 @@
 - ruling_of: 100695  # Fall of the Camarilla: An "impersonator" (eg. {201456|Vlad Tepes}) can still play cards requiring Ca
   ref: "LSJ 20050124"
   hash: "b91b3ee7"
-  status: todo
-  why: "no scenario yet with Vlad Tepes under Fall of the Camarilla"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.vladUnderFallOfTheCamarilla]
 - ruling_of: 101697  # Scourge of the Enochians: If the option to burn a vampire is used, the card goes to the predator imm
   ref: "ANK 20200508-1"
   hash: "4ad833d9"
@@ -1529,8 +1529,8 @@
 - ruling_of: 100515  # Deep Song: [ANI] If another effect changes the acting minion in combat later on, it takes precedence (eg. {101264|Nar-Sheptha}). [ANK 20211022]
   ref: ANK 20211022
   hash: "4f325714"
-  status: todo
-  why: "no scenario yet with Nar-Sheptha after Deep Song"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.narShepthaAfterDeepSong]
 - ruling_of: G00021  # Fee Stake: Perth: The votes provided by the Priscii sub-referendum are not affected. [ANK 20180307-1]
   ref: ANK 20180307-1
   hash: "b6c5d1e5"
@@ -1723,13 +1723,13 @@
 - ruling_of: 201354  # Teresita, The Godmother: She gains or looses intercept if the acting vampire changes sect during the action (eg. with {101575|The Red Question} or {101179|Mask of a Thousand Faces}). [ANK 20190416]
   ref: "ANK 20190416"
   hash: "fc41e052"
-  status: todo
-  why: "no scenario yet with The Red Question during the action"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.teresitaLosesInterceptToTheRedQuestion]
 - ruling_of: G00012  # Teresita, The Godmother: Black Hand is not a title, it is a trait unrelated to any sect. The trait is not lost if the vampire changes sect. [LSJ 20070322] [ANK 20180807]
   ref: "LSJ 20070322"
   hash: "3d193620"
-  status: todo
-  why: "no scenario yet with The Red Question on a Black Hand vampire"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.blackHandKeptUnderTheRedQuestion]
 - ruling_of: 100698  # Fame: Paying a pool during the unlock phase can be ordered with other unlock effects by the acting Methuselah, but must be handled before another Methuselah has the opportunity to use an unlock effect. [LSJ 20110121]
   ref: "LSJ 20110121"
   hash: "b8dbe5f9"
@@ -2847,8 +2847,8 @@
 - ruling_of: G00091  # Mariel, Lady Thunder: Is a damage dealing effect and can be modified by other effects like Dam the Heart's River.
   ref: "ANK 20170111"
   hash: "2ba8fc23"
-  status: todo
-  why: "no scenario yet with Dam the Heart's River on Mariel's damage"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.damAddsToMarielsDamage]
 - ruling_of: 200945  # Marty Lechtansi: His ability to get a press can only be used during the press step.
   ref: "PIB 20150121"
   hash: "dc399c2c"
@@ -4850,8 +4850,8 @@
 - ruling_of: 100488  # Dagon's Call: Both the strike and the environmental damage would get boosted by {100489|Dam the Heart's River}. [PIB 20150520]
   ref: PIB 20150520
   hash: "ffbaa677"
-  status: todo
-  why: "no scenario yet with Dam the Heart's River on Dagon's Call"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.damWithDagonsCall]
 - ruling_of: 100488  # Dagon's Call: [QUI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "b9346403"
@@ -4955,8 +4955,8 @@
 - ruling_of: 101503  # Provision of the Silsila: Can be used even if the target is burned of if the contract is burned when the target leaves the ready region (eg. {101487|Priority Contract}). [PIB 20150512]
   ref: PIB 20150512
   hash: "50180fdf"
-  status: todo
-  why: "no scenario yet with Priority Contract"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.provisionAfterPriorityContract]
 - ruling_of: 101503  # Provision of the Silsila: Is used after combat effectively ends and can be order before or after other cards and effects played after combat (eg. {101242|Monster}). [ANK 20230314]
   ref: ANK 20230314
   hash: "9872c9b0"
@@ -5170,8 +5170,8 @@
 - ruling_of: 200780  # Khay'tall, Snake of Eden: If a minion gains a corruption counter after they cast their votes (eg. [ser] {102100|Velvet Tongue}), their votes are cancelled and they're forced to abstain instead. [PIB 20141026-2]
   ref: PIB 20141026-2
   hash: "b46a381a"
-  status: todo
-  why: "no scenario yet with Velvet Tongue after votes are cast"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.velvetTongueAfterVotesAreCast]
 - ruling_of: 200913  # Marciana Giovanni, Investigator: The beneficiary of her ability can choose to burn a blood for intercept for the duration of the action. [LSJ 20100604-2] [LSJ 20100611]
   ref: LSJ 20100604-2
   hash: "10735a74"
@@ -7325,8 +7325,8 @@
 - ruling_of: 100696  # Fall of the Sabbat: An "impersonator" (eg. {201456|Vlad Tepes}) can still play cards requiring Sabbat or a Sabbat title. [LSJ 20050124] [ANK 20230503]
   ref: LSJ 20050124
   hash: "72056960"
-  status: todo
-  why: "no scenario yet with Vlad Tepes under Fall of the Sabbat"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.vladUnderFallOfTheSabbat]
 - ruling_of: 100745  # Flash Grenade: If the opponent dodges, the "is locked and does not unlock as normal" effect do not apply, but it still burns. [RTR 20041202] [LSJ 20060808]
   ref: RTR 20041202
   hash: "c011c529"
@@ -8200,8 +8200,8 @@
 - ruling_of: G00167  # Petaniqua: The recruitment ability applies to non-standard recruitments (e.g. {101401|Piper}, {101902|The Summoning}). [LSJ 20100413]
   ref: LSJ 20100413
   hash: "c4fed0b4"
-  status: todo
-  why: "no scenario yet with Winterlich and Piper"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.recruitAsIfThroughPiper]
 - ruling_of: 201123  # Phillipe Rigaud: If he cannot commit diablerie, then his card text does not force him to: he is not "stuck", he is free to take any other legal action. [LSJ 20050514]
   ref: LSJ 20050514
   hash: "56fe0c1a"
@@ -9715,8 +9715,9 @@
 - ruling_of: 100858  # Grey Thorne: Can play cards requiring [cel] or [pot] but not both. [ANK 20180731-1]
   ref: ANK 20180731-1
   hash: "803f5ab3"
-  status: todo
-  why: "waits for a card requiring both Celerity and Potence"
+  status: not-testable
+  why: "no scripted card requires both Celerity and Potence"
+  needs: [102385]
 - ruling_of: 100858  # Grey Thorne: Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]
   ref: RBK allies
   hash: "209c18b9"
@@ -10930,8 +10931,8 @@
 - ruling_of: 100489  # Dam the Heart's River: Applies to damage played in combat that are resolved after combat (eg. {100307|Catatonic Fear}). [ANK 20170111] [LSJ 20071011]
   ref: ANK 20170111
   hash: "17b34023"
-  status: todo
-  why: "its bonus lasts the combat, so damage resolved after combat (Catatonic Fear) does not get it yet"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.damAddsToDamageAfterCombat]
 - ruling_of: 100823  # Gianna di Canneto: She can use her ability to burn an equipment an opponent has commited to use as a strike (eg. by using the maneuver of a {100001|.44 Magnum}). In this case the opponent strike has no effect. [PIB 20141026]
   ref: PIB 20141026
   hash: "433e6901"
@@ -10945,28 +10946,28 @@
 - ruling_of: 100827  # Gift of Proteus: The number of cards to put on it is announced when the action is declared, they must be in hand before drawing the replacement for this card. [PIB 20150428]
   ref: PIB 20150428
   hash: "007bb628"
-  status: todo
-  why: "the number of cards announced with the action is not built"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.giftOfProteusAnnouncesItsCount]
 - ruling_of: 100827  # Gift of Proteus: At action resolution, the number of cards declared must be put on the card. If there are less cards available (eg. {100771|Form of Mist} was played to continue the action), then all of them are put on the Gift. [PIB 20150428]
   ref: PIB 20150428
   hash: "9a4f74e6"
-  status: todo
-  why: "the number of cards announced with the action is not built"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.giftOfProteusWithFewerLeft]
 - ruling_of: 101264  # Nar-Sheptha: If burned in combat, her effect ceases immediately and the acting minion returns to normal for the rest of the combat. [ANK 20211022]
   ref: ANK 20211022
   hash: "789258c0"
-  status: todo
-  why: "no scenario yet with Nar-Sheptha burned during the combat"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.narShepthaBurnedInCombat]
 - ruling_of: 101264  # Nar-Sheptha: Supersedes previous effects that changed the acting minion for the combat (eg. {100515|Deep Song}). [ANK 20211022]
   ref: ANK 20211022
   hash: "bbef6626"
-  status: todo
-  why: "no scenario yet against Deep Song"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.narShepthaAfterDeepSong]
 - ruling_of: 101264  # Nar-Sheptha: If combat ends and a new combat start (eg. [CEL] {101507|Psyche!}), the opponent redraws and discard again. [LSJ 20030530]
   ref: LSJ 20030530
   hash: "2a5f2337"
-  status: todo
-  why: "no scenario yet with a combat queued by Psyche!"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.narShepthaAgainInAQueuedCombat]
 - ruling_of: 101325  # Ophidian Gaze: [SER][PRE] Can be used to cancel an action modifier player "after the action/referendum is successful" (eg. {102131|Voter Captivation} or {100788|Freak Drive}). [ANK 20180909]
   ref: ANK 20180909
   hash: "c3cc98f1"
@@ -11010,8 +11011,8 @@
 - ruling_of: 200157  # Baba Yaga, the Iron Hag: Her ability applies when she recruits or employs a retainer or ally in a non-normal way (eg. {101342|Pack Alpha}). [PIB 20150105-2]
   ref: PIB 20150105-2
   hash: "ca2fb515"
-  status: todo
-  why: "an ally or retainer put in play by an effect (Pack Alpha) raises no event her ability hears"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.babaYagaWithPackAlpha]
 - ruling_of: 200224  # Brunhilde: [MERGED] Is Anarch Baron. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]
   ref: ANK 20180524
   hash: "a0a4b08f"
@@ -11065,23 +11066,23 @@
 - ruling_of: 201456  # Vlad Tepes: When playing a card requiring a title or a sect, he is treated as a such for all effects of the card, including duration effects. (eg. he can {100084|Archon} himself and use its effect later) [ANK 20201028] [ANK 20190228] [LSJ 20101013]
   ref: ANK 20201028
   hash: "a4a19301"
-  status: todo
-  why: "no scenario yet with Archon played on himself"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.vladArchonsHimself]
 - ruling_of: 201456  # Vlad Tepes: He can use {101291|No Secrets From the Magaji} to attempt to block a vampire acting with no stealth. REVERSAL from previous rulings. [ANK 20210903]
   ref: ANK 20210903
   hash: "41a887b6"
-  status: todo
-  why: "no scenario yet with No Secrets From the Magaji"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.vladNoSecretsFromTheMagaji]
 - ruling_of: 201456  # Vlad Tepes: When meeting a title requirement, he is considered as a vampire of the underlying sect. [LSJ 20050128]
   ref: LSJ 20050128
   hash: "1cc8f84c"
-  status: todo
-  why: "no scenario yet with a title requirement and his underlying sect"
+  status: tested
+  scenarios: [TheUnalignedRulingsTest.vladArchonsHimself]
 - ruling_of: 201456  # Vlad Tepes: When meeting a requirement, the controller can choose how he meets it (eg. he can play {100057|Anarch Secession} as a Prince of any city, even a made-up one). [PIB 20150306] [PIB 20150307]
   ref: PIB 20150306
   hash: "dd6abfca"
   status: todo
-  why: "no scenario yet with Anarch Secession for a city of his choice"
+  why: "choosing the city of a prince title met as if is not built"
 - ruling_of: 201456  # Vlad Tepes: He can use a card requiring a sect or titled to be played (eg. use {100006|Abbot} intercept bonus as a Sabbat vampire, perform {100084|Archon} action to burn it as a Prince or Justicar). [PIB 20150306]
   ref: PIB 20150306
   hash: "09ffdcdc"
@@ -11125,18 +11126,18 @@
 - ruling_of: 100868  # Guardian Vigil: Must be played before block is successful, but can be played after the acting Methuselah declined to add stealth. [ANK 20180926]
   ref: ANK 20180926
   hash: "afd76606"
-  status: todo
-  why: "no scenario yet with stealth declined first"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.guardianVigilAfterStealthDeclined]
 - ruling_of: 100868  # Guardian Vigil: All effects apply for the duration of the action. They still apply if the action "continues as if unblocked" (eg. [PRO] {100771|Form of Mist}) and, if [aus] was used, the maneuver is provided again. [LSJ 20010814-2] [ANK 20181127]
   ref: LSJ 20010814-2
   hash: "84bea702"
-  status: todo
-  why: "no scenario yet with Form of Mist continuing the action"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.guardianVigilAfterFormOfMist]
 - ruling_of: 100868  # Guardian Vigil: [aus] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
   ref: LSJ 20010813
   hash: "4634c997"
-  status: todo
-  why: "no scenario yet with a Psyche! combat"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.guardianVigilManeuverNotInAQueuedCombat]
 - ruling_of: 100876  # Hackerspace: A counter is added when {200076|Anarch Convert} enters play, before using his ability. If he uses his ability to make a non-anarch vampire anarch, a second counter is added. [ANK 20210410]
   ref: ANK 20210410
   hash: "963c2712"
@@ -11145,13 +11146,13 @@
 - ruling_of: 101085  # Legacy: The burn option can be used if all your unmerged advanced vampires are in torpor. [LSJ 20091203]
   ref: LSJ 20091203
   hash: "559d94c0"
-  status: todo
-  why: "no scenario yet with the advanced vampires in torpor"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.legacyBurnOptionWithAdvancedInTorpor]
 - ruling_of: 101275  # Netwar: [aus] If another Methuselah is the target, he must declare whether he attempts or declines to block before Netwar can be played. [LSJ 20100507] [ANK 20210131-1]
   ref: LSJ 20100507
   hash: "08cf6619"
-  status: todo
-  why: "no scenario yet of the block declaration before Netwar"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.netwarAfterTheBlockDecision]
 - ruling_of: 101575  # Red Question, The: Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns (eg. {102196|Writ of Acceptance}). [LSJ 20100811]
   ref: LSJ 20100811
   hash: "bdb83e61"
@@ -11170,8 +11171,8 @@
 - ruling_of: 101575  # Red Question, The: If the action required another (non-Anarch) sect and is not blocked, the action fizzles (is successful but has no effect). [ANK 20210124]
   ref: ANK 20210124
   hash: "c2be595a"
-  status: todo
-  why: "no scenario yet of an action requiring another sect"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.redQuestionFizzlesASectAction]
 - ruling_of: 200314  # Dancin' Dana: [MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]
   ref: ANK 20180524
   hash: "59b805b4"
@@ -11205,13 +11206,13 @@
 - ruling_of: 201326  # Sundown: [MERGED] His ability to force a vampire to abstain applies to Priscus votes and ballots. [LSJ 19971001]
   ref: LSJ 19971001
   hash: "e6bf3221"
-  status: todo
-  why: "no scenario yet of merged Sundown against a priscus"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.mergedSundownAbstains]
 - ruling_of: 201326  # Sundown: [MERGED] His ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]
   ref: LSJ 20100311
   hash: "018ec746"
-  status: todo
-  why: "no scenario yet of merged Sundown against cast votes"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.mergedSundownAbstains]
 - ruling_of: 201326  # Sundown: [MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]
   ref: ANK 20180524
   hash: "59b805b4"
@@ -11220,8 +11221,8 @@
 - ruling_of: 201326  # Sundown: [MERGED] Can use his ability while locked. [ANK 20220705]
   ref: ANK 20220705
   hash: "22b5536b"
-  status: todo
-  why: "no scenario yet of merged Sundown locked"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.mergedSundownAbstains]
 - ruling_of: 201383  # Tori Longwood: Her ability still applies when in torpor. [LSJ 20011022] [LSJ 20100902-2]
   ref: LSJ 20011022
   hash: "ee2d3bd2"
@@ -11245,8 +11246,8 @@
 - ruling_of: 101110  # Line, The: Cannot be used by an ally acting "as a vampire". [ANK 20200605]
   ref: ANK 20200605
   hash: "949c63d0"
-  status: todo
-  why: "no scenario yet with an ally playing an action card as a vampire"
+  status: tested
+  scenarios: [AnarchUnboundRulingsTest.theLineNotForAnAllyAsAVampire]
 - ruling_of: 102128  # Vivienne Géroux: Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]
   ref: RBK allies
   hash: "209c18b9"

@@ -138,7 +138,10 @@ final class Eval {
                     List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
                     yield new Cards(z.subList(0, Math.min(z.size(), integer(g, q.args().get(1), env))));
                 }
-                case "count" -> q.args().size() > 2 && q.args().get(2) != null
+                case "count" -> q.args().size() > 3 && q.args().get(3) != null
+                        ? (int) Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).stream()
+                                .filter(i -> requiresDiscipline(g, i, expr(g, q.args().get(3), env))).count()
+                        : q.args().size() > 2 && q.args().get(2) != null
                         ? (int) Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).stream()
                                 .filter(i -> g.name(i).equals(String.valueOf(expr(g, q.args().get(2), env)))).count()
                         : q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env)
@@ -833,7 +836,19 @@ final class Eval {
                 List<String> clans = g.clans(iid);
                 yield clans.isEmpty() ? "" : clans.getFirst();
             }
-            case "sect" -> g.clanSectProbe != null && g.clanSectProbe.startsWith(iid + "|") ? g.clanSectProbe.split("\\|")[1] : g.sect(iid);
+            case "sect" -> {
+                if (g.clanSectProbe != null && g.clanSectProbe.startsWith(iid + "|")) {
+                    yield g.clanSectProbe.split("\\|")[1];
+                }
+                // a card played meeting a title "as if" (Vlad Tepes): of that title's sect for its effects (LSJ 20050128)
+                if (env.get("self") instanceof CardRef self && g.titleGrants.getOrDefault(self.iid(), "").startsWith(iid + ":")) {
+                    String sect = CardPlays.titleSect(g.titleGrants.get(self.iid()).substring((iid + ":").length()));
+                    if (sect != null) {
+                        yield sect;
+                    }
+                }
+                yield g.sect(iid);
+            }
             case "has" -> {
                 DisciplineLevel l = (DisciplineLevel) expr(g, args.getFirst(), env);
                 Boolean asIf = l.discipline() == com.github.enerccio.vtes.cards.Discipline.FLIGHT ? asIfTrait(g, iid, "flight", env) : null;
@@ -902,22 +917,7 @@ final class Eval {
                 yield lv;
             }
             case "requires_discipline" -> {
-                Object d = expr(g, args.getFirst(), env);
-                String want = d instanceof com.github.enerccio.vtes.cards.DisciplineLevel l ? l.discipline().name() : String.valueOf(d);
-                boolean found = false;
-                for (Ir.ModeProgram mode : g.program(iid).modes()) {
-                    for (com.github.enerccio.vtes.cards.DisciplineLevel l : mode.selector().disciplines()) {
-                        found |= l.discipline().name().equals(want);
-                    }
-                }
-                // a card whose modes name no Discipline (a power: "a power that requires innocence") reads its traits
-                boolean noneInModes = g.program(iid).modes().stream().allMatch(md -> md.selector().disciplines().isEmpty());
-                for (var alt : g.program(iid).traits().disciplines()) {
-                    for (com.github.enerccio.vtes.cards.DisciplineLevel l : alt) {
-                        found |= noneInModes && l.discipline().name().equals(want);
-                    }
-                }
-                yield found;
+                yield requiresDiscipline(g, iid, expr(g, args.getFirst(), env));
             }
             // a vampire that lost the benefit of its title is not considered titled (No Confidence, LSJ 20080602)
             case "titled" -> g.title(iid) != null && !Statics.has(g, "loses_title_benefit", iid)
@@ -1720,6 +1720,10 @@ final class Eval {
                         .noneMatch(v -> g.isVampire(v) && sect.equals(g.sect(v))));
             }
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
+            case "block_decided" -> {
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                yield a.passed.contains(seat) || a.blocker >= 0 && g.controller(a.blocker) == seat;
+            }
             default -> throw new Unsupported("action." + name);
         };
     }
@@ -1758,6 +1762,25 @@ final class Eval {
             return Boolean.parseBoolean(g.traitGrants.get(self.iid()).substring(key.length()));
         }
         return null;
+    }
+
+    /** The card requires the Discipline in one of its modes, or (a card whose modes name none: a power) in its traits. */
+    static boolean requiresDiscipline(Game g, int iid, Object d) {
+        String want = d instanceof com.github.enerccio.vtes.cards.DisciplineLevel l ? l.discipline().name() : String.valueOf(d);
+        boolean found = false;
+        for (Ir.ModeProgram mode : g.program(iid).modes()) {
+            for (com.github.enerccio.vtes.cards.DisciplineLevel l : mode.selector().disciplines()) {
+                found |= l.discipline().name().equals(want);
+            }
+        }
+        // a card whose modes name no Discipline (a power: "a power that requires innocence") reads its traits
+        boolean noneInModes = g.program(iid).modes().stream().allMatch(md -> md.selector().disciplines().isEmpty());
+        for (var alt : g.program(iid).traits().disciplines()) {
+            for (com.github.enerccio.vtes.cards.DisciplineLevel l : alt) {
+                found |= noneInModes && l.discipline().name().equals(want);
+            }
+        }
+        return found;
     }
 
 }

@@ -1906,6 +1906,19 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     cost of any card played as an action, a retainer's too (ANK 20181007); Saatet-ta's boost reads no blocker where there
     is none, and she is shuffled back into her owner's library when she is burned. The action to become Anarch reads its
     cost for the acting vampire's controller (Brunhilde's had applied to nobody).
+    Dam the Heart's River [qui]'s +1 is kept as its combat ends, for the damage that combat's cards deal after it
+    (Catatonic Fear [PRE], Mariel's damage: ANK 20170111, G00091), and adds to the press step damage of Dagon's Call
+    (PIB 20150520). Nar-Sheptha's swap is read again at each new round, so it ends once she is burned (ANK 20211022), and
+    she is read after Deep Song [ANI] changes the acting minion, so she wins over it. Gift of Proteus announces its number
+    of Protean cards with the action (tag `announced_count`: offered for each X up to those in hand, not counted again as
+    it resolves), and puts all those left on it when fewer remain (PIB 20150428). An ally or retainer an effect brings in
+    for a minion (Pack Alpha, Piper) raises `employed_by_effect`, which Baba Yaga's once-each-turn unlock hears
+    (PIB 20150105-2). Vlad Tepes playing a card through a title he meets "as if" is of that title's sect for the card's
+    terms and effects (LSJ 20050128), so he may Archon himself (ANK 20201028), under Fall of the Camarilla too. Netwar [aus]
+    waits for the targeted Methuselah to declare or decline a block (`action.block_decided`, LSJ 20100507). Protection
+    Racket's titled +1 is read live, so it follows Mask of a Thousand Faces (ANK 20190416). A vampire that gains a
+    corruption counter after casting votes against Khay'tall's referendum abstains, its votes cancelled (PIB 20141026-2).
+    Provision of the Silsila finds a contract burned as its minion left the ready region (Priority Contract, PIB 20150512).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

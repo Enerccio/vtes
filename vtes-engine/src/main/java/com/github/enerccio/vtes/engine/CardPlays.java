@@ -785,12 +785,16 @@ final class CardPlays {
                     try {
                         ActionPlay a = ally ? recruit(g, seat, program, c, i, m) : retainer ? employ(g, seat, program, c, i, m)
                                 : equipment ? equip(g, seat, program, c, m)
-                                : political ? political(g, seat, program, c, i, m, xCost(program) ? 0 : -1) : action(g, seat, program, c, i, m, xCost(program) ? 0 : -1);
+                                : political ? political(g, seat, program, c, i, m, xCost(program) ? 0 : -1)
+                                : action(g, seat, program, c, i, m, xCost(program) || program.tags().contains("announced_count") ? 0 : -1);
                         // a cost of X (Chain of Command): each X the acting minion can pay is an action of its own
                         // a political action's too (The Eldest Command Undeath: the X its terms read)
                         // every X, even when X = 0 is not legal (Chameleon: "requires X >= 1")
-                        if (xCost(program) && !ally && !retainer && !equipment || political && xCost(program)) {
-                            for (int x = 0; x <= g.card(m).counters + g.player(seat).pool; x++) {
+                        // a number announced as the action is, of cards in hand (Gift of Proteus: PIB 20150428)
+                        boolean counted = program.tags().contains("announced_count");
+                        if ((xCost(program) || counted) && !ally && !retainer && !equipment || political && xCost(program)) {
+                            int top = counted ? g.player(seat).zone(Zone.HAND).size() : g.card(m).counters + g.player(seat).pool;
+                            for (int x = 0; x <= top; x++) {
                                 ActionPlay ax = political ? political(g, seat, program, c, i, m, x) : action(g, seat, program, c, i, m, x);
                                 if (ax != null && g.mayTake(m, "card:" + program.id())) {
                                     out.add(new ActionPlay(ax.card(), ax.mode(), ax.minion(), ax.kind(), ax.target(),
@@ -979,7 +983,7 @@ final class CardPlays {
                 || !requiresMet(g, play, env, m)
                 || !g.canPay(seat, c, m, bloodCost(g, program, i, m, x), poolCost(program, x))
                 || !Imbued.canPay(g, program, m, x)
-                || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossibleFor(g, play.terms(), env, m, seat)
+                || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossibleAsIf(g, play, env, m, seat)
                 || !play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), i, seat)) {
             return null;
         }
@@ -994,6 +998,35 @@ final class CardPlays {
      * The terms as they would be chosen once the vampire's action succeeds: with no action under way, they read the
      * vampire as the acting minion (Veles' Hunt: "younger than the acting vampire").
      */
+    /**
+     * The terms as a vampire meeting a title requirement "as if" (Vlad Tepes) would choose them: of the title's sect for the
+     * card's effects (LSJ 20050128), so he may Archon himself (ANK 20201028).
+     */
+    static boolean termsPossibleAsIf(Game g, Ir.Play play, Map<String, Object> env, int minion, int seat) {
+        if (termsPossibleFor(g, play.terms(), env, minion, seat)) {
+            return true;
+        }
+        if (play.requires() == null || Eval.bool(g, play.requires(), env)) {
+            return false;
+        }
+        int card = env.get("self") instanceof Eval.CardRef self ? self.iid() : -1;
+        List<String> clans = g.clans(minion).isEmpty() ? List.of("") : g.clans(minion);
+        String[] t = asIfTrait(g, play, env, minion, card, clans, List.of(g.sect(minion)));
+        if (t == null || !t[0].equals("title")) {
+            return false;
+        }
+        String savedT = g.titleProbe;
+        String savedC = g.clanSectProbe;
+        try {
+            g.titleProbe = minion + ":" + t[1];
+            g.clanSectProbe = minion + "|" + t[2] + "|" + t[3];
+            return termsPossibleFor(g, play.terms(), env, minion, seat);
+        } finally {
+            g.titleProbe = savedT;
+            g.clanSectProbe = savedC;
+        }
+    }
+
     static boolean termsPossibleFor(Game g, Ir.Effect terms, Map<String, Object> env, int minion, int seat) {
         if (g.action != null) {
             return termsPossible(g, terms, env);
@@ -1051,7 +1084,8 @@ final class CardPlays {
                 || !meetsRequirements(g, seat, program, mode, m)) {
             return null;
         }
-        Map<String, Object> env = env(g, seat, new Play(c, i, m, xCost(program) ? Math.max(0, x) : -1));
+        Map<String, Object> env = env(g, seat, new Play(c, i, m,
+                xCost(program) || program.tags().contains("announced_count") ? Math.max(0, x) : -1));
         env.remove("action");
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || !requiresMet(g, play, env, m)
@@ -2003,7 +2037,7 @@ final class CardPlays {
         return Statics.of(g, "as_any_clan_and_sect").stream().anyMatch(e -> e.minion() == minion && !"titles".equals(e.value()));
     }
 
-    private static String titleSect(String title) {
+    static String titleSect(String title) {
         return switch (title) {
             case "bishop", "archbishop", "priscus", "cardinal", "regent" -> "Sabbat";
             case "baron" -> "Anarch";
@@ -2161,6 +2195,19 @@ final class CardPlays {
         }
         Statics.Effect e = titleGrant(g, play, env, p.minion);
         if (e == null) {
+            // "as if he had that required title" (Vlad Tepes): its effects see the title, and its sect (ANK 20201028,
+            // LSJ 20050128); a grant once each game (Vidal Jarbeaux) is recorded as it is used
+            if (!g.titleGrants.containsKey(p.card) && Statics.of(g, "as_any_clan_and_sect").stream()
+                    .anyMatch(x -> x.minion() == p.minion && x.amount() == 0)) {
+                List<String> clans = g.clans(p.minion).isEmpty() ? List.of("") : g.clans(p.minion);
+                String[] t = asIfTrait(g, play, env, p.minion, p.card, clans, List.of(String.valueOf(g.sect(p.minion))));
+                if (t != null && t[0].equals("title")) {
+                    Map<Integer, String> grants = new HashMap<>(g.titleGrants);
+                    grants.put(p.card, p.minion + ":" + t[1]);
+                    g.titleGrants = Map.copyOf(grants);
+                    g.log(g.name(p.minion) + " plays " + g.name(p.card) + " as if " + t[1].replace('_', ' '));
+                }
+            }
             return;
         }
         Map<Integer, String> grants = new HashMap<>(g.titleGrants);

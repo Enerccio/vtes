@@ -73,7 +73,7 @@ final class Prims {
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast", "auto_pass",
-            "hunt_gain", "burned_minion_of", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "directed_at_without", "targets_minion_of", "targets_minion", "directed_at_marked", "became_vampire", "costs_blood", "requires_vampire", "pending_combat", "attempted_block_by", "blocked_by", "block_count", "hunt_would_gain", "targets_card", "starting_life",
+            "hunt_gain", "burned_minion_of", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "block_decided", "directed_at_without", "targets_minion_of", "targets_minion", "directed_at_marked", "became_vampire", "costs_blood", "requires_vampire", "pending_combat", "attempted_block_by", "blocked_by", "block_count", "hunt_would_gain", "targets_card", "starting_life",
             "amount", "from_strike", "initial", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start", "held_locked",
             "has_edge", "used_discard_action", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "mummy", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
@@ -527,6 +527,9 @@ final class Prims {
     /** A strike's damage changed by statics (Mateusz Gryzbowsky: 1 less at long range), and a strike card's bonus. */
     /** "Each strike or damaging effect made against the minion inflicts +1 damage" (Dam the Heart's River). */
     static int damageTakenBonus(Game g, int target) {
+        if (g.combat == null && g.endingBonus != null) {
+            return g.endingBonus.getOrDefault(target, 0);
+        }
         int bonus = 0;
         for (Statics.Effect e : Statics.of(g, "damage_taken_bonus")) {
             if (e.minion() == target) {
@@ -1181,6 +1184,9 @@ final class Prims {
                         g.log(g.name(target) + " is not affected by damage from " + g.name(w.iid()));
                         return;
                     }
+                    // made in the combat that has just ended, it keeps that combat's damage_taken_bonus (Dam the Heart's
+                    // River with Catatonic Fear [PRE]: ANK 20170111)
+                    amount += damageTakenBonus(g, target);
                     amount = capDamage(g, target, amount);
                     g.log(g.name(target) + " takes " + amount + (unpreventable ? " unpreventable" : "") + " damage");
                     g.damage(target, agg ? 0 : amount, agg ? amount : 0);

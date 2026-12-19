@@ -51,7 +51,7 @@ public final class Catalog {
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
     public static final Set<String> TAGS = Set.of("affects_opponent", "bahari", "blockable_any_seat", "acts_off_turn", "hunt_burns_target", "hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "setite_discount", "dream_world_superior", "discard_one_combat_to_cancel", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "directed_clan_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "path", "derivative", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
-            "gehenna", "government", "trophy", "skin", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost", "kept_after_new_combat",
+            "gehenna", "government", "trophy", "skin", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost", "announced_count", "kept_after_new_combat",
             "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
             "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "double_mend",
             "play_stored_magazine");
@@ -1490,8 +1490,9 @@ public final class Catalog {
         query("named_in_play", BOOL, "A card of that name is in play, at any seat (The Mausoleum: \"if the card named "
                 + "Ventrue Headquarters is not in play\").", req("name", STRING));
         query("count", INT, "How many cards a zone holds; crypt_only: only crypt cards (Mark of the Damned: \"the number of "
-                + "vampires in his or her prey's ash heap\"); named: only cards of that name (Botched Move).", req("zone", ZONE),
-                opt("crypt_only", BOOL), opt("named", STRING));
+                + "vampires in his or her prey's ash heap\"); named: only cards of that name (Botched Move); requiring: only cards "
+                + "requiring that Discipline (Gift of Proteus).", req("zone", ZONE),
+                opt("crypt_only", BOOL), opt("named", STRING), opt("requiring", DISCIPLINE));
         query("count_vampires", INT, "How many vampires in play match: ready, titled, with that title (Anastasz di Zagreb: \"any other justicars\"), not controlled by other_than "
                 + "(Gerald Windham: \"each ready titled vampire controlled by other Methuselahs\").",
                 opt("other_than", METHUSELAH), opt("ready", BOOL), opt("titled", BOOL), opt("title", TITLE),
@@ -1794,6 +1795,8 @@ public final class Catalog {
                 + "action the card marked with mark_targets; the controller of the card's bearer is not part of the marked set "
                 + "(Marked Path, LSJ 20100527).", req("card", CARD));
         pred(ACTION, "directed_at", BOOL, "Directed at the Methuselah or a card they control.", req("player", METHUSELAH));
+        pred(ACTION, "block_decided", BOOL, "The Methuselah has declined to block the action or has a block attempt under way or made "
+                + "(Netwar [aus]: the target declares first, LSJ 20100507).", req("player", METHUSELAH));
 
         prop(REFERENDUM, "passed", BOOL, "");
         prop(REFERENDUM, "auto_pass", BOOL, "The referendum passes automatically, with no polling (Vox Domini: \"not usable on "
@@ -2171,6 +2174,9 @@ public final class Catalog {
                 Map.of("vampire", VAMPIRE));
         timing("becomes_anarch", Timing.Kind.EVENT, "A vampire becomes Anarch: by the action to become Anarch, or an "
                 + "effect that sets its sect (Hackerspace).", Map.of("vampire", VAMPIRE));
+        timing("employed_by_effect", Timing.Kind.EVENT, "A minion recruits an ally or employs a retainer other than by an "
+                + "action (Pack Alpha, Piper): the minion and the card (Baba Yaga, PIB 20150105-2).",
+                Map.of("minion", MINION, "card", CARD));
         timing("becomes_liaison", Timing.Kind.EVENT, "A vampire becomes a liaison (Rise of the Nephtali).",
                 Map.of("vampire", VAMPIRE));
         timing("pool_lost", Timing.Kind.EVENT, "A Methuselah loses pool, burned or paid (Conniver, Poison Pill).",

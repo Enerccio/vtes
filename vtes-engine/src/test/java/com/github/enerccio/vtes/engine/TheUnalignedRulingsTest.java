@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.offered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -286,5 +287,250 @@ class TheUnalignedRulingsTest {
         s.on("Anna", "Fee Stake: Perth", v);
         assertNotNull(s.g.title(v), log(s));
         assertEquals(0, s.g.votes(v), log(s));
+    }
+
+
+    /** Dam the Heart's River adds to damage made in its combat and dealt after it: Catatonic Fear [PRE] (ANK 20170111). */
+    @Test
+    void damAddsToDamageAfterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ubende", 5);
+        int bob = s.ready("Bob", "Brandon Grime", 8);
+        s.hand("Anna", "Dam the Heart's River", "Catatonic Fear");
+        s.turn("Anna", Phase.MINION).run("Anna: Ubende bleeds Bob", "Bob: Brandon Grime blocks",
+                "Anna: play Dam the Heart's River [qui]", "Anna: strike with Catatonic Fear [PRE]");
+        assertEquals(8 - 2, s.c(bob).counters, "1 after combat, +1: " + log(s));
+    }
+
+    /** Mariel's damage after the combat she ends is a damaging effect Dam the Heart's River adds to (G00091). */
+    @Test
+    void damAddsToMarielsDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ubende", 5);
+        s.ready("Anna", "Mariel, Lady Thunder", 5);
+        int bob = s.ready("Bob", "Brandon Grime", 8);
+        s.hand("Anna", "Dam the Heart's River");
+        s.turn("Anna", Phase.MINION).run("Anna: Ubende bleeds Bob", "Bob: Brandon Grime blocks",
+                "Anna: play Dam the Heart's River [qui]", "Anna: use Mariel, Lady Thunder \"end combat\"");
+        assertEquals(8 - 2, s.c(bob).counters, log(s));
+    }
+
+    /** Dagon's Call: its strike and its press step damage both get Dam the Heart's River's +1 (PIB 20150520). */
+    @Test
+    void damWithDagonsCall() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ubende", 5);
+        int bob = s.ready("Bob", "Brandon Grime", 8);
+        s.hand("Anna", "Dam the Heart's River", "Dagon's Call");
+        s.turn("Anna", Phase.MINION).run("Anna: Ubende bleeds Bob", "Bob: Brandon Grime blocks",
+                "Anna: play Dam the Heart's River [qui]", "Anna: strike with Dagon's Call [qui]");
+        assertEquals(8 - 2 - 2, s.c(bob).counters, "the hand strike 1+1, the press step 1+1: " + log(s));
+    }
+
+    /** Gift of Proteus: the number of cards is announced with the action, no more than are in hand (PIB 20150428). */
+    @Test
+    void giftOfProteusAnnouncesItsCount() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Badger", 5);
+        s.hand("Anna", "Gift of Proteus", "Form of Mist", "Earth Meld", "Dodge");
+        s.turn("Anna", Phase.MINION);
+        s.g.next();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Gift of Proteus (X = 2)")), s.labels().toString());
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Gift of Proteus (X = 3)")), s.labels().toString());
+        s.run("Anna: Badger plays Gift of Proteus (X = 1)", "Anna: Form of Mist");
+        assertEquals(1, s.g.cards.stream().filter(c -> c.zone == Zone.STORED).count(), log(s));
+    }
+
+    /** Gift of Proteus: with fewer cards left at resolution (Form of Mist played to continue), all of them go on it (PIB 20150428). */
+    @Test
+    void giftOfProteusWithFewerLeft() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Badger", 5);
+        s.hand("Anna", "Gift of Proteus", "Form of Mist", "Earth Meld");
+        int brandon = s.ready("Bob", "Brandon Grime", 4);
+        s.on("Bob", "Raptor", brandon); // +1 intercept
+        s.turn("Anna", Phase.MINION).run("Anna: Badger plays Gift of Proteus (X = 2)", "Bob: Brandon Grime blocks",
+                "Anna: Form of Mist [PRO]", "Anna: yes");
+        assertTrue(log(s).contains("continues as if unblocked"), log(s));
+        assertEquals(1, s.g.cards.stream().filter(c -> c.zone == Zone.STORED).count(), log(s));
+    }
+
+    /** Nar-Sheptha supersedes Deep Song's change of the acting minion: on the target, the acting vampire acts again (ANK 20211022). */
+    @Test
+    void narShepthaAfterDeepSong() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bear Paw", 5);
+        s.hand("Anna", "Deep Song");
+        int lupo = s.ready("Bob", "Lupo Giovanni", 4);
+        int n = s.on("Bob", "Nar-Sheptha", lupo);
+        s.c(n).counters = 1;
+        s.turn("Anna", Phase.MINION).run("Anna: Bear Paw plays Deep Song [ANI]", "Anna: Bob", "Anna: Lupo Giovanni");
+        assertTrue(log(s).contains("Bear Paw strikes") && log(s).contains("Lupo Giovanni strikes"), log(s) + DeckRulingsTest.asked(s));
+        assertTrue(log(s).indexOf("Bear Paw strikes") < log(s).indexOf("Lupo Giovanni strikes"), log(s));
+    }
+
+    /** Nar-Sheptha's effect ends at once if she is burned in combat: the acting minion is back for the rest (ANK 20211022). */
+    @Test
+    void narShepthaBurnedInCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lupo = s.ready("Anna", "Lupo Giovanni", 6);
+        int n = s.on("Anna", "Nar-Sheptha", lupo);
+        s.c(n).counters = 1;
+        s.hand("Anna", "Dodge");
+        int brandon = s.ready("Bob", "Brandon Grime", 6);
+        s.turn("Anna", Phase.MINION).until("Anna: Lupo Giovanni bleeds Bob").until("Bob: Brandon Grime blocks");
+        s.g.next();
+        assertEquals(brandon, s.g.combat.minions[0], "Brandon Grime acting while she is there: " + log(s));
+        s.g.burn(n); // burned in the first round
+        s.g.combat.optionalPresses[s.g.combat.side(lupo)] = 1;
+        s.run("Anna: hand strike", "Anna: press");
+        assertTrue(log(s).contains("Lupo Giovanni is the acting minion in this combat now"), log(s));
+        assertEquals(lupo, s.g.lastCombat.minions[0], log(s));
+    }
+
+    /** Nar-Sheptha: after a new combat (Psyche!), her +2 hand size applies again: drawn up and discarded again (LSJ 20030530). */
+    @Test
+    void narShepthaAgainInAQueuedCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lupo = s.ready("Anna", "Lupo Giovanni", 6);
+        int n = s.on("Anna", "Nar-Sheptha", lupo);
+        s.c(n).counters = 1;
+        s.hand("Anna", "Dodge", "Dodge", "Dodge", "Dodge", "Dodge", "Dodge", "Dodge");
+        s.library("Anna", "Dodge", "Dodge", "Dodge", "Dodge", "Dodge", "Dodge");
+        s.ready("Bob", "Felicia Mostrom", 6);
+        s.hand("Bob", "Psyche!");
+        s.g.handRule = true;
+        s.turn("Anna", Phase.MINION).run("Anna: Lupo Giovanni bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: hand strike", "Bob: pass", "Bob: play Psyche! [CEL]", "Anna: discard Dodge", "Anna: discard Dodge", "Anna: hand strike");
+        assertTrue(log(s).contains("a combat is queued"), log(s) + DeckRulingsTest.asked(s));
+        assertEquals(9, s.g.player(s.seat("Anna")).zone(Zone.HAND).size(), "drawn up again in the new combat: " + log(s));
+    }
+
+    /** Baba Yaga unlocks after employing a retainer another way than by an action: Pack Alpha (PIB 20150105-2). */
+    @Test
+    void babaYagaWithPackAlpha() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int baba = s.ready("Anna", "Baba Yaga, the Iron Hag", 8);
+        s.c(baba).locked = true;
+        s.hand("Anna", "Pack Alpha", "Raven Spy");
+        s.ready("Bob", "Ayelech", 5);
+        s.hand("Bob", "Deep Song");
+        s.c(baba).locked = false;
+        s.turn("Anna", Phase.MINION).run("Anna: Baba Yaga, the Iron Hag bleeds Bob", "Bob: Ayelech blocks",
+                "Anna: play Pack Alpha [ani]", "Anna: Raven Spy", "Anna: yes");
+        assertTrue(log(s).contains("Raven Spy is put on Baba Yaga"), log(s));
+        assertFalse(s.c(baba).locked, log(s) + DeckRulingsTest.asked(s));
+    }
+
+    /** FBI Special Affairs Division doesn't trigger when the ally is considered the acting minion: Nar-Sheptha (ANK 20180913-2). */
+    @Test
+    void fbiNotWhenTheAllyIsActing() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lupo = s.ready("Anna", "Lupo Giovanni", 6);
+        int n = s.on("Anna", "Nar-Sheptha", lupo);
+        s.c(n).counters = 1;
+        s.hand("Anna", "Dodge");
+        int thug = s.ready("Bob", "Ghouled Street Thug", 1);
+        int fbi = s.card("Bob", "FBI Special Affairs Division", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run("Anna: Lupo Giovanni bleeds Bob", "Bob: Ghouled Street Thug blocks", "Anna: hand strike");
+        assertTrue(log(s).contains("combat: Ghouled Street Thug and Lupo Giovanni"), "the ally acting: " + log(s));
+        assertNotEquals(Zone.READY, s.c(thug).zone(), log(s));
+        assertEquals(0, s.c(fbi).counters, log(s));
+        assertFalse(log(s).contains("FBI"), "no damage after combat: " + log(s));
+    }
+
+    /** Velvet Tongue [ser] after the votes are cast under Khay'tall's referendum: those votes are cancelled (PIB 20141026-2). */
+    @Test
+    void velvetTongueAfterVotesAreCast() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Khay'tall, Snake of Eden", 6);
+        int t = s.ready("Bob", "Timothy Crowley", 4);
+        s.hand("Anna", "Kine Resources Contested", "Velvet Tongue");
+        s.turn("Anna", Phase.MINION).run("Anna: Khay'tall, Snake of Eden plays Kine Resources Contested", "Anna: Anna",
+                "Anna: Anna", "Anna: Anna", "Anna: Bob", "Anna: Kine Resources Contested: 1 vote for",
+                "Bob: Timothy Crowley: 2 votes against", "Anna: play Velvet Tongue [ser]", "Anna: Timothy Crowley");
+        assertTrue(log(s).contains("Timothy Crowley's votes against are cancelled"), log(s));
+        assertTrue(log(s).contains("passes, 1 to 0"), log(s));
+        assertEquals(Zone.READY, s.c(t).zone());
+    }
+
+    /** Provision of the Silsila still works when Priority Contract was burned as its minion left the ready region (PIB 20150512). */
+    @Test
+    void provisionAfterPriorityContract() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int asmin = s.ready("Anna", "Asmin Kobane", 2);
+        int t = s.ready("Bob", "Anastasia Grey", 0);
+        int pc = s.on("Anna", "Priority Contract", t);
+        s.c(pc).marked = asmin;
+        s.hand("Anna", "Provision of the Silsila");
+        s.turn("Anna", Phase.MINION).run("Anna: Asmin Kobane bleeds Bob", "Bob: Anastasia Grey blocks", "Anna: yes",
+                "Anna: play Provision of the Silsila");
+        assertEquals(Zone.TORPOR, s.c(t).zone(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(pc).zone(), log(s));
+        assertEquals(33, s.pool("Anna"), log(s));
+        assertEquals(s.g.capacity(asmin), s.c(asmin).counters, log(s));
+    }
+
+    /** Vlad Tepes plays Archon as a prince, and for its effects is Camarilla: he may choose himself (ANK 20201028, LSJ 20050128). */
+    @Test
+    void vladArchonsHimself() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int vlad = s.ready("Anna", "Vlad Tepes", 6);
+        s.hand("Anna", "Archon");
+        s.turn("Anna", Phase.MINION).run("Anna: Vlad Tepes plays Archon", "Anna: Vlad Tepes", "Anna: Archon: 1 vote for");
+        assertTrue(s.g.cards.stream().anyMatch(c -> g(s, c) && c.host == vlad), log(s));
+    }
+
+    private static boolean g(Scenario s, CardInstance c) {
+        return s.g.name(c.iid).equals("Archon");
+    }
+
+    /** Vlad Tepes with No Secrets From the Magaji blocks a vampire acting with no stealth while locked (ANK 20210903). */
+    @Test
+    void vladNoSecretsFromTheMagaji() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int vlad = s.ready("Anna", "Vlad Tepes", 6);
+        s.on("Anna", "No Secrets From the Magaji", vlad);
+        s.c(vlad).locked = true;
+        s.ready("Bob", "Ayelech", 5);
+        s.turn("Bob", Phase.MINION).run("Bob: Ayelech bleeds Anna", "Anna: use No Secrets From the Magaji \"block as if unlocked\"",
+                "Anna: Vlad Tepes blocks");
+        assertTrue(log(s).contains("Ayelech is blocked by Vlad Tepes"), log(s));
+    }
+
+    /** Under Fall of the Camarilla, Vlad Tepes still plays cards requiring Camarilla (LSJ 20050124). */
+    @Test
+    void vladUnderFallOfTheCamarilla() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Vlad Tepes", 6);
+        s.card("Bob", "Fall of the Camarilla", Zone.IN_PLAY);
+        s.hand("Anna", "Archon");
+        s.turn("Anna", Phase.MINION);
+        s.g.next();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Vlad Tepes plays Archon")), s.labels().toString());
+    }
+
+    /** Under Fall of the Sabbat, Vlad Tepes still plays cards requiring Sabbat (LSJ 20050124). */
+    @Test
+    void vladUnderFallOfTheSabbat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Vlad Tepes", 6);
+        s.card("Bob", "Fall of the Sabbat", Zone.IN_PLAY);
+        s.hand("Anna", "Abbot");
+        s.turn("Anna", Phase.MINION);
+        s.g.next();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Vlad Tepes plays Abbot")), s.labels().toString());
+    }
+
+    /** A recruit-as-if ability applies to a recruitment outside an action: Petaniqua's werewolf through Piper (G00167). */
+    @Test
+    void recruitAsIfThroughPiper() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int p = s.g.newCard(201113, s.seat("Anna"), Zone.READY);
+        s.c(p).counters = 9;
+        s.c(p).sect = "Anarch";
+        s.hand("Anna", "Piper", "Werewolf Pack");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Piper", "Anna: Petaniqua", "Anna: Werewolf Pack");
+        assertTrue(log(s).contains("Werewolf Pack is put into play"), log(s));
     }
 }

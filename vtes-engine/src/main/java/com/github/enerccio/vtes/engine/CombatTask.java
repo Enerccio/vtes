@@ -125,6 +125,20 @@ final class CombatTask extends Task {
         return t < 2 && g.combat != null && g.combat.strikeOrderSwapped && !additionalPair ? 1 - t : t;
     }
 
+    /** Nar-Sheptha read again at a new round: gone (burned), the acting minion is back (ANK 20211022). */
+    private void reswap(Game g, CombatState c) {
+        if (c.natural < 0) {
+            return;
+        }
+        boolean want = Statics.has(g, "combat_acting_swapped", c.natural);
+        if (want != (c.minions[0] != c.natural)) {
+            c.swapSides();
+            first = c.minions[0];
+            second = c.minions[1];
+            g.log(g.name(first) + " is the acting minion in this combat now");
+        }
+    }
+
     private String strike(int side) {
         return side == 0 ? strike0 : strike1;
     }
@@ -144,6 +158,7 @@ final class CombatTask extends Task {
                 g.combat.blockedBy = second;
                 g.combat.blockerCards = List.copyOf(g.card(second).attached);
             }
+            g.combat.natural = first;
             if (Statics.has(g, "combat_acting_swapped", first)) {
                 // "the opposing minion is considered the acting minion" (Nar-Sheptha): it is side 0 for the steps
                 int t = first;
@@ -1200,8 +1215,10 @@ final class CombatTask extends Task {
                 // Beast [ANI]: environmental, RTR 19970630)
                 for (Statics.Effect e : Statics.of(g, "press_step_damage")) {
                     if (c.side(e.minion()) >= 0 && ready(g, e.minion())) {
-                        g.log(g.name(e.minion()) + " takes " + e.amount() + " unpreventable environmental damage (" + g.name(e.source()) + ")");
-                        g.damage(e.minion(), e.amount(), 0);
+                        // Dam the Heart's River adds to it (PIB 20150520)
+                        int amount = e.amount() + Prims.damageTakenBonus(g, e.minion());
+                        g.log(g.name(e.minion()) + " takes " + amount + " unpreventable environmental damage (" + g.name(e.source()) + ")");
+                        g.damage(e.minion(), amount, 0);
                     }
                 }
                 // "during the press step each round this combat, that Osebo burns 1 blood" (Battle Frenzy)
@@ -1293,6 +1310,7 @@ final class CombatTask extends Task {
                     }
                     roundEnded = false;
                     c.nextRound();
+                    reswap(g, c);
                     g.log("round " + c.round);
                     beginAlternating(State.BEFORE_RANGE);
                 } else {
@@ -1333,6 +1351,7 @@ final class CombatTask extends Task {
                     }
                     roundEnded = false;
                     c.nextRound();
+                    reswap(g, c);
                     g.log("round " + c.round + " instead of the end of combat");
                     beginAlternating(State.BEFORE_RANGE);
                 } else {
@@ -1358,6 +1377,12 @@ final class CombatTask extends Task {
                             c.readyAtEnd.add(m);
                         }
                     }
+                }
+                // damage dealt as the combat ends keeps the combat's damage_taken_bonus (Dam the Heart's River with
+                // Catatonic Fear [PRE] and Mariel: ANK 20170111)
+                g.endingBonus = new java.util.HashMap<>();
+                for (Statics.Effect e : Statics.of(g, "damage_taken_bonus")) {
+                    g.endingBonus.merge(e.minion(), e.amount(), Integer::sum);
                 }
                 g.lastCombat = c;
                 g.combat = null;
@@ -1390,6 +1415,7 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case AFTER_END -> {
+                g.endingBonus = null;
                 return DONE;
             }
         }

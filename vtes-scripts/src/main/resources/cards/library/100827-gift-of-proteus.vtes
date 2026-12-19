@@ -6,12 +6,17 @@ card 100827 "Gift of Proteus" {
 Put this card on this Gangrel with any number of cards requiring Protean [pro] from your hand face down and out of play (you can look at the cards at any time). This Gangrel can play these cards as if from your hand. Burn this card if it has no cards on it. A vampire can have only one Gift of Proteus."""
   }
   holding_limit 1
-  requires this.clan == Gangrel
+  // the number of cards is announced with the action, and they must be in hand before this card is replaced
+  // (PIB 20150428): X of the Protean cards in hand, this card aside
+  tags announced_count
+  // the cards are counted as the action is announced, not again as it resolves (PIB 20150428)
+  requires this.clan == Gangrel and X >= 1 and (in_action() or count(hand(you), requiring: [pro]) >= X)
   act other undirected { stealth(+1) }
+  ruling "PIB 20150428": "the number of cards is announced with the action; with fewer left at resolution, all of them go on it"
   effect {
     put_on(self, this)
-    for each c: card in hand(you) where c.requires_discipline([pro]) {
-      may { store(c, self, playable_by: this) }
+    for each c: card in select(hand(you), X, exact: true) where c.requires_discipline([pro]) {
+      store(c, self, playable_by: this)
     }
   }
   on state_check if self.in_play and count(stored(self)) == 0 { burn(self) }

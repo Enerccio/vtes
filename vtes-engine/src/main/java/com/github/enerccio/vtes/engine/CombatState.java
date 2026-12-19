@@ -213,6 +213,7 @@ public final class CombatState {
     CombatState copy() {
         CombatState c = new CombatState(id, minions[0], minions[1]);
         c.round = round;
+        c.natural = natural;
         c.step = step;
         c.damageAtRoundEnd = damageAtRoundEnd;
         c.longRange = longRange;
@@ -323,6 +324,31 @@ public final class CombatState {
     }
 
     /** Starts the next round: close range again, no maneuvers, presses or commitments (p. 29). */
+    /** The minion acting in this combat without Nar-Sheptha's swap (side 0 unless she swaps it). */
+    int natural = -1;
+
+    /**
+     * Swaps the two sides, every per-side value with them: Nar-Sheptha's "the opposing minion is considered the acting
+     * minion" read again at a new round, so it ends once she is gone (ANK 20211022).
+     */
+    void swapSides() {
+        for (java.lang.reflect.Field f : CombatState.class.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || !f.getType().isArray()) {
+                continue;
+            }
+            try {
+                Object arr = f.get(this);
+                if (arr != null && java.lang.reflect.Array.getLength(arr) == 2) {
+                    Object a0 = java.lang.reflect.Array.get(arr, 0);
+                    java.lang.reflect.Array.set(arr, 0, java.lang.reflect.Array.get(arr, 1));
+                    java.lang.reflect.Array.set(arr, 1, a0);
+                }
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+
     void nextRound() {
         round++;
         prevLongRange = longRange;

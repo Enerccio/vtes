@@ -174,7 +174,9 @@ public final class Compiler {
         scope.bind("self", crypt ? Type.VAMPIRE : traits.types().contains(CardType.ALLY) ? Type.MINION : Type.CARD);
         scope.bind("you", Type.METHUSELAH);
         // a cost of X ("+X bleed. X must be 1, 2 or 3."): the X chosen as the card is played
-        if ("X".equals(traits.poolCost()) || "X".equals(traits.bloodCost()) || "X".equals(traits.convictionCost())) {
+        // or a number announced as the action is (tag announced_count: Gift of Proteus's cards)
+        if ("X".equals(traits.poolCost()) || "X".equals(traits.bloodCost()) || "X".equals(traits.convictionCost())
+                || tags.contains("announced_count")) {
             scope.bind("X", Type.INT);
         }
         if (crypt) {
