@@ -10633,8 +10633,8 @@
 - ruling_of: 101554  # Raw Recruit: The action "to remove that vampire from the game" is an action to put a vampire into play, a sterile vampire cannot do it (eg. {100198|Blood Cult Awareness Network} gives it -1 stealth). [LSJ 20011212] [LSJ 20060815]
   ref: LSJ 20011212
   hash: "6553c057"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.rawRecruitPutsAVampireInPlay]
 - ruling_of: 101640  # Rising, The: Anything that would increase the pool amount is considered "gaining pool". [ANK 20181105]
   ref: ANK 20181105
   hash: "583d1056"
@@ -10813,8 +10813,8 @@
 - ruling_of: 200229  # Byzar: His ability does not apply if he's not controlled (ie. uncontrolled or yielded in a contest). [LSJ 20100423]
   ref: LSJ 20100423
   hash: "4ce3b18c"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.byzarYieldedIsBurned]
 - ruling_of: 200229  # Byzar: His ability is a replacement effect. It prevents any effect triggering after the vampire burns (eg. {101672|Sacrificial Lamb}), but still allows burn conditions to be met (eg. {101028|Judgment: Camarilla Segregation}). [LSJ 20091217] [LSJ 20091217-2]
   ref: LSJ 20091217
   hash: "06840f37"

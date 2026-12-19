@@ -20,7 +20,9 @@ card 101554 "Raw Recruit" {
   // "A vampire you control to whom this Gargoyle is enslaved": one of the master clan of the slave that played it
   ability "turn" {
     act other undirected { stealth(+1) }
+    // an action to put a vampire into play: not by a sterile vampire (LSJ 20011212)
     requires this.controller == you and this.is_vampire and this.clan != Gargoyle and not self.became_vampire
+        and not this.sterile
     effect {
       for each c: card in stored(self) {
         become_vampire(self, c.crypt_capacity, self.marked.sect, clan: Gargoyle)

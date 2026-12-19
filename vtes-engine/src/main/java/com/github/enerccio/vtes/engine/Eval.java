@@ -1610,8 +1610,11 @@ final class Eval {
                 if (a.fromAbility) {
                     // the action that puts the 11th ritual counter on Call the Great Beast puts a vampire into play
                     // (LSJ 20060815)
+                    // and an ability action that turns the card into a vampire (Raw Recruit, LSJ 20011212)
                     yield g.card(a.card).kinds.getOrDefault("ritual", 0) >= 10
-                            && p.modes().stream().anyMatch(mp -> mp.triggers().stream().anyMatch(t -> Prims.contains(t.body(), "become_vampire")));
+                            && p.modes().stream().anyMatch(mp -> mp.triggers().stream().anyMatch(t -> Prims.contains(t.body(), "become_vampire")))
+                            || p.modes().stream().anyMatch(mp -> mp.abilities().stream().anyMatch(ab -> ab.play() != null
+                            && ab.play().effect() != null && Prims.containsDeep(ab.play().effect(), "become_vampire")));
                 }
                 if (p.modes().isEmpty()) {
                     yield false;

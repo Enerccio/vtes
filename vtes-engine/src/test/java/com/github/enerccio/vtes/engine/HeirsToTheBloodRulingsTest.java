@@ -1045,4 +1045,38 @@ class HeirsToTheBloodRulingsTest {
         assertEquals(Zone.ASH_HEAP, s.c(shoes).zone(), l);
         assertEquals(Zone.LIBRARY, s.c(top).zone(), "nothing drawn for it: " + l);
     }
+
+    /** Byzar yielded in a contest is burned: his ability applies only while he is controlled (LSJ 20100423). */
+    @Test
+    void byzarYieldedIsBurned() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int bobs = s.ready("Bob", "Byzar", 4);
+        int byzar = s.uncontrolled("Anna", "Byzar", 11);
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Byzar to the ready region");
+        assertEquals(Zone.CONTESTED, s.c(byzar).zone(), log(s));
+        s.turn("Bob", Phase.UNLOCK).run("Bob: yield Byzar");
+        assertEquals(Zone.ASH_HEAP, s.c(bobs).zone(), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "Byzar \"instead\""), asked(s));
+    }
+
+    /**
+     * Raw Recruit's second action puts a vampire into play: Blood Cult Awareness Network gives it -1 stealth, and a
+     * sterile vampire (a Blood Brother) can't take it (LSJ 20011212).
+     */
+    @Test
+    void rawRecruitPutsAVampireInPlay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Elysium: The Arboretum", Zone.IN_PLAY);
+        s.ready("Anna", "Grotesque", 4);
+        s.ready("Anna", "Aidan Lyle", 4);
+        s.ready("Anna", "Karl", 4);
+        s.torpor("Bob", "Ayelech", 2);
+        s.card("Anna", "Raw Recruit", Zone.HAND);
+        s.card("Bob", "Blood Cult Awareness Network", Zone.IN_PLAY);
+        s.ready("Bob", "Jack \"Hannibal137\" Harmon", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Grotesque plays Raw Recruit", "Anna: Ayelech", "Bob: no block");
+        assertFalse(s.labels().stream().anyMatch(l -> l.startsWith("Karl others Raw Recruit")), s.labels().toString());
+        s.run("Anna: Aidan Lyle others Raw Recruit", "Bob: blocks");
+        assertTrue(log(s).contains("Aidan Lyle is blocked by Jack"), log(s) + asked(s));
+    }
 }
