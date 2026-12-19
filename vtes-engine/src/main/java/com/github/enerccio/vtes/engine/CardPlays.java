@@ -1695,6 +1695,11 @@ final class CardPlays {
             }
         }
         if (!types.contains(CardType.COMBAT)) {
+            // an action modifier and reaction by the role of who plays it: the acting Methuselah's minions play it as an
+            // action modifier, the others' as a reaction (Madrigal [mel] by Scout Youngwood, PIB 20150924-2)
+            if (types.contains(CardType.ACTION_MODIFIER) && types.contains(CardType.REACTION) && g.action != null && minion >= 0) {
+                return List.of(g.controller(minion) == g.controller(g.action.acting) ? CardType.ACTION_MODIFIER : CardType.REACTION);
+            }
             return types;
         }
         boolean inCombat = g.combat != null && minion >= 0 && g.combat.side(minion) >= 0;

@@ -10353,8 +10353,8 @@
 - ruling_of: 100030  # Ailing Spirit, The: [OBE] If one is ousted while having temporary control of a minion, the minion is removed from the game. [LSJ 20081105]
   ref: LSJ 20081105
   hash: "e3be90fe"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.ailingSpiritControllerOusted]
 - ruling_of: 100048  # Amulet of Temporal Perception: A second copy allows a second use in the same turn. [ANK 20230316]
   ref: ANK 20230316
   hash: "14a15201"
@@ -10518,8 +10518,8 @@
 - ruling_of: 101077  # Lead Fist: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.leadFistBonusIsAggravated]
 - ruling_of: 101123  # Lord of Serenity: [for] Is not the default action, no blood is paid for the rescue. [ANK 20181017]
   ref: ANK 20181017
   hash: "b654e699"
@@ -10533,8 +10533,8 @@
 - ruling_of: 101128  # Loving Agony: [ani] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "d86bd72c"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.lovingAgonyBonusIsAggravated]
 - ruling_of: 101128  # Loving Agony: [val] [VAL] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]
   ref: RTR 19970630
   hash: "2f632319"
@@ -10668,8 +10668,8 @@
 - ruling_of: 101688  # Scarlet Lore: [nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "353bcd30"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.scarletLoreNamesTheCard]
 - ruling_of: 101757  # Shatter the Gate: The counters stay active after the acting Methuselah is ousted. [LSJ 20100206-2]
   ref: LSJ 20100206-2
   hash: "c803cb46"
@@ -10878,8 +10878,8 @@
 - ruling_of: 201253  # Scout Youngwood: Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "1a0a56a4"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.scoutYoungwoodTwoTypes]
 - ruling_of: 201480  # Xeper, Sultan of Lepers: Is not titled. If he gets a title, his additional votes are added to the ones provided by the title. [LSJ 20100601]
   ref: LSJ 20100601
   hash: "b0410902"
@@ -10893,8 +10893,8 @@
 - ruling_of: 101425  # Potio Martyrium: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
   ref: ANK 20190203
   hash: "7df17024"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.potioMartyriumByATremereAntitribu]
 - ruling_of: 101514  # Public Vilification: If the target has less than 3 blood when referendum passes, the Methuselah calling the referendum chooses how to distribute within the bounds of the terms. [LSJ 20010606]
   ref: LSJ 20010606
   hash: "e052970b"

@@ -652,4 +652,69 @@ class HeirsToTheBloodRulingsTest {
         s.turn("Anna", Phase.MINION).run("Anna: unnamed, The bleeds Bob", "Anna: yes");
         assertEquals(12, s.g.player(0).pool, log(s));
     }
+
+    /** Lead Fist [tha]: its +1 is of the strike's type, aggravated with Samantha's hand strike (TOM 19960225). */
+    @Test
+    void leadFistBonusIsAggravated() {
+        LibraryRulingsTest.aggravatedBonus("Samantha", "Lead Fist", "Anna: strike with Lead Fist [tha]");
+    }
+
+    /** Loving Agony [ani]: its +1 is aggravated with Samantha's hand strike (TOM 19960225). */
+    @Test
+    void lovingAgonyBonusIsAggravated() {
+        LibraryRulingsTest.aggravatedBonus("Samantha", "Loving Agony", "Anna: strike with Loving Agony [ani]");
+    }
+
+    /** Potio Martyrium needs only one of its clans: a Tremere antitribu plays it (ANK 20190203). */
+    @Test
+    void potioMartyriumByATremereAntitribu() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Alejandro Aguirre", 4);
+        int g = s.ready("Anna", "Grotesque", 2);
+        int p = s.card("Anna", "Potio Martyrium", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Alejandro Aguirre plays Potio Martyrium", "Anna: Grotesque");
+        assertEquals(g, s.c(p).host, log(s));
+    }
+
+    /** Scarlet Lore [nec] names its card as the action is announced (LSJ 20010627): with none, no action. */
+    @Test
+    void scarletLoreNamesTheCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Accorri Giovanni", 5);
+        s.hand("Anna", "Scarlet Lore");
+        s.turn("Anna", Phase.MINION);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Scarlet Lore")), s.labels().toString());
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Accorri Giovanni", 5);
+        t.hand("Anna", "Scarlet Lore");
+        int a = t.card("Anna", "Kine Resources Contested", Zone.ASH_HEAP);
+        t.turn("Anna", Phase.MINION).run("Anna: Accorri Giovanni plays Scarlet Lore [nec]", "Anna: Kine Resources Contested");
+        assertEquals(Zone.LIBRARY, t.c(a).zone(), log(t));
+    }
+
+    /** Scout Youngwood: a card of two types played as an action modifier costs him no more (PIB 20150924-2). */
+    @Test
+    void scoutYoungwoodTwoTypes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int scout = s.ready("Anna", "Scout Youngwood", 6);
+        s.hand("Anna", "Ancient Influence", "Madrigal");
+        s.turn("Anna", Phase.MINION).run("Anna: Scout Youngwood plays Ancient Influence", "Anna: play Madrigal [mel] with Scout Youngwood");
+        assertTrue(log(s).contains("Madrigal"), log(s));
+        assertEquals(6, s.c(scout).counters, log(s));
+    }
+
+    /** The Ailing Spirit [OBE]: ousted while holding the Malkavian, it is removed from the game (LSJ 20081105). */
+    @Test
+    void ailingSpiritControllerOusted() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carol");
+        s.ready("Anna", "Blanche Hill", 6);
+        int a = s.ready("Bob", "Adelaide Davis", 3);
+        s.ready("Carol", "Tamoszius", 3);
+        s.hand("Anna", "Ailing Spirit, The");
+        s.turn("Anna", Phase.MINION).run("Anna: Blanche Hill plays Ailing Spirit, The [OBE]", "Anna: Adelaide Davis");
+        assertEquals(s.seat("Anna"), s.c(a).zoneSeat, log(s));
+        s.burnPool("Anna", 30);
+        assertTrue(s.ousted("Anna"), log(s));
+        assertEquals(Zone.REMOVED, s.c(a).zone(), log(s));
+    }
 }

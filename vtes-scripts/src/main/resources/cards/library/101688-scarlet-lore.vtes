@@ -10,7 +10,9 @@ card 101688 "Scarlet Lore" {
   }
   mode [nec] {
     act other undirected { stealth(+1) }
-    effect { choose c: card in ash_heap(you) where c.minion_card { move_to_library(c) } }
+    // the card is named as the action is announced (LSJ 20010627)
+    target c: card in ash_heap(you) where c.minion_card
+    effect { move_to_library(c) }
   }
   mode [myt] {
     act other undirected { stealth(+1) }
