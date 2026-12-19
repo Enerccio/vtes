@@ -11,12 +11,16 @@ card 200541 "Grotesque" {
   tags slave
   static { discipline(self, [fli]) }
   // the location chosen carries a counter, so no other Grotesque chooses it
+  // with no location to choose, it removes itself from the game (LSJ 20091216)
   on enters_play if entering == self {
+    set_counters(self, 1, kind: "homeless")
     choose l: card where l.in_play and l.controller == you and l.has_tag(#location) and l.counters_of("grotesque") == 0 {
       mark(self, l)
       add_counters(l, 1, kind: "grotesque")
+      set_counters(self, 0, kind: "homeless")
     }
   }
+  on state_check if self.in_play and self.counters_of("homeless") >= 1 { remove_from_game(self) }
   on state_check if self.in_play and not (self.marked_card.in_play and self.marked_card.controller == you) {
     remove_from_game(self)
   }
