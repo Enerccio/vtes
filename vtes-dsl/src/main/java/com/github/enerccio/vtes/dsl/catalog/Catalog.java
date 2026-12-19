@@ -1648,6 +1648,9 @@ public final class Catalog {
         prop(CARD, "played_by", MINION, "The minion playing the card, as it is played.");
         pred(CARD, "played_in_action_by", BOOL, "The card was played by the minion during the current action (Henry Taylor, The "
                 + "Art of Memory).", req("minion", MINION));
+        pred(CARD, "played_as_combat_in_action_by", BOOL, "The card was played by the minion as a combat card during the current "
+                + "action: a strike card, or a card of two types played in combat, not as an action modifier (Henry Taylor, "
+                + "LSJ 20031221).", req("minion", MINION));
         pred(MINION, "follows", BOOL, "The vampire follows the Sabbat Path (\"Cathari\", \"Death and the Soul\", ...): a Sabbat "
                 + "vampire with that path printed or taken (Forward Momentum).", req("path", STRING));
         pred(CARD, "of_kind", BOOL, "An ally or retainer of that kind (\"mage\", \"wraith\", \"mortal\"): the first words of "

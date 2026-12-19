@@ -1044,7 +1044,15 @@ final class Eval {
             case "must_hunt" -> g.isVampire(iid) && (c.counters == 0 || Statics.has(g, "must_hunt", iid) && c.huntedTurn != g.turnNumber);
             case "played_in_action_by" -> {
                 int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
-                yield g.action != null && g.action.stack.stream().anyMatch(p -> p.card() == iid && p.minion() == m);
+                ActionState in = g.action != null ? g.action : g.lastAction;
+                yield in != null && (in.stack.stream().anyMatch(p -> p.card() == iid && p.minion() == m)
+                        || in.struck.stream().anyMatch(p -> p.card() == iid && p.minion() == m));
+            }
+            case "played_as_combat_in_action_by" -> {
+                int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                ActionState in = g.action != null ? g.action : g.lastAction;
+                yield in != null && (in.stack.stream().anyMatch(p -> p.card() == iid && p.minion() == m && p.role().equals("combat"))
+                        || in.struck.stream().anyMatch(p -> p.card() == iid && p.minion() == m));
             }
             case "played_by" -> {
                 // the minion playing it, as it is played (its "as played" window)

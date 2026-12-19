@@ -232,6 +232,8 @@ public final class Game {
     int cancelledActions;
     /** The combat that ended last: "after the combat ends" effects still read it (FBI Special Affairs Division). */
     CombatState lastCombat;
+    /** The action that ended last, for triggers drained after it ("a combat card Henry played during that action"). */
+    ActionState lastAction;
 
     /** A card in its "as played" window: who plays it (with which minion, -1 for none), and whether it was cancelled. */
     /** @param targets the cards and minions the card is played on, as it is played ("a frenzy card played on this vampire") */
@@ -765,6 +767,7 @@ public final class Game {
         g.lastAsPlayed = lastAsPlayed;
         g.cancelledActions = cancelledActions;
         g.lastCombat = lastCombat == null ? null : lastCombat.copy();
+        g.lastAction = lastAction == null ? null : lastAction.copy();
         g.lasting = new ArrayList<>(lasting);
         g.nextLastingId = nextLastingId;
         for (int[] m : combatsAfter) {
@@ -3696,6 +3699,7 @@ public final class Game {
         uses.removeIf(k -> k.startsWith("action:" + id + ":"));
         triggers.removeIf(t -> t.action() == id);
         pendingManeuvers.removeIf(m -> m[2] == id);
+        lastAction = action;
         action = null;
         referendum = null;
         if (lasting.removeIf(l -> !l.alive(this))) {

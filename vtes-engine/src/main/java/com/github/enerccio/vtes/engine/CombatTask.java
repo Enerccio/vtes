@@ -1780,6 +1780,9 @@ final class CombatTask extends Task {
         Imbued.pay(g, g.program(card), m, -1);
         g.replacePlayed(seat, card, m, until, Map.of());
         c.strikeCards.add(card);
+        if (g.action != null) {
+            g.action.strike(new ActionState.Played(card, seat, m, "combat"));
+        }
         c.committed[side] = "card:" + card + ":" + mode + ":" + j;
         c.committedLasting[side] = g.nextLastingId;
         Ir.Ability a = g.program(card).modes().get(mode).strikes().get(j).abilities().get(k);
@@ -2878,6 +2881,9 @@ final class CombatTask extends Task {
         g.replacePlayed(seat, card, m, g.program(card).modes().get(Integer.parseInt(desc.split(":")[2])).play().replaceUntil(),
                 Map.of());
         c.strikeCards.add(card);
+        if (g.action != null) {
+            g.action.strike(new ActionState.Played(card, seat, m, "combat"));
+        }
         strikeChosen(c, desc);
     }
 

@@ -10,7 +10,7 @@ card 200590 "Henry Taylor" {
   }
   on action_resolved {
     may {
-      choose c: card in ash_heap(you) where c.card_type == Combat and c.played_in_action_by(self) { move_to_library(c) }
+      choose c: card in ash_heap(you) where c.card_type == Combat and c.played_as_combat_in_action_by(self) { move_to_library(c) }
     }
   }
 }

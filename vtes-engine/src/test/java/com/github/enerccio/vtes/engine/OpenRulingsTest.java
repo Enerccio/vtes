@@ -1,0 +1,356 @@
+package com.github.enerccio.vtes.engine;
+
+import org.junit.jupiter.api.Test;
+
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.asked;
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.offered;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Scenarios for rulings that waited for a card, now that every card is scripted. */
+class OpenRulingsTest {
+
+    static java.util.List<Integer> named(Scenario s, String name, Zone zone) {
+        var out = new java.util.ArrayList<Integer>();
+        for (int i = 0; i < s.g.cards.size(); i++) {
+            if (s.g.name(i).equals(name) && s.c(i).zone == zone) {
+                out.add(i);
+            }
+        }
+        return out;
+    }
+
+    static long offeredCount(Scenario s, String player, String label) {
+        return s.asked.stream().filter(q -> q.seat() == s.seat(player))
+                .filter(q -> q.options().stream().anyMatch(o -> o.label().contains(label))).count();
+    }
+
+    /** Night Terrors [OBF][PRE]: its strike is given again when its vampire blocks a second time (LSJ 20010814-2). */
+    @Test
+    void nightTerrorsAgainAfterASecondBlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Indira", 3);
+        s.hand("Anna", "Form of Mist");
+        s.ready("Bob", "Noluthando", 8);
+        s.hand("Bob", "Night Terrors", "Wake with Evening's Freshness", "Spirit's Touch");
+        s.turn("Anna", Phase.MINION).run("Anna: Indira hunts", "Bob: play Night Terrors [OBF][PRE]", "Bob: Noluthando blocks",
+                "Anna: strike with Form of Mist [PRO]", "Bob: hand strike", "Anna: yes",
+                "Bob: play Wake with Evening's Freshness", "Bob: Noluthando blocks", "Bob: play Spirit's Touch [aus]");
+        assertEquals(2, s.g.log.stream().filter(l -> l.startsWith("Indira is blocked by Noluthando")).count(), log(s));
+        assertEquals(2, offeredCount(s, "Bob", "Night Terrors: combat ends"), asked(s));
+    }
+
+    /** Smoke and Mirrors [chi]: its maneuver is given again on a second block (LSJ 20010814-2). */
+    @Test
+    void smokeAndMirrorsAgainAfterASecondBlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int d = s.ready("Anna", "Danielle Diron", 6);
+        s.c(d).sect = "Anarch";
+        s.hand("Anna", "Smoke and Mirrors", "Form of Mist");
+        s.ready("Bob", "Hafthor Thorsteinsson", 7);
+        s.ready("Bob", "Noluthando", 8);
+        s.hand("Bob", "Eyes of Argus");
+        s.turn("Anna", Phase.MINION).run("Anna: Danielle Diron bleeds Bob", "Bob: Hafthor Thorsteinsson blocks",
+                "Anna: play Smoke and Mirrors [chi]", "Anna: strike with Form of Mist [PRO]", "Anna: yes",
+                "Bob: Noluthando blocks", "Bob: play Eyes of Argus [aus]");
+        assertTrue(log(s).contains("Danielle Diron is blocked by Noluthando"), log(s));
+        assertEquals(2, offeredCount(s, "Anna", "optional maneuver"), asked(s));
+    }
+
+    /** A Hedonism [pre] table: Anna's acting vampire, Massimo Falconi on the Path of Cathari with Hedonism, Bob's two blockers. */
+    static Scenario hedonism(String acting, int blood) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", acting, blood);
+        int m = s.ready("Anna", "Massimo Falconi", 4);
+        s.c(m).sect = "Sabbat";
+        s.c(m).path = "Cathari";
+        s.hand("Anna", "Hedonism");
+        s.ready("Bob", "Ayelech", 7);
+        s.ready("Bob", "Trevon Parker", 6);
+        return s;
+    }
+
+    /** Hedonism [pre]: its combat does not occur if the action ends prematurely (LSJ 20090826). */
+    @Test
+    void hedonismNoCombatWhenTheActionEnds() {
+        Scenario s = hedonism("Anvil", 6);
+        s.hand("Anna", "Tangle Atropos' Hand");
+        s.turn("Anna", Phase.MINION).run("Anna: Anvil bleeds Bob", "Bob: Ayelech blocks",
+                "Anna: play Hedonism [pre] with Massimo Falconi", "Bob: Trevon Parker blocks", "Anna: play Tangle Atropos' Hand [pot]");
+        assertTrue(log(s).contains("Tangle Atropos' Hand"), log(s));
+        assertFalse(log(s).contains("combat: Massimo Falconi"), log(s));
+    }
+
+    /** Hedonism [pre]: its combat is still part of the action, so Heidelberg Castle is not used between the combats (ANK 20170918-2). */
+    @Test
+    void hedonismNoHeidelbergBetweenCombats() {
+        Scenario s = hedonism("Tamoszius", 5);
+        s.card("Anna", "Heidelberg Castle, Germany", Zone.READY);
+        s.hand("Anna", "Dodge", "Dodge");
+        s.hand("Bob", "Dodge", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Ayelech blocks",
+                "Anna: play Hedonism [pre] with Massimo Falconi", "Bob: Trevon Parker blocks");
+        assertTrue(log(s).contains("combat: Massimo Falconi and Ayelech"), log(s));
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).kind().startsWith("combat")) {
+                last = i;
+                first = first < 0 ? i : first;
+            }
+        }
+        for (int i = first; i <= last; i++) {
+            assertFalse(s.asked.get(i).options().stream().anyMatch(o -> o.label().contains("Heidelberg")), asked(s));
+        }
+        assertEquals(4, last - first + 1, "both combats' strikes: " + asked(s));
+    }
+
+    /** Hedonism [pre]: the slave rule may still be used on a block after Hedonism queued its combat (ANK 20251103). */
+    @Test
+    void hedonismThenTheSlaveRule() {
+        Scenario s = hedonism("Ayelech", 3);
+        int saxum = s.ready("Anna", "Saxum, Master of Slaves", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Ayelech blocks",
+                "Anna: play Hedonism [pre] with Massimo Falconi", "Bob: Trevon Parker blocks", "Anna: slave");
+        assertTrue(s.c(saxum).locked, log(s));
+        assertTrue(log(s).contains("combat: Saxum, Master of Slaves and Trevon Parker"), log(s));
+        assertTrue(log(s).contains("combat: Massimo Falconi and Ayelech"), log(s));
+    }
+
+    /** Hedonism [pre]: Hidden Lurker is not used after a later block's combat, nor after the queued one (ANK 20250613). */
+    @Test
+    void hedonismNoHiddenLurker() {
+        Scenario s = hedonism("Tamoszius", 5);
+        s.ready("Anna", "Isouda de Blaise", 7);
+        s.hand("Anna", "Hidden Lurker");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Ayelech blocks",
+                "Anna: play Hedonism [pre] with Massimo Falconi", "Bob: Trevon Parker blocks");
+        assertTrue(log(s).contains("combat: Massimo Falconi and Ayelech"), log(s));
+        assertFalse(offered(s, "Anna", "Hidden Lurker"), asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Tamoszius", 5);
+        t.ready("Anna", "Isouda de Blaise", 7);
+        t.hand("Anna", "Hidden Lurker");
+        t.ready("Bob", "Trevon Parker", 6);
+        t.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Trevon Parker blocks");
+        assertTrue(offered(t, "Anna", "Hidden Lurker"), asked(t));
+    }
+
+    /** Fast Reaction and Follow the Alpha start no combat while Hedonism's waits: only one combat may be queued (RTR 20020501). */
+    @Test
+    void noSecondQueuedCombatAfterHedonism() {
+        Scenario s = hedonism("Tamoszius", 5);
+        s.ready("Bob", "Devin Bisley", 5);
+        s.hand("Bob", "Fast Reaction");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Ayelech blocks",
+                "Anna: play Hedonism [pre] with Massimo Falconi", "Bob: Trevon Parker blocks");
+        assertFalse(offered(s, "Bob", "Fast Reaction"), asked(s));
+
+        Scenario t = hedonism("Bill Butler", 3);
+        t.ready("Anna", "Jesús Alcalá", 2);
+        t.hand("Anna", "Follow the Alpha");
+        t.turn("Anna", Phase.MINION).run("Anna: Bill Butler bleeds Bob", "Bob: Ayelech blocks",
+                "Anna: play Hedonism [pre] with Massimo Falconi", "Bob: Trevon Parker blocks");
+        assertFalse(offered(t, "Anna", "Follow the Alpha"), asked(t));
+
+        Scenario u = Scenario.table("Anna", "Bob");
+        u.ready("Anna", "Bill Butler", 3);
+        u.ready("Anna", "Jesús Alcalá", 2);
+        u.hand("Anna", "Follow the Alpha");
+        u.ready("Bob", "Trevon Parker", 6);
+        u.ready("Bob", "Devin Bisley", 5);
+        u.hand("Bob", "Fast Reaction");
+        u.turn("Anna", Phase.MINION).run("Anna: Bill Butler bleeds Bob", "Bob: Trevon Parker blocks");
+        assertTrue(offered(u, "Anna", "Follow the Alpha"), asked(u));
+        assertTrue(offered(u, "Bob", "Fast Reaction"), asked(u));
+    }
+
+    /** Pocket Out of Time [TEM] starts no new combat while Hedonism's waits (RTR 20020501). */
+    @Test
+    void pocketOutOfTimeNotWithAQueuedCombat() {
+        Scenario s = hedonism("Ibn Khaldun, Scholar", 7);
+        s.hand("Anna", "Pocket Out of Time");
+        s.turn("Anna", Phase.MINION).run("Anna: Ibn Khaldun, Scholar bleeds Bob", "Bob: Ayelech blocks",
+                "Anna: play Hedonism [pre] with Massimo Falconi", "Bob: Trevon Parker blocks");
+        assertFalse(offered(s, "Anna", "Pocket Out of Time [TEM]"), asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Ibn Khaldun, Scholar", 7);
+        t.hand("Anna", "Pocket Out of Time");
+        t.ready("Bob", "Trevon Parker", 6);
+        t.turn("Anna", Phase.MINION).run("Anna: Ibn Khaldun, Scholar bleeds Bob", "Bob: Trevon Parker blocks");
+        assertTrue(offered(t, "Anna", "Pocket Out of Time [TEM]"), asked(t));
+    }
+
+    /** WMRH Talk Radio: a block made before it was used doesn't count, after Form of Mist continued the action (ANK 20230319). */
+    @Test
+    void wmrhIgnoresAnEarlierBlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Indira", 3);
+        s.hand("Anna", "Form of Mist");
+        s.ready("Bob", "Devin Bisley", 5);
+        s.ready("Bob", "Trevon Parker", 6);
+        s.card("Bob", "WMRH Talk Radio", Zone.READY);
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Bob: Devin Bisley blocks",
+                "Anna: strike with Form of Mist [PRO]", "Anna: yes", "Bob: Trevon Parker blocks", "Bob: use WMRH Talk Radio", "Bob: Devin Bisley");
+        assertTrue(log(s).contains("WMRH"), log(s));
+        assertEquals(28, s.pool("Bob"), "1 for the bleed, 1 for the radio: " + log(s));
+    }
+
+    /** Henry Taylor: a card of two types played as an action modifier is not a combat card he played (LSJ 20031221). */
+    @Test
+    void henryTaylorOnlyCombatCards() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Henry Taylor", 6);
+        s.hand("Anna", "Rapid Change");
+        s.ready("Bob", "Hafthor Thorsteinsson", 7);
+        s.turn("Anna", Phase.MINION).run("Anna: Henry Taylor hunts", "Bob: Hafthor Thorsteinsson blocks", "Anna: play Rapid Change [pro]", "Anna: yes");
+        assertTrue(log(s).contains("Rapid Change"), log(s));
+        assertTrue(s.g.players.get(s.seat("Anna")).zone(Zone.ASH_HEAP).stream().anyMatch(c -> s.g.name(c).equals("Rapid Change")), log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Henry Taylor", 6);
+        t.hand("Anna", "Dodge");
+        t.ready("Bob", "Hafthor Thorsteinsson", 7);
+        t.turn("Anna", Phase.MINION).run("Anna: Henry Taylor bleeds Bob", "Bob: Hafthor Thorsteinsson blocks", "Anna: strike with Dodge",
+                "Anna: yes", "Anna: Dodge");
+        assertTrue(t.g.players.get(t.seat("Anna")).zone(Zone.LIBRARY).stream().anyMatch(c -> t.g.name(c).equals("Dodge")), log(t));
+    }
+
+    /** Curse of Nitocris moves only when a Methuselah who doesn't have the Edge gets it (LSJ 19971006). */
+    @Test
+    void curseOfNitocrisNotWhenTheEdgeStays() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.edge("Anna");
+        int curse = s.card("Anna", "Curse of Nitocris", Zone.READY);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob");
+        assertEquals("Anna", s.edge(), log(s));
+        assertEquals(s.seat("Anna"), s.g.controller(curse), log(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.kind().contains("choose") && q.options().stream().anyMatch(o -> o.label().equals("Bob"))), asked(s));
+    }
+
+    /** Rastacourere doesn't touch the prisci sub-referendum: the priscus keeps its ballot (LSJ 20041202). */
+    @Test
+    void rastacourereKeepsTheBallot() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        int k = s.ready("Bob", "Kendrick", 3);
+        s.on("Bob", "Rastacourere", k);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna",
+                "Anna: Kine Resources Contested: 1 vote for", "Bob: Kendrick: 1 ballot against");
+        assertTrue(s.g.log().contains("the prisci block casts 3 votes against, 1 ballots to 0"), log(s));
+    }
+
+    /** Vampiric Disease: the unlock and its blood come before the unlock phase's other effects (ANK 20180702). */
+    @Test
+    void vampiricDiseaseBeforeTheUnlockEffects() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int d = s.ready("Anna", "Danielle Diron", 1);
+        s.c(d).locked = true;
+        s.c(d).kinds.put("disease", 1);
+        s.card("Anna", "Vampiric Disease", Zone.READY);
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertEquals(2, s.c(d).counters, "the blood burned, then Danielle's 2 for having none: " + log(s));
+    }
+
+    /** Vampiric Disease: unlocking a vampire that is unlocked already burns nothing (ANK 20170227). */
+    @Test
+    void vampiricDiseaseNotOnAnUnlockedVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int t = s.ready("Anna", "Tamoszius", 3);
+        s.c(t).kinds.put("disease", 1);
+        s.card("Anna", "Vampiric Disease", Zone.READY);
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertEquals(3, s.c(t).counters, log(s));
+    }
+
+    /** Vampiric Disease: any unlock burns the blood, Freak Drive's too (ANK 20221210-2). */
+    @Test
+    void vampiricDiseaseWithFreakDrive() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int t = s.ready("Anna", "Arika", 6);
+        s.c(t).kinds.put("disease", 1);
+        s.card("Anna", "Vampiric Disease", Zone.READY);
+        s.hand("Anna", "Freak Drive");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", "Anna: play Freak Drive [for]");
+        assertFalse(s.c(t).locked, log(s));
+        assertEquals(4, s.c(t).counters, "1 for Freak Drive, 1 for the disease: " + log(s));
+    }
+
+    /** Vampiric Disease: the counter comes after range, even against a dodge; not if the range step is skipped (ANK 20210422). */
+    @Test
+    void vampiricDiseaseAfterRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int t = s.ready("Anna", "Tamoszius", 3);
+        s.c(t).kinds.put("disease", 1);
+        s.card("Anna", "Vampiric Disease", Zone.READY);
+        int k = s.ready("Bob", "Kathy Glens", 3);
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks", "Bob: strike with Dodge");
+        assertEquals(1, s.c(k).kinds.getOrDefault("disease", 0), log(s));
+
+        Scenario u = Scenario.table("Anna", "Bob");
+        int v = u.ready("Anna", "Tamoszius", 3);
+        u.c(v).kinds.put("disease", 1);
+        u.card("Anna", "Vampiric Disease", Zone.READY);
+        int c = u.ready("Bob", "Gitane St. Claire", 7);
+        u.hand("Bob", "Alpha Glint");
+        u.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Gitane St. Claire blocks", "Bob: play Alpha Glint [ANI][FOR]");
+        assertTrue(log(u).contains("combat ends"), log(u));
+        assertEquals(0, u.c(c).kinds.getOrDefault("disease", 0), log(u));
+    }
+
+    /** Betrayer adds up: two Betrayers on one Methuselah cost 1 pool each in their unlock phase (RTR 19941109). */
+    @Test
+    void twoBetrayers() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.uncontrolled("Anna", "Kathy Glens", 0);
+        s.ready("Bob", "Kathy Glens", 3);
+        s.hand("Anna", "Betrayer", "Betrayer");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Betrayer", "Anna: Bob", "Anna: Kathy Glens");
+        s.turn("Anna", Phase.MASTER, 3).run("Anna: play Betrayer", "Anna: Bob", "Anna: Kathy Glens");
+        assertEquals(2, named(s, "Betrayer", Zone.IN_PLAY).size(), log(s));
+        int pool = s.pool("Bob");
+        s.turn("Bob", Phase.UNLOCK, 5).run("Bob: no", "Bob: no");
+        assertEquals(pool - 2, s.pool("Bob"), log(s));
+    }
+
+    /** Betrayer: with two uncontrolled vampires the other Methuselah controls, only one is chosen (LSJ 19990419). */
+    @Test
+    void betrayerChoosesOne() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.uncontrolled("Anna", "Kathy Glens", 0);
+        s.uncontrolled("Anna", "Lauren", 0);
+        s.ready("Bob", "Kathy Glens", 3);
+        s.ready("Bob", "Lauren", 3);
+        s.hand("Anna", "Betrayer");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Betrayer", "Anna: Bob", "Anna: Lauren");
+        int b = named(s, "Betrayer", Zone.IN_PLAY).getFirst();
+        assertEquals("Lauren", s.g.name(s.c(b).marked), log(s));
+    }
+
+    /** Business Pressure is used only in polling, not before the terms are set (RTR 20040501). */
+    @Test
+    void businessPressureOnlyInPolling() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Kathy Glens", 3);
+        s.hand("Anna", "Kine Resources Contested", "Business Pressure");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna");
+        for (var q : s.asked) {
+            if (q.options().stream().anyMatch(o -> o.label().contains("Business Pressure"))) {
+                assertTrue(q.kind().contains("poll") || q.kind().contains("referendum"), q.kind() + " " + asked(s));
+            }
+        }
+        assertTrue(offered(s, "Anna", "Business Pressure"), asked(s));
+    }
+}

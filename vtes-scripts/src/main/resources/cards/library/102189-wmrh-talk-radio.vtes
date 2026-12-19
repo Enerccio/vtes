@@ -13,7 +13,9 @@ You can lock this card to give a minion +1 intercept. {If that minion does not b
     effect {
       choose m: minion where m.ready and m.controller == you {
         intercept(m, +1)
-        on action_resolved if not action.blocked_by(m) { burn_pool(you, 1) }
+        // blocks made before it was used don't count (Form of Mist's continuation, ANK 20230319)
+        let n = action.block_count
+        on action_resolved if not action.blocked_by(m, since: n) { burn_pool(you, 1) }
       }
     }
   }

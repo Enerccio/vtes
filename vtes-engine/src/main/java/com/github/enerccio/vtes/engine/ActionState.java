@@ -123,6 +123,8 @@ public final class ActionState {
 
     /** The cards played in this action, in order (the table shows them next to the acting minion). */
     java.util.List<Played> stack = java.util.List.of();
+    /** The strike cards chosen as strikes in the action's combats (shown with the combat, not in the stack). */
+    java.util.List<Played> struck = java.util.List.of();
     /** What the action is aimed at, as chosen: Methuselahs and cards (the table draws an arrow to each). */
     java.util.List<Aim> aims = java.util.List.of();
     /** A clan the action named as it was announced (Condemn the Sins of the Father), else null. */
@@ -197,6 +199,7 @@ public final class ActionState {
         a.convictionNamed = new java.util.ArrayList<>(convictionNamed);
         a.attempted = new HashSet<>(attempted);
         a.stack = stack;
+        a.struck = struck;
         a.aims = aims;
         return a;
     }
@@ -232,6 +235,12 @@ public final class ActionState {
 
     public java.util.List<Aim> aims() {
         return aims;
+    }
+
+    void strike(Played p) {
+        java.util.List<Played> l = new java.util.ArrayList<>(struck);
+        l.add(p);
+        struck = java.util.List.copyOf(l);
     }
 
     void play(Played p) {

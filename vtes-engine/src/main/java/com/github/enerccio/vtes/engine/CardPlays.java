@@ -608,6 +608,12 @@ final class CardPlays {
                 && (Statics.has(g, "cannot_enter_combat", g.combat.minions[0]) || Statics.has(g, "cannot_enter_combat", g.combat.minions[1]))) {
             return false;
         }
+        // only one combat may wait in an action (RTR 20020501): no card starts another after the block's combat while one
+        // is queued (Hidden Lurker, Fast Reaction, Pocket Out of Time after Hedonism, ANK 20250613)
+        if (w == Window.AFTER_COMBAT && Prims.contains(play.effect(), "enter_combat")
+                && (g.combatAfterAction() || !g.combatsAfter.isEmpty())) {
+            return false;
+        }
         // "combat would end ... instead, start a new round" can't follow an "about to end" effect (ANK 20191219)
         if (g.combat != null && g.combat.aboutToEnd && Prims.contains(play.effect(), "new_round")) {
             return false;

@@ -4726,8 +4726,8 @@
 - ruling_of: 100916  # Hidden Lurker: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "8a1299b2"
-  status: not-testable
-  why: "a queued combat (Psyche!) begins before the after-combat window, so no combat is ever queued when Hidden Lurker can be played"
+  status: tested
+  scenarios: [OpenRulingsTest.hedonismNoHiddenLurker]
 - ruling_of: 100916  # Hidden Lurker: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
@@ -6096,8 +6096,8 @@
 - ruling_of: 100705  # Fast Reaction: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "8a1299b2"
-  status: not-testable
-  why: "a combat queued by Psyche! begins as the combat ends, before the after-combat window opens, so no combat is still queued when Fast Reaction could be played"
+  status: tested
+  scenarios: [OpenRulingsTest.noSecondQueuedCombatAfterHedonism]
 - ruling_of: 100737  # First Tradition: The Masquerade: The decision to skip the turn is made before the unlock phase. If the turn is not skipped, other unlock effects (eg. using a {102113|Vessel}) can be ordered by the acting Methuselah before paying for the First Tradition. [ANK 20210110]
   ref: ANK 20210110
   hash: "677ecdf9"
@@ -7136,8 +7136,8 @@
 - ruling_of: 102189  # WMRH Talk Radio: Does not consider blocks made before the effect was used (if the action has been continued with eg. {100771|Form of Mist}). [ANK 20230319]
   ref: ANK 20230319
   hash: "39e12f16"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [OpenRulingsTest.wmrhIgnoresAnEarlierBlock]
 - ruling_of: 200529  # Goratrix: [MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "936135df"
@@ -7146,8 +7146,8 @@
 - ruling_of: 200590  # Henry Taylor: A card with multiple types (eg. {101913|Swallowed by the Night}) needs to have been played as a combat card to be eligible. [LSJ 20031221]
   ref: LSJ 20031221
   hash: "c5ad314c"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [OpenRulingsTest.henryTaylorOnlyCombatCards]
 - ruling_of: 201030  # Nahir: The hand size is still +X if Nahir is in torpor. [ANK 20191218]
   ref: ANK 20191218
   hash: "72610a4d"
@@ -7486,8 +7486,8 @@
 - ruling_of: 101813  # Smoke and Mirrors: [chi] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "c898f141"
-  status: todo
-  why: "a scenario of a second block after Form of Mist is owed (Instinctive Reaction's, the same kernel piece, is tested)"
+  status: tested
+  scenarios: [OpenRulingsTest.smokeAndMirrorsAgainAfterASecondBlock]
 - ruling_of: 101828  # Songs of the Distant Vitae: [QUI] A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "0f735be6"
@@ -7591,8 +7591,8 @@
 - ruling_of: 100156  # Betrayer: Is cumulative: a player can be damaged by multiple Betrayers each turn. A Methuselah targeted by more than one Betrayer would have to pay 1 pool for each Betrayer in order to burn them, even if the same vampire is the betrayer in each case. [RTR 19941109]
   ref: RTR 19941109
   hash: "8214a98d"
-  status: todo
-  why: "a scenario with two Betrayers on one Methuselah"
+  status: tested
+  scenarios: [OpenRulingsTest.twoBetrayers]
 - ruling_of: 100156  # Betrayer: If the vampire chosen for Betrayer is burned, so is Betrayer. If the vampire chosen for Betrayer becomes contested, Betrayer is nullified until the contest is resolved, at which time the Betrayer is reactivated. If a player takes control of the vampire that is the target of the betrayer, that player takes the pool loss. [RTR 19941109]
   ref: RTR 19941109
   hash: "f809a7e3"
@@ -7601,8 +7601,8 @@
 - ruling_of: 100156  # Betrayer: You select an uncontrolled vampire when you play the card. If you have a choice (more than one of your uncontrolled vampires is controlled by the other Methuselah), you still have to choose just one of them to be the Betrayer. [LSJ 19990419]
   ref: LSJ 19990419
   hash: "fe770913"
-  status: todo
-  why: "a scenario with two uncontrolled vampires controlled by the named Methuselah"
+  status: tested
+  scenarios: [OpenRulingsTest.betrayerChoosesOne]
 - ruling_of: 100274  # Business Pressure: Each Methuselah must decide how much pool to burn for it during the resolution of the effect. It does not give an ability for the rest of the political action. However, there can be some give and take during the resolution of the effect. For example, each Methuselah can choose to burn one pool at a time as pool is burned for votes. [RTR 19960530]
   ref: RTR 19960530
   hash: "0beb215c"
@@ -7611,13 +7611,13 @@
 - ruling_of: 100274  # Business Pressure: Cannot be used before the terms are set. [RTR 20040501]
   ref: RTR 20040501
   hash: "c429ec0f"
-  status: todo
-  why: "a scenario that it is offered only with the terms"
+  status: tested
+  scenarios: [OpenRulingsTest.businessPressureOnlyInPolling]
 - ruling_of: 100483  # Curse of Nitocris: Only moves when a Methuselah gets the Edge who does not already have the Edge. [LSJ 19971006]
   ref: LSJ 19971006
   hash: "2ab5083c"
-  status: todo
-  why: "a scenario of the Edge gained by its holder"
+  status: tested
+  scenarios: [OpenRulingsTest.curseOfNitocrisNotWhenTheEdgeStays]
 - ruling_of: 100817  # Ghoul Escort: Cannot be used if blocked when leaving torpor, as no combat would happen. [ANK 20181122-1]
   ref: ANK 20181122-1
   hash: "2d1ca65d"
@@ -7631,28 +7631,28 @@
 - ruling_of: 101546  # Rastacourere: Does not affect the Prisci sub-referendum. [LSJ 20041202]
   ref: LSJ 20041202
   hash: "64b587dd"
-  status: todo
-  why: "a scenario of a prisci sub-referendum with Rastacourere on a priscus"
+  status: tested
+  scenarios: [OpenRulingsTest.rastacourereKeepsTheBallot]
 - ruling_of: 102088  # Vampiric Disease: At the beginning of the unlock phase, an afflicted vampires unlocks and burns a blood before effects that are applied "during" the unlock phase. [ANK 20180702]
   ref: ANK 20180702
   hash: "55f1cd21"
-  status: todo
-  why: "a scenario ordering it against the unlock phase's other effects"
+  status: tested
+  scenarios: [OpenRulingsTest.vampiricDiseaseBeforeTheUnlockEffects]
 - ruling_of: 102088  # Vampiric Disease: Unlocking an already unlocked vampire does not trigger the effect. [ANK 20170227] [LSJ 20020408]
   ref: ANK 20170227
   hash: "4de127f6"
-  status: todo
-  why: "a scenario of an unlock effect on an unlocked vampire"
+  status: tested
+  scenarios: [OpenRulingsTest.vampiricDiseaseNotOnAnUnlockedVampire]
 - ruling_of: 102088  # Vampiric Disease: Any unlock, even one costing blood already, triggers the burning blood effect (eg. {100788|Freak Drive}, {100527|Derange}). [ANK 20221210-2]
   ref: ANK 20221210-2
   hash: "a9b36cfc"
-  status: todo
-  why: "a scenario with Freak Drive"
+  status: tested
+  scenarios: [OpenRulingsTest.vampiricDiseaseWithFreakDrive]
 - ruling_of: 102088  # Vampiric Disease: The counter is placed before strikes are chosen (i.e. after range is determined, in the same step as {100959|Immortal Grapple}). The second vampire does not get a counter if this step is skipped but will get a counter even if they play defensive strikes like dodge or combat ends. [ANK 20210422] [LSJ 20040830]
   ref: ANK 20210422
   hash: "008a11da"
-  status: todo
-  why: "a scenario with a dodge and with a skipped range step"
+  status: tested
+  scenarios: [OpenRulingsTest.vampiricDiseaseAfterRange]
 - ruling_of: 100068  # Anima Gathering: Anima Gathering does not burn if the vampire moves through the uncontrolled region (via {100131|Banishment}, etc.) and returns to play unlocked. [LSJ 20060808-2] [LSJ 20060213]
   ref: LSJ 20060808-2
   hash: "d0116a60"
@@ -7796,8 +7796,8 @@
 - ruling_of: 100756  # Follow the Alpha: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "8a1299b2"
-  status: not-testable
-  why: "no scripted card leaves a combat waiting when the after-combat window opens: a queued or delayed combat runs before it"
+  status: tested
+  scenarios: [OpenRulingsTest.noSecondQueuedCombatAfterHedonism]
 - ruling_of: 100793  # From a Sinking Ship: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
@@ -10576,8 +10576,8 @@
 - ruling_of: 101405  # Pocket Out of Time: [TEM] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "86fa098f"
-  status: todo
-  why: "Pocket Out of Time [TEM] does not check for a combat already queued after the block's"
+  status: tested
+  scenarios: [OpenRulingsTest.pocketOutOfTimeNotWithAQueuedCombat]
 - ruling_of: 101405  # Pocket Out of Time: [TEM] Cannot be used to start a new combat if the opponent is not ready. [ANK 20220429]
   ref: ANK 20220429
   hash: "08a8561b"
@@ -11476,8 +11476,8 @@
 - ruling_of: 102254  # Night Terrors: [OBF][PRE] The strike: combat ends is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "09327f69"
-  status: todo
-  why: "a scenario with Form of Mist [PRO] continuing the action and a second block"
+  status: tested
+  scenarios: [OpenRulingsTest.nightTerrorsAgainAfterASecondBlock]
 - ruling_of: 102263  # Unleashing the Bestial Soul: An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]
   ref: ANK 20231028
   hash: "5efe7e7f"
@@ -11516,23 +11516,23 @@
 - ruling_of: 102328  # Hedonism: [for]/[pre] Combat does not occur if the action ends prematurely. [LSJ 20090826]
   ref: LSJ 20090826
   hash: "1f87ebf9"
-  status: todo
-  why: "a scenario ending the action before resolution after Hedonism"
+  status: tested
+  scenarios: [OpenRulingsTest.hedonismNoCombatWhenTheActionEnds]
 - ruling_of: 102328  # Hedonism: [for]/[pre] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between combats). [ANK 20170918-2]
   ref: ANK 20170918-2
   hash: "84ed470d"
-  status: todo
-  why: "Heidelberg Castle between the block's combat and Hedonism's"
+  status: tested
+  scenarios: [OpenRulingsTest.hedonismNoHeidelbergBetweenCombats]
 - ruling_of: 102328  # Hedonism: [for]/[pre] The slave rule can be used after queuing a combat with {102328|Hedonism}. [ANK 20251103]
   ref: ANK 20251103
   hash: "2f859c07"
-  status: todo
-  why: "a slave's cancel of the queued Hedonism combat"
+  status: tested
+  scenarios: [OpenRulingsTest.hedonismThenTheSlaveRule]
 - ruling_of: 102328  # Hedonism: [for]/[pre] {100916|Hidden Lurker} cannot be used after any subsequent block nor after the queued combat. [ANK 20250613]
   ref: ANK 20250613
   hash: "a7890e0b"
-  status: todo
-  why: "Hidden Lurker kept from the later combats"
+  status: tested
+  scenarios: [OpenRulingsTest.hedonismNoHiddenLurker]
 - ruling_of: 102329  # Hunting the Quarry: [cel]/[tha] effects that are played when a combat "would end" (eg. {101950|Telepathic Tracking}) cannot be play afterwards. [ANK 20191219]
   ref: ANK 20191219
   hash: "dab69628"

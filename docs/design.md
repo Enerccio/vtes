@@ -2000,6 +2000,13 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     costs an additional blood or life" (Blood Cult Awareness Network, and Torpid Blood's actions by vampires in torpor) was
     charged on leave torpor only, and now on every action as it succeeds; Roger de Camden's discount reaches allies and
     retainers recruited or employed; old scenarios name the vampires the new prints duplicate by id.
+- **Open rulings, now that every card is scripted** (`OpenRulingsTest`, 2026-12-20): scenarios for rulings that had
+  waited for a card. They found: only one combat may wait in an action (RTR 20020501), so no after-combat card starts a
+  combat while one is queued (Hidden Lurker, Fast Reaction, Follow the Alpha, Pocket Out of Time [TEM] after Hedonism);
+  WMRH Talk Radio's pool counts only blocks made after it was used (`blocked_by(m, since:)`, ANK 20230319); a card played
+  in the action is still known to triggers drained once the action has ended (`Game.lastAction`), and the strike cards
+  chosen as strikes are recorded with the action (`ActionState.struck`), so Henry Taylor and Marthe Dizier find them;
+  a card of two types counts as a combat card only when played as one (`played_as_combat_in_action_by`, LSJ 20031221).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

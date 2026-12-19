@@ -12,7 +12,7 @@ card 200942 "Marthe Dizier" {
   static { bleed(self, +1) }
   on combat_ends if combat.involves(self) and self.blood >= 1 {
     may {
-      choose c: card in ash_heap(you) where c.played_in_action_by(self) and c.card_type == Combat {
+      choose c: card in ash_heap(you) where c.played_as_combat_in_action_by(self) and c.card_type == Combat {
         burn_blood(self, 1)
         move_to_hand(c)
       }
