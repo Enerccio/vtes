@@ -86,7 +86,7 @@ final class Prims {
             "controls_tagged", "controls_type", "diablerized_clan_since_turn_of", "bleeds_blocked", "became_ally", "ousted", "can_diablerise", "infernal", "red_list", "black_hand", "seraph", "marked_by_named", "played_master_from_hand", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "ranged", "dodge", "ends_combat", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
             "range_set", "hand", "failed_bleed_since_turn_of",
-            "merged", "vp_gained_by", "burned_vampire_of_since", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "borrowable_strike", "can_borrow_strike", "woken", "in_uncontrolled", "crypt_capacity", "targetable",
+            "merged", "vp_gained_by", "burned_vampire_of_since", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "borrowable_strike", "can_borrow_strike", "woken", "in_uncontrolled", "burned_from_play", "crypt_capacity", "targetable",
             "ready_at_end", "from_uncontrolled", "of_card");
 
     private Prims() {

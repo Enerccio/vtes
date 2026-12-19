@@ -1133,6 +1133,7 @@ final class Eval {
             case "merged" -> c.merged >= 0;
             case "advanced" -> g.registry.get(c.cardId).traits().advanced();
             case "in_uncontrolled" -> c.zone == Zone.UNCONTROLLED;
+            case "burned_from_play" -> c.zone == Zone.ASH_HEAP && c.burnedTurn >= 0;
             case "from_uncontrolled" -> c.fromUncontrolled;
             case "targetable" -> g.action == null || !g.isMinion(iid)
                     || !Statics.untargetable(g, iid, g.action.actingSeat, g.action.acting, g.action.card);

@@ -3260,9 +3260,9 @@ public final class Game {
         }
         burningHosts.remove(iid);
         c.counters = 0;
-        if (inPlay(c.zone)) {
-            c.burnedTurn = turnNumber; // "burned from play since your last turn" (Compel the Spirit)
-        }
+        // "burned from play since your last turn" (Compel the Spirit); burned from an uncontrolled region or a contest
+        // is not from play (Blessed Resilience, ANK 20210813)
+        c.burnedTurn = inPlay(c.zone) ? turnNumber : -1;
         // who burned it: its opponent in combat, else the acting minion of a directed action (a diablerie included) (Rubicon)
         int burner = combatant ? combat.opponent(iid) : action != null && action.directed() && action.acting != iid ? action.acting : -1;
         if (minionInPlay && isVampire(iid) && burner >= 0 && burner != iid) {

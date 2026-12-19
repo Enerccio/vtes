@@ -1977,6 +1977,8 @@ public final class Catalog {
                 + "Corruption: Resilient Mind is played as it is, LSJ 20031223).");
         prop(CARD, "requires_any_discipline", BOOL, "The card requires a Discipline, any (Veil of Darkness).");
         prop(CARD, "in_uncontrolled", BOOL, "The card is in an uncontrolled region.");
+        prop(CARD, "burned_from_play", BOOL, "The card is in an ash heap, burned from play (a controlled region or a card "
+                + "in play), not from an uncontrolled region or a contest (Blessed Resilience, ANK 20210813).");
         prop(CARD, "from_uncontrolled", BOOL, "The card last entered play from an uncontrolled region (\"when you put a vampire in "
                 + "play from your uncontrolled region\": Jack Drake, Twilight Camp).");
         prop(CARD, "targetable", BOOL, "The current action may target the minion (Secure Haven, Veneficti): an action that "

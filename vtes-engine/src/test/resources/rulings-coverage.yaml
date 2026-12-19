@@ -10373,8 +10373,8 @@
 - ruling_of: 100181  # Blessed Resilience: Only a controlled vampire can be burned from play. Uncontrolled and contested vampires do not qualify. [ANK 20210813]
   ref: ANK 20210813
   hash: "738f32ef"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.blessedResilienceOnlyFromPlay]
 - ruling_of: 100184  # Blessing of the Beast: The number of cards to put on it is announced when the card is played, they must be in hand before drawing the replacement for this card. [PIB 20150428] [LSJ 20100206-2]
   ref: PIB 20150428
   hash: "1d2a2eb5"

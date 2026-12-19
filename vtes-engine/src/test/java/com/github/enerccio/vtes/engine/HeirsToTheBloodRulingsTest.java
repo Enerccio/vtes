@@ -1079,4 +1079,20 @@ class HeirsToTheBloodRulingsTest {
         s.run("Anna: Aidan Lyle others Raw Recruit", "Bob: blocks");
         assertTrue(log(s).contains("Aidan Lyle is blocked by Jack"), log(s) + asked(s));
     }
+
+    /** Blessed Resilience: only a vampire burned from play, not one burned from the uncontrolled region (ANK 20210813). */
+    @Test
+    void blessedResilienceOnlyFromPlay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ready = s.ready("Anna", "Anisa Marianna Lopez", 3);
+        int unc = s.uncontrolled("Anna", "Babalawo Alafin", 2);
+        s.g.burn(ready);
+        s.g.burn(unc);
+        s.hand("Anna", "Blessed Resilience");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Blessed Resilience");
+        Question q = s.pending();
+        String o = q == null ? "" : q.options().toString();
+        assertTrue(o.contains("Anisa") || s.c(ready).zone() == Zone.READY, o + log(s));
+        assertFalse(o.contains("Babalawo"), o);
+    }
 }

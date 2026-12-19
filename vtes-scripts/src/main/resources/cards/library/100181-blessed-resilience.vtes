@@ -3,7 +3,8 @@ card 100181 "Blessed Resilience" {
     type: [MASTER]
     text: """Move a vampire in your ash heap with superior Fortitude [FOR] and superior Necromancy [NEC] who was burned from play to your ready region (with no blood)."""
   }
-  // "who was burned from play": a vampire in the ash heap
-  target v: card in ash_heap(you) where v.card_type == Vampire and minion(v).has([FOR]) and minion(v).has([NEC])
+  // "who was burned from play": not from an uncontrolled region or a contest (ANK 20210813)
+  target v: card in ash_heap(you) where v.card_type == Vampire and v.burned_from_play and minion(v).has([FOR])
+      and minion(v).has([NEC])
   effect { move_to_ready(minion(v)) }
 }
