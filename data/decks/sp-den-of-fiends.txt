@@ -1,0 +1,43 @@
+# Sabbat Preconstructed Den of Fiends (set SP:DoF), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+2	201512	America Johnson
+1	200381	Dr. Morrow, The Skindoctor
+1	200391	Duality
+1	200627	Ilias cel Frumos
+2	201516	Lady Vadislava
+2	200879	Ludmijla Rakoczy
+2	201519	Rurik Rakoczy
+1	201494	Yuri Kerezenski
+
+[library] 77
+1	100243	Bowl of Convergence
+3	100250	Breath of the Dragon
+5	100301	Carrion Crows
+4	100324	Changeling
+1	100327	Channel 10
+6	100344	Chiropteran Marauder
+4	100515	Deep Song
+1	100581	Dragonbound
+4	100644	Enhanced Senses
+4	100680	Eyes of Argus
+1	100698	Fame
+1	100903	Heart of Nizchetus
+4	100934	Horrid Form
+4	100986	Inner Essence
+1	101102	Library Hunting Ground
+1	101114	Living Manse
+4	101321	On the Qui Vive
+4	101475	Precognition
+1	101536	Rack, The
+2	101550	Raven Spy
+4	101559	Read the Winds
+1	101811	Smiling Jack, The Anarch
+4	101850	Spirit's Touch
+1	101896	Sudden Reversal
+2	101949	Telepathic Misdirection
+3	101950	Telepathic Tracking
+1	102063	Under Siege
+2	102113	Vessel
+3	102121	Villein

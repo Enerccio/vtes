@@ -21,3 +21,7 @@ sw-brujah-antitribu.txt
 sw-lasombra.txt
 sw-tzimisce.txt
 sw-ventrue-antitribu.txt
+sp-den-of-fiends.txt
+sp-parliament-of-shadows.txt
+sp-pact-with-nephandi.txt
+sp-libertine-ball.txt

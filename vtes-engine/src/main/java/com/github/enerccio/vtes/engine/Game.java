@@ -1162,9 +1162,20 @@ public final class Game {
             modes.add(new Ir.ModeProgram(b.selector(), List.of(), null, b.statics(), b.triggers(), b.abilities(), b.strikes(),
                     b.holdingLimit()));
         }
-        return new Ir.CardProgram(adv.id(), adv.name(), adv.file(), adv.version(), adv.traits(), adv.tags(), List.copyOf(modes),
-                adv.nativeId(), adv.rulings());
+        // the base card's text applies, the vampire traits it names with it ("Black Hand. Seraph.": merged Yazid Tamari,
+        // ANK 20180524)
+        List<String> tags = new ArrayList<>(adv.tags());
+        for (String t : base.tags()) {
+            if (MERGED_TRAITS.contains(t) && !tags.contains(t)) {
+                tags.add(t);
+            }
+        }
+        return new Ir.CardProgram(adv.id(), adv.name(), adv.file(), adv.version(), adv.traits(), List.copyOf(tags),
+                List.copyOf(modes), adv.nativeId(), adv.rulings());
     }
+
+    /** The tags of a base card that are vampire traits of its text, kept by the merged vampire. */
+    private static final java.util.Set<String> MERGED_TRAITS = java.util.Set.of("black_hand", "seraph", "red_list", "infernal");
 
     private static <T> List<T> cat(List<T> a, List<T> b) {
         if (b.isEmpty()) {

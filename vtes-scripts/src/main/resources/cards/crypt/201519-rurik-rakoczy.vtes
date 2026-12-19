@@ -1,0 +1,13 @@
+card 201519 "Rurik Rakoczy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [ANI] [aus] [VIC]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Rurik gets 1 optional press each combat. While /Ludmijla Rakoczy/ is ready, Rurik gets +1 bleed."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+  static if ready_named("Ludmijla Rakoczy") { bleed(self, +1) }
+}

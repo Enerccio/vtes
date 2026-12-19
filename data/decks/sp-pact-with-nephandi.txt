@@ -1,0 +1,42 @@
+# Sabbat Preconstructed Pact with Nephandi (set SP:PwN), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+5	200116	Antonio d'Erlette
+1	200418	Ember Wright
+1	200485	Frondator
+1	200674	Janine
+1	200767	Keith Moody
+1	200827	Lectora
+1	201013	Mosfair
+1	201222	Saiz
+
+[library] 77
+1	100298	Carlton Van Wyk
+6	100390	Computer Hacking
+3	100401	Conditioning
+3	100518	Deflection
+2	100519	Delaying Tactics
+1	100588	Dreams of the Sphinx
+2	100598	Eagle's Sight
+2	100644	Enhanced Senses
+2	100680	Eyes of Argus
+1	100698	Fame
+2	100794	Frontal Assault
+3	100834	Glancing Blow
+1	100855	Gregory Winter
+3	100886	Harass
+1	101067	KRCG News Radio
+6	101223	Mirror Walk
+3	101235	Molotov Cocktail
+8	101272	Nephandus
+6	101321	On the Qui Vive
+3	101588	Rego Motum
+2	101896	Sudden Reversal
+3	101942	Target Vitals
+3	101966	Theft of Vitae
+3	102012	Trap
+1	102075	University Hunting Ground
+1	102079	Unmasking, The
+3	102113	Vessel
+2	102180	Wider View

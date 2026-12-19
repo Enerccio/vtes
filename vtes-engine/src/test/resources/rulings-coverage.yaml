@@ -11308,3 +11308,13 @@
   hash: "cef6afff"
   status: tested
   scenarios: [LostKindredRulingsTest.verbruchBeforeTheContest]
+- ruling_of: 200976  # Menele: [MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
+  ref: ANK 20180524
+  hash: "753a265d"
+  status: tested
+  scenarios: [SabbatPreconstructedRulingsTest.meneleBecomesIndependentAsHeMerges]
+- ruling_of: 201486  # Yazid Tamari: [MERGED] Is Anarch Black Hand Seraph. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524] [LSJ 20031121-3]
+  ref: ANK 20180524
+  hash: "110ae639"
+  status: tested
+  scenarios: [SabbatPreconstructedRulingsTest.yazidTamariBecomesAnarchAsHeMerges]

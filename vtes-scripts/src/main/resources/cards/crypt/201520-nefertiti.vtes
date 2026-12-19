@@ -1,0 +1,29 @@
+card 201520 "Nefertiti" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [cel] [DOM] [OBF] [pot] [PRE] [SER]
+    sect: Independent
+    group: 2
+    advanced: true
+    text: """Independent: Nefertiti can search your crypt for a card named /Aabbt Kindred/ (shuffle afterward), reveal it and move it to your uncontrolled region as a +1 stealth action.
+[MERGED] During your minion phase, Nefertiti can unlock."""
+  }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose v: card in crypt(you) where v.name == "Aabbt Kindred" {
+        reveal(v)
+        move_to_uncontrolled(v)
+      }
+      shuffle(crypt(you))
+    }
+  }
+  ability "unlock" {
+    when minion_phase(you) if self.merged and self.ready and self.locked
+    limit 1 per turn
+    effect { unlock(self) }
+  }
+}

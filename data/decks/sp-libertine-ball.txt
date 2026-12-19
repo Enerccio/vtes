@@ -1,0 +1,36 @@
+# Sabbat Preconstructed Libertine Ball (set SP:LB), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+2	201514	Conchita Morales
+2	201515	Guggenheim
+1	200717	Jonathan Gursel
+1	200740	Justine Chen, Innocent
+3	200787	Klaus Konrecht
+1	200800	L'Épuisette
+1	200851	Loonar
+1	201005	Monique Kim
+
+[library] 77
+4	100099	Art Scam
+4	100323	Change of Target
+7	100410	Consanguineous Boon
+1	100444	Creepshow Casino
+2	100519	Delaying Tactics
+1	100541	Día de los Muertos
+9	100633	Embrace, The
+6	100640	Enchant Kindred
+3	100652	Entrancement
+3	100779	Foundation Exhibit
+1	100945	Hungry Coyote, The
+6	101056	Kine Resources Contested
+4	101144	Majesty
+4	101321	On the Qui Vive
+3	101346	Palla Grande
+3	101387	Perfect Paragon
+2	101388	Perfectionist
+3	101610	Resist Earth's Grasp
+2	101686	Scalpel Tongue
+4	101949	Telepathic Misdirection
+4	102113	Vessel
+1	102151	Wash

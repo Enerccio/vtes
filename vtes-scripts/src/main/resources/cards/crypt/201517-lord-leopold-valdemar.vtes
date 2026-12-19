@@ -1,0 +1,16 @@
+card 201517 "Lord Leopold Valdemar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [cel] [dom] [obf] [OBT] [POT]
+    sect: Sabbat
+    title: priscus
+    group: 5
+    text: """Sabbat priscus: Leopold can strike, ranged: steal 2 blood or life (becoming blood)."""
+  }
+  strike "steal 2 blood or life" {
+    range ranged
+    effect { steal_blood(opponent, self, 2) }
+  }
+}

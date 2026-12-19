@@ -1,0 +1,13 @@
+card 201523 "Jacques Rouge" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ani] [OBF] [pot] [pre]
+    sect: Anarch
+    title: baron
+    city: "Versailles"
+    group: 6
+    text: """Anarch Baron of Versailles."""
+  }
+}

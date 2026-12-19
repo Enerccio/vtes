@@ -33,7 +33,7 @@ class AnarchsTest {
     }
 
     /** A card by its id: an advanced vampire and its base share a name. */
-    private static int put(Scenario s, String player, int id, Zone zone, int blood) {
+    static int put(Scenario s, String player, int id, Zone zone, int blood) {
         int iid = s.g.newCard(id, s.seat(player), zone);
         s.g.card(iid).counters = blood;
         return iid;

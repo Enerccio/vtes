@@ -1,0 +1,13 @@
+card 201518 "Percival" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [aus] [dom] [FOR] [OBT] [POT]
+    sect: Sabbat
+    title: archbishop
+    city: "Guadalajara"
+    group: 5
+    text: """Sabbat Archbishop of Guadalajara."""
+  }
+}

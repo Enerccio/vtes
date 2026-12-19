@@ -1943,6 +1943,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     antitribu, for a Sabbat slave), Necrosis [THN]'s press-step damage, Relentless Reaper [THN]'s new round.
   - `weapon_strike` with no such weapon left does nothing (found by the fuzzer: Blessed Blade had been offered to a
     minion with no melee weapon; it now requires one).
+- **For Sabbat Preconstructed** (`SabbatPreconstructedTest`: every card of the set and the promos of 2019 to the 2020
+  Promo Pack 2 runs, 8 new vampires; a scenario for each): nothing new in the kernel but the merged vampire's traits. A
+  merged vampire keeps the vampire traits its base card's text names (Black Hand, Seraph, Red List, infernal), since the
+  base card's text applies (Rulebook p. 36): merged Yazid Tamari is an Anarch, Black Hand and a Seraph (ANK 20180524,
+  `SabbatPreconstructedRulingsTest`).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3847,6 +3852,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   the Salubri antitribu, the Harbingers of Skulls), 41 with the reprints, scripted and run (`LostKindredTest`, Engine
   kernel "For Lost Kindred"). Its 11 rulings are tested (`LostKindredRulingsTest`). 300 five-seat fuzzer games from its
   cards (`-Dfuzz.set=LK`) run without a failure, 298 to an oust.
+- **Sabbat Preconstructed** (2019, 2026-12-19): its four precons are deck files (`data/decks/sp-*.txt`: Den of Fiends,
+  Parliament of Shadows, Pact with Nephandi, Libertine Ball, from the CSV's `SP:` codes, 12 crypt and 77 library cards
+  each), played by rule bots (`BotGamesTest.theNewDecksPlay`). Its 8 new vampires, with the promos of 2019 to the 2020
+  Promo Pack 2, are scripted and run (`SabbatPreconstructedTest`); the two rulings those promos bring (merged Menele and
+  Yazid Tamari) are tested (`SabbatPreconstructedRulingsTest`). 300 five-seat fuzzer games from its cards
+  (`-Dfuzz.set=SP`) run without a failure, 218 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage
