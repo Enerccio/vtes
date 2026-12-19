@@ -19,8 +19,9 @@ card 101244 "Morphean Blow" {
       range close
       effect {
         let o = opponent
+        // after combat ends: not if the combat goes on or a new one begins (RTR 20020501)
+        on combat_ends { put_on(self, o) }
         end_combat()
-        put_on(self, o)
       }
     }
   }
@@ -29,8 +30,8 @@ card 101244 "Morphean Blow" {
       range close
       effect {
         let o = opponent
+        on combat_ends { put_on(self, o) }
         end_combat()
-        put_on(self, o)
         // "if this vampire was blocked while performing a non-bleed action, the action continues as if unblocked":
         // not yet
 

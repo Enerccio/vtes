@@ -935,4 +935,46 @@ class HeirsToTheBloodRulingsTest {
             assertEquals(!ankara, offered, "ankara=" + ankara + "\n" + log(s) + asked(s));
         }
     }
+
+    /** Carna bleeds, Lailah blocks and strikes with the card, Carna answers with Telepathic Tracking. */
+    private static Scenario trackedAfter(String card, String mode) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Carna, The Princess Witch", 7);
+        s.ready("Bob", "Lailah", 6);
+        s.hand("Anna", "Telepathic Tracking");
+        s.hand("Bob", card);
+        s.turn("Anna", Phase.MINION).until("Anna: Carna, The Princess Witch bleeds Bob").until("Bob: Lailah blocks")
+                .until("Bob: strike with " + card + " " + mode);
+        return s;
+    }
+
+    /** Loving Agony [VAL] and the combat going on (Telepathic Tracking): no damage, but the unlock stays (RTR 20020501). */
+    @Test
+    void lovingAgonyWhenCombatContinues() {
+        Scenario s = trackedAfter("Loving Agony", "[VAL]");
+        s.run("Bob: yes", "Anna: play Telepathic Tracking [AUS] with Carna, The Princess Witch");
+        String l = log(s);
+        assertTrue(l.contains("instead of the end of combat"), l + asked(s));
+        assertFalse(s.c(s.g.player(s.seat("Bob")).zone(Zone.READY).getFirst()).locked(), l);
+        assertFalse(l.contains("takes 1 unpreventable damage"), l);
+    }
+
+    /** Morphean Blow [val] and the combat going on (Telepathic Tracking): it is not put on the opposing minion (RTR 20020501). */
+    @Test
+    void morpheanBlowWhenCombatContinues() {
+        Scenario s = trackedAfter("Morphean Blow", "[val]");
+        s.run("Anna: play Telepathic Tracking [AUS] with Carna, The Princess Witch");
+        assertTrue(log(s).contains("instead of the end of combat"), log(s) + asked(s));
+        int carna = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        assertTrue(s.c(carna).attached().isEmpty(), log(s));
+    }
+
+    /** Morphean Blow [val]: once the combat has ended it goes on the opposing minion, which can't act. */
+    @Test
+    void morpheanBlowAfterCombat() {
+        Scenario s = trackedAfter("Morphean Blow", "[val]");
+        s.run();
+        int carna = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        assertEquals(1, s.c(carna).attached().size(), log(s));
+    }
 }

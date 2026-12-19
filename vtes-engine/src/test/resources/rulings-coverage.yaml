@@ -10543,8 +10543,8 @@
 - ruling_of: 101128  # Loving Agony: [val] [VAL] If the combat continues or a new combat begins, no damage is done. The vampire can still burn 1 blood to unlock. [RTR 20020501]
   ref: RTR 20020501
   hash: "d7f86409"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.lovingAgonyWhenCombatContinues]
 - ruling_of: 101128  # Loving Agony: [val] [VAL] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202] [PIB 20130319]
   ref: LSJ 19980526
   hash: "b32597cb"
@@ -10573,8 +10573,8 @@
 - ruling_of: 101244  # Morphean Blow: [val] If the combat continues or a new combat begins, the card is not put on the opposing minion, he can act and block. [RTR 20020501]
   ref: RTR 20020501
   hash: "f71ab651"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.morpheanBlowWhenCombatContinues]
 - ruling_of: 101244  # Morphean Blow: [val] If the strike is dodged, the card is not put on the opposing minion. [RTR 20041202]
   ref: RTR 20041202
   hash: "20b70224"
