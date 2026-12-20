@@ -10,7 +10,7 @@ card 101065 "Kpist m/45" {
     range ranged
     effect {
       damage(opponent, 1)
-      additional_strike(bearer, 1, limited: true)
+      additional_strike(bearer, 1, limited: true, weapon: self)
     }
     ability "optional maneuver" {
       when maneuver

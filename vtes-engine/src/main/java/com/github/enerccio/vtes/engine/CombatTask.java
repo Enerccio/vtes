@@ -2265,7 +2265,9 @@ final class CombatTask extends Task {
                 }
             }
             Map<String, Object> env = strikeEnv(g, m, src);
-            if (!additionalOk(g, s.play().effect(), m)) {
+            // a card's limited additional strike keeps the card from being played (Dust Up, ANK 20220204); a weapon may
+            // still strike again, its additional strike simply not given (Kpist m/45)
+            if (desc.startsWith("card:") && !additionalOk(g, s.play().effect(), m)) {
                 return false;
             }
             // a strike with a target needs one: no "steal equipment as a strike" with nothing to steal (RTR 19980928)

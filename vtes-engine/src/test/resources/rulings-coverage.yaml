@@ -279,18 +279,18 @@
 - ruling_of: 101040  # Kevlar Vest: Can be used to prevent the damage from two separated gun strikes doing one damage each. [L
   ref: "LSJ 20081210"
   hash: "66786127"
-  status: todo
-  why: "a scenario is owed: two 1-damage gun strikes in one damage resolution against Kevlar Vest"
+  status: tested
+  scenarios: [OpenRulingsTest.kevlarVestAgainstTwoOneDamageGunStrikes]
 - ruling_of: "G00153"  # Kevlar Vest: If fewer points of (preventable) damage are being resolved, then the effect prevents all o
   ref: "RTR 20041202"
   hash: "6a02156a"
-  status: todo
-  why: "a scenario is owed: Kevlar Vest against less damage than its prevention"
+  status: tested
+  scenarios: [OpenRulingsTest.kevlarVestAgainstTwoOneDamageGunStrikes]
 - ruling_of: "G00153"  # Kevlar Vest: Unused prevention points can't be carried over unless optional ('can/may prevent'). [ANK 2
   ref: "ANK 20200318"
   hash: "e6c0ca4f"
-  status: todo
-  why: "a scenario is owed: Kevlar Vest's unused prevention not carried to a later strike"
+  status: tested
+  scenarios: [OpenRulingsTest.kevlarVestAgainstTwoOneDamageGunStrikes]
 - ruling_of: 102113  # Vessel: Can be used when the vampire is in torpor. [PIB 20150522]
   ref: "PIB 20150522"
   hash: "b8442f4c"
@@ -1402,8 +1402,8 @@
 - ruling_of: 100286  # Camarilla Vitae Slave: Is neither a Ghoul nor a mortal, it has no subtype. [ANK 20230308]
   ref: ANK 20230308
   hash: "dbeb0dc5"
-  status: todo
-  why: "a scenario is owed: monster and mortal are read by the imbued's cards; Camarilla Vitae Slave is neither ghoul nor mortal"
+  status: tested
+  scenarios: [OpenRulingsTest.mortalsAndMonsters]
 - ruling_of: 100286  # Camarilla Vitae Slave: The vampire keeps his chosen Discipline at superior until his controller's next unlock phase even if the retainer is burned or stolen. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "855b0776"
@@ -2085,8 +2085,8 @@
 - ruling_of: G00136  # Visions of Zapathasura: If a minion who is attempting to block is locked, then that block will fail, unless they woke earlier during the action. [LSJ 20010702] [RTR 19941006] [LSJ 19991025] [LSJ 20100527]
   ref: LSJ 20010702
   hash: "b11286e1"
-  status: todo
-  why: "a scenario is owed: an effect locking a minion while it attempts to block"
+  status: tested
+  scenarios: [OpenRulingsTest.lockedWhileAttemptingToBlock]
 - ruling_of: 100576  # Donnybrook: [ser] can target a minion with less than 2 blood or life. [RTR 20010711]
   ref: RTR 20010711
   hash: "1ba366b2"
@@ -2175,8 +2175,8 @@
 - ruling_of: 101976  # Thoughts Betrayed: [dom] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will a combatant going to torpor during first strike. [RTR 19941109] [TOM 19951216] [PIB 20140324] [ANK 20200422]
   ref: RTR 19941109
   hash: "8defc841"
-  status: todo
-  why: "a scenario is owed: Thoughts Betrayed [dom] against a dodge, a combat-ends strike and a first strike that sends the opponent to torpor"
+  status: tested
+  scenarios: [OpenRulingsTest.thoughtsBetrayedAgainstDodgeAndMajesty]
 - ruling_of: 101976  # Thoughts Betrayed: [DOM] Cards that merely provide the ability to strike (eg. {100001|.44 Magnum}), are allowed. [ANK 20210928-2]
   ref: ANK 20210928-2
   hash: "e6f5440b"
@@ -2200,13 +2200,13 @@
 - ruling_of: 101654  # Rötschreck: Cannot be played if a non-strike effect would inflict aggravated damage (eg. {101338|Outside the Hourglass} with {100571|Domain of Evernight}). REVERSAL of a 2011 ruling. [ANK 20220114]
   ref: "ANK 20220114"
   hash: "5f6de1fe"
-  status: todo
-  why: "a scenario is owed: Outside the Hourglass with Domain of Evernight (both scripted), where Rötschreck is not offered"
+  status: tested
+  scenarios: [OpenRulingsTest.noRotschreckAgainstOutsideTheHourglass]
 - ruling_of: 101654  # Rötschreck: Cannot be played if the damage is not effective at the current range [RTR 19980928] [ANK 20211102]
   ref: "RTR 19980928"
   hash: "4b858fe2"
-  status: todo
-  why: "a scenario is owed: a close-range aggravated strike (Claws of the Dead) declared at long range"
+  status: tested
+  scenarios: [OpenRulingsTest.noRotschreckAgainstAMeleeStrikeAtLongRange]
 - ruling_of: 101654  # Rötschreck: Can be played and is effective even if the opponent has announced a Strike: Dodge or Strike: Combat Ends. [LSJ 20011005] [ANK 20211102]
   ref: "LSJ 20011005"
   hash: "83a4be14"
@@ -2585,8 +2585,8 @@
 - ruling_of: G00044  # D'habi Revenant: Ghouls are monsters, not mortal. [ANK 20200203-2] [LSJ 20060515]
   ref: ANK 20200203-2
   hash: "bfbb98d6"
-  status: todo
-  why: "a scenario is owed: a ghoul counted as a monster by an imbued's card"
+  status: tested
+  scenarios: [OpenRulingsTest.mortalsAndMonsters]
 - ruling_of: 100947  # I am Legion: [DAI][OBF] Can be used to gain a pool after a successful action, without cancelling an [aus] card. [LSJ 20100902-2]
   ref: LSJ 20100902-2
   hash: "66785d39"
@@ -2715,8 +2715,8 @@
 - ruling_of: "G00019"  # Owl Companion: Is neither a mortal nor a monster. [ANK 20200203-2] [LSJ 20060515]
   ref: "ANK 20200203-2"
   hash: "cc870440"
-  status: todo
-  why: "a scenario is owed: Owl Companion counted neither as mortal nor as monster"
+  status: tested
+  scenarios: [OpenRulingsTest.mortalsAndMonsters]
 - ruling_of: "G00017"  # Carrion Crows: Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will a combattant going to torpor during first strike. [RTR 19941109] [TOM 19951216] [PIB 20140324] [ANK 20200422]
   ref: "RTR 19941109"
   hash: "eefbce18"
@@ -6411,8 +6411,8 @@
 - ruling_of: 101254  # Murder of Crows: Are neither mortal nor monster. [ANK 20200203-2] [LSJ 20060515]
   ref: ANK 20200203-2
   hash: "0fba0f55"
-  status: todo
-  why: "a scenario is owed: Murder of Crows counted neither as mortal nor as monster"
+  status: tested
+  scenarios: [OpenRulingsTest.mortalsAndMonsters]
 - ruling_of: 101357  # Patagia: Flaps Allowing Limited Flight: Can only be used when the vampire its on is in combat himself. [ANK 20221021]
   ref: ANK 20221021
   hash: "be50dbf7"

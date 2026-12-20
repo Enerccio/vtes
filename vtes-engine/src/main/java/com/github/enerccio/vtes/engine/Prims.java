@@ -2765,9 +2765,18 @@ final class Prims {
                 int m = cardArg(g, a.get(0), env);
                 if (c != null && c.side(m) >= 0) {
                     int side = c.side(m);
+                    boolean limited = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
+                    if (limited && c.limitedAdditional[side]) {
+                        // a weapon struck with again in the round (Kpist m/45): its limited source is used already
+                        g.log(g.name(m) + " gets no more additional strikes from a limited source this round");
+                        return;
+                    }
                     c.additional[side] += intArg(g, a.get(1), env);
-                    if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
+                    if (limited) {
                         c.limitedAdditional[side] = true; // one limited source of additional strikes each round (p. 31)
+                    }
+                    if (a.size() > 5 && a.get(5) != null) {
+                        c.gunOnly[side] = cardArg(g, a.get(5), env); // "only usable to strike with this gun" (Kpist m/45)
                     }
                     if (a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env)) {
                         c.dodgeOnly[side] = true;

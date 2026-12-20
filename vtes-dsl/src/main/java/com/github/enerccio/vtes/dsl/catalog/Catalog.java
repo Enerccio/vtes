@@ -400,8 +400,11 @@ public final class Catalog {
                         + "discipline (Bollix [tha]: Fortitude). aggravated: its damage is aggravated (Donnybrook [pro]).",
                 opt("bonus", INT), opt("unpreventable_by", DISCIPLINE), opt("aggravated", BOOL));
         effect("additional_strike", "The minion gets additional strikes this round (Rulebook p. 31). limited: it counts "
-                        + "against the one source of additional strikes per round (docs/design.md, Limited effects).",
-                req("minion", MINION), req("amount", INT), opt("limited", BOOL), opt("dodge_only", BOOL), opt("hand_only", BOOL));
+                        + "against the one source of additional strikes per round (docs/design.md, Limited effects); a limited one when the limit "
+                        + "is used already gives none (a weapon struck with again). weapon: only usable to strike with that weapon "
+                        + "(Kpist m/45).",
+                req("minion", MINION), req("amount", INT), opt("limited", BOOL), opt("dodge_only", BOOL), opt("hand_only", BOOL),
+                opt("weapon", CARD));
         effect("press", "A press. continue_only: only usable to continue combat; end_only: only usable to end combat, against "
                 + "the opposing minion's press to continue (Open Grate). minion: the combatant who gets it, when the card giving it is "
                 + "not that minion's (Police Department, a location: \"give a press to a minion you control\").",

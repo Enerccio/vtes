@@ -63,6 +63,14 @@ final class ActionTask extends Task {
     private boolean costAsked;
     /** In state B, the side the block attempt already favours has passed on its "as a block is attempted" cards. */
     private boolean attemptPassed;
+    /**
+     * State B under sequencing (Rulebook p. 26): once the acting Methuselah has passed with the block about to succeed,
+     * the blocker's Methuselah may still play reactions (a minion locking itself fails its attempt, G00136).
+     */
+    private boolean stealthPassed;
+    private boolean bReactPassed;
+    /** The blocker, if it was already locked as it attempted the block (a card that lets a locked minion block). */
+    private int lockedAtAttempt = -1;
     /** The acting Methuselah passed in the "bleed would be successful" window. */
     private boolean wouldPassed;
     /** The X of an action card with a cost of X (Chain of Command), chosen as it is announced; -1 for none. */
@@ -247,6 +255,9 @@ final class ActionTask extends Task {
             g.log(g.name(a.blocker) + " attempts to block");
             state = State.B;
             attemptPassed = false;
+            stealthPassed = false;
+            bReactPassed = false;
+            lockedAtAttempt = g.isMinion(a.blocker) && g.card(a.blocker).locked ? a.blocker : -1;
         }
         if (a != null && !a.ended && (g.over || g.players.get(a.actingSeat).ousted)) {
             // the acting Methuselah is ousted (their minion removed with their cards, p. 37): nothing more of the
@@ -655,8 +666,27 @@ final class ActionTask extends Task {
                     attemptPassed = true;
                 }
                 int seat = wouldBlock ? a.actingSeat : g.controller(a.blocker);
-                List<Question.Option> options = options(g, seat,
+                List<Question.Option> options = wouldBlock && stealthPassed ? new ArrayList<>() : options(g, seat,
                         wouldBlock ? CardPlays.Window.STEALTH : CardPlays.Window.INTERCEPT);
+                if (options.isEmpty() && wouldBlock && !bReactPassed) {
+                    // the acting Methuselah is done: the blocker's Methuselah has the impulse (p. 8) and may play a
+                    // reaction other than a target change, which state B forbids (p. 26)
+                    int bseat = g.controller(a.blocker);
+                    List<Question.Option> react = new ArrayList<>();
+                    for (CardPlays.Play p : CardPlays.legal(g, bseat, CardPlays.Window.REACT)) {
+                        if (CardRegistry.is(g.program(p.card()), CardType.REACTION)
+                                && !Prims.contains(g.program(p.card()).modes().get(p.mode()).play().effect(), "change_target")
+                                && !Prims.contains(g.program(p.card()).modes().get(p.mode()).play().effect(), "intercept")) {
+                            react.addAll(CardPlays.options(g, List.of(p)));
+                        }
+                    }
+                    bReactPassed = true;
+                    if (!react.isEmpty()) {
+                        react.add(Question.Option.pass("pass"));
+                        return ask(new Question(bseat, "block.react", g.name(a.blocker) + " attempts to block "
+                                + g.name(acting), react, false));
+                    }
+                }
                 if (options.isEmpty()) {
                     resolveBlock(g, a, wouldBlock);
                     return AGAIN;
@@ -970,11 +1000,18 @@ final class ActionTask extends Task {
                     payBlockCost(g, a);
                     state = State.B;
                     attemptPassed = false;
+                    stealthPassed = false;
+                    bReactPassed = false;
+                    lockedAtAttempt = g.isMinion(a.blocker) && g.card(a.blocker).locked ? a.blocker : -1;
                 }
             }
             case B -> {
                 if (q.kind().equals("block.attempt")) {
                     attemptPassed = true;
+                } else if (q.kind().equals("block.react")) {
+                    bReactPassed = true; // passed: back to the acting Methuselah, who has passed already
+                } else if (q.kind().equals("block.stealth")) {
+                    stealthPassed = true;
                 } else {
                     resolveBlock(g, a, q.kind().equals("block.stealth"));
                 }
@@ -1008,6 +1045,13 @@ final class ActionTask extends Task {
         // an effect played during the attempt that this blocker can't block (Daring the Dawn after the attempt): the
         // attempt fails (No Secrets From the Magaji burns, LSJ 20090810)
         if (blocked && g.isMinion(a.blocker) && Statics.cannotBeBlocked(g, acting, a.kind, a.blocker)) {
+            blocked = false;
+        }
+        // a blocker locked during its attempt fails, unless woken earlier in the action (G00136, LSJ 20010702); a card
+        // that blocks as a vampire is never locked (Unleash Hell's Fury)
+        if (blocked && g.isMinion(a.blocker) && g.card(a.blocker).locked && !a.woken.contains(a.blocker)
+                && lockedAtAttempt != a.blocker) {
+            g.log(g.name(a.blocker) + " is locked: the block fails");
             blocked = false;
         }
         if (blocked) {

@@ -2025,6 +2025,13 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   (`end_combat(abort: true, replaceable: true)`): Telepathic Tracking starts a new round or Psyche! queues a combat, and
   then its lock and torpor, now made as combat ends (`on combat_ends`), don't happen, the card staying on the vampire
   (RTR 20020501); the abort had closed the "combat would end" window.
+  The rulings owed a scenario (2026-12-20) found: state B runs under sequencing, so once the acting Methuselah has
+  passed with the block about to succeed, the blocker's Methuselah may still play a reaction other than a target change or
+  intercept (`block.react`), and a blocker that locks during its attempt fails to block unless it was woken earlier
+  (Visions of Zapathasura [OBF][PRE], G00136); a weapon struck with again in a round gets no second limited additional strike,
+  where its strike had not been offered at all (Kpist m/45, whose additional strike is now only usable with the gun:
+  `additional_strike(..., weapon:)`); Kevlar Vest's 2 against a gun strike may be split over two 1-damage gun strikes
+  (LSJ 20081210).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

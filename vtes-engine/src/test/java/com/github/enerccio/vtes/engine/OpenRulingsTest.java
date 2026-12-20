@@ -926,4 +926,126 @@ class OpenRulingsTest {
         s.g.burn(derange);
         assertEquals("Anarch", s.g.sect(eddie), log(s));
     }
+
+    // ---- the rulings owed a scenario ------------------------------------------------------------------------------
+
+    /**
+     * Kevlar Vest prevents the damage of two separate 1-damage gun strikes (LSJ 20081210): its "can prevent" keeps the
+     * unused point for the second (ANK 20200318), and against one strike of 1 it prevents all of it (RTR 20041202).
+     */
+    @Test
+    void kevlarVestAgainstTwoOneDamageGunStrikes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 4);
+        s.on("Anna", "Kpist m/45", ayelech);
+        int tamoszius = s.ready("Bob", "Tamoszius", 5);
+        s.on("Bob", "Kevlar Vest", tamoszius);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: Kpist m/45: 1R damage", "Bob: use Kevlar Vest", "Anna: Kpist m/45: 1R damage",
+                "Bob: use Kevlar Vest");
+        assertEquals(5, s.c(tamoszius).counters, log(s) + asked(s));
+    }
+
+    /**
+     * Mortal and monster, as the imbued's cards read them (Abjure, Lock): a ghoul is a monster, not a mortal (ANK
+     * 20200203-2); an animal (Owl Companion, Murder of Crows) is neither; Camarilla Vitae Slave has no subtype, neither
+     * ghoul nor mortal (ANK 20230308).
+     */
+    @Test
+    void mortalsAndMonsters() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        int ghoul = s.on("Anna", "Ghoul Retainer", tamoszius);
+        int owl = s.on("Anna", "Owl Companion", tamoszius);
+        int crows = s.on("Anna", "Murder of Crows", tamoszius);
+        int slave = s.on("Anna", "Camarilla Vitae Slave", tamoszius);
+        assertTrue(Eval.monster(s.g, ghoul) && !Eval.mortal(s.g, ghoul), "a ghoul is a monster");
+        assertFalse(Eval.monster(s.g, owl) || Eval.mortal(s.g, owl), "an animal is neither");
+        assertFalse(Eval.monster(s.g, crows) || Eval.mortal(s.g, crows), "an animal is neither");
+        assertFalse(Eval.mortal(s.g, slave), "Camarilla Vitae Slave is no mortal");
+        assertTrue(Eval.monster(s.g, slave), "with no subtype it is neither mortal nor animal, so a monster");
+        assertTrue(Eval.monster(s.g, tamoszius) && !Eval.mortal(s.g, tamoszius));
+    }
+
+    /**
+     * A minion that locks while it attempts to block fails to block (G00136: LSJ 20010702): Hafthor Thorsteinsson,
+     * attempting to block a bleed his intercept matches, locks himself for Visions of Zapathasura [OBF][PRE].
+     */
+    @Test
+    void lockedWhileAttemptingToBlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Roberto Rivamonte", 4);
+        s.hand("Anna", "Lost in Crowds");
+        int hafthor = s.ready("Bob", "Hafthor Thorsteinsson", 5);
+        s.hand("Bob", "Visions of Zapathasura");
+        s.turn("Anna", Phase.MINION).run("Anna: Roberto Rivamonte bleeds Bob", "Bob: Hafthor Thorsteinsson blocks",
+                "Anna: play Lost in Crowds [obf]", "Bob: play Visions of Zapathasura [OBF][PRE]");
+        assertTrue(s.c(hafthor).locked, log(s) + asked(s));
+        assertFalse(log(s).contains("is blocked by Hafthor"), log(s));
+    }
+
+    /** Rötschreck is not played when the aggravated strike is not effective at the range (RTR 19980928): a Blow Torch at long range. */
+    @Test
+    void noRotschreckAgainstAMeleeStrikeAtLongRange() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Leumeah", 5);
+        s.hand("Anna", "Pursuit");
+        int tamoszius = s.ready("Bob", "Tamoszius", 5);
+        s.on("Bob", "Blow Torch", tamoszius);
+        s.hand("Carl", "Rötschreck");
+        s.turn("Anna", Phase.MINION).run("Anna: Leumeah bleeds Bob", "Bob: Tamoszius blocks", "Anna: play Pursuit [cel]");
+        assertTrue(log(s).contains("range: long"), log(s) + asked(s));
+        assertFalse(offered(s, "Carl", "play Rötschreck"), asked(s));
+        Scenario t = Scenario.table("Anna", "Bob", "Carl");
+        t.ready("Anna", "Leumeah", 5);
+        int tam = t.ready("Bob", "Tamoszius", 5);
+        t.on("Bob", "Blow Torch", tam);
+        t.hand("Carl", "Rötschreck");
+        t.turn("Anna", Phase.MINION).run("Anna: Leumeah bleeds Bob", "Bob: Tamoszius blocks", "Bob: Blow Torch: 1 aggravated damage",
+                "Carl: play Rötschreck", "Carl: Leumeah");
+        assertTrue(log(t).contains("Rötschreck"), log(t) + asked(t));
+    }
+
+    /**
+     * Rötschreck answers a strike, never a non-strike effect (ANK 20220114): Outside the Hourglass [TEM]'s 2 damage,
+     * aggravated under Domain of Evernight [tem], does not let it be played against the opposing vampire.
+     */
+    @Test
+    void noRotschreckAgainstOutsideTheHourglass() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Ibn Khaldun, Scholar", 7);
+        s.hand("Anna", "Domain of Evernight", "Outside the Hourglass", "Outside the Hourglass");
+        int tamoszius = s.ready("Bob", "Tamoszius", 5);
+        s.hand("Carl", "Rötschreck");
+        s.turn("Anna", Phase.MINION).run("Anna: Ibn Khaldun, Scholar bleeds Bob", "Anna: play Domain of Evernight [tem]",
+                "Bob: Tamoszius blocks", "Anna: play Outside the Hourglass [TEM]");
+        assertTrue(log(s).contains("Outside the Hourglass"), log(s) + asked(s));
+        assertFalse(offered(s, "Carl", "play Rötschreck"), asked(s));
+    }
+
+    /**
+     * Thoughts Betrayed [dom]: the damage is inflicted even against a dodge, and not when a combat-ends strike ends
+     * combat first (RTR 19941109, TOM 19951216).
+     */
+    @Test
+    void thoughtsBetrayedAgainstDodgeAndMajesty() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 5);
+        s.hand("Anna", "Thoughts Betrayed");
+        int roberto = s.ready("Bob", "Roberto Rivamonte", 5);
+        s.hand("Bob", "Outside the Hourglass");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Roberto Rivamonte blocks",
+                "Anna: play Thoughts Betrayed [dom]", "Bob: strike with Outside the Hourglass [obf]");
+        assertTrue(log(s).contains("dodge") || log(s).contains("Outside the Hourglass"), log(s) + asked(s));
+        assertEquals(5 - 1, s.c(roberto).counters, "1 damage through the dodge, mended: " + log(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Ayelech", 5);
+        t.hand("Anna", "Thoughts Betrayed");
+        int rob = t.ready("Bob", "Roberto Rivamonte", 5);
+        t.hand("Bob", "Majesty");
+        t.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Roberto Rivamonte blocks",
+                "Anna: play Thoughts Betrayed [dom]", "Bob: strike with Majesty [PRE]");
+        assertEquals(5 - 1, t.c(rob).counters, "Majesty's blood only, combat ended first: " + log(t) + asked(t));
+        assertFalse(log(t).contains("prevent") || log(t).contains("mends"), log(t));
+    }
 }

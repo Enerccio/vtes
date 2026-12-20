@@ -9,7 +9,21 @@ card 101040 "Kevlar Vest" {
     when damage_prevention if damage.target == bearer
     limit 1 per combat
     effect {
-      if damage.from_strike and damage.weapon_has(#gun) { prevent(damage, 2) } else { prevent(damage, 1) }
+      if damage.from_strike and damage.weapon_has(#gun) {
+        // "can prevent": an optional prevention may keep the point unused against a 1-damage gun strike for a later
+        // gun strike of the combat (LSJ 20081210, G00153: ANK 20200318)
+        if damage.amount < 2 {
+          let b = bearer
+          lasting combat {
+            grant "prevent 1 more" {
+              when damage_prevention if damage.target == b and damage.from_strike and damage.weapon_has(#gun)
+              limit 1 per combat
+              effect { prevent(damage, 1) }
+            }
+          }
+        }
+        prevent(damage, 2)
+      } else { prevent(damage, 1) }
     }
     ruling "LSJ 20081210": "can prevent the damage of two separate gun strikes of one damage each"
   }

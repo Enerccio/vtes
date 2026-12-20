@@ -557,7 +557,7 @@ the lack of one: Vidal Jarbeaux), the tag
   `empty_crypts()`, `acting_minion()`, the properties `m.merged` (an advanced vampire's [MERGED] text: members guarded by
   `self.merged`, the `[MERGED]` marker is not a mode), `action.targets_location_of(p)`, `card.holds_copy_of(c)`,
   `card.last_bearer`, `m.has_equipment_tagged(t)`, `m.may_steal_tagged(other, t)` (the other minion has such equipment that this one may have), `card.in_uncontrolled`, `v.targetable` (the current action may target the minion), `card.crypt_capacity`; new options
-  `put_in_play(..., controller:)`, `equip(..., cost_change:)`, `additional_strike(..., dodge_only:)`,
+  `put_in_play(..., controller:)`, `equip(..., cost_change:)`, `additional_strike(..., dodge_only:)`, `additional_strike(..., weapon:)` (only usable with that weapon: Kpist m/45),
   `directed_action_cost(..., blood:)`, `votes_for_blood(clan:, sect:, min_capacity:, double_above:)`, `counter_sect(kind, clan, sect)` (a vampire of the clan
   with such counters is of the sect, over its underlying sect: Tegyrius, Vizier's allegiance counters, in a `lasting game`),
   `pick_methuselahs(..., not_marked_by:)`, `set_counters(..., kind:)`, `vampires_with(..., sect:)`,
