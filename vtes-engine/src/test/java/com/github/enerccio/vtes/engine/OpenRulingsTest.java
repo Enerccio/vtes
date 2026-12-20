@@ -1505,4 +1505,202 @@ class OpenRulingsTest {
         assertTrue(l.contains("Discern"), l + asked(s));
         assertEquals(4, s.c(jack).counters, "no life paid: " + l);
     }
+
+    /**
+     * Mikael Birkholm's aim is the first one from the top of his library (LSJ 20100511): with Target Head above Target
+     * Vitals, Target Head is offered as he chooses his gun strike, played from the library and not from the hand.
+     */
+    @Test
+    void mikaelBirkholmTakesTheFirstAimFromTheTop() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mikael = s.ready("Anna", "Mikael Birkholm", 4);
+        s.on("Anna", ".44 Magnum", mikael);
+        s.ready("Bob", "Tamoszius", 8);
+        s.library("Anna", "Raven Spy", "Target Head", "Target Vitals");
+        s.turn("Anna", Phase.MINION).until("Anna: Mikael Birkholm bleeds Bob");
+        s.until("Bob: Tamoszius blocks");
+        s.until("Anna: .44 Magnum: 2R damage");
+        assertTrue(s.labels().stream().anyMatch(x -> x.contains("Target Head")), s.labels().toString());
+        assertFalse(s.labels().stream().anyMatch(x -> x.contains("Target Vitals")), s.labels().toString());
+        s.run("Anna: play Target Head");
+        String l = log(s);
+        assertTrue(l.contains("finds Target Head"), l);
+        assertTrue(l.contains("Anna shuffles their library"), l);
+        assertEquals(Zone.ASH_HEAP, s.c(s.g.player(0).zone(Zone.ASH_HEAP).stream()
+                .filter(c -> s.g.name(c).equals("Target Head")).findFirst().orElseThrow()).zone(), l);
+    }
+
+    /**
+     * An aim used with Mikael's ability may be moved to the Light Intensifying Goggles on him (LSJ 20100209).
+     */
+    @Test
+    void mikaelBirkholmsAimToTheGoggles() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mikael = s.ready("Anna", "Mikael Birkholm", 4);
+        s.on("Anna", ".44 Magnum", mikael);
+        int goggles = s.on("Anna", "Light Intensifying Goggles", mikael);
+        s.ready("Bob", "Tamoszius", 8);
+        s.library("Anna", "Target Vitals");
+        s.turn("Anna", Phase.MINION).until("Anna: Mikael Birkholm bleeds Bob");
+        s.until("Bob: Tamoszius blocks");
+        s.until("Anna: .44 Magnum: 2R damage");
+        s.run("Anna: play Target Vitals", "Anna: yes");
+        assertTrue(s.c(goggles).stored.stream().anyMatch(c -> s.g.name(c).equals("Target Vitals")), log(s) + asked(s));
+    }
+
+    /**
+     * Mikael's ability is not used once he has played an aim that was cancelled (LSJ 20100511): one aim each strike,
+     * so his library aim stays in the library.
+     */
+    @Test
+    void mikaelBirkholmAfterACancelledAim() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mikael = s.ready("Anna", "Mikael Birkholm", 4);
+        s.on("Anna", ".44 Magnum", mikael);
+        s.ready("Bob", "Tamoszius", 8);
+        s.hand("Anna", "Target Head");
+        s.hand("Bob", "Dodge");
+        int vitals = s.card("Anna", "Target Vitals", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).until("Anna: Mikael Birkholm bleeds Bob");
+        s.until("Bob: Tamoszius blocks");
+        s.until("Anna: .44 Magnum: 2R damage");
+        s.run("Anna: play Target Head", "Bob: discard Dodge");
+        String l = log(s);
+        assertTrue(l.contains("Target Head is cancelled"), l + asked(s));
+        assertFalse(l.contains("play Target Vitals"), l);
+        assertEquals(1, s.asked.stream().filter(q -> q.kind().equals("combat.strike_chosen")).count(), "one aim each strike: " + l);
+    }
+
+    /**
+     * Pressing Flesh brings an imbued back as a zombie ally, no imbued any more: no creed and no virtues
+     * (LSJ 20100211).
+     */
+    @Test
+    void pressingFleshOnAnImbued() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Abebe", 4);
+        int jack = s.card("Bob", "Jack \"Hannibal137\" Harmon", Zone.ASH_HEAP);
+        s.c(jack).burnedTurn = 0;
+        s.hand("Anna", "Pressing Flesh");
+        s.turn("Anna", Phase.MINION).run("Anna: Abebe plays Pressing Flesh [thn]", "Anna: Jack");
+        String l = log(s);
+        assertEquals(Zone.READY, s.c(jack).zone(), l);
+        assertEquals(0, s.g.controller(jack), l);
+        assertTrue(s.g.isAlly(jack), l);
+        assertFalse(s.g.isImbued(jack), l);
+        assertTrue(s.g.clans(jack).isEmpty(), "no creed: " + l);
+        assertFalse(s.g.has(jack, com.github.enerccio.vtes.cards.DisciplineLevel.parse("[jud]").orElseThrow()), "no virtues: " + l);
+    }
+
+    /**
+     * A card burned while it stood for something else (Khazar's Diary's wraith) is not an ally burned from play for
+     * Pressing Flesh (LSJ 20100325-2).
+     */
+    @Test
+    void pressingFleshNotOnAPlaceholder() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Abebe", 4);
+        int wraith = s.card("Bob", "Gypsies", Zone.ASH_HEAP);
+        s.c(wraith).burnedTurn = 0;
+        s.c(wraith).wasPlaceholder = true;
+        s.hand("Anna", "Pressing Flesh");
+        int other = s.card("Anna", "Gypsies", Zone.ASH_HEAP);
+        s.c(other).burnedTurn = 0;
+        s.turn("Anna", Phase.MINION).until("Anna: Abebe plays Pressing Flesh [thn]");
+        assertEquals(List.of("Gypsies"), s.labels(), "only the ally that was no placeholder");
+    }
+
+    /**
+     * Under The Rising, Kindred Spirits' pool is gained only by a Methuselah who had the Edge or a victory point before
+     * the bleed: the Edge the bleed gives comes too late (LSJ 20100206-2).
+     */
+    @Test
+    void theRisingAgainstKindredSpirits() {
+        for (boolean edge : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob", "Cid");
+            s.ready("Anna", "Adelaide Davis", 4);
+            s.card("Bob", "Rising, The", Zone.IN_PLAY);
+            s.hand("Anna", "Kindred Spirits");
+            if (edge) {
+                s.edge("Anna");
+            }
+            int before = s.pool("Anna");
+            s.turn("Anna", Phase.MINION).run("Anna: Adelaide Davis plays Kindred Spirits", "Anna: Cid");
+            String l = log(s);
+            assertTrue(l.contains("Cid burns 1 pool"), l + asked(s));
+            assertEquals(edge ? before + 1 : before, s.pool("Anna"), "Edge before: " + edge + "\n" + l);
+        }
+    }
+
+    /**
+     * Ousting their prey under The Rising, a Methuselah takes the victory point and then the pool, so the 6 pool are
+     * gained (LSJ 20100208).
+     */
+    @Test
+    void theRisingVictoryPointBeforeThePool() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cid");
+        s.ready("Anna", "Ayelech", 4);
+        s.card("Cid", "Rising, The", Zone.IN_PLAY);
+        s.edge("Cid");
+        int before = s.pool("Anna");
+        s.turn("Anna", Phase.MINION);
+        s.pool("Bob", 0); // ousted with no bleed, so Anna has neither the Edge nor a victory point before
+        s.g.checkOusts();
+        String l = log(s);
+        assertTrue(s.ousted("Bob"), l);
+        assertEquals(before + 6, s.pool("Anna"), l);
+    }
+
+    /**
+     * Virtuosa [MEL] is played as the action is announced, after the action card is replaced (ANK 20181208): the
+     * replacement drawn for Enchant Kindred is the Virtuosa played.
+     */
+    @Test
+    void virtuosaAfterTheActionCardIsReplaced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angela Preston", 6);
+        s.ready("Bob", "Annazir", 6);
+        s.hand("Anna", "Enchant Kindred");
+        s.library("Anna", "Virtuosa");
+        s.turn("Anna", Phase.MINION).run("Anna: Angela Preston plays Enchant Kindred [pre]", "Anna: play Virtuosa [MEL]");
+        String l = log(s);
+        assertTrue(l.contains("Virtuosa"), l + asked(s));
+        assertFalse(offered(s, "Bob", "Annazir blocks"), "unblockable: " + l + asked(s));
+    }
+
+    /**
+     * Cards played as the action is announced come before the regular action modifiers and reactions (ANK 20190425):
+     * once a stealth card is played, Virtuosa [MEL] is not offered.
+     */
+    @Test
+    void virtuosaBeforeRegularModifiers() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angela Preston", 6);
+        s.ready("Bob", "Annazir", 6);
+        s.hand("Anna", "Virtuosa", "Virtuosa");
+        s.turn("Anna", Phase.MINION).until("Anna: Angela Preston bleeds Bob");
+        assertTrue(s.labels().stream().anyMatch(x -> x.contains("Virtuosa [MEL]")), s.labels().toString());
+        s.until("Anna: pass");
+        s.until("Bob: Annazir blocks");
+        assertFalse(s.labels().stream().anyMatch(x -> x.contains("Virtuosa [MEL]")), s.labels().toString());
+    }
+
+    /**
+     * Loving Agony [VAL]'s blood to unlock may be paid until combat ends, after the cards played at the end of the round
+     * too (ANK 20180618): Lailah unlocks once Carna's Taste of Vitae is through.
+     */
+    @Test
+    void lovingAgonyUnlockUntilTheEndOfCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Carna, The Princess Witch", 7);
+        int lailah = s.ready("Bob", "Lailah", 6);
+        s.hand("Bob", "Loving Agony");
+        s.turn("Anna", Phase.MINION).until("Anna: Carna, The Princess Witch bleeds Bob").until("Bob: Lailah blocks")
+                .until("Bob: strike with Loving Agony [VAL]");
+        assertTrue(s.c(lailah).locked(), log(s));
+        s.run("Bob: unlock");
+        String l = log(s);
+        assertFalse(s.c(lailah).locked(), l + asked(s));
+        assertEquals(6 - 2, s.c(lailah).counters, "the card's blood and the unlock's: " + l);
+    }
 }

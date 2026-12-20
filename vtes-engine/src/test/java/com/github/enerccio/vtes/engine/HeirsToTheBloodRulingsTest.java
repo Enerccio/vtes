@@ -348,7 +348,7 @@ class HeirsToTheBloodRulingsTest {
     void shadowCourtSatyrThroughPressingFlesh() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Abebe", 4);
-        s.card("Anna", "Shadow Court Satyr", Zone.ASH_HEAP);
+        s.c(s.card("Anna", "Shadow Court Satyr", Zone.ASH_HEAP)).burnedTurn = 0;
         int card = s.card("Anna", "Hidden Strength", Zone.HAND);
         s.hand("Anna", "Pressing Flesh");
         s.turn("Anna", Phase.MINION).run("Anna: Abebe plays Pressing Flesh [thn]", "Anna: Shadow Court Satyr", "Anna: yes",
@@ -362,6 +362,7 @@ class HeirsToTheBloodRulingsTest {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Abebe", 4);
         int cw = s.card("Anna", "Cry Wolf", Zone.ASH_HEAP);
+        s.c(cw).burnedTurn = 0;
         s.hand("Anna", "Pressing Flesh");
         s.turn("Anna", Phase.MINION).run("Anna: Abebe plays Pressing Flesh [thn]", "Anna: Cry Wolf");
         assertEquals(Zone.READY, s.c(cw).zone(), log(s));
@@ -952,7 +953,7 @@ class HeirsToTheBloodRulingsTest {
     @Test
     void lovingAgonyWhenCombatContinues() {
         Scenario s = trackedAfter("Loving Agony", "[VAL]");
-        s.run("Bob: yes", "Anna: play Telepathic Tracking [AUS] with Carna, The Princess Witch");
+        s.run("Bob: unlock", "Anna: play Telepathic Tracking [AUS] with Carna, The Princess Witch");
         String l = log(s);
         assertTrue(l.contains("instead of the end of combat"), l + asked(s));
         assertFalse(s.c(s.g.player(s.seat("Bob")).zone(Zone.READY).getFirst()).locked(), l);

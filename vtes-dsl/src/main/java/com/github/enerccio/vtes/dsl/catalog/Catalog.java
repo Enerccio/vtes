@@ -685,6 +685,9 @@ public final class Catalog {
         modifier("any_discipline_basic", "The vampire may play cards that require a Discipline as though it had the basic "
                 + "level of that Discipline (Ian Forestal); not Maleficia or Striga, which are not Disciplines.",
                 req("minion", MINION));
+        modifier("aim_from_library", "As the minion chooses a gun strike, the first aim card from the top of its controller's "
+                + "library is offered with the aims in hand, at no cost, its requirements the minion's to meet; the library is "
+                + "shuffled after (Mikael Birkholm, LSJ 20100511).", req("minion", MINION));
         modifier("master_discipline_superior", "Each Master: Discipline card on the vampire gives it the superior level of its "
                 + "Discipline (Ian Forestal).", req("minion", MINION));
         modifier("unlock_blood_cost", "The minion burns that much blood to unlock in its controller's unlock phase; one that "
@@ -2068,6 +2071,8 @@ public final class Catalog {
         prop(CARD, "in_uncontrolled", BOOL, "The card is in an uncontrolled region.");
         prop(CARD, "burned_from_play", BOOL, "The card is in an ash heap, burned from play (a controlled region or a card "
                 + "in play), not from an uncontrolled region or a contest (Blessed Resilience, ANK 20210813).");
+        prop(CARD, "was_placeholder", BOOL, "The card is in an ash heap, burned while it stood for something else (Khazar's "
+                + "Diary's wraith): no ally for Pressing Flesh (LSJ 20100325-2).");
         prop(CARD, "from_uncontrolled", BOOL, "The card last entered play from an uncontrolled region (\"when you put a vampire in "
                 + "play from your uncontrolled region\": Jack Drake, Twilight Camp).");
         prop(CARD, "targetable", BOOL, "The current action may target the minion (Secure Haven, Veneficti): an action that "

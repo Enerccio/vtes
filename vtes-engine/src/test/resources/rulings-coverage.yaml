@@ -10536,8 +10536,8 @@
 - ruling_of: 101128  # Loving Agony: [VAL] The blood to unlock can be paid until the end of combat, including after other effects that are played at the end of round. [ANK 20180618]
   ref: ANK 20180618
   hash: "a17e042f"
-  status: todo
-  why: "Loving Agony [VAL]'s unlock is paid as the strike resolves, not until the end of combat"
+  status: tested
+  scenarios: [OpenRulingsTest.lovingAgonyUnlockUntilTheEndOfCombat]
 - ruling_of: 101214  # Mind of the Wilds: The blocking minion is prohibited to strike: combat ends for the duration of the action (during any round of any combat). [LSJ 20100308]
   ref: LSJ 20100308
   hash: "0c1ef2f6"
@@ -10596,13 +10596,13 @@
 - ruling_of: 101481  # Pressing Flesh: Can be used on an Imbued, it comes back as a zombie ally and is not an Imbued anymore. It has no Creed and cannot use Virtues, nor does it get Convictions. [LSJ 20100211]
   ref: LSJ 20100211
   hash: "6c5dd92f"
-  status: todo
-  why: "an imbued brought back by Pressing Flesh keeps its creed and virtues"
+  status: tested
+  scenarios: [OpenRulingsTest.pressingFleshOnAnImbued]
 - ruling_of: 101481  # Pressing Flesh: A card burned while representing something else (eg. an ally raised by {101046|Khazar's Diary (Endless Night)}) is not a valid target. [LSJ 20100325-2]
   ref: LSJ 20100325-2
   hash: "9cefa78f"
-  status: todo
-  why: "a card that was a placeholder (Khazar's Diary's wraith) is not told apart in the ash heap for Pressing Flesh"
+  status: tested
+  scenarios: [OpenRulingsTest.pressingFleshNotOnAPlaceholder]
 - ruling_of: 101554  # Raw Recruit: The created vampire is not unique. [LSJ 20100221]
   ref: LSJ 20100221
   hash: "e13e9b04"
@@ -10626,8 +10626,8 @@
 - ruling_of: 101640  # Rising, The: Methuselahs do not gain the pool granted by a bleed action (eg. {101055|Kindred Spirits}) if they do not have the edge or a VP beforehand. [LSJ 20100206-2]
   ref: LSJ 20100206-2
   hash: "3486f904"
-  status: todo
-  why: "the Edge a bleed gives comes before the action's own pool gain, so Kindred Spirits' pool is gained under The Rising (LSJ 20100210-2 and this ruling disagree)"
+  status: tested
+  scenarios: [OpenRulingsTest.theRisingAgainstKindredSpirits]
 - ruling_of: 101640  # Rising, The: Methuselahs gain the pool granted by an effect after a successful bleed action (eg. {201411|The unnamed}), since they get the edge before the effect kicks in. [LSJ 20100210-2]
   ref: LSJ 20100210-2
   hash: "533cf949"
@@ -10636,8 +10636,8 @@
 - ruling_of: 101640  # Rising, The: When ousting their prey, Methuselahs decide if they gain the VP before or after gaining the pool. [LSJ 20100208]
   ref: LSJ 20100208
   hash: "125c7968"
-  status: todo
-  why: "ousting the prey awards the victory point and the 6 pool together, with no choice of order"
+  status: tested
+  scenarios: [OpenRulingsTest.theRisingVictoryPointBeforeThePool]
 - ruling_of: 101640  # Rising, The: {101316|Off Kilter}'s additional pool cannot be gained if you do not have a VP (edge is burned before pool is gained). [LSJ 20100207]
   ref: LSJ 20100207
   hash: "0b6f6e2a"
@@ -10721,13 +10721,13 @@
 - ruling_of: 102124  # Virtuosa: [MEL] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "4e0a7e08"
-  status: todo
-  why: "Virtuosa [MEL]'s order against cards played as the action is announced is not checked"
+  status: tested
+  scenarios: [OpenRulingsTest.virtuosaBeforeRegularModifiers]
 - ruling_of: 102124  # Virtuosa: [MEL] Replace the action card (if any) before playing it. [ANK 20181208]
   ref: ANK 20181208
   hash: "ea085bcc"
-  status: todo
-  why: "Virtuosa [MEL] plays the action card before it is replaced"
+  status: tested
+  scenarios: [OpenRulingsTest.virtuosaAfterTheActionCardIsReplaced]
 - ruling_of: 102146  # Warding the Beast: [val] Is not the default action, no blood is paid for the rescue. [ANK 20181017]
   ref: ANK 20181017
   hash: "523c730e"
@@ -10836,23 +10836,23 @@
 - ruling_of: 200988  # Mikael Birkholm: The "first" aim implies working down from the top of the library. [LSJ 20100511]
   ref: LSJ 20100511
   hash: "abb0ec9e"
-  status: todo
-  why: "Mikael Birkholm's aim from the library is not built"
+  status: tested
+  scenarios: [OpenRulingsTest.mikaelBirkholmTakesTheFirstAimFromTheTop]
 - ruling_of: 200988  # Mikael Birkholm: Mikael must meet the requirement of the aim card, but does not pay its cost. [LSJ 20100511]
   ref: LSJ 20100511
   hash: "d48c2dc4"
-  status: todo
-  why: "Mikael Birkholm's aim from the library is not built"
+  status: not-testable
+  why: "no aim card has a cost or a requirement for Mikael to meet or not to pay"
 - ruling_of: 200988  # Mikael Birkholm: His ability cannot be used if he has already played or used another aim that was cancelled. [LSJ 20100511]
   ref: LSJ 20100511
   hash: "e362dd7c"
-  status: todo
-  why: "Mikael Birkholm's aim from the library is not built"
+  status: tested
+  scenarios: [OpenRulingsTest.mikaelBirkholmAfterACancelledAim]
 - ruling_of: 200988  # Mikael Birkholm: Aims that are used with his ability can be moved to a {101106|Light Intensifying Goggles} on him. [LSJ 20100209]
   ref: LSJ 20100209
   hash: "5bd29e93"
-  status: todo
-  why: "Mikael Birkholm's aim from the library is not built"
+  status: tested
+  scenarios: [OpenRulingsTest.mikaelBirkholmsAimToTheGoggles]
 - ruling_of: 201138  # Qawiyya el-Ghaduba: Her ability can be used only once per minion phase. [ANK 20190207] [RBK wording-templates]
   ref: ANK 20190207
   hash: "58c4b69e"

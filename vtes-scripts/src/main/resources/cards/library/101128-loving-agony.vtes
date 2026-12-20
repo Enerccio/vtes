@@ -30,9 +30,16 @@ card 101128 "Loving Agony" {
       effect {
         let o = opponent
         on combat_ends { damage(o, 1, unpreventable: true) }
-        may {
-          burn_blood(this, 1)
-          unlock(this)
+        // "can burn 1 blood to unlock before combat ends": until the end of combat, after the effects played at the end of
+        // the round too (ANK 20180618)
+        lasting combat {
+          grant "unlock" {
+            when combat
+            limit 1 per combat
+            requires this.locked and this.blood >= 1
+            cost { burn_blood(this, 1) }
+            effect { unlock(this) }
+          }
         }
         end_combat()
       }

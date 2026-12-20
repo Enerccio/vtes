@@ -100,6 +100,8 @@ final class CombatTask extends Task {
     private State afterDeclared = State.COMBAT_ENDS;
     /** The side whose strike was just chosen, offered aims "as this minion chooses a strike" (Target Vitals); -1. */
     private int aiming = -1;
+    /** The aim taken from the library for the aiming minion (Mikael Birkholm), -1 for none. */
+    private int libraryAim = -1;
     /** A combat was queued (Psyche!): it begins once this one has ended. */
     private boolean queuedNext;
 
@@ -402,6 +404,7 @@ final class CombatTask extends Task {
                 }
                 if (aiming >= 0) {
                     // "only usable as this minion chooses a strike": an aim on the strike just chosen (Target Vitals)
+                    libraryAim(g, aiming);
                     c.step = "strike_chosen";
                     List<Question.Option> aims = new ArrayList<>(CardPlays.options(g, plays(g, aiming, "strike_chosen")));
                     c.step = "strike";
@@ -411,6 +414,7 @@ final class CombatTask extends Task {
                         return ask(new Question(g.controller(minion(aiming)), "combat.strike_chosen",
                                 g.name(minion(aiming)) + " chooses a strike", aims, false));
                     }
+                    returnLibraryAim(g);
                     aiming = -1;
                 }
                 while (turn < 2) {
@@ -1803,6 +1807,51 @@ final class CombatTask extends Task {
     }
 
     /** Combat cards the side's minion may play in this step (not strikes: those are chosen in the strike step). */
+    /**
+     * "As Mikael chooses a gun strike, he can use the first aim card you find in your library (shuffle afterward)": the
+     * first aim from the top (LSJ 20100511) is put on him, offered with the aims in hand, played at no cost, its
+     * requirements his to meet.
+     */
+    private void libraryAim(Game g, int side) {
+        libraryAim = -1;
+        int m = minion(side);
+        String s = strike(side);
+        if (!Statics.has(g, "aim_from_library", m) || s == null || !s.startsWith("on:")) {
+            return;
+        }
+        int weapon = Integer.parseInt(s.split(":")[1]);
+        if (!g.program(weapon).tags().contains("gun")) {
+            return;
+        }
+        int seat = g.controller(m);
+        List<Integer> library = g.player(seat).zone(Zone.LIBRARY);
+        for (int card : List.copyOf(library)) { // from the top down
+            if (g.program(card).tags().contains("aim")) {
+                g.store(card, m);
+                g.card(card).playableBy = m;
+                g.card(card).freePlay = true;
+                libraryAim = card;
+                g.log(g.name(m) + " finds " + g.name(card) + " in the library");
+                return;
+            }
+        }
+    }
+
+    /** The library aim not used goes back, and the library is shuffled. */
+    private void returnLibraryAim(Game g) {
+        if (libraryAim < 0) {
+            return;
+        }
+        int card = libraryAim;
+        libraryAim = -1;
+        int seat = g.card(card).owner;
+        if (g.card(card).zone == Zone.STORED) {
+            g.move(card, Zone.LIBRARY, seat);
+        }
+        g.rng.shuffle(g.player(seat).zone(Zone.LIBRARY));
+        g.log(g.seatName(seat) + " shuffles their library");
+    }
+
     private List<CardPlays.Play> plays(Game g, int side, String step) {
         int m = minion(side);
         int seat = g.controller(m);
@@ -3097,6 +3146,7 @@ final class CombatTask extends Task {
                     if (!chosen.pass()) {
                         g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
                     }
+                    returnLibraryAim(g);
                     return;
                 }
                 if (id.startsWith("play:")) {

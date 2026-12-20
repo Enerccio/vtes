@@ -2050,6 +2050,14 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   polling (LSJ 20100917); Lord of Serenity [for] chooses its two vampires as it is announced and fizzles only when
   neither is in torpor any more (tag `fizzles_if_all_targets`, G00080); Barrenness [MAL] reads Orun's capacity before
   its minimum of 1 (ANK 20180719-1); Safe Passage's reaction surcharge leaves an imbued's reaction power alone.
+  Mikael Birkholm takes the first aim from the top of his library as he strikes with a gun (`aim_from_library`), plays it
+  as if from hand at no cost, and shuffles the library; none after an aim of his was cancelled (LSJ 20100511), and the aim
+  may go on his Light Intensifying Goggles (LSJ 20100209). Pressing Flesh brings an imbued back as a zombie ally with no
+  creed or virtues (LSJ 20100211), and takes no card burned while it stood for something else (`card.was_placeholder`,
+  LSJ 20100325-2); it takes only allies burned from play. Under The Rising, pool an action card gives its own Methuselah
+  needs the Edge or a victory point before the action as well as after it (Kindred Spirits, LSJ 20100206-2), and the
+  predator ousting its prey takes the point before the pool (LSJ 20100208). Loving Agony [VAL]'s unlock is a grant usable
+  until the combat ends (ANK 20180618).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

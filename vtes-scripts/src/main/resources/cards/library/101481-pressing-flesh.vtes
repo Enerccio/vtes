@@ -8,21 +8,35 @@ card 101481 "Pressing Flesh" {
   }
   mode [thn] {
     act other undirected { stealth(+1) }
-    target a: card in ash_heaps() where a.card_type == Ally
+    target a: card in ash_heaps() where a.burned_from_play and not a.was_placeholder
+      and (a.card_type == Ally or a.card_type == Imbued)
     effect {
-      put_ally_in_play(a, chooser: you)
+      if a.card_type == Imbued {
+        become_ally(a, a.crypt_capacity, 1, 1, placeholder: true, controller: you)
+      } else {
+        put_ally_in_play(a, chooser: you)
+      }
       put_on(self, minion(a))
     }
   }
   mode [THN] {
     act other undirected { stealth(+1) }
-    target a: card in ash_heaps() where a.card_type == Ally
+    target a: card in ash_heaps() where a.burned_from_play and not a.was_placeholder
+      and (a.card_type == Ally or a.card_type == Imbued)
     effect {
-      put_ally_in_play(a, chooser: you)
+      if a.card_type == Imbued {
+        become_ally(a, a.crypt_capacity, 1, 1, placeholder: true, controller: you)
+      } else {
+        put_ally_in_play(a, chooser: you)
+      }
       put_on(self, minion(a))
       gain_blood(minion(a), 1)
     }
   }
+  // an imbued comes back as a zombie ally, with no creed, virtues or conviction (LSJ 20100211); a card burned while
+  // standing for something else (Khazar's Diary's wraith) is not an ally burned from play (LSJ 20100325-2)
+  ruling "LSJ 20100211": "an imbued comes back as a zombie ally, no imbued any more"
+  ruling "LSJ 20100325-2": "a card burned as a placeholder is no valid target"
   static {
     bleed(bearer, -1)
     cannot_gain_blood(bearer)

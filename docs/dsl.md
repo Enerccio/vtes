@@ -461,7 +461,7 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   (only strikes from cards requiring it: Increased Strength); `move_to_crypt(c, bottom: true)` (Memory's Fading Glimpse).
   An ability whose cost is a transfer needs no limit under "During ..." (Tomb of Rameses III): the transfers are its limit.
 - Sabbat: the crypt's `ballots(m, n)` (the prisci, Gratiano's +1), `cannot_take_political_actions(m)` (Gillian Krader),
-  `burned_instead_of_contest(m)` (Jimmy Dunn), `cannot_gain_title(m)`, `any_discipline_basic(m)` (Ian Forestal),
+  `burned_instead_of_contest(m)` (Jimmy Dunn), `cannot_gain_title(m)`, `any_discipline_basic(m)` (Ian Forestal), `aim_from_library(m)` (Mikael Birkholm: the first aim of the library offered as he chooses a gun strike, free),
   `master_discipline_superior(m)`, `must_bleed_prey(m)`, `take_control(..., until_end_of_next_turn: true)` (Ayelea), the
   rescue cost by rescued (`rescuer`, `rescued`: Mitchell), `m.failed_bleed_since_turn_of(p)` (Donatien). The library's
   combat pieces: `cannot_maneuver_to_close(m)` and `cannot_press_to_continue(m)` (Terror Frenzy), `reflect_damage(m[,
@@ -653,7 +653,7 @@ the lack of one: Vidal Jarbeaux), the tag
 - Heirs to the Blood: `no_pool_gain_own_turn(p)` (The Rising); `no_equipment_intercept(m)` (Din of the Damned);
   `cannot_use_ranged_strikes(m)` (Shadowed Eyes); `no_votes_for_blood_hunt(m)` (Warding the Beast); `votes_against_cost(m,
   n)` (De Sade); `m.may_steal_tagged(other, #tag)` (Fast Hands: the other minion has such equipment this minion may have);
-  `card.burned_from_play` (Blessed Resilience: in an ash heap, burned from play, not from an uncontrolled region or a
+  `card.burned_from_play`, `card.was_placeholder` (burned while it stood for something else: Pressing Flesh) (Blessed Resilience: in an ash heap, burned from play, not from an uncontrolled region or a
   contest).
 - Danse Macabre: `played.directed_at(p)` and `played.targets_card_of(p)` (Esprit de Corps: the card being played is an
   action directed at that Methuselah, or names a card they control); `allocate(n, vampires: true)` (Public Vilification).

@@ -226,6 +226,7 @@ PRIM	votes_for_blood	MODIFIER	void	false	clan:clan:o,sect:sect:o,min_capacity:in
 PRIM	cannot_gain_title	MODIFIER	void	false	minion:minion:r,except_anarch:bool:o	The vampire cannot receive any title (Lena Rowe): a title card can't be put on it, and a title card's title gives it nothing. except_anarch: Anarch titles still come (Persona Non Grata).
 PRIM	ballots	MODIFIER	void	false	minion:minion:r,amount:int:r	+X ballots in the prisci sub-referendum (Rulebook p. 40: each ready priscus has 1; Gratiano: "+1 ballot"), cast with the vampire's votes.
 PRIM	any_discipline_basic	MODIFIER	void	false	minion:minion:r	The vampire may play cards that require a Discipline as though it had the basic level of that Discipline (Ian Forestal); not Maleficia or Striga, which are not Disciplines.
+PRIM	aim_from_library	MODIFIER	void	false	minion:minion:r	As the minion chooses a gun strike, the first aim card from the top of its controller's library is offered with the aims in hand, at no cost, its requirements the minion's to meet; the library is shuffled after (Mikael Birkholm, LSJ 20100511).
 PRIM	master_discipline_superior	MODIFIER	void	false	minion:minion:r	Each Master: Discipline card on the vampire gives it the superior level of its Discipline (Ian Forestal).
 PRIM	unlock_blood_cost	MODIFIER	void	false	minion:minion:r,blood:int:r	The minion burns that much blood to unlock in its controller's unlock phase; one that can't stays locked (Whispers of the Nictuku: "every Nosferatu burns 1 additional blood to unlock").
 PRIM	must_hunt	MODIFIER	void	false	minion:minion:r	The vampire must hunt if it can: it takes no other action until it has (Rulebook p. 20).
@@ -643,6 +644,7 @@ PROP	card	puts_itself_in_play	bool	-	The card's effect puts it in play, where it
 PROP	card	requires_any_discipline	bool	-	The card requires a Discipline, any (Veil of Darkness).
 PROP	card	in_uncontrolled	bool	-	The card is in an uncontrolled region.
 PROP	card	burned_from_play	bool	-	The card is in an ash heap, burned from play (a controlled region or a card in play), not from an uncontrolled region or a contest (Blessed Resilience, ANK 20210813).
+PROP	card	was_placeholder	bool	-	The card is in an ash heap, burned while it stood for something else (Khazar's Diary's wraith): no ally for Pressing Flesh (LSJ 20100325-2).
 PROP	card	from_uncontrolled	bool	-	The card last entered play from an uncontrolled region ("when you put a vampire in play from your uncontrolled region": Jack Drake, Twilight Camp).
 PROP	card	targetable	bool	-	The current action may target the minion (Secure Haven, Veneficti): an action that acts on several has no effect on the ones it cannot target (Jaroslav Pascek, RTR 20080808).
 PROP	card	crypt_capacity	int	-	A crypt card's capacity, wherever it is (its printed one; Bear-Baiting: "compare the costs of the top cards of your crypt").

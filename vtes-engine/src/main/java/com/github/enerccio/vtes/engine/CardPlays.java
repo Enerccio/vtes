@@ -1688,6 +1688,9 @@ final class CardPlays {
         if (g.inscribedFor(minion, program.id()) >= 0) {
             return 0; // paid by the acting vampire as the card was inscribed
         }
+        if (freeFor(g, minion, program.id())) {
+            return 0; // "use the first aim card you find in your library": no cost (Mikael Birkholm, LSJ 20100511)
+        }
         // "the cost to employ this retainer is reduced by 1 blood" (Redcap Wilder [MYT])
         if (mode >= 0 && mode < program.modes().size() && program.modes().get(mode).tags().contains("one_blood_less")) {
             cost = Math.max(0, cost - 1);
@@ -1955,6 +1958,26 @@ final class CardPlays {
         }
         targets.remove(env.get("self") instanceof Eval.CardRef s ? Integer.valueOf(s.iid()) : null);
         return targets;
+    }
+
+    /** A card of that id stored on (or being played from) the minion at no cost. */
+    static boolean freeFor(Game g, int minion, int cardId) {
+        if (minion < 0) {
+            return false;
+        }
+        for (int s : g.card(minion).stored) {
+            if (g.card(s).freePlay && g.card(s).cardId == cardId) {
+                return true;
+            }
+        }
+        for (PlayerState p : g.players()) {
+            for (int s : p.zone(Zone.SET_ASIDE)) {
+                if (g.card(s).freePlay && g.card(s).playableBy == minion && g.card(s).cardId == cardId) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     static int poolCost(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {

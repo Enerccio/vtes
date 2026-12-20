@@ -25,6 +25,8 @@ public final class Game {
     final CardRegistry registry;
     final List<PlayerState> players = new ArrayList<>();
     final List<CardInstance> cards = new ArrayList<>();
+    /** The card whose effect ran last (an {@link EffectTask}'s source): the action's own effects tell from it. */
+    int effectSource = -1;
     int turnPlayer;
     /** 1 for the first turn of the game; the first three turns get fewer transfers (Rulebook p. 35). */
     int turnNumber = 1;
@@ -672,6 +674,7 @@ public final class Game {
             g.cards.add(c.copy());
         }
         g.turnPlayer = turnPlayer;
+        g.effectSource = effectSource;
         g.turnNumber = turnNumber;
         g.actionsTurn = actionsTurn;
         for (int[] t : titledLeft) {
@@ -1358,6 +1361,9 @@ public final class Game {
 
     /** The vampire's clans: printed, or the one a card that became a vampire was given (ENGINE-CONV-013). */
     List<String> clans(int iid) {
+        if (card(iid).placeholder && card(iid).mintedAlly != null) {
+            return List.of(); // a crypt card standing for a textless ally has no clan or creed (LSJ 20100211)
+        }
         CardInstance.Minted m = card(iid).minted;
         if (m != null) {
             return m.clan() == null ? List.of() : List.of(m.clan());
@@ -1462,7 +1468,8 @@ public final class Game {
 
     /** An imbued crypt card (Nights of Reckoning's hunters): a mortal ally with life, creeds and virtues. */
     boolean isImbued(int iid) {
-        return CardRegistry.is(program(iid), CardType.IMBUED);
+        // an imbued brought back as a zombie ally (Pressing Flesh) is no imbued any more (LSJ 20100211)
+        return card(iid).mintedAlly == null && CardRegistry.is(program(iid), CardType.IMBUED);
     }
 
     /**
@@ -1818,6 +1825,9 @@ public final class Game {
     boolean has(int iid, DisciplineLevel level) {
         if (!isMinion(iid) || asAlly(iid)) {
             return false; // treated as an ally: no Disciplines of its own (ENGINE-CONV-010); "as if" grants still apply
+        }
+        if (card(iid).placeholder && card(iid).mintedAlly != null) {
+            return false; // a crypt card standing for a textless ally: no Disciplines or virtues of its own (LSJ 20100211)
         }
         // "each Follower of Set is considered to have a level of Thaumaturgy equal to their level of Serpentis" (Treaty of
         // Laibach): the level is set, lower too (LSJ 20080205), read from the layer below every link (ENGINE-CONV-004)
@@ -2466,8 +2476,13 @@ public final class Game {
                 burn(echo);
             }
         }
-        if (from == Zone.STORED && to != Zone.STORED) {
+        if (from == Zone.STORED && to != Zone.STORED && to != Zone.SET_ASIDE) {
             c.playableBy = -1;
+            c.freePlay = false;
+        }
+        if (from == Zone.SET_ASIDE && to != Zone.SET_ASIDE) {
+            c.playableBy = -1;
+            c.freePlay = false;
         }
         if (from == Zone.STORED && to != Zone.STORED && to != Zone.SET_ASIDE || from == Zone.SET_ASIDE && to != Zone.SET_ASIDE) {
             c.storedForSeat = -1; // the Persistent Echo's [mel] holds while the card is played, to its resolution
@@ -2548,6 +2563,8 @@ public final class Game {
             c.minted = null; // a card that became a vampire is not one outside play (G00054, LSJ 20020115)
         }
         if (to != Zone.READY && to != Zone.TORPOR && to != Zone.CONTESTED) {
+            // burned while standing for something else, it is no valid target for Pressing Flesh (LSJ 20100325-2)
+            c.wasPlaceholder = c.placeholder && to == Zone.ASH_HEAP;
             c.mintedAlly = null; // not an ally outside play (LSJ 20071014)
             c.placeholder = false;
             c.removedOnLeaving = false;
@@ -3058,9 +3075,12 @@ public final class Game {
 
     void gainPool(int seat, int amount) {
         // "a Methuselah cannot gain pool during their own turn unless they have the Edge or at least 1 victory point
-        // (instead, any pool they would gain goes to the blood bank)" (The Rising)
-        if (amount > 0 && seat == turnPlayer && edge != seat && players.get(seat).vp.compareTo(Vp.ONE) < 0
-                && !Statics.of(this, "no_pool_gain_own_turn").isEmpty()) {
+        // (instead, any pool they would gain goes to the blood bank)" (The Rising); the action's own pool (Kindred
+        // Spirits) needs them before the action, the Edge its bleed gives coming too late (LSJ 20100206-2)
+        boolean ownAction = action != null && action.card >= 0 && effectSource == action.card && action.actingSeat == seat;
+        boolean entitled = (edge == seat || players.get(seat).vp.compareTo(Vp.ONE) >= 0)
+                && (!ownAction || action.edgeOrVpAtStart);
+        if (amount > 0 && seat == turnPlayer && !entitled && !Statics.of(this, "no_pool_gain_own_turn").isEmpty()) {
             log(seatName(seat) + "'s " + amount + " pool goes to the blood bank (The Rising)");
             return;
         }
@@ -3458,8 +3478,15 @@ public final class Game {
                     log(p.name() + " gains an additional victory point (Gambit Accepted)");
                 }
                 if (!out.contains(pred)) {
-                    p.pool += reward; // the pool stays with the predator, the point may not (LSJ 20021029)
-                    log(p.name() + " gains " + reward + " pool (ousting " + players.get(s).name() + "), now " + p.pool);
+                    // the predator takes the victory point before the pool, as it would choose under The Rising
+                    // (LSJ 20100208), so the pool is gained when the point is
+                    if (pred == turnPlayer && edge != pred && p.vp.compareTo(Vp.ONE) < 0
+                            && !Statics.of(this, "no_pool_gain_own_turn").isEmpty()) {
+                        log(p.name() + "'s " + reward + " pool goes to the blood bank (The Rising)");
+                    } else {
+                        p.pool += reward; // the pool stays with the predator, the point may not (LSJ 20021029)
+                        log(p.name() + " gains " + reward + " pool (ousting " + players.get(s).name() + "), now " + p.pool);
+                    }
                     oustReward = -1;
                 }
             }
@@ -3689,6 +3716,7 @@ public final class Game {
     ActionState startAction(int acting, String kind, int target) {
         action = new ActionState(nextActionId++, acting, controller(acting), kind, target);
         action.actingReady = card(acting).zone == Zone.READY;
+        action.edgeOrVpAtStart = edge == action.actingSeat || players.get(action.actingSeat).vp.compareTo(Vp.ONE) >= 0;
         if (kind.equals("bleed") && target >= 0) {
             Bargains.breach(this, action.actingSeat, Bargains.NO_BLEED, target);
         }

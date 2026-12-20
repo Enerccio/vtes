@@ -10,15 +10,8 @@ card 200988 "Mikael Birkholm" {
   }
   tags scarce
   static { cannot_play_discipline_cards(self, discipline: [cel]); hand_size(you, +1) }
-  // "use the first aim card you find in your library": the aim is fetched to hand as the gun strike is chosen, and
-  // played from there
-  ability "aim" {
-    when strike_chosen if combat.involves(self) and combat.strike_of(self).weapon.has_tag(#gun)
-    limit 1 per round
-    effect {
-      let a = first_of_type(library(you), Combat, tag: #aim)
-      move_to_hand(a)
-      shuffle(library(you))
-    }
-  }
+  // "use the first aim card you find in your library": the first aim from the top (LSJ 20100511), offered with the aims
+  // in hand as he chooses a gun strike, at no cost, its requirements his to meet; the library shuffled after
+  ruling "LSJ 20100511": "the first aim from the top, its requirements met, its cost not paid"
+  static { aim_from_library(self) }
 }

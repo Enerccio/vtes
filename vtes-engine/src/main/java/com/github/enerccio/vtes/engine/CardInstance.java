@@ -38,6 +38,8 @@ public final class CardInstance {
     MintedAlly mintedAlly;
     /** A card in play as a nameless, textless ally (Absimiliard's Army): its own text doesn't apply. */
     boolean placeholder;
+    /** Burned to the ash heap while it was a placeholder (Khazar's Diary's wraith). */
+    boolean wasPlaceholder;
     /** Removed from the game whenever it would leave play (Absimiliard's Army's ghoul). */
     boolean removedOnLeaving;
     /** Holds the Independent title of Liaison (Rise of the Nephtali). */
@@ -55,6 +57,8 @@ public final class CardInstance {
     boolean mirrored;
     /** A card stored on a minion that minion may play as if from hand (Echo of Harmonies [MEL]); -1 for none. */
     int playableBy = -1;
+    /** Played at no cost by the minion it is stored on (Mikael Birkholm's aim from the library, LSJ 20100511). */
+    boolean freePlay;
     /** Playable by any vampire of this Methuselah as if from hand, with this Discipline level (Persistent Echo). */
     int storedForSeat = -1;
     com.github.enerccio.vtes.cards.DisciplineLevel storedAsIf;
@@ -261,6 +265,7 @@ public final class CardInstance {
         c.kinds = new java.util.TreeMap<>(kinds);
         c.mintedAlly = mintedAlly;
         c.placeholder = placeholder;
+        c.wasPlaceholder = wasPlaceholder;
         c.removedOnLeaving = removedOnLeaving;
         c.liaison = liaison;
         c.storedFrom = storedFrom;
@@ -270,6 +275,7 @@ public final class CardInstance {
         c.fromStore = fromStore;
         c.mirrored = mirrored;
         c.playableBy = playableBy;
+        c.freePlay = freePlay;
         c.storedForSeat = storedForSeat;
         c.storedAsIf = storedAsIf;
         c.inscribedBy = inscribedBy;

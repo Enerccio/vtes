@@ -100,6 +100,7 @@ final class EffectTask extends Task {
 
     @Override
     protected Step step(Game g) {
+        g.effectSource = source;
         while (!work.isEmpty()) {
             Work w = work.getFirst();
             work = work.subList(1, work.size());

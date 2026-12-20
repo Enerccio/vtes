@@ -100,6 +100,8 @@ public final class ActionState {
     /** Blocked, no combat: a blocking vampire may diablerise the acting one (torpor_block: Rapid Healing). */
     boolean torporBlock;
     /** The acting minion was in the ready region as the action began (not an action from torpor). */
+    /** The acting Methuselah had the Edge or a victory point as the action was announced (The Rising). */
+    boolean edgeOrVpAtStart;
     boolean actingReady;
     /** Blocked with no combat, the blocker still locked (block_without_combat: Ghoul Escort). */
     boolean noCombat;
@@ -192,6 +194,7 @@ public final class ActionState {
         a.boon = boon;
         a.torporBlock = torporBlock;
         a.actingReady = actingReady;
+        a.edgeOrVpAtStart = edgeOrVpAtStart;
         a.noCombat = noCombat;
         a.beforeBlockResolution = beforeBlockResolution;
         a.blockCombat = blockCombat;
