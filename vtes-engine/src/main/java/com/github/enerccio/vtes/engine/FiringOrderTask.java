@@ -21,7 +21,10 @@ final class FiringOrderTask extends Task {
         if (left.isEmpty()) {
             return DONE;
         }
-        if (left.size() == 1 || g.player(seat).ousted) {
+        // copies of one card doing the same: the order changes nothing
+        boolean same = left.stream().map(f -> g.program(f.card()).id()).distinct().count() == 1
+                && left.stream().map(f -> about(g, f)).distinct().count() == 1;
+        if (left.size() == 1 || same || g.player(seat).ousted) {
             run(g, 0);
             return AGAIN;
         }

@@ -1503,9 +1503,13 @@ final class Prims {
             }
             case "end_action" -> {
                 if (g.action != null && !g.action.ended) {
-                    g.action.ended = true;
                     g.action.failed = a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env);
-                    g.log("the action ends");
+                    if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
+                        g.action.endAfterCombat = true; // ended by ActionTask once the combat is over
+                    } else {
+                        g.action.ended = true;
+                        g.log("the action ends");
+                    }
                 }
             }
             case "press" -> press(g, g.combat.side(pressMinion(g, inv, env)));
@@ -2171,6 +2175,9 @@ final class Prims {
                     g.card(on).locked = false; // "all cards on the vampire come back unlocked" (LSJ 20060908)
                 }
                 g.log(g.name(c) + " returns to play" + (ci.locked ? ", locked" : ""));
+                for (int on : List.copyOf(ci.attached)) {
+                    g.checkContest(on); // back into a contest it left (LSJ 20080816)
+                }
             }
             case "rearrange_equipment" -> {
                 // "beginning with you and going clockwise once around the table" (Nod): pushed in reverse

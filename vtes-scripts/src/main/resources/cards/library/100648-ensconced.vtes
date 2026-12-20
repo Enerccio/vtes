@@ -14,13 +14,15 @@ card 100648 "Ensconced" {
       unlock(this)
     }
   }
+  ruling "LSJ 20070217": "the action fails, but goes on until the end of the combat"
   mode [VIS] [REACTION] {
     tags usable_locked
     when during_action if action.targets_location_of(you)
     effect {
+      // the action fails, but goes on until the end of the combat, with the same acting minion (LSJ 20070217)
       let a = action.acting
       unlock(this)
-      end_action(fails: true)
+      end_action(fails: true, after_combat: true)
       enter_combat(a, this)
     }
   }
@@ -31,7 +33,7 @@ card 100648 "Ensconced" {
     effect {
       let a = action.acting
       let v = self.marked
-      end_action(fails: true)
+      end_action(fails: true, after_combat: true)
       enter_combat(a, v)
     }
   }

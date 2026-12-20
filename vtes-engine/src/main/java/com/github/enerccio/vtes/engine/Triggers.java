@@ -78,7 +78,7 @@ final class Triggers {
                         seat = g.card(card).entryChooser; // Set's Call: the acting vampire's controller chooses
                         env.put("you", new Eval.Meth(seat));
                     }
-                    out.add(new Game.Firing(card, t.body(), Map.copyOf(env), seat));
+                    out.add(new Game.Firing(card, t.body(), Map.copyOf(env), seat, timing, -1));
                 } catch (Unbound e) {
                     // a condition naming something that doesn't exist does not hold (High Museum marking no Methuselah)
                 } catch (Unsupported e) {

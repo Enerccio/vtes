@@ -217,6 +217,10 @@ final class ActionTask extends Task {
         if (a != null && a.acting != acting && a.acting >= 0) {
             acting = a.acting; // taken over (Mask of a Thousand Faces)
         }
+        if (a != null && a.endAfterCombat && !a.ended && g.combat == null) {
+            a.ended = true; // the combat Ensconced started is over: the action ends, failed
+            g.log("the action ends");
+        }
         if (a != null && a.retargeted) {
             a.retargeted = false;
             a.aims = a.aims.stream().filter(x -> !x.kind().equals("seat")).toList(); // a target change: aimed elsewhere now

@@ -7276,8 +7276,8 @@
 - ruling_of: 100528  # Descent into Darkness: If any card on the vampire was contested, it goes out of the contest until the vampire comes back. [LSJ 20080816]
   ref: LSJ 20080816
   hash: "9bd19bec"
-  status: todo
-  why: "a contested card on a vampire stored by Descent into Darkness: leaving the contest while stored is not built"
+  status: tested
+  scenarios: [OpenRulingsTest.descentIntoDarknessTakesAContestedCardOut]
 - ruling_of: 100543  # Diamond Thunderbolt, The: If used to cancel a card that has a "Do Not Replace Until" clause on it, that clause is canceled as well and the card is replaced normally. [LSJ 20011023]
   ref: LSJ 20011023
   hash: "943f6b4b"
@@ -10416,13 +10416,13 @@
 - ruling_of: 100648  # Ensconced: [VIS][REACTION] The action still continues until the end of combat. The acting minion stays the same, effects applied during the action still applies during combat. [LSJ 20070217]
   ref: LSJ 20070217
   hash: "9848220e"
-  status: todo
-  why: "Ensconced [VIS]'s combat keeps the failed action running until combat ends; the engine ends the action first"
+  status: tested
+  scenarios: [OpenRulingsTest.ensconcedKeepsTheActionThroughItsCombat]
 - ruling_of: 100648  # Ensconced: The action fails: it might be continued (eg. Form of Mist) but still fails anyway. [LSJ 20070214-2]
   ref: LSJ 20070214-2
   hash: "1a417161"
-  status: todo
-  why: "an action that failed and is then continued as if unblocked (Form of Mist) is not kept failed"
+  status: tested
+  scenarios: [OpenRulingsTest.ensconcedFailsAContinuedAction]
 - ruling_of: 100853  # Great Symposium: Search the crypt for only one Kiasyd, not any number. [ANK 20210304]
   ref: ANK 20210304
   hash: "63a51708"
@@ -11496,8 +11496,8 @@
 - ruling_of: G00105  # Phantasmagoria: [PRE] When the attached minion is blocked, all "if blocked" effects must be applied, ordered by the acting Methuselah, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
   ref: ANK 20220116
   hash: "36f666fd"
-  status: todo
-  why: "ordering every if-blocked effect before any other card (Crypt's Sons, Change of Target)"
+  status: tested
+  scenarios: [OpenRulingsTest.ifBlockedEffectsOrderedByTheActingMethuselah]
 - ruling_of: 102304  # Rotting Behemoth: When paying their last life for the action, the action is still considerd succesful, but combat immediately ends. [LSJ 20080512]
   ref: LSJ 20080512
   hash: "17cf7746"

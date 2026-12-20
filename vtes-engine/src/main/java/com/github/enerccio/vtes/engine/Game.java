@@ -954,6 +954,12 @@ public final class Game {
                         byCard.computeIfAbsent(f.card(), k -> new ArrayList<>()).add(f);
                     }
                 }
+                // "if blocked" effects, before block resolution: ordered by the acting Methuselah before any other card
+                // or effect (G00105, ANK 20220116)
+                List<Firing> blocked = due.stream().filter(f -> "blocked".equals(f.timing()) && f.card() >= 0).toList();
+                if (blocked.size() >= 2) {
+                    byCard.put(-1, blocked);
+                }
                 List<Firing> rest = new ArrayList<>(due);
                 for (List<Firing> group : byCard.values()) {
                     if (group.size() >= 2) {
@@ -2887,6 +2893,7 @@ public final class Game {
     /** Stores the card face down and out of play on the holder (Shilmulo Tarot). */
     void store(int iid, int holder) {
         CardInstance c = card(iid);
+        boolean minion = c.zone == Zone.READY || c.zone == Zone.TORPOR;
         detach(c);
         c.zone = Zone.STORED;
         c.host = holder;
@@ -2894,6 +2901,24 @@ public final class Game {
         c.faceUp = false;
         card(holder).stored.add(iid);
         handsDirty = true;
+        if (minion) {
+            // a contested card that was on the vampire goes out of the contest with it, until it comes back
+            // (Descent into Darkness, LSJ 20080816)
+            for (PlayerState p : players) {
+                for (int x : List.copyOf(p.zone(Zone.CONTESTED))) {
+                    CardInstance k = card(x);
+                    if (k.contestHost == iid) {
+                        detach(k);
+                        k.contestFrom = null;
+                        k.contestHost = -1;
+                        k.zone = Zone.ON_CARD;
+                        k.host = iid;
+                        c.attached.add(x);
+                        log(name(x) + " leaves its contest with " + name(iid));
+                    }
+                }
+            }
+        }
     }
 
     /** The events in play, every Methuselah's. */

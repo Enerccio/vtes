@@ -349,8 +349,9 @@ public final class Catalog {
         // actions, blocks, referendums
         effect("end_action", "The current action ends; unsuccessful unless stated. fails: \"the action fails\", which reached "
                 + "resolution, so the same action can't be taken again (Alternate Personality, G00157); otherwise an action ended "
-                + "before resolution with no successful block is effectively cancelled (ANK 20211015).", opt("successful", BOOL),
-                opt("fails", BOOL));
+                + "before resolution with no successful block is effectively cancelled (ANK 20211015). after_combat: the action goes on "
+                + "until the combat it starts is over, the same acting minion and the effects applied during it still holding, "
+                + "and then ends (Ensconced, LSJ 20070217).", opt("successful", BOOL), opt("fails", BOOL), opt("after_combat", BOOL));
         effect("call_blood_hunt", "A blood hunt referendum is called on the vampire at once, as after a diablerie but with no "
                 + "diablerie (Abactor: \"independent of the action, just as if they had committed diablerie\").",
                 req("vampire", MINION));

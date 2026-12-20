@@ -2072,6 +2072,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   (RTR 19960530). Blessing of the Beast takes its cards before it is replaced (PIB 20150428). The acting minion's "after
   resolution" cards are offered in the after-combat window of a blocked action too, so Freak Drive comes before Momentary
   Delay (LSJ 19981028).
+  Ensconced [VIS] makes the action fail but keeps it running until the end of the combat it starts
+  (`end_action(fails: true, after_combat: true)`, LSJ 20070217), failed even after a Form of Mist continuation
+  (LSJ 20070214-2). A contested card on a vampire stored by Descent into Darkness leaves the contest with it, its rival
+  left alone, and contests again as the vampire returns (LSJ 20080816). Several "if blocked" effects are ordered by the
+  acting Methuselah before any other card (G00105, ANK 20220116); copies of one card doing the same thing are not asked.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

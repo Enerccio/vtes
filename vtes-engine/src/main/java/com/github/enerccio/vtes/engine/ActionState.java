@@ -48,6 +48,8 @@ public final class ActionState {
     boolean retargeted;
     /** An effect ended the action (Change of Target, Mirror Walk): no resolution, no block consequences (p. 26). */
     boolean ended;
+    /** "The action fails" once the combat it starts is over (Ensconced): it goes on until then. */
+    boolean endAfterCombat;
     /** "The action fails" (Alternate Personality, G00157): ended, but it reached resolution, so it is not repeated. */
     boolean failed;
     /**
@@ -171,6 +173,7 @@ public final class ActionState {
         a.huntGain = huntGain;
         a.retargeted = retargeted;
         a.ended = ended;
+        a.endAfterCombat = endAfterCombat;
         a.failed = failed;
         a.fizzled = fizzled;
         a.key = key;

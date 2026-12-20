@@ -1932,4 +1932,90 @@ class OpenRulingsTest {
         assertTrue(s.pool("Bob") < 30, l); // the bleed went through
         assertFalse(s.c(arika).locked, l); // unlocked by Freak Drive, the action continued
     }
+
+    /**
+     * Ensconced [VIS]: the action fails, but goes on until the end of the combat it starts, with the same acting minion
+     * (LSJ 20070217).
+     */
+    @Test
+    void ensconcedKeepsTheActionThroughItsCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int leumeah = s.ready("Anna", "Leumeah", 6);
+        int ground = s.card("Bob", "Academic Hunting Ground", Zone.IN_PLAY);
+        s.ready("Bob", "Obsidian", 5);
+        s.hand("Bob", "Ensconced");
+        s.hand("Anna", "Smash and Grab");
+        s.turn("Anna", Phase.MINION).run("Anna: Leumeah plays Smash and Grab [pot]", "Anna: Academic Hunting Ground",
+                "Bob: play Ensconced [VIS]");
+        String l = log(s);
+        assertTrue(l.contains("combat: Leumeah and Obsidian"), l + asked(s));
+        assertTrue(l.indexOf("combat ends") < l.indexOf("the action ends"), "the action runs until the combat ends\n" + l);
+        assertEquals(Zone.IN_PLAY, s.c(ground).zone(), l);
+    }
+
+    /** Ensconced's action fails even when it was continued as if unblocked (Form of Mist) before (LSJ 20070214-2). */
+    @Test
+    void ensconcedFailsAContinuedAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ragnar Nordstrom", 6);
+        int ground = s.card("Bob", "Academic Hunting Ground", Zone.IN_PLAY);
+        int gerald = s.ready("Bob", "Gerald Windham", 3);
+        s.on("Bob", "Raven Spy", gerald);
+        s.ready("Bob", "Obsidian", 5);
+        s.hand("Bob", "Ensconced");
+        s.hand("Anna", "Smash and Grab", "Form of Mist");
+        s.turn("Anna", Phase.MINION).run("Anna: Ragnar Nordstrom plays Smash and Grab [pot]", "Anna: Academic Hunting Ground",
+                "Bob: Gerald Windham blocks", "Anna: Form of Mist [PRO]", "Anna: yes", "Bob: play Ensconced [VIS]");
+        String l = log(s);
+        assertTrue(l.contains("combat: Ragnar Nordstrom and Obsidian"), l + asked(s));
+        assertEquals(Zone.IN_PLAY, s.c(ground).zone(), l);
+        assertFalse(l.contains("action with Smash and Grab succeeds"), l);
+    }
+
+    /**
+     * A contested card on a vampire stored by Descent into Darkness goes out of the contest until the vampire comes back
+     * (LSJ 20080816): the rival copy, left alone, turns face up, and the two contest again on its return.
+     */
+    @Test
+    void descentIntoDarknessTakesAContestedCardOut() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int black = s.ready("Anna", "Black Wallace", 6);
+        int mine = s.on("Anna", "Sengir Dagger", black);
+        int bobs = s.on("Bob", "Sengir Dagger", s.ready("Bob", "Gerald Windham", 3));
+        s.g.toContest(mine);
+        s.g.toContest(bobs);
+        s.hand("Anna", "Descent into Darkness");
+        s.turn("Anna", Phase.MINION).run("Anna: Black Wallace plays Descent into Darkness");
+        String l = log(s);
+        assertEquals(Zone.STORED, s.c(black).zone(), l + asked(s));
+        assertEquals(Zone.ON_CARD, s.c(mine).zone(), l);
+        assertEquals(black, s.c(mine).host, l);
+        s.turn("Bob", Phase.UNLOCK).run();
+        assertEquals(Zone.ON_CARD, s.c(bobs).zone(), "alone, Bob's copy turns face up\n" + log(s));
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: use Descent into Darkness", "Anna: yes");
+        l = log(s);
+        assertEquals(Zone.READY, s.c(black).zone(), l + asked(s));
+        assertEquals(Zone.CONTESTED, s.c(mine).zone(), l);
+        assertEquals(Zone.CONTESTED, s.c(bobs).zone(), l);
+    }
+
+    /**
+     * Several "if blocked" effects (Phantasmagoria [PRE], Aching Beauty) are ordered by the acting Methuselah, before any
+     * other card or effect (G00105, ANK 20220116).
+     */
+    @Test
+    void ifBlockedEffectsOrderedByTheActingMethuselah() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 3);
+        int ph = s.on("Bob", "Phantasmagoria", ayelech);
+        s.c(ph).mode = 1; // [PRE]
+        s.on("Anna", "Aching Beauty", ayelech);
+        s.ready("Bob", "Gerald Windham", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Gerald Windham blocks",
+                "Anna: resolve Phantasmagoria");
+        String l = log(s);
+        Question q = s.asked.stream().filter(x -> x.kind().equals("effect.order")).findFirst().orElse(null);
+        assertNotNull(q, l + asked(s));
+        assertEquals(0, q.seat(), l);
+    }
 }
