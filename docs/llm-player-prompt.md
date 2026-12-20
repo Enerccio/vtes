@@ -2,7 +2,7 @@
 
 This page has three parts: the tools an LLM seat needs, the system prompt, and notes for wiring it in. The prompt itself
 has three parts: the rules (summarized from the V5 rulebook, pp. 4-38), how to play well (strategy, not rules), and how to
-answer the engine's questions. The prompt is written for `claude-sonnet-5-5`. The agent plugs into the engine through `Agent.choose(PlayerView,
+answer the engine's questions (the deck evaluator, `docs/llm-deck-evaluator-prompt.md`, reuses the rules part). The prompt is written for `claude-sonnet-5-5`. The agent plugs into the engine through `Agent.choose(PlayerView,
 Question)`, the same interface the rule bot and the search bot use. The engine is always rules-correct: it offers only
 legal options, so the model never has to check legality. It decides; it never adjudicates.
 
@@ -14,7 +14,7 @@ Each tool reads the seat's `PlayerView`, so hidden information stays hidden. Onl
 |---|---|---|
 | `get_question` | none | The question being asked: `kind`, `prompt`, and the options (`id`, `label`, `pass`). |
 | `get_table` | none | Turn number, phase, turn player, and the seating clockwise from you. For each Methuselah: pool, victory points, ousted or not, who has the Edge, prey and predator, the hand size (yours as cards), and the minions in the ready region and torpor (blood or life, locked, cards on them, title, votes). |
-| `get_card` | `iid` or `name` | The card's name, type, cost, clan, Disciplines, capacity, title and its exact text. Rulings come too when `rulings: true`. |
+| `get_card` | `iid` or `name` | The card's name, type, cost, clan, Disciplines, capacity, title and its exact text, then how the engine plays it (below). Rulings come too when `rulings: true`. |
 | `get_action` | none | The action under way: acting minion, its Methuselah, kind, target, blocker, and the cards played in it, with stealth, intercept and bleed now. Also the combat (round, range, strikes chosen) and the referendum (terms, votes cast), when there is one. |
 | `get_log` | `lines` (default 30) | The latest log lines, as the table saw them. |
 | `get_plan` | none | Your deck plan (`data/decks/plans/<deck>.yaml`): roles, combos, what to hold, the style. Empty if the deck has none. |
@@ -22,6 +22,34 @@ Each tool reads the seat's `PlayerView`, so hidden information stays hidden. Onl
 | `answer` | `option_id`, `reason` | Answers the question with one of its option ids. `reason` is one line for the log, never shown to other players. |
 
 `answer` is the only way to act. An id that is not among the options is refused and the question is asked again.
+
+### How the engine plays a card
+
+After the exact text, `get_card` adds a short section rendered from the card's compiled script (its IR), not written by
+hand: it says when the engine offers the card and what it does, so it cannot disagree with the game. One line per item,
+and only the items the card has:
+
+| Item | From the script | Example |
+|---|---|---|
+| **When** | the play window, trigger (`when`) and its condition, and `requires` | Channel 10: "during an action you are in, not the first action of a minion phase; offered to the blocker when stealth beats intercept" |
+| **Mode** | each `mode`, by Discipline level | Lost in Crowds: "[obf] +1 stealth; [OBF] +2 stealth" |
+| **Cost** | `blood_cost`, `pool_cost`, `cost { ... }` (lock, burn) | "lock this card" |
+| **Targets** | each `target` and its `where` | "a minion you control" |
+| **Effect** | the effect's primitives, in plain words | "+2 intercept to that minion" |
+| **Limits** | each `limit`, and a shared tag named by its cards | Pack Tactics: "once per minion and action, shared with Elder Intervention" |
+| **Replace** | `replace until ...` | "replace it after the action ends" |
+| **Lasting** | `lasting` effects and what ends them | "until the end of the turn" |
+| **Engine reading** | an `ENGINE-CONV-NNN` the card relies on, by its one-line summary | (only where the text leaves the reading open) |
+
+Each primitive, property and window has a plain-words template next to its doc in `Catalog`, so the renderer is a walk
+over the IR. A card whose script uses something without a template renders that item as "see the text" instead of
+guessing. A test renders every card script and fails on a missing template for a primitive used by a scripted card, so a
+new primitive gets its words when it is added.
+
+There is no hand-written summary per card: it would be a second copy of the text, go stale on errata, and be wrong in
+places nobody reviews. How to use a card well depends on the deck, so it belongs in the deck plan (`get_plan`), not here.
+If the token budget ever needs precomputed text, generate it into one file keyed by card id and a hash of the card's text
+and script, and let a test report rows whose hash no longer matches.
 
 ## System prompt
 
@@ -221,7 +249,8 @@ short.
 
 # Style
 Be decisive. Most questions need one look at the options and one call to answer. Use get_card when you don't know a
-card's text: never guess what a card does. Your reason line is for the log, so write it plainly.
+card's text: never guess what a card does. Where the card text and get_card's "how the engine plays it" lines seem
+to differ, the engine lines are how this game will play it. Your reason line is for the log, so write it plainly.
 ```
 
 ## Notes for wiring it in
@@ -235,6 +264,9 @@ card's text: never guess what a card does. Your reason line is for the log, so w
   notes' layer 2: "rare decisions with high stakes"). Questions whose only option is a pass are never asked at all.
 - **Context per question.** Send the notepad, a one-line table summary and the question up front, so the routine answers
   need no tool call.
+- **Cards in context.** With the question, send the rendered "how the engine plays it" lines of the cards named in its
+  options (not their rulings), so a play or a pass needs no `get_card` call; the model asks for the full card and rulings
+  only when it wants them.
 - **Refusals and errors.** If the model returns an id that isn't offered, ask again with the error. After three failures,
   fall back to the rule bot's answer and log it.
 - **Replays.** Answers are recorded by option id, so a game with an LLM seat replays like any other, without calling the
