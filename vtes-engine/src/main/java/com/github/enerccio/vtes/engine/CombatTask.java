@@ -1007,6 +1007,12 @@ final class CombatTask extends Task {
                 c.aggravated = new int[2];
                 c.environmental = new int[2];
                 c.unpreventable = new int[2];
+                for (int[] l : c.lifeAfterDamage) {
+                    if (Game.inPlay(g.card(l[0]).zone)) {
+                        g.lifeFromBearer(l[0], l[1]); // after the bearer's damage resolution, as its controller chose
+                    }
+                }
+                c.lifeAfterDamage = new ArrayList<>();
                 for (int v : c.forcedTorpor) {
                     if (g.card(v).zone == Zone.READY && !w.contains(v) && !c.deferBurns.contains(v)) {
                         g.log(g.name(v) + " is to go to torpor");
@@ -1939,7 +1945,7 @@ final class CombatTask extends Task {
         };
         // "can be played at any time in combat" (Apparition, LSJ 20010315): in every step where cards are played but
         // the maneuver, press and additional strike steps, which are for those cards alone
-        if ("combat".equals(when) && !List.of("maneuver", "press", "additional").contains(step)) {
+        if (("combat".equals(when) || "blood_gained".equals(when)) && !List.of("maneuver", "press", "additional").contains(step)) {
             timing = true;
         }
         return timing && (play.condition() == null || Eval.bool(g, play.condition(), env))

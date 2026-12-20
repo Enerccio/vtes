@@ -236,6 +236,9 @@ public final class Game {
     CombatState lastCombat;
     /** The action that ended last, for triggers drained after it ("a combat card Henry played during that action"). */
     ActionState lastAction;
+    /** A vampire's gain of blood, by combat and action (Slake the Thirst); cleared as each turn begins. */
+    record BloodGain(int minion, int amount, int combat, int action, int source) {}
+    List<BloodGain> bloodGains = new ArrayList<>();
 
     /** A card in its "as played" window: who plays it (with which minion, -1 for none), and whether it was cancelled. */
     /** @param targets the cards and minions the card is played on, as it is played ("a frenzy card played on this vampire") */
@@ -613,7 +616,13 @@ public final class Game {
     void run(Trigger t, Map<String, Object> bindings) {
         Map<String, Object> env = new HashMap<>(t.env());
         env.putAll(bindings);
-        if (t.condition() == null || Eval.bool(this, t.condition(), env)) {
+        boolean holds;
+        try {
+            holds = t.condition() == null || Eval.bool(this, t.condition(), env);
+        } catch (Unbound e) {
+            holds = false; // a condition naming something that doesn't exist does not hold
+        }
+        if (holds) {
             push(new EffectTask(t.body(), env, t.seat(), t.source()));
         }
     }
@@ -771,6 +780,7 @@ public final class Game {
         g.cancelledActions = cancelledActions;
         g.lastCombat = lastCombat == null ? null : lastCombat.copy();
         g.lastAction = lastAction == null ? null : lastAction.copy();
+        g.bloodGains = new ArrayList<>(bloodGains);
         g.lasting = new ArrayList<>(lasting);
         g.nextLastingId = nextLastingId;
         for (int[] m : combatsAfter) {
@@ -3114,6 +3124,32 @@ public final class Game {
         if (isVampire(iid) && c.zone.controlled() && c.counters > capacity(iid)) {
             c.counters = capacity(iid);
         }
+        if (amount > 0 && inPlay(c.zone) && isVampire(iid)) {
+            bloodGains.add(new BloodGain(iid, amount, combat == null ? -1 : combat.id, action == null ? -1 : action.id, -1));
+        }
+    }
+
+    /**
+     * Blood moved onto a vampire by one effect one at a time (Redistribution): the moves to it make one gain
+     * ({@code source}: the effect's card).
+     */
+    void movedBlood(int iid, int source) {
+        int cid = combat == null ? -1 : combat.id;
+        int aid = action == null ? -1 : action.id;
+        for (int i = bloodGains.size() - 1; i >= 0; i--) {
+            BloodGain b = bloodGains.get(i);
+            if (b.minion() == iid && b.source() == source && b.combat() == cid && b.action() == aid) {
+                bloodGains.set(i, new BloodGain(iid, b.amount() + 1, cid, aid, source));
+                return;
+            }
+        }
+        bloodGains.add(new BloodGain(iid, 1, cid, aid, source));
+    }
+
+    /** The vampire's gains of blood in the current combat, or the current action. */
+    List<BloodGain> bloodGainsOf(int iid, boolean inCombat) {
+        int id = inCombat ? (combat == null ? -2 : combat.id) : (action == null ? -2 : action.id);
+        return bloodGains.stream().filter(b -> b.minion() == iid && (inCombat ? b.combat() : b.action()) == id).toList();
     }
 
     void gainPool(int seat, int amount) {

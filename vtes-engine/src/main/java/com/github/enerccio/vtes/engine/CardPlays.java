@@ -315,11 +315,18 @@ final class CardPlays {
                 type = g.combat != null ? CardType.COMBAT : CardType.ACTION_MODIFIER;
             }
             case BLEED_WOULD_SUCCEED -> {
-                if (a == null || a.actingSeat != seat) {
+                if (a == null) {
                     return out;
                 }
-                minions.add(a.acting);
-                type = CardType.ACTION_MODIFIER;
+                if (a.actingSeat == seat) {
+                    minions.add(a.acting);
+                    type = CardType.ACTION_MODIFIER;
+                } else if (a.target == seat) {
+                    minions.addAll(g.mayReact(seat)); // the bled Methuselah's reactions (Strix [STR])
+                    type = CardType.REACTION;
+                } else {
+                    return out;
+                }
             }
             case AS_PLAYED -> {
                 // combat cards with the Methuselah's combatant; out-of-turn master cards below
@@ -586,6 +593,13 @@ final class CardPlays {
         };
         // a card usable at any time (Angel of Berlin) in any window of an action but the "as played" one and combat,
         // so after a successful block, before its combat (LSJ 20060410)
+        // "only usable after this vampire gains blood" (Slake the Thirst): wherever its type is played in an action, after
+        // resolution and a diablerie included; the condition says whose gain
+        if (play.when() != null && play.when().timing().name().equals("blood_gained")) {
+            windows = g.action != null && !List.of(Window.AS_PLAYED, Window.OUSTING, Window.BLOOD_HUNT_BURNS, Window.DIABLERIZED,
+                    Window.TITLED_LEFT, Window.STRIKE_DECLARED, Window.COMBAT_STEP, Window.COMBAT_REACT, Window.WOULD_BURN,
+                    Window.DIABLERIE_BEGINS).contains(w) || w == Window.VAMPIRE_BURNED ? Set.of("blood_gained") : Set.of();
+        }
         if (play.when() != null && play.when().timing().name().equals("any_time") && w != Window.AS_PLAYED
                 && w != Window.COMBAT_STEP && w != Window.COMBAT_REACT && g.action != null) {
             windows = Set.of("any_time");

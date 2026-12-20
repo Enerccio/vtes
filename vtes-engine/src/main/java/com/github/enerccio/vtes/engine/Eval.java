@@ -1072,6 +1072,8 @@ final class Eval {
             }
             case "hunted_this_phase" -> c.huntedTurn == g.turnNumber;
             case "hunted_successfully_this_turn" -> c.huntSuccessTurn == g.turnNumber;
+            case "gained_blood_in_combat" -> !g.bloodGainsOf(iid, true).isEmpty();
+            case "gained_blood_in_action" -> !g.bloodGainsOf(iid, false).isEmpty();
             case "title_contested" -> {
                 java.util.List<Statics.Effect> all = Statics.all(g);
                 Game.Held h = g.held(all, c.iid);
@@ -1557,7 +1559,7 @@ final class Eval {
             case "blocked" -> a.blocked;
             case "blocker" -> {
                 if (a.blocker < 0) {
-                    throw new Unsupported("action.blocker with no blocker");
+                    throw new Unbound("action.blocker with no blocker"); // names nothing: a condition on it does not hold
                 }
                 yield new CardRef(a.blocker);
             }

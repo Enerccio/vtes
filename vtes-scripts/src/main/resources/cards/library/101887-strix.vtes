@@ -13,13 +13,17 @@ card 101887 "Strix" {
       on action_resolved if action.blocker == this { unlock(this) }
     }
   }
+  ruling "ANK 20200221": "the bleed is successful; combat after the action resolves, before the after-resolution effects"
   mode [STR] {
     when bleed_would_succeed if action.target == you
     effect {
+      // still successful, the Edge gained; the combat comes once the action has resolved, before the effects after
+      // resolution (ANK 20200221)
       let a = action.acting
+      let v = this
       lasting action { bleed_burn_cap(you, 0) }
       lock(this)
-      enter_combat(this, a)
+      on action_resolved { enter_combat(v, a) }
     }
   }
 }

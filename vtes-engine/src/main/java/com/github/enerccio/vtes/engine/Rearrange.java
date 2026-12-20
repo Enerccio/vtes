@@ -744,6 +744,7 @@ final class Rearrange extends Task {
                 g.card(from).counters--;
                 if (g.card(to).counters < g.capacity(to)) {
                     g.card(to).counters++;
+                    g.movedBlood(to, minion);
                 }
             } else {
                 int card = Integer.parseInt(p[1]);

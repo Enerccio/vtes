@@ -380,7 +380,7 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `optional_additional_strike` in a `lasting combat` (Vial of Garou Blood); `m.oldest_capacity(Brujah)`, `card.blood_cost` (`card.paid_blood_cost`: as its minion pays it, Watenda),
   `referendum.blood_hunt_on`, `coin_flip()`, `unlock_blood_cost(m, 1)` (Whispers of the Nictuku), the event `action_taken`
   (as an action is announced: Alternate Personality, Triole's Revenge), and `end_action(fails: true)` ("the action fails":
-  it reached resolution, G00157); `on enters_play(any: true)` with `entering` bound (Giovanni and Ravnos Acceptance:
+  it reached resolution, G00157; `after_combat: true` keeps it running until the combat it starts is over, Ensconced); `on enters_play(any: true)` with `entering` bound (Giovanni and Ravnos Acceptance:
   "as any Giovanni enters play").
 - `press(minion: m)`: a press for a combatant named by a card not on it (Police Department, Mob Connections); `edge_holder()`:
   the Methuselah with the Edge, for "a Methuselah can burn the Edge to ..." (`by edge_holder()`); ammo:
@@ -552,7 +552,7 @@ the lack of one: Vidal Jarbeaux), the tag
 - Camarilla Edition: `strike_damage(m, n, ranged_only: true | gun_only: true)`, `first_strike(m, gun_only: true)`,
   `wake(m, reactions: [aus])` (woken for those reactions and blocks only), `arrange_top(zone, n)`, `die_roll(sides)`,
   `no_action_lock(m, kind: recruit)`, `no_replacement_in_minion_phase(p)`, `free_slave(m)`, `count_vampires(title:)`,
-  `controls_named(..., ready: true)`, `coerce_votes(..., title:)`, `coerce_votes(t, 1, change: true, any_age: true, only: self)` (Mustafa: only he is coerced, by the Toreador's controller), `extra_replacement_draw(..., discipline: [aus])`, the
+  `controls_named(..., ready: true)`, `coerce_votes(..., title:)`, `coerce_votes(t, 1, change: true, any_age: true, only: self)` (Mustafa: only he is coerced, by the Toreador's controller), `when blood_gained if this.gained_blood_in_combat` / `this.gained_blood_in_action` and `slake(b, this[, in_combat: true])` (Slake the Thirst: any gain of blood in the combat or action, its player choosing which), `extra_replacement_draw(..., discipline: [aus])`, the
   timing `discard_phase_ends`, the properties `m.freed`, `m.recruited_this_turn`, `card.discarded_this_phase`, and the
   tags `investment` and `bleed_or_vote`.
 - Anarchs: `steal_bonus(m, n, discipline:)`, `cannot_rescue(m)`, `combat_cards_replaced_at_unlock(m)`, `hold_cost(card)`,

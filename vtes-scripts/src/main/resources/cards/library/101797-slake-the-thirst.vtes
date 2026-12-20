@@ -7,15 +7,20 @@ card 101797 "Slake the Thirst" {
 [SAN] [ACTION MODIFIER] As above, but usable as an action modifier."""
   }
   requires this.clan == Blood_Brother
-  // "Only usable after this Blood Brother gains blood": after a steal in combat, or after a hunt
+  // "Only usable after this Blood Brother gains blood": any gain, the player choosing which (LSJ 20100203), again on the
+  // same one (LSJ 20100206-2), after a diablerie before its blood hunt (ANK 20201228)
+  ruling "LSJ 20100203": "you choose on which gain of blood to apply it"
+  ruling "LSJ 20100206-2": "[san] can be played multiple times on the same blood gain"
+  ruling "ANK 20201228": "after a diablerie, before the blood hunt"
+  ruling "LSJ 20100325": "[SAN] at any time blood is gained during an action, after resolution included"
   mode [san] [COMBAT] {
-    when strike_resolved if combat.stole_from(this, combat.opponent_of(this))
+    when blood_gained if this.gained_blood_in_combat
     target b: vampire where b.ready and b != this and b.clan == Blood_Brother and b.same_circle(this)
-    effect { gain_blood(b, 1) }
+    effect { slake(b, this, in_combat: true) }
   }
   mode [SAN] [ACTION MODIFIER] {
-    when after_resolution if action.acting == this and action.hunt_gain >= 1
+    when blood_gained if action.acting == this and this.gained_blood_in_action
     target b: vampire where b.ready and b != this and b.clan == Blood_Brother and b.same_circle(this)
-    effect { gain_blood(b, action.hunt_gain) }
+    effect { slake(b, this) }
   }
 }

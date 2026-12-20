@@ -73,6 +73,8 @@ final class ActionTask extends Task {
     private int lockedAtAttempt = -1;
     /** The acting Methuselah passed in the "bleed would be successful" window. */
     private boolean wouldPassed;
+    /** The bled Methuselah has passed on the reactions usable as the bleed is about to succeed (Strix [STR]). */
+    private boolean wouldReactPassed;
     /** The X of an action card with a cost of X (Chain of Command), chosen as it is announced; -1 for none. */
     private int x = -1;
 
@@ -602,6 +604,16 @@ final class ActionTask extends Task {
                                 options, false));
                     }
                 }
+                // then the bled Methuselah's reactions "when a bleed against you is about to be successful" (Strix [STR])
+                if (succeeds && !wouldReactPassed && a.target >= 0 && a.target < g.players.size() && a.target != a.actingSeat
+                        && !g.player(a.target).ousted()) {
+                    List<Question.Option> options = options(g, a.target, CardPlays.Window.BLEED_WOULD_SUCCEED);
+                    if (!options.isEmpty()) {
+                        options.add(Question.Option.pass("pass"));
+                        return ask(new Question(a.target, "action.would_succeed_react", "The bleed would be successful",
+                                options, false));
+                    }
+                }
                 state = State.RESOLVE;
                 resolving(g);
                 if (succeeds) {
@@ -1006,7 +1018,13 @@ final class ActionTask extends Task {
         }
         switch (state) {
             case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW, AFTER_COMBAT_WINDOW -> impulse++;
-            case WOULD_SUCCEED -> wouldPassed = true;
+            case WOULD_SUCCEED -> {
+                if (q.seat() == a.actingSeat) {
+                    wouldPassed = true;
+                } else {
+                    wouldReactPassed = true;
+                }
+            }
             case A_BLOCKERS -> {
                 if (chosen.pass()) {
                     a.passed = append(a.passed, q.seat());

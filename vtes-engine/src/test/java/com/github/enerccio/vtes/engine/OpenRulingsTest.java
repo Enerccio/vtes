@@ -2018,4 +2018,109 @@ class OpenRulingsTest {
         assertNotNull(q, l + asked(s));
         assertEquals(0, q.seat(), l);
     }
+
+    /**
+     * Slake the Thirst after several gains of blood from one card (Redistribution): its player chooses which it answers
+     * (LSJ 20100203), and [SAN] is played after the action's resolution (LSJ 20100325).
+     */
+    @Test
+    void slakeTheThirstChoosesTheGain() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ilse = s.ready("Anna", "Ilse", 2);
+        s.ready("Anna", "Truman", 4);
+        int karl = s.ready("Anna", "Karl", 1);
+        s.hand("Anna", "Redistribution", "Slake the Thirst");
+        s.turn("Anna", Phase.MINION).run("Anna: Ilse plays Redistribution [SAN]", "Anna: move 1 blood from Truman to Ilse",
+                "Anna: move 1 blood from Truman to Ilse", "Anna: done", "Anna: play Slake the Thirst [SAN] with Ilse", "Anna: Karl",
+                "Anna: Karl gains 2 blood");
+        String l = log(s);
+        assertEquals(5, s.c(ilse).counters, l + asked(s));
+        assertEquals(3, s.c(karl).counters, l + asked(s));
+    }
+
+    /** Slake the Thirst [san] twice on one gain of blood (Taste of Vitae) (LSJ 20100206-2). */
+    @Test
+    void slakeTheThirstTwiceOnOneGain() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ilse = s.ready("Anna", "Ilse", 2);
+        int truman = s.ready("Anna", "Truman", 1);
+        s.ready("Bob", "Gerald Windham", 3);
+        s.hand("Anna", "Taste of Vitae", "Slake the Thirst", "Slake the Thirst");
+        s.turn("Anna", Phase.MINION).run("Anna: Ilse bleeds Bob", "Bob: Gerald Windham blocks",
+                "Anna: play Taste of Vitae with Ilse", "Anna: play Slake the Thirst [san] with Ilse", "Anna: Truman",
+                "Anna: play Slake the Thirst [san] with Ilse", "Anna: Truman");
+        String l = log(s);
+        assertEquals(3, s.c(truman).counters, l + asked(s));
+    }
+
+    /** Slake the Thirst [SAN] after a diablerie, before its blood hunt (ANK 20201228). */
+    @Test
+    void slakeTheThirstAfterADiablerie() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ilse", 1);
+        int truman = s.ready("Anna", "Truman", 1);
+        s.torpor("Bob", "Gerald Windham", 3);
+        s.hand("Anna", "Slake the Thirst");
+        s.turn("Anna", Phase.MINION).run("Anna: Ilse diablerises Gerald Windham",
+                "Anna: play Slake the Thirst [SAN] with Ilse", "Anna: Truman");
+        String l = log(s);
+        assertEquals(4, s.c(truman).counters, l + asked(s));
+        assertTrue(l.indexOf("Slake the Thirst") < l.indexOf("blood hunt"), l);
+    }
+
+    /** Slake the Thirst [SAN] answers the blood Perfectionist gives after the action's resolution (LSJ 20100325). */
+    @Test
+    void slakeTheThirstAfterPerfectionist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ilse = s.ready("Anna", "Ilse", 2);
+        s.on("Anna", "Perfectionist", ilse);
+        int truman = s.ready("Anna", "Truman", 1);
+        s.hand("Anna", "Slake the Thirst");
+        s.turn("Anna", Phase.MINION).run("Anna: Ilse bleeds Bob", "Anna: use Perfectionist",
+                "Anna: play Slake the Thirst [SAN] with Ilse", "Anna: Truman");
+        String l = log(s);
+        assertEquals(2, s.c(truman).counters, l + asked(s));
+    }
+
+    /**
+     * Damage done at once to Ilomba and its bearer (Body of Sun): the controller chooses the order (LSJ 20090617-2), here
+     * the bearer's damage resolution first, Ilomba's loss of its blood after.
+     */
+    @Test
+    void ilombaAfterItsBearersDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ragnar Nordstrom", 6);
+        int obsidian = s.ready("Bob", "Obsidian", 5);
+        int ilomba = s.on("Bob", "Ilomba", obsidian);
+        s.c(ilomba).counters = 1;
+        s.hand("Anna", "Body of Sun");
+        s.turn("Anna", Phase.MINION).run("Anna: Ragnar Nordstrom bleeds Bob", "Bob: Obsidian blocks",
+                "Anna: strike with Body of Sun [PRO]", "Bob: Obsidian's damage first");
+        String l = log(s);
+        Question q = s.asked.stream().filter(x -> x.kind().equals("damage.order")).findFirst().orElse(null);
+        assertNotNull(q, l + asked(s));
+        assertEquals(1, q.seat(), l);
+        assertTrue(l.indexOf("in Ilomba's place") > l.indexOf("Obsidian takes"), l);
+    }
+
+    /**
+     * Strix [STR]: the bleed burns no pool but is successful, the Edge gained; the action resolves before the combat, and
+     * the effects after resolution come after it (ANK 20200221).
+     */
+    @Test
+    void strixAfterTheBleedResolves() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        int unnamed = s.ready("Bob", "unnamed, The", 6);
+        s.on("Bob", "Striga", unnamed);
+        s.on("Bob", "Striga", unnamed);
+        s.hand("Bob", "Strix");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: pass", "Bob: no block", "Bob: pass",
+                "Bob: play Strix [STR] with unnamed, The");
+        String l = log(s);
+        assertTrue(l.contains("combat: unnamed, The and Ayelech") || l.contains("combat: Ayelech and unnamed, The"), l + asked(s));
+        assertEquals(30, s.pool("Bob"), l);
+        assertEquals(0, s.g.edge, l);
+        assertTrue(l.indexOf("succeeds") < l.indexOf("combat:"), l);
+    }
 }

@@ -10231,8 +10231,8 @@
 - ruling_of: 100956  # Ilomba: If damage is done simultaneously to Ilomba and its owner, the controller chooses the order of resolution. [LSJ 20090617-2]
   ref: LSJ 20090617-2
   hash: "dc05bcee"
-  status: todo
-  why: "waits for a choice of order between simultaneous damage to Ilomba and its bearer (Ilomba's loss is taken at once)"
+  status: tested
+  scenarios: [OpenRulingsTest.ilombaAfterItsBearersDamage]
 - ruling_of: 100966  # Impundulu: Can use his action on a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "6d02275c"
@@ -10666,23 +10666,23 @@
 - ruling_of: 101797  # Slake the Thirst: If multiple effects make you gain blood, even due to a single card (eg. {101579|Redistribution}), you choose on which effect to apply Slake the Thirst. [LSJ 20100203]
   ref: LSJ 20100203
   hash: "37212cf4"
-  status: todo
-  why: "Slake the Thirst is answered only to hunts and steals, not to every gain of blood"
+  status: tested
+  scenarios: [OpenRulingsTest.slakeTheThirstChoosesTheGain]
 - ruling_of: 101797  # Slake the Thirst: [san] Can be played multiple times on the same blood gain (eg. {101945|Taste of Vitae}). [LSJ 20100206-2]
   ref: LSJ 20100206-2
   hash: "b9e98a61"
-  status: todo
-  why: "Slake the Thirst is answered only to hunts and steals, not to every gain of blood"
+  status: tested
+  scenarios: [OpenRulingsTest.slakeTheThirstTwiceOnOneGain]
 - ruling_of: 101797  # Slake the Thirst: Can be played after a diablerie, before the blood hunt ([san] after {100043|Amaranth}, [SAN] after a normal diablerie). [ANK 20201228]
   ref: ANK 20201228
   hash: "274828a9"
-  status: todo
-  why: "Slake the Thirst is not offered after a diablerie"
+  status: tested
+  scenarios: [OpenRulingsTest.slakeTheThirstAfterADiablerie]
 - ruling_of: 101797  # Slake the Thirst: [SAN] Can be played at any time blood is gained during an action, including after action resolution (eg. {100801|Games of Instinct}, {101388|Perfectionist}). [LSJ 20100325]
   ref: LSJ 20100325
   hash: "d48e6f94"
-  status: todo
-  why: "Slake the Thirst is not offered after action resolution"
+  status: tested
+  scenarios: [OpenRulingsTest.slakeTheThirstAfterPerfectionist]
 - ruling_of: 101847  # Spirit Claws: [SPI][PRO] The [pro] and [spi][pro] versions do not contest with it. [ANK 20180629]
   ref: ANK 20180629
   hash: "3c7f8e67"
@@ -10691,8 +10691,8 @@
 - ruling_of: 101887  # Strix: [STR] The bleed is considered successful and the Edge gained. The action is resolved before entering combat, effects happening "after action resolution" happen after combat. [ANK 20200221]
   ref: ANK 20200221
   hash: "2f5bec00"
-  status: todo
-  why: "Strix [STR] needs Striga, which is not built"
+  status: tested
+  scenarios: [OpenRulingsTest.strixAfterTheBleedResolves]
 - ruling_of: 101887  # Strix: The burn option can be used if all your vampires with [str] are in torpor. [LSJ 20091203]
   ref: LSJ 20091203
   hash: "aa535f9c"

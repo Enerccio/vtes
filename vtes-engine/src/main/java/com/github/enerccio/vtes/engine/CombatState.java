@@ -140,6 +140,8 @@ public final class CombatState {
     /** Vampires an effect sends to torpor at this round's mend step (Ashes to Ashes [thn]). */
     /** The strikes' effects are resolving: a strike that sends a combatant to torpor does it at the mend step. */
     boolean resolvingStrikes;
+    /** Ilomba's losses its controller put after its bearer's damage resolution, as {retainer, points} (LSJ 20090617-2). */
+    List<int[]> lifeAfterDamage = new ArrayList<>();
     List<Integer> forcedTorpor = new ArrayList<>();
     /** The round has a press to continue made by no minion (Frenzy), applied as its press step begins. */
     boolean autoPress;
@@ -296,6 +298,7 @@ public final class CombatState {
         c.spared = new ArrayList<>(spared);
         c.forcedTorpor = new ArrayList<>(forcedTorpor);
         c.resolvingStrikes = resolvingStrikes;
+        c.lifeAfterDamage = new ArrayList<>(lifeAfterDamage);
         c.autoPress = autoPress;
         c.lastBlood = lastBlood.clone();
         c.queued = queued;

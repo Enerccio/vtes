@@ -165,6 +165,10 @@ public final class Catalog {
                 + "ranged; a hand or melee weapon portion stays close range only (RTR 20010711).");
         cost("spend_transfers", "Use transfers of the current influence phase.", req("amount", INT));
         effect("gain_blood", "The minion gains blood from the blood bank.", req("minion", MINION), req("amount", INT));
+        effect("slake", "The vampire gains the amount of blood another one gained, from one gain of the current combat "
+                + "(in_combat) or action: its player chooses which when there are several (Slake the Thirst, LSJ 20100203); the "
+                + "same gain may be answered again (LSJ 20100206-2).", req("vampire", MINION), req("from", MINION),
+                opt("in_combat", BOOL));
         effect("add_blood", "Add blood from the bank to a vampire in an uncontrolled region (or counters to an imbued there: "
                 + "Travis \"Traveler72\" Miller).", req("vampire", MINION), req("amount", INT));
         effect("gain_pool", "A Methuselah gains pool.", req("player", METHUSELAH), req("amount", INT));
@@ -1710,6 +1714,9 @@ public final class Catalog {
         prop(MINION, "conviction", INT, "The conviction cards on an imbued.");
         prop(MINION, "incapacitated", BOOL, "An imbued in the incapacitated region.");
         prop(MINION, "must_hunt", BOOL, "The vampire must hunt this turn (Rulebook p. 20: a vampire with no blood, or a card).");
+        prop(MINION, "gained_blood_in_combat", BOOL, "The vampire gained blood in the current combat (Slake the Thirst).");
+        prop(MINION, "gained_blood_in_action", BOOL, "The vampire gained blood during the current action, after its "
+                + "resolution included (Slake the Thirst [SAN], LSJ 20100325).");
         prop(MINION, "hunted_successfully_this_turn", BOOL, "The vampire took a successful hunt action this turn (The Ankou).");
         prop(MINION, "title_contested", BOOL, "The vampire holds a title another vampire in play claims (Ephor).");
         prop(MINION, "hunted_this_phase", BOOL, "The vampire took a hunt action during the current (or just ended) minion phase.");
@@ -2270,6 +2277,9 @@ public final class Catalog {
         timing("strike_damage", Timing.Kind.WINDOW, "As the strikes' damage is resolved, before prevention, alternating from the "
                 + "acting minion (Twisting the Knife: \"only usable as damage from a hand or melee weapon strike is resolved\").",
                 Map.of("combat", COMBAT));
+        timing("blood_gained", Timing.Kind.WINDOW, "Any time cards of the card's type are played in combat (but the "
+                + "maneuver, press and additional strike steps) or in an action, after its resolution and a diablerie "
+                + "included: the condition says whose blood gain it answers (Slake the Thirst).", Map.of());
         timing("strike_resolved", Timing.Kind.WINDOW, "After a pair of strikes has resolved and its damage been inflicted, "
                 + "before any additional strike and the press step (Shoulder Drop, ANK 20171225).", Map.of("combat", COMBAT));
         timing("after_strikes", Timing.Kind.WINDOW, "After both combatants have chosen their strikes, before they resolve "

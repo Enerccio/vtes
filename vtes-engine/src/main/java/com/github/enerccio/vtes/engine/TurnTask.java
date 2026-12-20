@@ -28,6 +28,7 @@ final class TurnTask extends Task {
         }
         if (next == Phase.UNLOCK && !begun) {
             begun = true;
+            g.bloodGains.clear();
             g.raise("turn_begins", g.turnPlayer, -1, java.util.Map.of());
             return AGAIN;
         }

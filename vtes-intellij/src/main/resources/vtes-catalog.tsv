@@ -36,6 +36,7 @@ PRIM	borrow_strike	EFFECT	void	true	card:card:r,minion:minion:r,discipline:disci
 PRIM	use_borrowed_strike	EFFECT	void	false		In a strike: resolve the strike of the card played by borrow_strike as if it were ranged; a hand or melee weapon portion stays close range only (RTR 20010711).
 PRIM	spend_transfers	EFFECT	void	true	amount:int:r	Use transfers of the current influence phase.
 PRIM	gain_blood	EFFECT	void	false	minion:minion:r,amount:int:r	The minion gains blood from the blood bank.
+PRIM	slake	EFFECT	void	false	vampire:minion:r,from:minion:r,in_combat:bool:o	The vampire gains the amount of blood another one gained, from one gain of the current combat (in_combat) or action: its player chooses which when there are several (Slake the Thirst, LSJ 20100203); the same gain may be answered again (LSJ 20100206-2).
 PRIM	add_blood	EFFECT	void	false	vampire:minion:r,amount:int:r	Add blood from the bank to a vampire in an uncontrolled region (or counters to an imbued there: Travis "Traveler72" Miller).
 PRIM	gain_pool	EFFECT	void	false	player:methuselah:r,amount:int:r	A Methuselah gains pool.
 PRIM	move_pool	EFFECT	void	false	from:methuselah:r,to:methuselah:r,amount:int:r	Move pool between Methuselahs.
@@ -688,6 +689,8 @@ PROP	minion	monster	bool	-	"Any vampire or non-mortal, non-animal ally or retain
 PROP	minion	conviction	int	-	The conviction cards on an imbued.
 PROP	minion	incapacitated	bool	-	An imbued in the incapacitated region.
 PROP	minion	must_hunt	bool	-	The vampire must hunt this turn (Rulebook p. 20: a vampire with no blood, or a card).
+PROP	minion	gained_blood_in_combat	bool	-	The vampire gained blood in the current combat (Slake the Thirst).
+PROP	minion	gained_blood_in_action	bool	-	The vampire gained blood during the current action, after its resolution included (Slake the Thirst [SAN], LSJ 20100325).
 PROP	minion	hunted_successfully_this_turn	bool	-	The vampire took a successful hunt action this turn (The Ankou).
 PROP	minion	title_contested	bool	-	The vampire holds a title another vampire in play claims (Ephor).
 PROP	minion	hunted_this_phase	bool	-	The vampire took a hunt action during the current (or just ended) minion phase.
@@ -972,6 +975,7 @@ TIM	round_ends	WINDOW_AND_EVENT		combat:combat	The end of a round of combat, aft
 TIM	influenced	WINDOW		vampire:vampire	Right after you move a vampire from your uncontrolled region to your ready region in your influence phase (Proxy Kissed), for out-of-turn master cards tagged any_turn. Binds vampire.
 TIM	would_burn	WINDOW		vampire:vampire	A controlled vampire would be burned: by aggravated damage in combat, or by a diablerie, before the diablerist takes its blood (Reform Body); its controller may play cards. Binds vampire. Not for a blood hunt (LSJ 20010814-4).
 TIM	strike_damage	WINDOW		combat:combat	As the strikes' damage is resolved, before prevention, alternating from the acting minion (Twisting the Knife: "only usable as damage from a hand or melee weapon strike is resolved").
+TIM	blood_gained	WINDOW			Any time cards of the card's type are played in combat (but the maneuver, press and additional strike steps) or in an action, after its resolution and a diablerie included: the condition says whose blood gain it answers (Slake the Thirst).
 TIM	strike_resolved	WINDOW		combat:combat	After a pair of strikes has resolved and its damage been inflicted, before any additional strike and the press step (Shoulder Drop, ANK 20171225).
 TIM	after_strikes	WINDOW		combat:combat	After both combatants have chosen their strikes, before they resolve (Island of Yiaros: "usable after both combatants have chosen their strike"); cards with no timing of their own in combat are played here too.
 TIM	before_strikes	WINDOW		combat:combat	After range is determined, before strikes are chosen (Immortal Grapple).

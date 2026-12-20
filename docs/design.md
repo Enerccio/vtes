@@ -2077,6 +2077,15 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   (LSJ 20070214-2). A contested card on a vampire stored by Descent into Darkness leaves the contest with it, its rival
   left alone, and contests again as the vampire returns (LSJ 20080816). Several "if blocked" effects are ordered by the
   acting Methuselah before any other card (G00105, ANK 20220116); copies of one card doing the same thing are not asked.
+  Slake the Thirst answers any gain of blood of its vampire in the combat or action (`blood_gained`, `slake`,
+  `Game.bloodGains`): its player picks the gain when there are several, one card's moves to a vampire counting as one
+  (Redistribution, LSJ 20100203), the same gain again (LSJ 20100206-2), after a diablerie before its blood hunt (ANK
+  20201228) and after the action's resolution (LSJ 20100325). Damage done at once to Ilomba and its bearer is ordered by
+  its controller, Ilomba's loss now or after the bearer's damage resolution (LSJ 20090617-2). Strix [STR] is a reaction of
+  the bled Methuselah once the acting one is done with the "would be successful" window; the bleed burns nothing but
+  succeeds, the Edge gained, and its combat comes once the action has resolved, before the effects after resolution (ANK
+  20200221). A delayed trigger whose condition names something that doesn't exist (an action's blocker when there is
+  none) doesn't fire.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
