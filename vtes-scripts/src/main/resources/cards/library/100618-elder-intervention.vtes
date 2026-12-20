@@ -8,7 +8,7 @@ card 100618 "Elder Intervention" {
   when during_action if action.kind == bleed and action.target == you
   ruling "RTR 19960530": "usable during any bleed against you, not just one declared against you"
   replace until action_resolved
-  // "a vampire cannot play both Elder Intervention and cards named Pack Tactics during the same action": Pack Tactics is
-  // not scripted yet; when it is, both get a shared limit of one per minion and action
+  // "a vampire cannot play both Elder Intervention and cards named Pack Tactics during the same action"
+  limit 1 per action per minion shared bleed_intercept
   effect { intercept(+2) }
 }

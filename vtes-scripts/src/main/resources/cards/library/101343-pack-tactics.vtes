@@ -7,5 +7,7 @@ Only usable during a bleed against you. This reacting vampire gets +2 intercept.
   }
   replace until action_resolved
   when during_action if action.kind == bleed and action.target == you
+  // "a vampire cannot play both Pack Tactics and Elder Intervention during the same action"
+  limit 1 per action per minion shared bleed_intercept
   effect { intercept(+2) }
 }

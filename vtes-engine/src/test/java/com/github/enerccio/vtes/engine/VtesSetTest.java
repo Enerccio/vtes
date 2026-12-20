@@ -57,6 +57,38 @@ class VtesSetTest {
         assertEquals(1, s.g.player(s.seat("Bob")).zone(Zone.HAND).size(), "replaced once the action is over: " + log(s));
     }
 
+    /** Elder Intervention and Pack Tactics: one vampire cannot play both during the same action. */
+    @Test
+    void elderInterventionNotWithPackTactics() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dolphin Black", 6);
+        s.hand("Anna", "Lost in Crowds", "Swallowed by the Night");
+        s.ready("Bob", "Hector Sosa", 5);
+        s.hand("Bob", "Elder Intervention", "Pack Tactics");
+        s.turn("Anna", Phase.MINION).until("Anna: Dolphin Black bleeds Bob").until("Bob: Hector Sosa blocks")
+                .until("Anna: play Swallowed by the Night [obf]").until("Bob: play Elder Intervention with Hector Sosa")
+                .until("Anna: play Lost in Crowds [OBF]");
+        Question q = s.pending();
+        assertEquals(s.seat("Bob"), q.seat(), "Bob may answer the stealth: " + q + log(s));
+        assertTrue(q.options().stream().noneMatch(o -> o.label().contains("Pack Tactics")), "not after Elder Intervention: " + q);
+    }
+
+    /** Lost in Crowds and Into Thin Air cannot both be played during the same action. */
+    @Test
+    void lostInCrowdsNotWithIntoThinAir() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dolphin Black", 6);
+        s.hand("Anna", "Lost in Crowds", "Into Thin Air", "Swallowed by the Night");
+        s.ready("Bob", "Hector Sosa", 5);
+        s.hand("Bob", "Elder Intervention");
+        s.turn("Anna", Phase.MINION).until("Anna: Dolphin Black bleeds Bob").until("Bob: Hector Sosa blocks")
+                .until("Anna: play Lost in Crowds [OBF]").until("Bob: play Elder Intervention with Hector Sosa");
+        Question q = s.pending();
+        assertEquals(s.seat("Anna"), q.seat(), "Anna may answer the intercept: " + q + log(s));
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Swallowed by the Night")), "other stealth: " + q);
+        assertTrue(q.options().stream().noneMatch(o -> o.label().contains("Into Thin Air")), "not after Lost in Crowds: " + q);
+    }
+
     /** Justicar Retribution burns every vampire with a current bleed of 3 or more, the caller's too. */
     @Test
     void justicarRetributionBurnsTheBleeders() {

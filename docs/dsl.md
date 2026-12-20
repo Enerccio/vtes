@@ -697,7 +697,8 @@ the lack of one: Vidal Jarbeaux), the tag
   or Oblivion cost him 1 less blood, once for a card requiring both); `action.pool_burned_by(p)` (Věnceslava: pool the
   Methuselah burned or paid during the action, by any effect); `about_to_end()` (Hunting the Quarry [cel]: used as
   combat is about to end, so no "would end" effect that starts a new round follows; `queue_combat()` marks it too,
-  ANK 20191219); the tag `split_the_veil` for Split the Veil's shared limit. An ally card's `disciplines` may name
+  ANK 20191219); the tag `split_the_veil` for Split the Veil's shared limit; `bleed_intercept` (Elder Intervention, Pack Tactics) and
+  `thin_air` (Into Thin Air, Lost in Crowds) for cards a minion cannot both play in one action. An ally card's `disciplines` may name
   alternatives (`[obl], [tha]`: Freakish Conglomeration), its requirement, never Disciplines the ally has.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`

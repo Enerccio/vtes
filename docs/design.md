@@ -901,8 +901,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   minion bleeds successfully, not after a bleed for 0 (LSJ 20030701-1). Justicar Retribution reads each vampire's current
   bleed (`v.bleed`, its statics and lasting modifiers, RTR 19980623). Elder Intervention: +2 intercept during any bleed
   against you, a redirected one too (RTR 19960530), replaced after the action. Shadow of the Beast: an optional maneuver
-  each combat, and with [PRO] an optional press. Not yet: Elder Intervention's "not both with Pack Tactics" (Pack Tactics
-  is not scripted).
+  each combat, and with [PRO] an optional press. Elder Intervention and Pack Tactics share one limit per minion and action
+  (`limit 1 per action per minion shared bleed_intercept`): a vampire plays one of them in an action, not both. Into Thin Air and
+  Lost in Crowds the same way (`shared thin_air`).
 - **For Ancient Hearts** (`AncientHeartsTest`: every AH vampire and library card runs, a
   scenario for each piece):
   - **Contracts** (tag `contract`): Contract marks the Assamite chosen for it (`mark`) and gives it a (D) action to enter
