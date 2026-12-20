@@ -1842,7 +1842,8 @@ final class Prims {
                     a.size() > 4 && a.get(4) != null ? String.valueOf(Eval.expr(g, a.get(4), env)) : null,
                     a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env),
                     a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env),
-                    a.size() > 7 && a.get(7) != null ? String.valueOf(Eval.expr(g, a.get(7), env)) : null));
+                    a.size() > 7 && a.get(7) != null ? String.valueOf(Eval.expr(g, a.get(7), env)) : null)
+                    .only(a.size() > 8 && a.get(8) != null ? cardArg(g, a.get(8), env) : -1));
             case "abstain" -> {
                 ReferendumState r = g.referendum;
                 int v = cardArg(g, a.get(0), env);

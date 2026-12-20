@@ -784,8 +784,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     **Brujah Frenzy**: an out-of-turn master after blocks are declined, ending the action unsuccessful, then the Brujah
     and a ready unlocked minion of another Methuselah enter combat, that minion locked, not blocking (RTR 19950906).
     **Business Pressure** (`pool_for_votes`, `PoolForVotesTask`): each Methuselah, from its player clockwise, says how much
-    pool it burns for votes, a vote source of its own cast like the Edge's; asked once each (RTR 19960530 allows a
-    give and take, one pool at a time). **Major Boon** (`bleed_payer`, `action.bleed_payer`, `mark_player`,
+    pool it burns for votes, a vote source of its own cast like the Edge's; the asking goes round again after anyone
+    burns, a pass not final, until all have passed in a row (RTR 19960530: give and take, one pool at a time). **Major Boon** (`bleed_payer`, `action.bleed_payer`, `mark_player`,
     `card.marked_player`): you burn the pool for another's bleed, which is still successful, and the card stays; bled
     yourself, you burn it to have that Methuselah pay; a second Boon can't Boon the first (RTR 19970630), and only one
     may be burned on a bleed (LSJ 19990218); after it is played or burned, only the cards usable "when the bleed
@@ -801,9 +801,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     passes, the next referendum called by any vampire passes automatically (`pass_next_referendum_any`, `Game.autoPassNext`;
     not a blood hunt, TOM 19950921). The political action card's own cost is paid as it is played, not as a cost of the
     action, so Ravnos Carnival can't pay it (LSJ 20091021). Not yet: a referendum "allowed by an effect in play".
-    **Betrayer** (`controls_named`): the named Methuselah burns 1 pool in each of their unlock phases and may burn
-    1 more to name one of their vampires; the right name burns it. Not yet: the chosen vampire kept out of the table's
-    views, its contest and burn, a change of control moving the loss. **Succubus Club** (`trade`, `TradeTask`): its player
+    **Betrayer** (`controls_named`): whoever controls the chosen vampire burns 1 pool in each of their unlock phases
+    and may burn 1 more to name one of their vampires; the right name burns it. Nobody pays while it is contested, and
+    Betrayer burns with it (RTR 19941109). Not yet: the chosen vampire kept out of the table's views. **Succubus Club** (`trade`, `TradeTask`): its player
     names a partner and builds an offer item by item (pool, cards from hand, cards in play they control; pool, cards from
     the partner's hand by number, cards in play the partner controls), hand cards one for one so that no hand ends below
     its size; the partner accepts or declines it whole and picks the hand cards asked. Cards in play change controller
@@ -2064,6 +2064,14 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   Bloody Talons or Cleave (LSJ 20100211-2); Baal's Bloody Talons is played once the melee strike is chosen. Triggers of
   a card tagged `ordered_by_acting` set off together during an action are ordered by the acting Methuselah (Tension in the
   Ranks, LSJ 20090208-2); Cleave's end-of-action burn is one of the action's own effects, ordered with the others.
+  Powerbase: Barranquilla at 0 counters may first take one from the Church of the Order of St. Blaise (LSJ 20050105-1).
+  Vlad Tepes chooses how he meets a title requirement: an action he may take as several titles is offered once for each
+  ("as a prince"), and a city title met that way is of a city of his own (PIB 20150306), so Anarch Secession makes him its
+  baron. Mustafa's votes are forced by the Toreador's controller (`coerce_votes(..., only:)`), the last one used having
+  the final say (LSJ 20090304-2). Business Pressure is asked round again after any burn, one pool at a time if wished
+  (RTR 19960530). Blessing of the Beast takes its cards before it is replaced (PIB 20150428). The acting minion's "after
+  resolution" cards are offered in the after-combat window of a blocked action too, so Freak Drive comes before Momentary
+  Delay (LSJ 19981028).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

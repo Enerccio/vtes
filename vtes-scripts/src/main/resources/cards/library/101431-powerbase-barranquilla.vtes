@@ -23,5 +23,16 @@ Put X blood on this card when it is played, where X is the capacity of a ready S
     effect { burn(self) }
   }
   static during during_action if action.acting.titled and action.card == self { stealth(action.acting, +1) }
-  on state_check if self.counters == 0 { burn(self) }
+  // Church of the Order of St. Blaise may add a counter before it burns (LSJ 20050105-1)
+  ruling "LSJ 20050105-1": "Church of the Order of St. Blaise may add a counter before it burns at 0"
+  on state_check if self.counters == 0 {
+    may by you {
+      choose ch: card where ch.controller == you and ch.in_play and ch.name == "Church of the Order of St. Blaise"
+        and not ch.locked {
+        lock(ch)
+        add_counters(self, 1)
+      }
+    }
+    if self.counters == 0 { burn(self) }
+  }
 }

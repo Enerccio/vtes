@@ -552,7 +552,7 @@ the lack of one: Vidal Jarbeaux), the tag
 - Camarilla Edition: `strike_damage(m, n, ranged_only: true | gun_only: true)`, `first_strike(m, gun_only: true)`,
   `wake(m, reactions: [aus])` (woken for those reactions and blocks only), `arrange_top(zone, n)`, `die_roll(sides)`,
   `no_action_lock(m, kind: recruit)`, `no_replacement_in_minion_phase(p)`, `free_slave(m)`, `count_vampires(title:)`,
-  `controls_named(..., ready: true)`, `coerce_votes(..., title:)`, `extra_replacement_draw(..., discipline: [aus])`, the
+  `controls_named(..., ready: true)`, `coerce_votes(..., title:)`, `coerce_votes(t, 1, change: true, any_age: true, only: self)` (Mustafa: only he is coerced, by the Toreador's controller), `extra_replacement_draw(..., discipline: [aus])`, the
   timing `discard_phase_ends`, the properties `m.freed`, `m.recruited_this_turn`, `card.discarded_this_phase`, and the
   tags `investment` and `bleed_or_vote`.
 - Anarchs: `steal_bonus(m, n, discipline:)`, `cannot_rescue(m)`, `combat_cards_replaced_at_unlock(m)`, `hold_cost(card)`,

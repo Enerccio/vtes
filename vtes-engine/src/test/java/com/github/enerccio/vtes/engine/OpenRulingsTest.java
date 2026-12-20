@@ -1781,4 +1781,155 @@ class OpenRulingsTest {
         assertEquals("Anna", s.asked.stream().filter(q -> q.kind().equals("effect.order"))
                 .map(q -> s.g.player(q.seat()).name()).findFirst().orElse(null), l);
     }
+
+    /**
+     * Powerbase: Barranquilla at 0 counters may get one from the Church of the Order of St. Blaise before it burns
+     * (LSJ 20050105-1); without the Church, it burns.
+     */
+    @Test
+    void barranquillaSavedByTheChurch() {
+        for (boolean church : new boolean[]{true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Ayelech", 3);
+            int pb = s.card("Anna", "Powerbase: Barranquilla", Zone.IN_PLAY);
+            s.c(pb).counters = 1;
+            if (church) {
+                s.card("Anna", "Church of the Order of St. Blaise", Zone.IN_PLAY);
+            }
+            if (church) {
+                s.turn("Anna", Phase.UNLOCK).run("Anna: use Powerbase: Barranquilla", "Anna: yes",
+                        "Anna: Church of the Order of St. Blaise");
+            } else {
+                s.turn("Anna", Phase.UNLOCK).run("Anna: use Powerbase: Barranquilla");
+            }
+            String l = log(s);
+            assertEquals(church ? Zone.IN_PLAY : Zone.ASH_HEAP, s.c(pb).zone(), "church: " + church + "\n" + l + asked(s));
+            if (church) {
+                assertEquals(1, s.c(pb).counters, l + asked(s));
+            }
+        }
+    }
+
+    /**
+     * Vlad Tepes chooses how he meets a requirement: he plays Anarch Secession as a prince of a city of his choice, and
+     * becomes the baron of that city (PIB 20150306, PIB 20150307).
+     */
+    @Test
+    void vladTepesAsThePrinceOfAnyCity() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int vlad = s.ready("Anna", "Vlad Tepes", 10);
+        s.hand("Anna", "Anarch Secession");
+        s.turn("Anna", Phase.MINION).run("Anna: Vlad Tepes plays Anarch Secession as a prince");
+        String l = log(s);
+        assertEquals("Anarch", String.valueOf(s.g.sect(vlad)), l + asked(s));
+        assertEquals("baron", s.g.title(vlad), l + asked(s));
+        assertNotNull(s.g.held(Statics.all(s.g), vlad).city(), l);
+    }
+
+    /**
+     * Two Methuselahs forcing Mustafa's votes in one referendum: whoever uses the ability last has the final say
+     * (LSJ 20090304-2).
+     */
+    @Test
+    void mustafaTheLastForcingHasTheFinalSay() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int mustafa = s.ready("Anna", "Mustafa, The Heir", 6);
+        s.ready("Bob", "Suzanne Kadim", 4);
+        s.ready("Carl", "Allanyan Serata", 4);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Mustafa, The Heir plays Kine Resources Contested");
+        for (int i = 0; i < 4; i++) {
+            s.until("Anna: 1 point to " + (i % 2 == 0 ? "Bob" : "Carl"));
+        }
+        s.until("Bob: use Mustafa");
+        s.until("Bob: Suzanne Kadim");
+        s.until("Bob: Mustafa, The Heir");
+        s.until("Bob: votes for");
+        s.until("Carl: use Mustafa");
+        s.until("Carl: Allanyan Serata");
+        s.until("Carl: Mustafa, The Heir");
+        s.until("Carl: votes against");
+        s.until("Anna: Mustafa, The Heir: 2 votes against");
+        String l = log(s);
+        Question last = s.asked.stream().filter(q -> q.seat() == 0 && q.kind().equals("referendum.polling"))
+                .reduce((a, b) -> b).orElseThrow();
+        assertTrue(last.options().stream().noneMatch(o -> o.label().equals("Mustafa, The Heir: 2 votes for")), l + asked(s));
+        assertEquals(Boolean.FALSE, s.g.referendum.cast.get("minion:" + mustafa), l + asked(s));
+    }
+
+    /**
+     * Betrayer's vampire stolen: its new controller burns the pool; contested: nobody does; burned: so is Betrayer
+     * (RTR 19941109).
+     */
+    @Test
+    void betrayerFollowsItsVampire() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.card("Anna", "Tamoszius", Zone.UNCONTROLLED);
+        int tamo = s.ready("Bob", "Tamoszius", 5);
+        int betrayer = s.card("Anna", "Betrayer", Zone.HAND);
+        s.turn("Anna", Phase.MASTER).run("Anna: play Betrayer", "Anna: Bob", "Anna: Tamoszius");
+        s.g.move(tamo, Zone.READY, s.seat("Carl")); // stolen by Carl
+        int bob = s.pool("Bob");
+        int carl = s.pool("Carl");
+        s.turn("Bob", Phase.UNLOCK).run();
+        s.turn("Carl", Phase.UNLOCK).run("Carl: no");
+        assertEquals(bob, s.pool("Bob"), log(s));
+        assertEquals(carl - 1, s.pool("Carl"), log(s));
+        s.g.move(tamo, Zone.CONTESTED, s.seat("Carl")); // contested: out of play, nobody pays
+        s.turn("Carl", Phase.UNLOCK).run();
+        assertEquals(carl - 1, s.pool("Carl"), log(s));
+        s.g.move(tamo, Zone.READY, s.seat("Carl"));
+        s.g.burn(tamo); // burned with it
+        s.turn("Carl", Phase.UNLOCK).run();
+        assertEquals(Zone.ASH_HEAP, s.c(betrayer).zone(), log(s));
+    }
+
+    /** Business Pressure has give and take: a Methuselah may burn one pool at a time as the others burn theirs (RTR 19960530). */
+    @Test
+    void businessPressureOnePoolAtATime() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Anneke", 6);
+        s.hand("Anna", "Business Pressure", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Anneke plays Kine Resources Contested", "Anna: Bob", "Anna: Bob",
+                "Anna: Bob", "Anna: Anna", "Anna: play Business Pressure [PRE]", "Anna: burn 1 pool for 3 votes",
+                "Bob: burn 1 pool for 2 votes", "Anna: burn 1 pool for 3 votes", "Bob: burn 1 pool for 2 votes");
+        String l = log(s);
+        assertEquals(2, s.g.log().stream().filter(x -> x.equals("Anna gets 3 votes (Business Pressure)")).count(), l);
+        assertEquals(2, s.g.log().stream().filter(x -> x.equals("Bob gets 2 votes (Business Pressure)")).count(), l);
+    }
+
+    /**
+     * Blessing of the Beast takes its cards from the hand before it is replaced: a Spiritus card drawn as its replacement
+     * stays in hand (PIB 20150428).
+     */
+    @Test
+    void blessingOfTheBeastBeforeReplacing() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Sahana", 5);
+        int ears = s.card("Anna", "Ears of the Hare", Zone.HAND);
+        s.card("Anna", "Blessing of the Beast", Zone.HAND);
+        int leap = s.card("Anna", "Leapfrog", Zone.LIBRARY);
+        s.turn("Anna", Phase.MASTER).run("Anna: play Blessing of the Beast", "Anna: Sahana", "Anna: yes");
+        String l = log(s);
+        assertEquals(Zone.STORED, s.c(ears).zone(), l + asked(s));
+        assertEquals(Zone.HAND, s.c(leap).zone(), l + asked(s));
+    }
+
+    /**
+     * Momentary Delay is played after resolution: Freak Drive may come before it, unlocking the vampire before the action
+     * continues (LSJ 19981028).
+     */
+    @Test
+    void freakDriveBeforeMomentaryDelay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 8);
+        s.ready("Bob", "Agatha", 4);
+        s.hand("Anna", "Freak Drive", "Momentary Delay");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", "Bob: Agatha blocks", "Anna: play Freak Drive [FOR] with Arika",
+                "Anna: play Momentary Delay with Arika");
+        String l = log(s);
+        assertTrue(l.indexOf("Freak Drive") < l.indexOf("Momentary Delay") && l.contains("Momentary Delay"), l + asked(s));
+        assertTrue(s.pool("Bob") < 30, l); // the bleed went through
+        assertFalse(s.c(arika).locked, l); // unlocked by Freak Drive, the action continued
+    }
 }

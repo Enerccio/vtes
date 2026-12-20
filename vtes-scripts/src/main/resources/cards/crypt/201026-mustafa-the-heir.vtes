@@ -18,7 +18,7 @@ card 201026 "Mustafa, The Heir" {
       and t.blood >= 1 and self.younger_than(t)
     effect {
       move_blood(t, self, 1)
-      coerce_votes(self, 1, change: true)
+      coerce_votes(t, 1, change: true, any_age: true, only: self)
     }
   }
 }

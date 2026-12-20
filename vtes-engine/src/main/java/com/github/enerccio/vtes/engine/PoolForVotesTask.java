@@ -5,9 +5,10 @@ import java.util.List;
 
 /**
  * "Methuselahs can burn pool to get votes during the resolution of this card" (Business Pressure): each Methuselah, from
- * the card's player clockwise, decides how much pool to burn (RTR 19960530: each decides during the resolution; the
- * engine asks each once, in seating order) and gets that many times {@code per} votes, the card's player
- * {@code youPer}, as a vote source of their own named after the card, cast like the Edge's.
+ * the card's player clockwise, decides how much pool to burn and gets that many times {@code per} votes, the card's
+ * player {@code youPer}, as a vote source of their own named after the card, cast like the Edge's. There is give and
+ * take (RTR 19960530: "each Methuselah can choose to burn one pool at a time"): the asking goes round again after
+ * anyone burns, a pass not final, until every Methuselah has passed in a row.
  */
 final class PoolForVotesTask extends Task {
 
@@ -19,6 +20,8 @@ final class PoolForVotesTask extends Task {
     private final int youPer;
     private final List<Integer> order;
     private int next;
+    /** Passes in a row since the last burn. */
+    private int passes;
 
     PoolForVotesTask(Game g, int you, int source, int per, int youPer) {
         this.you = you;
@@ -33,10 +36,14 @@ final class PoolForVotesTask extends Task {
 
     @Override
     protected Step step(Game g) {
-        while (next < order.size()) {
-            int seat = order.get(next);
+        if (g.referendum == null) {
+            return DONE;
+        }
+        int eligible = (int) order.stream().filter(x -> !g.player(x).ousted && g.player(x).pool > 0).count();
+        while (passes < eligible) {
+            int seat = order.get(next % order.size());
             PlayerState p = g.player(seat);
-            if (p.ousted || p.pool <= 0 || g.referendum == null) {
+            if (p.ousted || p.pool <= 0) {
                 next++;
                 continue;
             }
@@ -55,8 +62,10 @@ final class PoolForVotesTask extends Task {
     protected void answer(Game g, Question q, Question.Option chosen) {
         next++;
         if (chosen.pass() || g.referendum == null) {
+            passes++;
             return;
         }
+        passes = 0;
         int n = Integer.parseInt(chosen.id().split(":")[1]);
         int each = q.seat() == you ? youPer : per;
         g.burnPool(q.seat(), n, g.name(source));

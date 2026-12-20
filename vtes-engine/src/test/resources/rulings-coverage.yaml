@@ -7411,8 +7411,8 @@
 - ruling_of: 101431  # Powerbase: Barranquilla: {100347|Church of the Order of St. Blaise} may be used to add a counter to it before it burns if it has zero counters. [LSJ 20050105-1]
   ref: LSJ 20050105-1
   hash: "d335d1f0"
-  status: todo
-  why: "the state check burns it at the next step boundary, with no window to use Church of the Order of St. Blaise first"
+  status: tested
+  scenarios: [OpenRulingsTest.barranquillaSavedByTheChurch]
 - ruling_of: 101486  # Principia Discordia: [qui] can target a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "87df1b59"
@@ -7561,8 +7561,8 @@
 - ruling_of: 201026  # Mustafa, The Heir: If two Methuselahs want to use abilities to alter Mustafa's votes at the same time, whoever uses the ability first has priority. Whoever uses it last has the final say on his votes. [LSJ 20090304-2]
   ref: LSJ 20090304-2
   hash: "110e0f30"
-  status: todo
-  why: "a three-seat scenario of two Methuselahs using his ability in one referendum is owed: which change holds is not checked"
+  status: tested
+  scenarios: [OpenRulingsTest.mustafaTheLastForcingHasTheFinalSay]
 - ruling_of: 201245  # Sascha Vykos, The Angel of Caine: When using his ability to draw, discard afterwards. [ANK 20190606-2]
   ref: ANK 20190606-2
   hash: "5110c8bf"
@@ -7596,8 +7596,8 @@
 - ruling_of: 100156  # Betrayer: If the vampire chosen for Betrayer is burned, so is Betrayer. If the vampire chosen for Betrayer becomes contested, Betrayer is nullified until the contest is resolved, at which time the Betrayer is reactivated. If a player takes control of the vampire that is the target of the betrayer, that player takes the pool loss. [RTR 19941109]
   ref: RTR 19941109
   hash: "f809a7e3"
-  status: todo
-  why: "the chosen vampire burned, contested or stolen: not built (Betrayer's open points)"
+  status: tested
+  scenarios: [OpenRulingsTest.betrayerFollowsItsVampire]
 - ruling_of: 100156  # Betrayer: You select an uncontrolled vampire when you play the card. If you have a choice (more than one of your uncontrolled vampires is controlled by the other Methuselah), you still have to choose just one of them to be the Betrayer. [LSJ 19990419]
   ref: LSJ 19990419
   hash: "fe770913"
@@ -7606,8 +7606,8 @@
 - ruling_of: 100274  # Business Pressure: Each Methuselah must decide how much pool to burn for it during the resolution of the effect. It does not give an ability for the rest of the political action. However, there can be some give and take during the resolution of the effect. For example, each Methuselah can choose to burn one pool at a time as pool is burned for votes. [RTR 19960530]
   ref: RTR 19960530
   hash: "0beb215c"
-  status: todo
-  why: "each Methuselah is asked once; the one-pool-at-a-time give and take is not built"
+  status: tested
+  scenarios: [OpenRulingsTest.businessPressureOnePoolAtATime]
 - ruling_of: 100274  # Business Pressure: Cannot be used before the terms are set. [RTR 20040501]
   ref: RTR 20040501
   hash: "c429ec0f"
@@ -10361,8 +10361,8 @@
 - ruling_of: 100184  # Blessing of the Beast: The number of cards to put on it is announced when the card is played, they must be in hand before drawing the replacement for this card. [PIB 20150428] [LSJ 20100206-2]
   ref: PIB 20150428
   hash: "1d2a2eb5"
-  status: todo
-  why: "Blessing of the Beast's committed cards (a count announced as it is played, set aside before the replacement draw) are not built"
+  status: tested
+  scenarios: [OpenRulingsTest.blessingOfTheBeastBeforeReplacing]
 - ruling_of: 100189  # Bliss: [dom][pre] [COMBAT] Can be used during a combat by a vampire in torpor. [LSJ 20020416]
   ref: LSJ 20020416
   hash: "61279b9a"
@@ -10551,8 +10551,8 @@
 - ruling_of: 101236  # Momentary Delay: Is played after resolution, but still during the action. Cards and effects that played "after resolution" (eg. {100788|Freak Drive}) can be played before it, but not after. [LSJ 19981028] [LSJ 20100206-2]
   ref: LSJ 19981028
   hash: "f8de676a"
-  status: todo
-  why: "Momentary Delay is played in the after-combat window, before the after-resolution window opens, so Freak Drive can't come before it"
+  status: tested
+  scenarios: [OpenRulingsTest.freakDriveBeforeMomentaryDelay]
 - ruling_of: 101244  # Morphean Blow: [val] If the combat continues or a new combat begins, the card is not put on the opposing minion, he can act and block. [RTR 20020501]
   ref: RTR 20020501
   hash: "f71ab651"
@@ -11076,8 +11076,8 @@
 - ruling_of: 201456  # Vlad Tepes: When meeting a requirement, the controller can choose how he meets it (eg. he can play {100057|Anarch Secession} as a Prince of any city, even a made-up one). [PIB 20150306] [PIB 20150307]
   ref: PIB 20150306
   hash: "dd6abfca"
-  status: todo
-  why: "choosing the city of a prince title met as if is not built"
+  status: tested
+  scenarios: [OpenRulingsTest.vladTepesAsThePrinceOfAnyCity]
 - ruling_of: 201456  # Vlad Tepes: He can use a card requiring a sect or titled to be played (eg. use {100006|Abbot} intercept bonus as a Sabbat vampire, perform {100084|Archon} action to burn it as a Prince or Justicar). [PIB 20150306]
   ref: PIB 20150306
   hash: "09ffdcdc"

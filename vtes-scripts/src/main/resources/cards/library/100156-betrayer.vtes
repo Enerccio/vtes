@@ -8,15 +8,18 @@ Put this card in play and name a Methuselah who controls a vampire who is also i
   target p: methuselah where p != you
   target v: vampire in uncontrolled(you) where p.controls_named(v.name)
   effect { put_in_play(self); mark_player(self, p); mark(self, v) }
-  // each Betrayer costs its pool (RTR 19941109); a correct guess burns it. Not yet: the betrayer kept hidden from the
-  // table's views, its contest and its burn with the vampire, and the pool loss following a change of control.
-  on unlock_phase(self.marked_player) {
-    burn_pool(self.marked_player, 1)
-    may by self.marked_player {
-      burn_pool(self.marked_player, 1)
-      choose w: vampire where w.controller == self.marked_player by self.marked_player {
+  // each Betrayer costs its pool (RTR 19941109); a correct guess burns it. The pool is burned by whoever controls the
+  // vampire now, and nobody while it is contested (out of play); burned with it (RTR 19941109). Not yet: the betrayer
+  // kept hidden from the table's views.
+  ruling "RTR 19941109": "burned with the vampire, nullified while it is contested, the pool loss follows its controller"
+  on unlock_phase(any: true) if turn_player.controls_named(self.marked.name) {
+    burn_pool(turn_player, 1)
+    may by turn_player {
+      burn_pool(turn_player, 1)
+      choose w: vampire where w.controller == turn_player by turn_player {
         if w.name == self.marked.name { burn(self) }
       }
     }
   }
+  on minion_burned if minion.name == self.marked.name and minion.is_vampire { burn(self) }
 }

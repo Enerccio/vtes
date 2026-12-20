@@ -558,7 +558,10 @@ final class CardPlays {
             case ANNOUNCED, ANNOUNCED_REACT -> Set.of("action_announced");
             case POLLING -> Set.of("polling");
             case BEFORE_VOTES -> Set.of("before_votes_cast");
-            case AFTER_COMBAT -> Set.of("after_combat");
+            // the block's combat is over and the action has resolved: the acting minion's "after resolution" cards may
+            // come before a card that continues it (Freak Drive before Momentary Delay, LSJ 19981028)
+            case AFTER_COMBAT -> g.action != null && p.minion() >= 0 && p.minion() == g.action.acting
+                    ? Set.of("after_combat", "after_resolution") : Set.of("after_combat");
             case AFTER -> Set.of("after_resolution");
             case BLOCKED, BLOCKED_REACT -> Set.of("blocked_before_resolution");
             case BLOCKS_DECLINED, REACT_DECLINED -> Set.of("during_action", "blocks_declined");
@@ -824,7 +827,17 @@ final class CardPlays {
                                 && !(directed(program, i) && Statics.has(g, "cannot_take_directed_actions", m))
                                 && !(!directed(program, i) && !a.kind().equals("hunt")
                                 && Statics.has(g, "cannot_take_undirected_actions", m))) {
-                            out.add(a);
+                            // "the controller can choose how he meets it" (Vlad Tepes, PIB 20150306): an action of its own
+                            // for each title he may meet the requirements as
+                            List<String> titles = asIfTitles(g, seat, new Play(c, i, m));
+                            if (titles.size() >= 2) {
+                                for (String t : titles) {
+                                    out.add(new ActionPlay(a.card(), a.mode(), a.minion(), a.kind(), a.target(),
+                                            a.label() + " as a " + t.replace('_', ' '), a.suffix() + ":t" + t));
+                                }
+                            } else {
+                                out.add(a);
+                            }
                         }
                         // a retainer with an action of its own (Charnas the Imp: "a +1 stealth (D) action if the target
                         // minion is controlled by another Methuselah") is offered as that action too
@@ -2174,6 +2187,51 @@ final class CardPlays {
         }
     }
 
+    /**
+     * The titles a minion under "as if he had that required title" (Vlad Tepes, titles only) may meet a card's requirements
+     * as, when it doesn't meet them itself; empty otherwise.
+     */
+    static List<String> asIfTitles(Game g, int seat, Play p) {
+        if (Statics.of(g, "as_any_clan_and_sect").stream().noneMatch(e -> e.minion() == p.minion && "titles".equals(e.value()))) {
+            return List.of();
+        }
+        Ir.Play play = g.program(p.card).modes().isEmpty() ? null : g.program(p.card).modes().get(p.mode).play();
+        if (play == null || play.requires() == null) {
+            return List.of();
+        }
+        Map<String, Object> env = env(g, seat, p);
+        if (Eval.bool(g, play.requires(), env)) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        String savedT = g.titleProbe;
+        String savedC = g.clanSectProbe;
+        try {
+            String clan = g.clans(p.minion).isEmpty() ? "" : g.clans(p.minion).getFirst();
+            for (String sect : List.of("Camarilla", "Sabbat", "Anarch", "Laibon", "Independent")) {
+                g.clanSectProbe = p.minion + "|" + sect + "|" + clan;
+                if (Eval.bool(g, play.requires(), env)) {
+                    return List.of(); // a sect alone meets it (Abbot): no title to choose
+                }
+            }
+            g.clanSectProbe = savedC;
+            for (String t : TITLES) {
+                if (t.equals(g.title(p.minion)) || !asIfFree(g, p.minion, "title", t, p.card)) {
+                    continue;
+                }
+                g.titleProbe = p.minion + ":" + t;
+                g.clanSectProbe = p.minion + "|" + titleSect(t) + "|" + clan;
+                if (Eval.bool(g, play.requires(), env)) {
+                    out.add(t);
+                }
+            }
+        } finally {
+            g.titleProbe = savedT;
+            g.clanSectProbe = savedC;
+        }
+        return out;
+    }
+
     /** The as-if grant covers clans too (Mata Hari, Vidal), not titles and sects alone (Vlad Tepes). */
     static boolean asIfClan(Game g, int minion) {
         return Statics.of(g, "as_any_clan_and_sect").stream().anyMatch(e -> e.minion() == minion && !"titles".equals(e.value()));
@@ -2323,6 +2381,11 @@ final class CardPlays {
      * the Council), the card giving it is burned, and the card's own requirements see the title from now on.
      */
     static void useTitleGrant(Game g, int seat, Play p) {
+        useTitleGrant(g, seat, p, null);
+    }
+
+    /** As above, the title chosen as the action was (Vlad Tepes: "as a prince"), or null. */
+    static void useTitleGrant(Game g, int seat, Play p, String chosen) {
         if (p.minion < 0) {
             return;
         }
@@ -2342,7 +2405,8 @@ final class CardPlays {
             if (!g.titleGrants.containsKey(p.card) && Statics.of(g, "as_any_clan_and_sect").stream()
                     .anyMatch(x -> x.minion() == p.minion && x.amount() == 0)) {
                 List<String> clans = g.clans(p.minion).isEmpty() ? List.of("") : g.clans(p.minion);
-                String[] t = asIfTrait(g, play, env, p.minion, p.card, clans, List.of(String.valueOf(g.sect(p.minion))));
+                String[] t = chosen != null ? new String[] {"title", chosen}
+                        : asIfTrait(g, play, env, p.minion, p.card, clans, List.of(String.valueOf(g.sect(p.minion))));
                 if (t != null && t[0].equals("title")) {
                     Map<Integer, String> grants = new HashMap<>(g.titleGrants);
                     grants.put(p.card, p.minion + ":" + t[1]);

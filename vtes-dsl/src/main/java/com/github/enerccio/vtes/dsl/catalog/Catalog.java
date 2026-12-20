@@ -367,9 +367,10 @@ public final class Catalog {
                 + "make its votes go a way of their choice: cast ones are changed, and one that hasn't cast may only cast them "
                 + "that way or abstain (Kindred Coercion [DOM], RTR 19991001). younger: only vampires younger than the minion "
                 + "(Kindred Manipulation). sect: only vampires of that sect (Queen Anne). title: only vampires with that title, of any age (Ellison Humboldt: \"force a ready prince "
-                + "to cast votes and ballots as Ellison's controller wishes\").", req("minion", MINION), req("count", INT),
+                + "to cast votes and ballots as Ellison's controller wishes\"). only: that vampire alone (Mustafa, forced by an "
+                + "older Toreador's controller).", req("minion", MINION), req("count", INT),
                 opt("change", BOOL), opt("younger", BOOL), opt("title", TITLE), opt("any_age", BOOL), opt("not_acting", BOOL),
-                opt("sect", SECT));
+                opt("sect", SECT), opt("only", MINION));
 
         // combat
         effect("damage", "Inflict damage (a strike's damage when used in a strike). unpreventable: no prevention step; "

@@ -1234,6 +1234,12 @@ final class Eval {
                     yield c.city;
                 }
                 Game.Held h = g.isMinion(iid) ? g.held(Statics.all(g), iid) : null;
+                if ((h == null || h.city() == null) && env.get("self") instanceof CardRef self
+                        && g.titleGrants.getOrDefault(self.iid(), "").startsWith(iid + ":")
+                        && List.of("prince", "archbishop", "baron").contains(g.titleGrants.get(self.iid()).substring((iid + ":").length()))) {
+                    // a city title met "as if" (Vlad Tepes): a city of his own, "even a made-up one" (PIB 20150306)
+                    yield g.name(iid) + "'s city";
+                }
                 yield h == null ? null : h.city();
             }
             case "entered_ready_last_influence" -> c.influencedTurn >= 0

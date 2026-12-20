@@ -477,7 +477,7 @@ class TheUnalignedRulingsTest {
         Scenario s = Scenario.table("Anna", "Bob");
         int vlad = s.ready("Anna", "Vlad Tepes", 6);
         s.hand("Anna", "Archon");
-        s.turn("Anna", Phase.MINION).run("Anna: Vlad Tepes plays Archon", "Anna: Vlad Tepes", "Anna: Archon: 1 vote for");
+        s.turn("Anna", Phase.MINION).run("Anna: Vlad Tepes plays Archon as a prince", "Anna: Vlad Tepes", "Anna: Archon: 1 vote for");
         assertTrue(s.g.cards.stream().anyMatch(c -> g(s, c) && c.host == vlad), log(s));
     }
 
