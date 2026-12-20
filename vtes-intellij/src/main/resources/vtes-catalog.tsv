@@ -676,7 +676,7 @@ PROP	minion	sect	sect	-	Layered attribute (Fall of the Camarilla rewrites it).
 PROP	minion	capacity	int	-	Zone-dependent (docs/design.md, Capacity outside play).
 PROP	minion	has	bool	discipline:discipline:r	Has the discipline at least at that level ([aus]: any level, [AUS]: superior).
 PROP	minion	may_hold	bool	card:card:r	The minion may have the card on it: not a second copy of a unique card, nor more than its holding limit (Lucian's steal: LSJ 19980206).
-PROP	minion	younger_than	bool	other:minion:r	A vampire younger than the other; false for allies.
+PROP	minion	younger_than	bool	other:minion:r	A vampire younger than the other (an imbued by its starting life, as blind crypt effects read it); false for allies.
 PROP	minion	sterile	bool	-	The vampire is sterile.
 PROP	minion	mortal	bool	-	A mortal ally or retainer; an imbued counts as a mortal ally.
 PROP	minion	is_imbued	bool	-	An imbued (Nights of Reckoning's hunters).
