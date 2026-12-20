@@ -69,7 +69,7 @@ final class Statics {
             "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "loses_title_benefit", "breaking_oath", "linked_discipline", "master_cost", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "chosen_disciplines_superior", "forces_withdrawal", "play_as_title", "play_as_clan", "play_as_sect", "cannot_take_undirected_actions", "must_diablerise", "only_diablerie", "blocks_as_ally", "steals_burning_allies", "cannot_play_tagged", "recruit_as_if", "as_any_clan_and_sect", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "aim_from_library", "master_discipline_superior",
             "burned_instead_of_contest", "directed_action_cost", "strike_tax", "expiate", "title_yields_contest", "unmet_power", "requirement_cost", "drain_at_strike_resolution",
             "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood", "no_action_modifiers",
-            "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",
+            "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "face_down", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",
             "steal_bonus", "cannot_rescue", "combat_cards_replaced_at_unlock", "hold_cost", "not_mortal", "gambit", "hunt_only",
             "must_strike_with", "equip_stealth", "hunt_stealth");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
@@ -419,6 +419,12 @@ final class Statics {
                             Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "random_discard_each_round", "sets_range", "unusable_equipment", "cancel_maneuvers", "may_decline_strike" ->
                             out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "face_down" -> {
+                        // out of play until the scope ends (Dagger's and Kerrie's ranged strike): it can't be used either
+                        int c = Prims.cardArg(g, a.get(0), env);
+                        out.add(new Effect("face_down", c, 0, null, -1, -1));
+                        out.add(new Effect("unusable_equipment", c, 0, null, -1, -1));
+                    }
                     case "extra_replacement_draw" -> out.add(new Effect("extra_replacement_draw", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1).with(a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env)
                             : a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null));

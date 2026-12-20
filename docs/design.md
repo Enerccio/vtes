@@ -2058,6 +2058,12 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   needs the Edge or a victory point before the action as well as after it (Kindred Spirits, LSJ 20100206-2), and the
   predator ousting its prey takes the point before the pool (LSJ 20100208). Loving Agony [VAL]'s unlock is a grant usable
   until the combat ends (ANK 20180618).
+  A card used from an Inscription is not played normally, so the vampire may still play its own copy in that action
+  (ANK 20180627-1); the inscribed copy is offered beside the hand's ("from Inscription"). A weapon turned face down for
+  the rest of the action (`face_down`: Dagger's and Kerrie's ranged strike) can't be used and is not burned by Baal's
+  Bloody Talons or Cleave (LSJ 20100211-2); Baal's Bloody Talons is played once the melee strike is chosen. Triggers of
+  a card tagged `ordered_by_acting` set off together during an action are ordered by the acting Methuselah (Tension in the
+  Ranks, LSJ 20090208-2); Cleave's end-of-action burn is one of the action's own effects, ordered with the others.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

@@ -416,7 +416,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `unlocked`), `on range_determined` (binds `combat`), `no_hunt_blood(m)`, `action.hunt_gain`, `card.copies_in_play`.
   `contested()`, `let y = pick_yields()` and `yield_contests(y)` (Praxis Solomon). Tags: `stays_in_play` and
   `no_transfers` (Brainwash), `outsider` (a combat card any Methuselah may play: Nosferatu Putrescence),
-  `outlasts_oust` (a card in play that stays when its player is ousted, its counters on others still active: Shatter
+  `ordered_by_acting` (the card's triggers set off together during an action are ordered by the acting Methuselah: Tension in
+  the Ranks, LSJ 20090208-2), `outlasts_oust` (a card in play that stays when its player is ousted, its counters on others still active: Shatter
   the Gate), `fizzles_if_all_targets` on a mode (an action of "up to two" targets fizzling only when every target is
   gone: Lord of Serenity [for]).
 - Combat: `queue_combat()` in `when combat_would_end` and `combat.queued` (Psyche!); `on weapon_inflicted` (binds
@@ -545,7 +546,7 @@ the lack of one: Vidal Jarbeaux), the tag
   Then: `torpor_on_hand_damage(m, blood)`, `optional_press_each_round(m, end_only: true)`, `random_discard_each_round(m)`,
   `sets_range(m)`, `grant_optional_maneuver(m, 1, next_round: true)`, the tag `slave`, `mend_for(damage, n)`,
   `action.enters_combat`, `on damage_dealt` (binds `minion`, `amount`, `long_range`; before prevention),
-  `unusable_equipment(card)`, `m.put_in_play_since_turn_of(p)`, `m.was_contested`, `damage_on_strike(m, n)`,
+  `unusable_equipment(card)`, `face_down(card)` (out of play for the scope, so not burned by Baal's Bloody Talons or Cleave; read as `card.face_down`), `m.put_in_play_since_turn_of(p)`, `m.was_contested`, `damage_on_strike(m, n)`,
   `may_decline_strike(m)`, `cancel_maneuvers(m)`, the tag `fortitude_burns`, `untargetable(m, requiring: [dom])`,
   `cannot_be_blocked(m, by: infernal)`.
 - Camarilla Edition: `strike_damage(m, n, ranged_only: true | gun_only: true)`, `first_strike(m, gun_only: true)`,

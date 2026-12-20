@@ -945,6 +945,24 @@ public final class Game {
         if (!queued.isEmpty() || !released.isEmpty()) {
             List<Firing> due = List.copyOf(queued);
             queued.clear();
+            // triggers of one card set off together during an action, ordered by the acting Methuselah (Tension in the
+            // Ranks, LSJ 20090208-2)
+            if (action != null) {
+                Map<Integer, List<Firing>> byCard = new LinkedHashMap<>();
+                for (Firing f : due) {
+                    if (f.card() >= 0 && program(f.card()).tags().contains("ordered_by_acting")) {
+                        byCard.computeIfAbsent(f.card(), k -> new ArrayList<>()).add(f);
+                    }
+                }
+                List<Firing> rest = new ArrayList<>(due);
+                for (List<Firing> group : byCard.values()) {
+                    if (group.size() >= 2) {
+                        rest.removeAll(group);
+                        push(new FiringOrderTask(action.actingSeat, group));
+                    }
+                }
+                due = List.copyOf(rest);
+            }
             for (int i = due.size() - 1; i >= 0; i--) {
                 Firing f = due.get(i);
                 EffectTask t = new EffectTask(f.body(), f.env(), f.seat(), f.card());

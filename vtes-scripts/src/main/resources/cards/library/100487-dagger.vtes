@@ -9,10 +9,14 @@ You can put a second Dagger from your hand or ash heap on this minion after they
   strike "strength+1 damage" {
     effect { damage(opponent, bearer.strength + 1) }
   }
-  // "Alternatively, ranged strike: strength damage"
+  // "Alternatively, ranged strike: strength damage and, after strike resolution, put this weapon out of play until the end
+  // of the action"
   strike "ranged strength damage" {
     range ranged
-    effect { damage(opponent, bearer.strength) }
+    effect {
+      damage(opponent, bearer.strength)
+      lasting action { face_down(self) }
+    }
   }
   static during combat if combat.involves(bearer) and combat.opponent_of(bearer).clan == Kiasyd {
     weapon_damage(self, 0, aggravated: true)

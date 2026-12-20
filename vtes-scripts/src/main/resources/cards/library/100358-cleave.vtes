@@ -4,11 +4,12 @@ card 100358 "Cleave" {
     disciplines: [ven]
     text: """Choose a melee weapon this imbued has or spend 1 conviction [1 CONVICTION] to put this card on this imbued to represent a melee weapon that does strength damage each strike. This melee weapon inflicts +1 additional damage this action. If the opposing minion is (or becomes) immune to non-aggravated damage, he or she loses that immunity for handling damage from this weapon. Burn the melee weapon at the end of the action."""
   }
+  ruling "LSJ 20100211-2": "a weapon temporarily out of play is not burned"
   effect {
     either {
       choose w: card where w.bearer == this and w.has_tag(#melee) {
         lasting action { weapon_damage(w, +1) }
-        if w.name != "Living Wood Staff" { on action_resolved { burn(w) } }
+        if w.name != "Living Wood Staff" { on action_resolved { if not w.face_down { burn(w) } } }
       }
     } or {
       burn_conviction(this, 1)

@@ -112,7 +112,8 @@ final class CardPlays {
             sel = (sel.isEmpty() ? "" : sel + " ") + "\"" + mode.selector().label() + "\"";
         }
         return "play " + g.name(p.card) + (sel.isEmpty() ? "" : " " + sel) + (p.minion < 0 ? "" : " with " + g.name(p.minion))
-                + (p.x >= 0 ? " (X = " + p.x + ")" : "");
+                + (p.x >= 0 ? " (X = " + p.x + ")" : "")
+                + (g.inscriptionBearer(p.card) >= 0 ? " from " + g.name(g.card(p.card).host) : "");
     }
 
     static List<Play> legal(Game g, int seat, Window w) {
@@ -379,8 +380,9 @@ final class CardPlays {
                             && (program.modes().get(i).play() == null || !otherMinion(program.modes().get(i).play().requires()))) {
                         continue; // the acting minion's card, unless the mode is for another minion
                     }
-                    // copies of a card in hand are the same play: offer one
-                    if (!seen.add(program.id() + ":" + i + ":" + m)) {
+                    // copies of a card in hand are the same play: offer one; a copy on an Inscription is another play
+                    // (ANK 20180627-1)
+                    if (!seen.add(program.id() + ":" + i + ":" + m + (g.inscriptionBearer(c) >= 0 ? ":ins" : ""))) {
                         continue;
                     }
                     // a cost of X: each X the cost can be paid with is a play of its own

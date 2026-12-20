@@ -14,7 +14,7 @@ Strength+1 damage each strike. Alternatively, inflict strength ranged damage as 
     range ranged
     effect {
       damage(opponent, bearer.strength)
-      lasting action { unusable_equipment(self) }
+      lasting action { face_down(self) }
     }
   }
 }

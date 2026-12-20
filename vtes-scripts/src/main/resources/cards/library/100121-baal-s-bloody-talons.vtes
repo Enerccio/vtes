@@ -7,19 +7,21 @@ card 100121 "Baal's Bloody Talons" {
 [qui] Damage from this weapon's strikes is aggravated this round. Burn this weapon at the end of this round.
 [QUI] As above, and this weapon inflicts +1 aggravated damage each strike this round."""
   }
-  when before_strikes if combat.strike_of(this).melee
+  // "before resolution of a melee weapon's strike": once the strike is chosen
+  when after_strikes if combat.strike_of(this).melee
+  ruling "LSJ 20100211-2": "a weapon temporarily out of play is not burned"
   mode [qui] {
     effect {
       let w = combat.strike_of(this).weapon
       lasting round { aggravated_melee_strikes(this) }
-      on round_ends { burn(w) }
+      on round_ends { if not w.face_down { burn(w) } }
     }
   }
   mode [QUI] {
     effect {
       let w = combat.strike_of(this).weapon
       lasting round { aggravated_melee_strikes(this); weapon_damage(w, +1) }
-      on round_ends { burn(w) }
+      on round_ends { if not w.face_down { burn(w) } }
     }
   }
 }

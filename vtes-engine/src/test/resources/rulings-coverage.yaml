@@ -1742,8 +1742,8 @@
 - ruling_of: 101958  # Tension in the Ranks: When several minions burn or enter Torpor simultaneously, the acting Methuselah sets the order in wich the pool is burned. [LSJ 20090208-2]
   ref: "LSJ 20090208-2"
   hash: "0a9d6c06"
-  status: todo
-  why: "the engine burns or torpors simultaneous minions in its own order; the acting Methuselah choosing the order is not built"
+  status: tested
+  scenarios: [OpenRulingsTest.tensionInTheRanksOrderedByTheActingMethuselah]
 - ruling_of: 100006  # Abbot: The +1 intercept applies to actions directed at cards controlled by the controller. It does not apply to actions directed at other Methuselahs. [LSJ 20061222]
   ref: "LSJ 20061222"
   hash: "bb55c509"
@@ -7036,8 +7036,8 @@
 - ruling_of: 100989  # Inscription: When burned, the card put on it is not considered to be played normally (if it is an action modifier or reaction the vampire can still play the same card themselves, if it is an action the same action card can still be played normally if they unlock). [ANK 20180627-1]
   ref: ANK 20180627-1
   hash: "ae52e9bf"
-  status: todo
-  why: "the inscribed card counts as played by the engine; the ruling says it is not played normally"
+  status: tested
+  scenarios: [OpenRulingsTest.inscriptionCardIsNotPlayedNormally]
 - ruling_of: 100989  # Inscription: The card inscribed with Inscription can only be used when the card could be played (an inscribed {101664|Rutor's Hand} requires an action, a {101223|Mirror Walk} must be used by an acting vampire, etc). [PIB 20121014]
   ref: PIB 20121014
   hash: "b2997ee1"
@@ -7661,8 +7661,8 @@
 - ruling_of: 100121  # Baal's Bloody Talons: The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). [LSJ 20100211-2]
   ref: LSJ 20100211-2
   hash: "0980fb2b"
-  status: todo
-  why: "a weapon out of play (Kerrie's stored weapon, Dagger's ranged strike) is not told apart from one burned when the card's burn comes due"
+  status: tested
+  scenarios: [OpenRulingsTest.baalsBloodyTalonsNotOnAWeaponOutOfPlay]
 - ruling_of: 100159  # Big Game: "that minion" refers to the target and "this minion" to the acting minion. [ANK 20180518]
   ref: ANK 20180518
   hash: "d96cc7ee"
@@ -8826,8 +8826,8 @@
 - ruling_of: 100358  # Cleave: The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). The active Methuselah order the effects at the end of the action as they wish. [LSJ 20100211-2]
   ref: LSJ 20100211-2
   hash: "3f8e8c1c"
-  status: todo
-  why: "a weapon out of play is not told apart, and the effects at the end of the action are not offered for ordering"
+  status: tested
+  scenarios: [OpenRulingsTest.cleaveNotOnAWeaponOutOfPlay]
 - ruling_of: 100358  # Cleave: Is an equipment if put into play as a weapon. [LSJ 20060608]
   ref: LSJ 20060608
   hash: "16b98fc0"

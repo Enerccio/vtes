@@ -49,7 +49,7 @@ public final class Catalog {
     public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal", "untitled", "non_mortal_allies", "monsters",
             "small_monsters", "small_noninfernal", "non_zombie_allies");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("affects_opponent", "announced_lock", "split_the_veil", "operation_antigen", "mithraic", "burns_leaving_ready", "bahari", "blockable_any_seat", "acts_off_turn", "hunt_burns_target", "hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "setite_discount", "dream_world_superior", "discard_one_combat_to_cancel", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "directed_clan_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "outlasts_oust", "fizzles_if_all_targets", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
+    public static final Set<String> TAGS = Set.of("affects_opponent", "announced_lock", "split_the_veil", "operation_antigen", "mithraic", "burns_leaving_ready", "bahari", "blockable_any_seat", "acts_off_turn", "hunt_burns_target", "hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "setite_discount", "dream_world_superior", "discard_one_combat_to_cancel", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "directed_clan_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "outlasts_oust", "ordered_by_acting", "fizzles_if_all_targets", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "path", "derivative", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "government", "trophy", "skin", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost", "announced_count", "kept_after_new_combat", "grant_once_each_turn",
             "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
@@ -593,6 +593,9 @@ public final class Catalog {
         modifier("unusable_equipment", "The equipment cannot be used (Gift of Bellona [VAL]: its strike is not offered; Lucian's stolen equipment: nor its "
                 + "abilities).",
                 req("equipment", CARD));
+        modifier("face_down", "The card is turned face down, out of play, for the scope (Dagger's and Kerrie's ranged strike: "
+                + "until the end of the action): it can't be used, and an effect that burns it at the end of a round or action "
+                + "leaves it (Baal's Bloody Talons, Cleave: LSJ 20100211-2).", req("card", CARD));
         modifier("damage_on_strike", "The minion takes that much unpreventable damage when it strikes in combat (Putrefaction "
                 + "[THN]), at the strike's resolution.", req("minion", MINION), req("amount", INT));
         modifier("cancel_maneuvers", "Once each round, the minion's controller may cancel a maneuver used by the minion opposing "
@@ -2071,6 +2074,7 @@ public final class Catalog {
         prop(CARD, "in_uncontrolled", BOOL, "The card is in an uncontrolled region.");
         prop(CARD, "burned_from_play", BOOL, "The card is in an ash heap, burned from play (a controlled region or a card "
                 + "in play), not from an uncontrolled region or a contest (Blessed Resilience, ANK 20210813).");
+        prop(CARD, "face_down", BOOL, "The card is turned face down, out of play, by a face_down modifier.");
         prop(CARD, "was_placeholder", BOOL, "The card is in an ash heap, burned while it stood for something else (Khazar's "
                 + "Diary's wraith): no ally for Pressing Flesh (LSJ 20100325-2).");
         prop(CARD, "from_uncontrolled", BOOL, "The card last entered play from an uncontrolled region (\"when you put a vampire in "

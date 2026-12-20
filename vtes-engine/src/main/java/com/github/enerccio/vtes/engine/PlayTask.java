@@ -81,7 +81,11 @@ final class PlayTask extends Task {
                     g.card(play.minion()).asVampireTurn = g.turnNumber; // once each turn (Ananasi Vampirephile)
                 }
                 if (play.minion() >= 0 && g.action != null) {
-                    g.action.played.add(play.minion() + ":" + program.id());
+                    // a card used from an Inscription is not played normally: the vampire may still play its own copy
+                    // (ANK 20180627-1)
+                    if (g.card(play.card()).inscribedBy < 0 && g.inscriptionBearer(play.card()) < 0) {
+                        g.action.played.add(play.minion() + ":" + program.id());
+                    }
                     g.action.useDisciplines(play.minion(), program, play.mode());
                     if (CardRegistry.is(program, CardType.ACTION_MODIFIER) && g.isVampire(play.minion()) && !program.modes().isEmpty()) {
                         for (var d : program.modes().get(Math.min(play.mode(), program.modes().size() - 1)).selector().disciplines()) {

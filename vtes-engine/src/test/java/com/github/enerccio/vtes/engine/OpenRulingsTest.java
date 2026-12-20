@@ -1703,4 +1703,82 @@ class OpenRulingsTest {
         assertFalse(s.c(lailah).locked(), l + asked(s));
         assertEquals(6 - 2, s.c(lailah).counters, "the card's blood and the unlock's: " + l);
     }
+
+    /**
+     * A card used from an Inscription is not played normally: the vampire may still play its own copy of the same
+     * action modifier in that action (ANK 20180627-1).
+     */
+    @Test
+    void inscriptionCardIsNotPlayedNormally() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lauren = s.ready("Anna", "Lauren", 6);
+        int ins = s.on("Anna", "Inscription", lauren);
+        int stored = s.card("Anna", "Serenading the Kami", Zone.HAND);
+        s.g.store(stored, ins);
+        s.hand("Anna", "Serenading the Kami");
+        s.turn("Anna", Phase.MINION).until("Anna: Lauren bleeds Bob");
+        s.until("Anna: play Serenading the Kami [tha] with Lauren from Inscription");
+        s.until("Anna: play Serenading the Kami [tha] with Lauren");
+        s.run();
+        String l = log(s);
+        assertEquals(2, l.split("Anna: play Serenading the Kami", -1).length - 1, "both copies: " + l);
+        assertEquals(Zone.ASH_HEAP, s.c(ins).zone(), l);
+    }
+
+    /**
+     * Baal's Bloody Talons doesn't burn a weapon that is out of play as the round ends: Kerrie, turned face down after its
+     * ranged strike (LSJ 20100211-2).
+     */
+    @Test
+    void baalsBloodyTalonsNotOnAWeaponOutOfPlay() {
+        for (boolean ranged : new boolean[]{true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int kamau = s.ready("Anna", "Kamau Jafari", 6);
+            int kerrie = s.on("Anna", "Kerrie", kamau);
+            s.ready("Bob", "Tamoszius", 8);
+            s.hand("Anna", "Baal's Bloody Talons");
+            s.turn("Anna", Phase.MINION).run("Anna: Kamau Jafari bleeds Bob", "Bob: Tamoszius blocks",
+                    ranged ? "Anna: Kerrie: strength ranged" : "Anna: Kerrie: strength+1", "Anna: play Baal's Bloody Talons [qui]");
+            String l = log(s);
+            assertTrue(l.contains("Baal's Bloody Talons"), l + asked(s));
+            assertEquals(ranged ? Zone.ON_CARD : Zone.ASH_HEAP, s.c(kerrie).zone(), "ranged: " + ranged + "\n" + l);
+        }
+    }
+
+    /** Cleave doesn't burn a Dagger out of play at the end of the action, after its ranged strike (LSJ 20100211-2). */
+    @Test
+    void cleaveNotOnAWeaponOutOfPlay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int pedro = NightsOfReckoningRulingsTest.imbued(s, "Anna", "Pedro Cortez", 1);
+        int dagger = s.on("Anna", "Dagger", pedro);
+        s.hand("Anna", "Cleave");
+        s.ready("Bob", "Tamoszius", 8);
+        s.turn("Anna", Phase.MINION).run("Anna: Pedro Cortez bleeds", "Bob: Tamoszius blocks", "Anna: ranged strength damage",
+                "Anna: Cleave", "Anna: option:0", "Anna: Dagger");
+        String l = log(s);
+        assertTrue(l.contains("Cleave"), l + asked(s));
+        assertEquals(Zone.ON_CARD, s.c(dagger).zone(), l);
+    }
+
+    /**
+     * Tension in the Ranks with two minions sent to torpor at once: the acting Methuselah orders the pool burned
+     * (LSJ 20090208-2).
+     */
+    @Test
+    void tensionInTheRanksOrderedByTheActingMethuselah() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Bob", "Tension in the Ranks", Zone.IN_PLAY);
+        int ayelech = s.ready("Anna", "Ayelech", 1);
+        s.on("Anna", ".44 Magnum", ayelech);
+        int gerald = s.ready("Bob", "Gerald Windham", 1);
+        s.on("Bob", ".44 Magnum", gerald);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Gerald Windham blocks",
+                "Anna: .44 Magnum: 2R damage", "Bob: .44 Magnum: 2R damage", "Anna: resolve Tension in the Ranks for Gerald Windham");
+        String l = log(s);
+        assertEquals(Zone.TORPOR, s.c(ayelech).zone(), l);
+        assertEquals(Zone.TORPOR, s.c(gerald).zone(), l);
+        assertTrue(l.indexOf("Bob burns 1 pool") < l.indexOf("Anna burns 1 pool"), l);
+        assertEquals("Anna", s.asked.stream().filter(q -> q.kind().equals("effect.order"))
+                .map(q -> s.g.player(q.seat()).name()).findFirst().orElse(null), l);
+    }
 }

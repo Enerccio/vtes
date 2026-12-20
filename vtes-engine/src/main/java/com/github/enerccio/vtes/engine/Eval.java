@@ -1173,6 +1173,7 @@ final class Eval {
             case "in_uncontrolled" -> c.zone == Zone.UNCONTROLLED;
             case "burned_from_play" -> c.zone == Zone.ASH_HEAP && c.burnedTurn >= 0;
             case "was_placeholder" -> c.zone == Zone.ASH_HEAP && c.wasPlaceholder;
+            case "face_down" -> Statics.has(g, "face_down", iid);
             case "from_uncontrolled" -> c.fromUncontrolled;
             case "targetable" -> g.action == null || !g.isMinion(iid)
                     || !Statics.untargetable(g, iid, g.action.actingSeat, g.action.acting, g.action.card);

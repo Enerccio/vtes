@@ -4,7 +4,8 @@ card 101958 "Tension in the Ranks" {
     text: """Unique.
 Put this card in play. After a ready minion is burned or sent to torpor, their controller burns 1 pool. Methuselahs can use a master phase action and discard two master cards to burn this card."""
   }
-  tags unique
+  tags unique, ordered_by_acting
+  ruling "LSJ 20090208-2": "simultaneous burns or torpor: the acting Methuselah orders the pool burned"
   effect { put_in_play(self) }
   on minion_burned if was_ready { burn_pool(former_controller, 1) }
   on goes_to_torpor { burn_pool(vampire.controller, 1) }
