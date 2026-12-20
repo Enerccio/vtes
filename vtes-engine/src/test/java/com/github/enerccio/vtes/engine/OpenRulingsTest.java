@@ -506,4 +506,119 @@ class OpenRulingsTest {
         assertTrue(log(s).contains("Target Vitals"), log(s) + asked(s));
         assertEquals(4 - 3, s.c(nephandus).counters, "2 less 1, then the aim's +2: " + log(s));
     }
+
+    // ---- the not-testable rulings revisited, every card being scripted --------------------------------------------
+
+    /** Voter Captivation after a referendum that passed automatically: it passed by 0 votes (LSJ 19980107). */
+    @Test
+    void voterCaptivationAfterAnAutomaticPass() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 4);
+        int tamoszius = s.ready("Anna", "Tamoszius", 3);
+        s.edge("Bob");
+        s.hand("Anna", "Political Flux", "Reversal of Fortunes", "Cryptic Rider", "Voter Captivation");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Political Flux", "Anna: 8", "Anna: Ayelech: 2 votes for", "Anna: Cryptic Rider",
+                "Anna: Tamoszius plays Reversal of Fortunes", "Anna: play Voter Captivation [pre]");
+        assertTrue(log(s).contains("Voter Captivation"), log(s) + asked(s));
+        assertEquals(3, s.c(tamoszius).counters, "no blood for a pass by 0: " + log(s));
+    }
+
+    /** "Does not unlock as normal" on an infernal vampire: its controller may still burn a pool to unlock it (LSJ 20050114). */
+    @Test
+    void infernalUnlocksUnderDoesNotUnlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int unnamed = s.ready("Anna", "unnamed, The", 10);
+        s.ready("Bob", "Tamoszius", 4);
+        s.hand("Bob", "Mind Numb");
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius plays Mind Numb [pre]", "Bob: Anna", "Bob: unnamed, The");
+        assertTrue(s.c(unnamed).locked, log(s) + asked(s));
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.UNLOCK).run("Anna: burn 1 pool to unlock unnamed, The");
+        assertFalse(s.c(unnamed).locked, log(s));
+        assertEquals(9, s.pool("Anna"), log(s));
+    }
+
+    /** Magic of the Smith is an equip action (TOM 19960130): Carmen's +1 stealth on equip actions applies. */
+    @Test
+    void magicOfTheSmithIsAnEquipAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int monica = s.ready("Anna", "Monica Chang", 3);
+        s.ready("Anna", "Carmen", 3);
+        s.hand("Anna", "Magic of the Smith");
+        s.library("Anna", "Bonding");
+        s.card("Anna", "Sport Bike", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).until("Anna: Monica Chang plays Magic of the Smith [tha]");
+        s.pending();
+        assertEquals(2, s.g.stealth(monica), log(s));
+    }
+
+    /**
+     * Magic of the Smith's equipment requirements don't make it an action requiring them (ANK 20180817): an equipment
+     * requiring an Anarch fetched by it leaves no CrimethInc. after the action.
+     */
+    @Test
+    void magicOfTheSmithNoCrimethInc() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int monica = s.ready("Anna", "Monica Chang", 3);
+        s.ready("Anna", "Crow", 5);
+        s.hand("Anna", "Magic of the Smith", "CrimethInc.");
+        s.library("Anna", "Bonding");
+        int e = s.card("Anna", "Elixir of Distillation", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).run("Anna: Monica Chang plays Magic of the Smith [tha]", "Anna: Elixir of Distillation");
+        assertEquals(monica, s.c(e).host(), log(s));
+        assertFalse(offered(s, "Anna", "CrimethInc."), asked(s));
+    }
+
+    /** Mirror Walk [THA] locks the blocker even when blocking doesn't lock it (Justine), by its own effect (ANK 20191204). */
+    @Test
+    void mirrorWalkLocksJustine() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Rosalina Cortez", 3);
+        int justine = s.ready("Bob", "Justine, Elder of Dallas", 5);
+        s.hand("Anna", "Mirror Walk");
+        s.hand("Bob", "Eyes of Argus");
+        s.turn("Anna", Phase.MINION).run("Anna: Rosalina Cortez bleeds Bob", "Bob: Justine, Elder of Dallas blocks",
+                "Anna: play Mirror Walk [THA]", "Bob: play Eyes of Argus [aus]");
+        assertTrue(log(s).contains("Mirror Walk") && !log(s).contains("fails to block"), log(s) + asked(s));
+        assertTrue(s.c(justine).locked, log(s));
+    }
+
+    /** Deflection cancelled as it is played: the blocks declined stay declined (LSJ 20061211). */
+    @Test
+    void deflectionCancelledBlocksStayDeclined() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Anna", "Jackie", 3);
+        s.ready("Bob", "Neighbor John", 3);
+        s.hand("Anna", "Touch of Clarity");
+        s.hand("Bob", "Deflection");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: no block", "Bob: play Deflection", "Bob: Carl",
+                "Anna: play Touch of Clarity [DEM] with Jackie");
+        int cancel = -1;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).options().stream().anyMatch(o -> o.label().contains("Touch of Clarity"))) {
+                cancel = i;
+            }
+        }
+        assertTrue(cancel >= 0, asked(s));
+        assertFalse(s.asked.subList(cancel, s.asked.size()).stream().anyMatch(q -> q.kind().equals("action.block")), asked(s));
+        assertEquals(29, s.pool("Bob"), log(s));
+    }
+
+    /** A wake is not offered as a card is played in combat (ANK 20210817). */
+    @Test
+    void noWakeAsACardIsPlayedInCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Ayelech", 4);
+        int locked = s.ready("Bob", "Lauren", 4);
+        s.c(locked).locked = true;
+        s.hand("Anna", "Majesty");
+        s.hand("Bob", "Eyes of Argus");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Ayelech blocks", "Anna: strike with Majesty [pre]");
+        assertTrue(log(s).contains("Majesty"), log(s) + asked(s));
+        // offered after the combat, in the after-combat window, never as Majesty is played
+        assertFalse(s.asked.stream().filter(q -> q.seat() == s.seat("Bob") && !q.kind().startsWith("action.after"))
+                .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Eyes of Argus"))), asked(s));
+    }
 }

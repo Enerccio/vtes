@@ -2013,6 +2013,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   Amulet of Temporal Perception's "only once each turn" is counted on the card (tag `grant_once_each_turn`), so a second
   copy gives a second use (ANK 20230316); it had been usable for every card.
   The justicar title cards choose only a Camarilla vampire, and are not played with none (G00034, LSJ 20041026).
+  The rulings first marked not testable for want of a card are revisited (2026-12-20): an action card that is an equip
+  action (Magic of the Smith, Anonymous Freight, TOM 19960130) equips through its own effect, where it had put itself on the
+  vampire, and its stealth is the card's alone, where the basic equip action's +1 had been added to it; an infernal
+  vampire under a "does not unlock as normal" effect may still be unlocked for a pool (G00005, LSJ 20050114), where it had
+  not been offered.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

@@ -75,8 +75,8 @@
 - ruling_of: "G00087"  # Voter Captivation: Can be used after a referendum that is automatically passing, but the vote is considered t
   ref: "LSJ 19980107"
   hash: "c42c0e73"
-  status: not-testable
-  why: "no Milestone 1 card makes a referendum pass automatically"
+  status: tested
+  scenarios: [OpenRulingsTest.voterCaptivationAfterAnAutomaticPass]
 - ruling_of: "G00096"  # Resist Earth's Grasp: The optional press can only be used during the current round. [TOM 19960521]
   ref: "TOM 19960521"
   hash: "8bbab5dc"
@@ -100,8 +100,8 @@
 - ruling_of: "G00005"  # Toreador Grand Ball: The "does not unlock as normal" effect is redundant with being infernal. If the minion is 
   ref: "LSJ 20050114"
   hash: "5ef60123"
-  status: not-testable
-  why: "no Milestone 1 minion is infernal"
+  status: tested
+  scenarios: [OpenRulingsTest.infernalUnlocksUnderDoesNotUnlock]
 - ruling_of: 102121  # Villein: Pay the cost (if any) at the same time you gain pool from it, you do not get ousted in bet
   ref: "LSJ 20020620"
   hash: "80bf3bfa"
@@ -211,8 +211,8 @@
 - ruling_of: "G00132"  # Magic of the Smith: Requirements apply but do not count as requirements for the action (eg. you cannot use {10
   ref: "ANK 20180817"
   hash: "a358e951"
-  status: not-testable
-  why: "the deck's CrimethInc. is played after an action, not with an equip action's card; no scripted equipment, retainer or ally requires an Anarch"
+  status: tested
+  scenarios: [OpenRulingsTest.magicOfTheSmithNoCrimethInc]
 - ruling_of: "G00132"  # Magic of the Smith: When choosing a card whose effect depend on Discipline level, the vampire decides in respe
   ref: "LSJ 20080803"
   hash: "c47bf808"
@@ -221,8 +221,8 @@
 - ruling_of: "G00132"  # Magic of the Smith: Is an action of the appropriate type for the chosen card (recruit/employ/equip). [TOM 1996
   ref: "TOM 19960130"
   hash: "8d870fc2"
-  status: not-testable
-  why: "no Milestone 1 card reads whether the action was an equip, employ or recruit action"
+  status: tested
+  scenarios: [OpenRulingsTest.magicOfTheSmithIsAnEquipAction]
 - ruling_of: 100236  # Bonding: [DOM] Cannot be used if you do not need the stealth at the time you play it. [TOM 19951109
   ref: "TOM 19951109"
   hash: "acb123f4"
@@ -237,8 +237,8 @@
 - ruling_of: 101223  # Mirror Walk: [THA] The would be blocker is locked even if he benefits from an effect that prevents him 
   ref: "ANK 20191204"
   hash: "239a4410"
-  status: not-testable
-  why: "no Milestone 1 effect stops a blocker from locking"
+  status: tested
+  scenarios: [OpenRulingsTest.mirrorWalkLocksJustine]
 - ruling_of: 101223  # Mirror Walk: [THA] If the action is blocked and it was leaving torpor, the blocker does not get an oppo
   ref: "PIB 20121216"
   hash: "a36e0792"
@@ -334,8 +334,8 @@
 - ruling_of: "G00106"  # Deflection: No blocks can be attempted if it is canceled as it is played (as blocks have been declined
   ref: "LSJ 20061211"
   hash: "64d04b31"
-  status: not-testable
-  why: "needs a card that cancels a card as it is played: after a cancelled Deflection the declined blocks stay declined, and only another target change (another Deflection) reopens them"
+  status: tested
+  scenarios: [OpenRulingsTest.deflectionCancelledBlocksStayDeclined]
 - ruling_of: "G00115"  # Eyes of Argus: The minion need not attempt to block nor play further reaction cards: that is merely an op
   ref: "TOM 19951129"
   hash: "b6cee196"
@@ -349,8 +349,8 @@
 - ruling_of: "G00115"  # Eyes of Argus: Can be played or used during the “as a card is played” window, except in combat, or when t
   ref: "ANK 20210817"
   hash: "a163bdce"
-  status: not-testable
-  why: "needs a card that cancels a card as it is played, for the as-played window"
+  status: tested
+  scenarios: [OpenRulingsTest.noWakeAsACardIsPlayedInCombat]
 - ruling_of: 101475  # Precognition: [AUS] The damage prevention can only be used if the block is successful, and only in the r
   ref: "LSJ 20010813"
   hash: "a142a3d6"

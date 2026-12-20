@@ -144,7 +144,8 @@ final class UnlockPhase extends Task {
         // "during its controller's unlock phase, they may burn 1 pool to unlock that infernal minion" (Rulebook p. 41)
         if (g.player(seat).pool() >= 1) {
             for (int m : g.player(seat).zone(Zone.READY)) {
-                if (infernal(g, m) && g.card(m).locked && !Statics.doesNotUnlock(g, m)) {
+                // "does not unlock as normal" is redundant with being infernal: the pool still unlocks it (G00005, LSJ 20050114)
+                if (infernal(g, m) && g.card(m).locked) {
                     options.add(Question.Option.of("infernal:" + m, "burn 1 pool to unlock " + g.name(m)));
                 }
             }

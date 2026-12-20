@@ -8,14 +8,14 @@ card 101143 "Magic of the Smith" {
 [THA] As above, but this is a +3 stealth action."""
   }
   mode [tha] {
-    act other undirected { stealth(+1) }
+    act equip undirected { stealth(+1) }
     effect {
       choose e: card in library(you) where e.card_type == Equipment { equip(this, e) }
       shuffle(library(you))
     }
   }
   mode [THA] {
-    act other undirected { stealth(+3) }
+    act equip undirected { stealth(+3) }
     effect {
       choose e: card in library(you) where e.card_type == Equipment { equip(this, e) }
       shuffle(library(you))

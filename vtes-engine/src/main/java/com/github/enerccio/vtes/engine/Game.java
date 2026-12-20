@@ -1985,7 +1985,9 @@ public final class Game {
         // diablerise +1 when the vampire in torpor is the acting Methuselah's own (undirected), 0 otherwise (p. 23)
         int base = action != null && action.acting == minion
                 && (List.of("hunt", "equip", "political", "leave_torpor", "recruit", "employ", "redlist", "anarch").contains(action.kind)
-                || List.of("rescue", "diablerise").contains(action.kind) && !action.directed()) ? 1 : 0;
+                || List.of("rescue", "diablerise").contains(action.kind) && !action.directed())
+                // an action card says its own stealth ("+3 stealth equip action": Anonymous Freight, Magic of the Smith)
+                && !(action.card >= 0 && !action.fromAbility && CardRegistry.is(program(action.card), CardType.ACTION)) ? 1 : 0;
         if (action != null && action.acting == minion && card(minion).nextStealthOn == action.id
                 && card(minion).nextStealthTurn == turnNumber) {
             base += card(minion).nextStealth;

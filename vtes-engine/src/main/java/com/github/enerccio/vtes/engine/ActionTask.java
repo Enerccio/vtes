@@ -1366,8 +1366,9 @@ final class ActionTask extends Task {
                 }
             }
             case "equip" -> {
-                if (card >= 0 && ability) {
-                    // an equip action given by a card in play (Vast Wealth): its own effect does the equipping
+                if (card >= 0 && (ability || CardRegistry.is(g.program(card), CardType.ACTION))) {
+                    // an equip action given by a card in play (Vast Wealth), or an action card's (Magic of the Smith,
+                    // Anonymous Freight, TOM 19960130): its own effect does the equipping
                 } else if (card >= 0 && CardRegistry.is(g.program(card), CardType.POWER)) {
                     // a power: on the imbued, which unlocks (the VEKN imbued appendix)
                     g.putOn(card, acting);
