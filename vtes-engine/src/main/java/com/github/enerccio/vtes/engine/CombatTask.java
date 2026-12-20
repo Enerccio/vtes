@@ -230,6 +230,17 @@ final class CombatTask extends Task {
             // prematurely" (RTR 20030519), the opponent burned too (LSJ 20031201-2); not after an abort (Rötschreck)
             if (!roundEnded && !c.aborted) {
                 endRound(g);
+            } else if (!roundEnded && c.aborted && c.abortReplaceable && ready(g, first) && ready(g, second)) {
+                // an abort that a "combat would end" effect may still replace (Rötschreck, RTR 20020501): no round
+                // end, the strikes dropped, but Telepathic Tracking or Psyche! may still follow
+                roundEnded = true;
+                for (int card : c.strikeCards) {
+                    if (g.card(card).zone == Zone.SET_ASIDE) {
+                        g.move(card, Zone.ASH_HEAP, g.card(card).owner);
+                    }
+                }
+                c.strikeCards = new ArrayList<>();
+                beginAlternating(State.WOULD_END);
             } else {
                 state = State.END;
             }
@@ -1306,7 +1317,7 @@ final class CombatTask extends Task {
                     }
                 }
                 c.strikeCards = new ArrayList<>();
-                if (c.aborted || !ready(g, first) || !ready(g, second)) {
+                if (c.aborted && !c.abortReplaceable || !ready(g, first) || !ready(g, second)) {
                     state = State.END;
                 } else if (c.pressContinue && !c.ended) {
                     additionalPair = false;
@@ -1339,14 +1350,16 @@ final class CombatTask extends Task {
                 // once a new round is to start instead (Telepathic Tracking), the combat no longer would end, but the
                 // round's end cards may still follow it (LSJ 20021113)
                 c.step = c.newRound ? "round_ends" : "combat_would_end";
-                if (ready(g, first) && ready(g, second) && !c.aborted) {
+                if (ready(g, first) && ready(g, second) && (!c.aborted || c.abortReplaceable)) {
                     Step s = alternate(g, c, "combat.would_end");
                     if (s != null) {
                         return s;
                     }
                 }
-                if (c.newRound && ready(g, first) && ready(g, second) && !c.aborted) {
+                if (c.newRound && ready(g, first) && ready(g, second) && (!c.aborted || c.abortReplaceable)) {
                     c.newRound = false;
+                    c.aborted = false;
+                    c.abortReplaceable = false;
                     c.ended = false;
                     c.endAfterResolution = false;
                     dropAfterCombat(g);

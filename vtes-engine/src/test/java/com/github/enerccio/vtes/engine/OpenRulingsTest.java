@@ -843,4 +843,87 @@ class OpenRulingsTest {
         s.run("Anna: Beast, The Leatherface of Detroit equip");
         assertEquals(beast, s.c(cat).host(), log(s) + asked(s));
     }
+
+    /** Rötschreck works on a vampire that treats aggravated damage as normal (ANK 20200130-1): Merrill Molitor. */
+    @Test
+    void rotschreckOnMerrillMolitor() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int merrill = s.ready("Anna", "Merrill Molitor", 4);
+        int aitana = s.ready("Bob", "Aitana, The Unholy", 4);
+        s.on("Bob", "Flamethrower", aitana);
+        s.hand("Carl", "Rötschreck");
+        s.turn("Anna", Phase.MINION).run("Anna: Merrill Molitor bleeds Bob", "Bob: Aitana, The Unholy blocks",
+                "Bob: Flamethrower: 2R aggravated damage", "Carl: play Rötschreck", "Carl: Merrill Molitor");
+        assertEquals(Zone.TORPOR, s.c(merrill).zone(), log(s) + asked(s));
+    }
+
+    /** Rötschreck followed by Psyche!: a new combat begins, so no lock and no torpor (RTR 20020501). */
+    @Test
+    void rotschreckThenPsyche() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int ayelech = s.ready("Anna", "Ayelech", 4);
+        int abid = s.ready("Bob", "Abid bin Haji, Scholar of Mirrors", 6);
+        s.on("Bob", "Flamethrower", abid);
+        s.hand("Bob", "Psyche!");
+        int rot = s.card("Carl", "Rötschreck", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Abid bin Haji, Scholar of Mirrors blocks",
+                "Bob: Flamethrower: 2R aggravated damage", "Carl: play Rötschreck", "Carl: Ayelech", "Bob: play Psyche! [CEL]");
+        assertTrue(log(s).contains("the queued combat begins"), log(s) + asked(s));
+        assertEquals(ayelech, s.c(rot).host(), log(s));
+        assertEquals(Zone.READY, s.c(ayelech).zone(), log(s));
+    }
+
+    /** Rötschreck ends combat with both minions ready: no Decapitate as the vampire goes to torpor after it (LSJ 20070907). */
+    @Test
+    void noDecapitateAfterRotschreck() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int ayelech = s.ready("Anna", "Ayelech", 4);
+        int khurshid = s.ready("Bob", "Khurshid", 6);
+        s.on("Bob", "Flamethrower", khurshid);
+        s.hand("Bob", "Decapitate");
+        s.hand("Carl", "Rötschreck");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Khurshid blocks",
+                "Bob: Flamethrower: 2R aggravated damage", "Carl: play Rötschreck", "Carl: Ayelech");
+        assertEquals(Zone.TORPOR, s.c(ayelech).zone(), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "Decapitate [POT]"), asked(s));
+    }
+
+    /** Donnybrook [ser] may steal from a minion with less than 2 blood (RTR 20010711): it takes what there is. */
+    @Test
+    void donnybrookAgainstOneBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int aziz = s.ready("Anna", "Aziz, Dammar of Istanbul", 3);
+        s.c(aziz).sect = "Anarch";
+        int ayelech = s.ready("Bob", "Ayelech", 1);
+        s.hand("Anna", "Donnybrook");
+        s.turn("Anna", Phase.MINION).run("Anna: Aziz, Dammar of Istanbul bleeds Bob", "Bob: Ayelech blocks",
+                "Anna: strike with Donnybrook [ser]");
+        assertTrue(log(s).contains("Aziz, Dammar of Istanbul steals 1 from Ayelech"), log(s) + asked(s));
+    }
+
+    /** Tension in the Ranks: an imbued that is incapacitated is neither burned nor sent to torpor, so no pool (LSJ 20060409-2). */
+    @Test
+    void tensionInTheRanksNotForAnIncapacitatedImbued() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        int imbued = s.ready("Bob", "Béatrice \"Oracle171\" Tremblay", 1);
+        s.card("Anna", "Tension in the Ranks", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Béatrice");
+        assertEquals(Zone.INCAPACITATED, s.c(imbued).zone(), log(s) + asked(s));
+        assertEquals(30, s.pool("Bob"), log(s));
+    }
+
+    /** Derange overrides the underlying sect and stays on top of the action to become Anarch (LSJ 20100811). */
+    @Test
+    void derangeOverTheActionToBecomeAnarch() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Apache Jones", 4);
+        int eddie = s.ready("Bob", "Eddie Gaines", 3);
+        int derange = s.card("Anna", "Derange", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Apache Jones plays Derange", "Anna: Bob", "Anna: Eddie Gaines");
+        s.turn("Bob", Phase.MINION).run("Bob: Eddie Gaines becomes Anarch");
+        assertEquals("Sabbat", s.g.sect(eddie), log(s) + asked(s));
+        s.g.burn(derange);
+        assertEquals("Anarch", s.g.sect(eddie), log(s));
+    }
 }

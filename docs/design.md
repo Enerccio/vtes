@@ -553,7 +553,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     it is played.
   - **The combat would end** (Telepathic Tracking [AUS], `CombatTask` state `WOULD_END`): after the round's end, while both
     minions are ready, a window alternating from the acting minion, also when the round ended early (a strike or card ended
-    combat, RTR 20030519), never after an abort (Rötschreck). `new_round` starts the next round instead, and the effects
+    combat, RTR 20030519), and after Rötschreck's abort, which it may replace (RTR 20020501), never after another abort. `new_round` starts the next round instead, and the effects
     waiting for the end of combat are lost, unlocks excepted (RTR 20020501): Form of Mist [PRO]'s continuation goes, Earth
     Meld [PRO]'s unlock (made as the strike resolves) stays. The round's end cards (Disarm, Taste of Vitae, Pulled Fangs)
     are offered in this window too, before or after Telepathic Tracking (LSJ 20021113), and so are the "at the end of
@@ -2021,7 +2021,10 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   the Gem, empty into the incapacitated region (LSJ 20060323), where an imbued had always gone to the uncontrolled region. Obedience
   is not offered once a slave has taken the acting vampire's place in the combat (`action.block_combat_cancelled`, ANK
   20171212); Beast, The Leatherface of Detroit, who cannot play action cards, can't play a location that is equipment from
-  hand, but Vast Wealth's action gives him one (LSJ 20050413-1).
+  hand, but Vast Wealth's action gives him one (LSJ 20050413-1). Rötschreck's abort may still be replaced
+  (`end_combat(abort: true, replaceable: true)`): Telepathic Tracking starts a new round or Psyche! queues a combat, and
+  then its lock and torpor, now made as combat ends (`on combat_ends`), don't happen, the card staying on the vampire
+  (RTR 20020501); the abort had closed the "combat would end" window.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -2218,8 +2221,8 @@ card 101654 "Rötschreck" {
     and combat.strike_of(combat.opponent_of(v)).effective_at_range
   effect {
     put_on(self, v)
-    end_combat(abort: true)
-    if not v.in_combat { together { lock(v); send_to_torpor(v) } }
+    end_combat(abort: true, replaceable: true)
+    on combat_ends { together { lock(v); send_to_torpor(v) } }
   }
   static { does_not_unlock(bearer) }
   on unlock_phase(bearer.controller) { burn(self) }

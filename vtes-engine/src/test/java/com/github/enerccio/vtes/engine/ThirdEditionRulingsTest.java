@@ -294,8 +294,9 @@ class ThirdEditionRulingsTest {
         s.on("Bob", "Flamethrower", anton);
         s.hand("Bob", "Rötschreck");
         s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Kine Resources Contested", "Bob: use Yawp Court",
-                "Bob: Antón de Concepción", "Bob: Flamethrower", "Bob: play Rötschreck", "Bob: Tamoszius");
-        assertEquals(Zone.TORPOR, s.c(tamo).zone, log(s));
+                "Bob: Antón de Concepción", "Bob: Flamethrower", "Bob: play Rötschreck", "Bob: Tamoszius",
+                "Anna: resolve Rötschreck's effect next");
+        assertEquals(Zone.TORPOR, s.c(tamo).zone, log(s) + DeckRulingsTest.asked(s));
         assertTrue(log(s).contains("no referendum"), log(s));
         assertEquals(6, s.c(anton).counters, log(s));
     }

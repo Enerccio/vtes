@@ -61,6 +61,8 @@ public final class CombatState {
     boolean ended;
     /** Ended by an abort (Rötschreck: "the combat scope closes"): no end of the round either. */
     boolean aborted;
+    /** An abort a "combat would end" effect may still replace (Rötschreck: Telepathic Tracking, Psyche!, RTR 20020501). */
+    boolean abortReplaceable;
     /** Combat ends right after this strike resolution (Anesthetic Touch's "immediately after the resolution", LSJ 20011210). */
     boolean endAfterResolution;
     /** Additional strikes still to make this round, by side (Rulebook p. 31). */
@@ -254,6 +256,7 @@ public final class CombatState {
         c.preventing = preventing;
         c.ended = ended;
         c.aborted = aborted;
+        c.abortReplaceable = abortReplaceable;
         c.endAfterResolution = endAfterResolution;
         c.strikeCards = new ArrayList<>(strikeCards);
         c.additional = additional.clone();

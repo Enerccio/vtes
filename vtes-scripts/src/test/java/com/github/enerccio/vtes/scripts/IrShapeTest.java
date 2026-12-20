@@ -46,15 +46,16 @@ class IrShapeTest {
         Ir.ModeProgram mode = card.modes().getFirst();
         assertEquals("strike_declared", mode.play().when().timing().name());
 
-        // three sentences, in order: put on, combat ends (abort), then lock and torpor together, re-checked
+        // three sentences, in order: put on, combat ends (a replaceable abort), then lock and torpor together once
+        // combat has ended (skipped if it goes on or a new one begins)
         Ir.Seq effect = (Ir.Seq) mode.play().effect();
         assertEquals("put_on", invoked(effect.steps().get(0)));
         Ir.Invoke end = (Ir.Invoke) effect.steps().get(1);
         assertEquals("end_combat", end.primitive().name());
         assertEquals(new Ir.Const(true, com.github.enerccio.vtes.dsl.catalog.Type.BOOL), end.args().getFirst());
-        Ir.If recheck = (Ir.If) effect.steps().get(2);
-        assertEquals("not", ((Ir.Unary) recheck.condition()).op());
-        Ir.Together lockAndTorpor = (Ir.Together) recheck.then();
+        Ir.On after = (Ir.On) effect.steps().get(2);
+        assertEquals("combat_ends", after.timing().timing().name());
+        Ir.Together lockAndTorpor = (Ir.Together) after.body();
         assertEquals(List.of("lock", "send_to_torpor"), lockAndTorpor.parts().stream().map(IrShapeTest::invoked).toList());
 
         // continuous effect tied to the card in play, and the delayed burn

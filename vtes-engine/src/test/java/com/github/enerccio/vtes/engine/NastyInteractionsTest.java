@@ -57,19 +57,24 @@ class NastyInteractionsTest {
         assertEquals(4, s.c(trevon).counters(), DeckRulingsTest.log(s));
     }
 
-    /** Rötschreck's "Combat ends." replaced by Telepathic Tracking: combat continues, so no lock and no torpor. */
+    /**
+     * Rötschreck's "Combat ends." replaced by Telepathic Tracking: combat continues, so no lock and no torpor, but the card
+     * is on the vampire, which still does not unlock as normal (RTR 20020501, LSJ 20071009).
+     */
     @Test
-    @Disabled("kernel: replacements on combat end, step re-checks (ENGINE-CONV-002); script: Telepathic Tracking")
     void rotschreckAgainstTelepathicTracking() {
         Scenario s = Scenario.table("Anna", "Bob", "Carl");
         int ayelech = s.ready("Anna", "Ayelech", 4);
-        int tamoszius = s.ready("Bob", "Tamoszius", 4);
-        s.on("Bob", "Flamethrower", tamoszius); // the aggravated strike Rötschreck needs
+        int aitana = s.ready("Bob", "Aitana, The Unholy", 4);
+        s.on("Bob", "Flamethrower", aitana); // the aggravated strike Rötschreck needs
         s.hand("Bob", "Telepathic Tracking");
-        s.hand("Carl", "Rötschreck");
-        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks",
-                "Bob: strike with Flamethrower", "Carl: play Rötschreck", "Bob: play Telepathic Tracking");
-        assertEquals(Zone.READY, s.c(ayelech).zone());
+        int rot = s.card("Carl", "Rötschreck", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Aitana, The Unholy blocks",
+                "Bob: Flamethrower: 2R aggravated damage", "Carl: play Rötschreck", "Carl: Ayelech", "Bob: play Telepathic Tracking [AUS]");
+        String log = DeckRulingsTest.log(s) + "\n" + DeckRulingsTest.asked(s);
+        assertTrue(log.contains("instead of the end of combat"), log);
+        assertEquals(Zone.READY, s.c(ayelech).zone(), log);
+        assertEquals(ayelech, s.c(rot).host(), log);
     }
 
     /**

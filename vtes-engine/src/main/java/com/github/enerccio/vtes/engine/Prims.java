@@ -1443,7 +1443,11 @@ final class Prims {
                             }
                         }
                         c.ended = true;
-                        c.aborted |= inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env);
+                        boolean abort = inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env);
+                        c.aborted |= abort;
+                        if (abort) {
+                            c.abortReplaceable = inv.args().size() > 2 && inv.args().get(2) != null && Eval.bool(g, inv.args().get(2), env);
+                        }
                     }
                 }
             }
@@ -1515,7 +1519,7 @@ final class Prims {
             }
             case "queue_combat" -> {
                 // "queue a combat with the opposing minion" (Psyche! [CEL]): it begins after this one ends
-                if (g.combat != null && !g.combat.aborted && !g.combat.queued) {
+                if (g.combat != null && (!g.combat.aborted || g.combat.abortReplaceable) && !g.combat.queued) {
                     g.combat.queued = true;
                     g.combat.aboutToEnd = true;
                     g.log("a combat is queued");
@@ -1529,7 +1533,7 @@ final class Prims {
             }
             case "new_round" -> {
                 // "combat would end. Instead, start a new round" (Telepathic Tracking [AUS])
-                if (g.combat != null && !g.combat.aborted) {
+                if (g.combat != null && (!g.combat.aborted || g.combat.abortReplaceable)) {
                     g.combat.newRound = true;
                     g.combatsAfter.clear(); // a combat begun as this one ended doesn't happen (Blissful Agony [VAL], RTR 20020501)
                 }

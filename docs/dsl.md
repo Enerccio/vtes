@@ -107,7 +107,7 @@ This is ENGINE-CONV-002 (`design.md`).
 |---|---|
 | `prim(args)` | A primitive from the catalog. |
 | `together { … }` | "and": simultaneous. |
-| `if <bool> { … } else { … }` | Checked when reached: a later sentence re-checks what it assumes (Rötschreck's `if not v.in_combat`). |
+| `if <bool> { … } else { … }` | Checked when reached: a later sentence re-checks what it assumes, and is skipped if that no longer holds. |
 | `choose x: <type> [in <zone>] [where <bool>] [by <methuselah>] [{ … }]` | A decision. Without a block, `x` is bound for the rest of the enclosing block. Choosing an `int` needs a `where` that bounds it. |
 | `for each x: <type> [in <zone>] [where <bool>] { … }` | Over every match **at once** (one batch; ENGINE-CONV-008). |
 | `let x = <expr>` | Names a value. |
@@ -316,7 +316,7 @@ Added for the Milestone 10 deck ("unnamed", Baali with Maleficia):
 Added for the Milestone 11 decks ("Carna with Guns" and "fakir matador"):
 - Timings: `before_votes_cast` and `after_combat` for abilities too (Fakir al Sidi, Monster); `strike_chosen` (an aim, played
   once the strike is chosen: Target Vitals), `combat_would_end` (combat would end with both minions still ready, after the
-  presses or as a round ended early, not after an abort: Telepathic Tracking [AUS]), `press_step` (raised as the press step
+  presses or as a round ended early, not after an abort unless it is `end_combat(abort: true, replaceable: true)`, Rötschreck's: Telepathic Tracking [AUS]), `press_step` (raised as the press step
   begins: Conquer the Beast's counters), `card_being_played` (raised as a card is played, before its "as played" window,
   binding `played`: Andrew Stuart, Devil-Channel: Hands [abo]).
 - Effects: `fail_referendum()` (the referendum fails whatever the votes; no polling), `aim(m, n)` (+n damage of the strike's

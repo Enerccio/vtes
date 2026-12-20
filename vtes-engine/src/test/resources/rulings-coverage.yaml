@@ -146,8 +146,8 @@
 - ruling_of: 101353  # Parity Shift: Changes in pool during the referendum (after terms are chosen) do not affect the outcome. 
   ref: "LSJ 20041004"
   hash: "3f5163d4"
-  status: not-testable
-  why: "no Milestone 1 effect changes pool during polling"
+  status: todo
+  why: "a scenario is owed: pool burned for votes in Parity Shift's polling (Business Pressure)"
 - ruling_of: "G00158"  # Parity Shift: Cannot be used or played if the conditions for the terms of the referendum cannot be met (
   ref: "LSJ 20100129"
   hash: "8fa58d6b"
@@ -216,8 +216,8 @@
 - ruling_of: "G00132"  # Magic of the Smith: When choosing a card whose effect depend on Discipline level, the vampire decides in respe
   ref: "LSJ 20080803"
   hash: "c47bf808"
-  status: not-testable
-  why: "no Milestone 1 equipment depends on a Discipline level"
+  status: todo
+  why: "a scenario is owed: Magic of the Smith fetching equipment whose effect depends on the Discipline level"
 - ruling_of: "G00132"  # Magic of the Smith: Is an action of the appropriate type for the chosen card (recruit/employ/equip). [TOM 1996
   ref: "TOM 19960130"
   hash: "8d870fc2"
@@ -279,18 +279,18 @@
 - ruling_of: 101040  # Kevlar Vest: Can be used to prevent the damage from two separated gun strikes doing one damage each. [L
   ref: "LSJ 20081210"
   hash: "66786127"
-  status: not-testable
-  why: "needs a gun doing 1 damage; the only Milestone 1 gun, .44 Magnum, does 2"
+  status: todo
+  why: "a scenario is owed: two 1-damage gun strikes in one damage resolution against Kevlar Vest"
 - ruling_of: "G00153"  # Kevlar Vest: If fewer points of (preventable) damage are being resolved, then the effect prevents all o
   ref: "RTR 20041202"
   hash: "6a02156a"
-  status: not-testable
-  why: "needs a gun doing 1 damage; the only Milestone 1 gun, .44 Magnum, does 2"
+  status: todo
+  why: "a scenario is owed: Kevlar Vest against less damage than its prevention"
 - ruling_of: "G00153"  # Kevlar Vest: Unused prevention points can't be carried over unless optional ('can/may prevent'). [ANK 2
   ref: "ANK 20200318"
   hash: "e6c0ca4f"
-  status: not-testable
-  why: "needs a gun doing 1 damage; the only Milestone 1 gun, .44 Magnum, does 2"
+  status: todo
+  why: "a scenario is owed: Kevlar Vest's unused prevention not carried to a later strike"
 - ruling_of: 102113  # Vessel: Can be used when the vampire is in torpor. [PIB 20150522]
   ref: "PIB 20150522"
   hash: "b8442f4c"
@@ -1402,8 +1402,8 @@
 - ruling_of: 100286  # Camarilla Vitae Slave: Is neither a Ghoul nor a mortal, it has no subtype. [ANK 20230308]
   ref: ANK 20230308
   hash: "dbeb0dc5"
-  status: not-testable
-  why: "no scripted card reads a retainer's kind (ghoul, mortal)"
+  status: todo
+  why: "a scenario is owed: monster and mortal are read by the imbued's cards; Camarilla Vitae Slave is neither ghoul nor mortal"
 - ruling_of: 100286  # Camarilla Vitae Slave: The vampire keeps his chosen Discipline at superior until his controller's next unlock phase even if the retainer is burned or stolen. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "855b0776"
@@ -1737,13 +1737,13 @@
 - ruling_of: 101958  # Tension in the Ranks: Pool is not paid when an imbued is incapacitated. [LSJ 20060409-2]
   ref: "LSJ 20060409-2"
   hash: "6adc11b4"
-  status: not-testable
-  why: "no scripted imbued"
+  status: tested
+  scenarios: [OpenRulingsTest.tensionInTheRanksNotForAnIncapacitatedImbued]
 - ruling_of: 101958  # Tension in the Ranks: When several minions burn or enter Torpor simultaneously, the acting Methuselah sets the order in wich the pool is burned. [LSJ 20090208-2]
   ref: "LSJ 20090208-2"
   hash: "0a9d6c06"
-  status: not-testable
-  why: "no scripted card burns or torpors two minions at once with Tension in the Ranks in play; the engine applies them in its own order (one batch)"
+  status: todo
+  why: "the engine burns or torpors simultaneous minions in its own order; the acting Methuselah choosing the order is not built"
 - ruling_of: 100006  # Abbot: The +1 intercept applies to actions directed at cards controlled by the controller. It does not apply to actions directed at other Methuselahs. [LSJ 20061222]
   ref: "LSJ 20061222"
   hash: "bb55c509"
@@ -1753,7 +1753,7 @@
   ref: "ANK 20200114"
   hash: "c643cefc"
   status: not-testable
-  why: "no scripted Slave vampire"
+  why: "no Slave has superior Obfuscate and Potence to play Shadow Boxing [OBF][POT]"
 - ruling_of: 101736  # Shadow Boxing: [OBF][POT][ACTION MODIFIER] Is used after combat effectively ends and can be order against other cards and effects played after combat (eg. {101503|Provision of the Silsila}). [ANK 20230314]
   ref: "ANK 20230314"
   hash: "ea575dc2"
@@ -2085,13 +2085,13 @@
 - ruling_of: G00136  # Visions of Zapathasura: If a minion who is attempting to block is locked, then that block will fail, unless they woke earlier during the action. [LSJ 20010702] [RTR 19941006] [LSJ 19991025] [LSJ 20100527]
   ref: LSJ 20010702
   hash: "b11286e1"
-  status: not-testable
-  why: "no card of these decks locks a minion while it attempts to block (Visions of Zapathasura locks the vampire playing it)"
+  status: todo
+  why: "a scenario is owed: an effect locking a minion while it attempts to block"
 - ruling_of: 100576  # Donnybrook: [ser] can target a minion with less than 2 blood or life. [RTR 20010711]
   ref: RTR 20010711
   hash: "1ba366b2"
-  status: not-testable
-  why: "no scripted vampire has Serpentis to play Donnybrook [ser]"
+  status: tested
+  scenarios: [OpenRulingsTest.donnybrookAgainstOneBlood]
 - ruling_of: G00107  # Marialena: The passive ability applies even if the vampire is in torpor. [LSJ 20011022]
   ref: LSJ 20011022
   hash: "76bfe2dd"
@@ -2140,8 +2140,8 @@
 - ruling_of: 101075  # Lay Low: If the vampire is permanently controlled by a Methuselah other than his owner, it goes to that Methuselah uncontrolled region and is still controlled by him. It is removed from the game if that Methuselah is ousted and kept in game if his owner is ousted. [ANK 20200408-2] [ANK 20210630]
   ref: ANK 20200408-2
   hash: "b3a81632"
-  status: not-testable
-  why: "no scripted card takes permanent control of another Methuselah's vampire"
+  status: todo
+  why: "a scenario is owed: a vampire taken for good (Malkavian Time Auction, Succubus Club) and then laid low"
 - ruling_of: 101642  # Ritual of the Bitter Rose: Can be played after a diablerie, before the blood hunt. [ANK 20201228]
   ref: ANK 20201228
   hash: "2a9ede4c"
@@ -2175,8 +2175,8 @@
 - ruling_of: 101976  # Thoughts Betrayed: [dom] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will a combatant going to torpor during first strike. [RTR 19941109] [TOM 19951216] [PIB 20140324] [ANK 20200422]
   ref: RTR 19941109
   hash: "8defc841"
-  status: not-testable
-  why: "no card of these decks dodges or ends combat against Thoughts Betrayed [dom]; the damage is applied with the strikes, not by them"
+  status: todo
+  why: "a scenario is owed: Thoughts Betrayed [dom] against a dodge, a combat-ends strike and a first strike that sends the opponent to torpor"
 - ruling_of: 101976  # Thoughts Betrayed: [DOM] Cards that merely provide the ability to strike (eg. {100001|.44 Magnum}), are allowed. [ANK 20210928-2]
   ref: ANK 20210928-2
   hash: "e6f5440b"
@@ -2200,13 +2200,13 @@
 - ruling_of: 101654  # Rötschreck: Cannot be played if a non-strike effect would inflict aggravated damage (eg. {101338|Outside the Hourglass} with {100571|Domain of Evernight}). REVERSAL of a 2011 ruling. [ANK 20220114]
   ref: "ANK 20220114"
   hash: "5f6de1fe"
-  status: not-testable
-  why: "no card of these decks inflicts aggravated damage in combat by a non-strike effect"
+  status: todo
+  why: "a scenario is owed: Outside the Hourglass with Domain of Evernight (both scripted), where Rötschreck is not offered"
 - ruling_of: 101654  # Rötschreck: Cannot be played if the damage is not effective at the current range [RTR 19980928] [ANK 20211102]
   ref: "RTR 19980928"
   hash: "4b858fe2"
-  status: not-testable
-  why: "the only aggravated strikes of these decks (Flamethrower, the unnamed's) are ranged, so effective at any range"
+  status: todo
+  why: "a scenario is owed: a close-range aggravated strike (Claws of the Dead) declared at long range"
 - ruling_of: 101654  # Rötschreck: Can be played and is effective even if the opponent has announced a Strike: Dodge or Strike: Combat Ends. [LSJ 20011005] [ANK 20211102]
   ref: "LSJ 20011005"
   hash: "83a4be14"
@@ -2215,8 +2215,8 @@
 - ruling_of: 101654  # Rötschreck: Can be played and is effective even if the opponent treats aggravated damage as normal. [ANK 20200130-1]
   ref: "ANK 20200130-1"
   hash: "435f6300"
-  status: not-testable
-  why: "no card of these decks treats aggravated damage as normal for a vampire"
+  status: tested
+  scenarios: [OpenRulingsTest.rotschreckOnMerrillMolitor]
 - ruling_of: 101654  # Rötschreck: Combat ends immediately, strikes are not resolved (including strike: combat ends), damage prevention cannot be played, and a second Rötschreck cannot be played. [LSJ 19990217] [LSJ 20020715] [LSJ 20060803]
   ref: "LSJ 19990217"
   hash: "bef72538"
@@ -2225,13 +2225,13 @@
 - ruling_of: 101654  # Rötschreck: Ends combat with both minions still ready, so cards and effects usable "when the opposing vampire is going to torpor / should go into torpor / is not ready" cannot be used. [LSJ 20070907] [LSJ 20020402]
   ref: "LSJ 20070907"
   hash: "ea89ce79"
-  status: not-testable
-  why: "no card of these decks is usable when the opposing vampire goes to torpor or is not ready"
+  status: tested
+  scenarios: [OpenRulingsTest.noDecapitateAfterRotschreck]
 - ruling_of: 101654  # Rötschreck: If the combat continues or a new combat begins, the card is put on the vampire, he is not locked and does not go to torpor. He still does not unlock as normal. [RTR 20020501] [LSJ 20071009]
   ref: "RTR 20020501"
   hash: "852199fe"
-  status: not-testable
-  why: "no card of these decks continues a combat or starts a new one after Rötschreck ends it"
+  status: tested
+  scenarios: [NastyInteractionsTest.rotschreckAgainstTelepathicTracking, OpenRulingsTest.rotschreckThenPsyche]
 - ruling_of: 101654  # Rötschreck: The "does not unlock as normal" effect stops if Rötschreck is burned or removed. [ANK 20191025]
   ref: "ANK 20191025"
   hash: "23f4bb01"
@@ -2295,8 +2295,8 @@
 - ruling_of: 200890  # Lutz von Hohenzollern: His ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK 20220808]
   ref: "ANK 20220808"
   hash: "37aae9f4"
-  status: not-testable
-  why: "no political action of these decks can oust Lutz's own controller"
+  status: todo
+  why: "a scenario is owed: Lutz's controller ousted by the referendum's own effects"
 - ruling_of: 101139  # Madness Network: Malkavians do not have to be ready to take an action via the Network. (i.e. a Malkavian in torpor could attempt to Leave Torpor) [RTR 19950509]
   ref: "RTR 19950509"
   hash: "07e5eb9a"
@@ -2325,8 +2325,8 @@
 - ruling_of: 101150  # Malkavian Dementia: It makes no difference if the target changes clan afterwards. [ANK 20221208-2]
   ref: "ANK 20221208-2"
   hash: "2a80b978"
-  status: not-testable
-  why: "no card of these decks changes a Malkavian's clan (Derange cannot go on a Malkavian)"
+  status: todo
+  why: "a scenario is owed: the Malkavian's clan changed after Malkavian Dementia (Clan Impersonation)"
 - ruling_of: 100527  # Derange: The clan and sect assigned to Derange is set when the card is played and does not change when it is moved. [LSJ 20070707]
   ref: "LSJ 20070707"
   hash: "14fe262b"
@@ -2355,8 +2355,8 @@
 - ruling_of: 100527  # Derange: Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if another effect changes the underlying sect, like using the default action to become Anarch. [LSJ 20100811] [ANK 20190619]
   ref: "LSJ 20100811"
   hash: "ff2c5eba"
-  status: not-testable
-  why: "no card of these decks changes the underlying sect of a Deranged vampire"
+  status: tested
+  scenarios: [OpenRulingsTest.derangeOverTheActionToBecomeAnarch]
 - ruling_of: 100414  # Conservative Agitation: Cannot allocate all X points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]
   ref: "LSJ 20000622"
   hash: "f25a8328"
@@ -2385,8 +2385,8 @@
 - ruling_of: 101536  # Rack, The: May not select a new target just for falling out of contention. [RTR 19960112]
   ref: "RTR 19960112"
   hash: "ed4408e1"
-  status: not-testable
-  why: "a contest of The Rack needs another Methuselah's copy; the deck has one"
+  status: todo
+  why: "a scenario is owed: a contest of The Rack with another Methuselah's copy"
 - ruling_of: 101536  # Rack, The: Will not target a new copy of the same vampire if the original is burned or yielded. [TOM 19960122]
   ref: "TOM 19960122"
   hash: "e4799328"
@@ -2405,8 +2405,8 @@
 - ruling_of: 101536  # Rack, The: If the target is stolen, the new controller chooses if the vampires gains blood during The Rack controllers unlock phase. [ANK 20200130-2]
   ref: "ANK 20200130-2"
   hash: "d3259375"
-  status: not-testable
-  why: "only its steal action changes The Rack's controller, and the stealer chooses anew; no card steals the chosen vampire"
+  status: todo
+  why: "a scenario is owed: The Rack's chosen vampire taken by another Methuselah"
 - ruling_of: G00104  # Aranthebes, The Immortal: Can be played/used any time during the action before resolution; a block attempt is not required. [LSJ 20020612]
   ref: "LSJ 20020612"
   hash: "46ff355c"
@@ -2440,8 +2440,8 @@
 - ruling_of: G00081  # Spirit Marionette: If the action is unblocked when it resolves and the target is locked, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20210124] [LSJ 20070411] [LSJ 20090514]
   ref: "ANK 20210124"
   hash: "b0397e61"
-  status: not-testable
-  why: "nothing in the Saulot deck locks the target before the action resolves"
+  status: todo
+  why: "a scenario is owed: Spirit Marionette's target locked before the action resolves"
 - ruling_of: 101261  # Mylan Horseed: His action to unlock is undirected if the target is a vampire controlled by it's controller, directed otherwise. [PIB 20121028]
   ref: "PIB 20121028"
   hash: "cfab508b"
@@ -2510,8 +2510,8 @@
 - ruling_of: 101388  # Perfectionist: The blood can be gained if the action is unblocked even if it has no effect (due to lack of a suitable target, for example). [LSJ 20070411]
   ref: LSJ 20070411
   hash: "530fe532"
-  status: not-testable
-  why: "Perfectionist reads only that the action was successful, so an unblocked action with no effect counts; no scripted card of the decks with Perfectionist makes an action resolve with nothing to do"
+  status: todo
+  why: "a scenario is owed: Perfectionist after an unblocked action that fizzles"
 - ruling_of: 101956  # Tend the Flock: The blood comes from the blood bank. [ANK 20190311]
   ref: ANK 20190311
   hash: "be49239d"
@@ -2550,8 +2550,8 @@
 - ruling_of: G00083  # Infernal Servitor: Does not stack with similar effects (or another copy of itself) to provide superior version of the discipline(s) (e.g. {101083|Leech} and {101526|Putrescent Servitude} together does not provide superior [POT]) [ANK 20180111]
   ref: ANK 20180111
   hash: "250d75a7"
-  status: not-testable
-  why: "no other effect in the scripted decks lets the Infernal Servitor play Daimoinon or Obfuscate cards"
+  status: todo
+  why: "a scenario is owed: the Infernal Servitor with another effect granting the same Discipline (Infernal Familiar)"
 - ruling_of: G00085  # Infernal Servitor: While a minion has an effect that allows them to play cards that require Discipline(s), they do not actually have those Discipline(s). [LSJ 19980303]
   ref: LSJ 19980303
   hash: "e8334aa1"
@@ -2560,18 +2560,18 @@
 - ruling_of: G00085  # Infernal Servitor: Multiple similar effects (e.g. two {100978|Infernal Familiar}, or {200616|Ian Forestal} with an {100978|Infernal Familiar}) cannot be used to meet the requirements of a multi-Discipline card that the minion is missing one or more Disciplines to play. [LSJ 20020218]
   ref: LSJ 20020218
   hash: "94e00f99"
-  status: not-testable
-  why: "no other effect in the scripted decks gives the Infernal Servitor a Discipline"
+  status: todo
+  why: "a scenario is owed: two similar grants (Infernal Familiar, Ian Forestal) against a multi-Discipline card"
 - ruling_of: G00085  # Infernal Servitor: While using their ability to meet a discipline requirement, they also meet that requirement for any other cards associated with the original effect (e.g. meeting the [ani] requirement for {101342|Pack Alpha} or {101255|Muricia's Call} also meets the [ani] requirement for the {101550|Raven Spy} employed by that effect). [LSJ 20080205-2] [LSJ 20060417]
   ref: LSJ 20080205-2
   hash: "f6aeb807"
-  status: not-testable
-  why: "no scripted [dai] or [obf] card brings in another card that needs the Discipline"
+  status: todo
+  why: "a scenario is owed: a Discipline requirement met through the Servitor carried to the card it brings in"
 - ruling_of: G00111  # Infernal Servitor: The ally counts as "independent" when playing cards as a vampire [LSJ 20020503] [LSJ 20060126]
   ref: LSJ 20020503
   hash: "fba79aec"
-  status: not-testable
-  why: "no scripted [dai] or [obf] card reads the sect of the minion playing it"
+  status: todo
+  why: "a scenario is owed: the Infernal Servitor playing a card as an Independent vampire"
 - ruling_of: G00118  # Infernal Servitor: The "can act the turn it is recruited" text does not let him act during an opponent's turn if it was recruited then (eg. using {100645|Enkil Cog}). [ANK 20200930] [ANK 20200813-3]
   ref: ANK 20200930
   hash: "b6f461ac"
@@ -2585,8 +2585,8 @@
 - ruling_of: G00044  # D'habi Revenant: Ghouls are monsters, not mortal. [ANK 20200203-2] [LSJ 20060515]
   ref: ANK 20200203-2
   hash: "bfbb98d6"
-  status: not-testable
-  why: "no scripted card tells mortals from monsters"
+  status: todo
+  why: "a scenario is owed: a ghoul counted as a monster by an imbued's card"
 - ruling_of: 100947  # I am Legion: [DAI][OBF] Can be used to gain a pool after a successful action, without cancelling an [aus] card. [LSJ 20100902-2]
   ref: LSJ 20100902-2
   hash: "66785d39"
@@ -2715,8 +2715,8 @@
 - ruling_of: "G00019"  # Owl Companion: Is neither a mortal nor a monster. [ANK 20200203-2] [LSJ 20060515]
   ref: "ANK 20200203-2"
   hash: "cc870440"
-  status: not-testable
-  why: "no scripted card asks whether a retainer is a mortal or a monster (Nightmares upon Nightmares counts mortal allies)"
+  status: todo
+  why: "a scenario is owed: Owl Companion counted neither as mortal nor as monster"
 - ruling_of: "G00017"  # Carrion Crows: Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will a combattant going to torpor during first strike. [RTR 19941109] [TOM 19951216] [PIB 20140324] [ANK 20200422]
   ref: "RTR 19941109"
   hash: "eefbce18"
@@ -3510,8 +3510,8 @@
 - ruling_of: 100954  # Illusions of the Kindred: If the card drawn is an imbued, the imbued would briefly come into play, become incapacitated, and then be removed from the game. [LSJ 20060323]
   ref: LSJ 20060323
   hash: "4ee97f7c"
-  status: not-testable
-  why: "imbued are not built"
+  status: todo
+  why: "imbued are built; a scenario is owed for an imbued at the bottom of the crypt under Illusions of the Kindred"
 - ruling_of: 100954  # Illusions of the Kindred: If the vampire playing it goes to torpor (eg. {101338|Outside the Hourglass}), the new combat still occurs. [ANK 20180104]
   ref: ANK 20180104
   hash: "fc00f411"
@@ -4441,8 +4441,8 @@
 - ruling_of: 101892  # Succubus: If she steals a life from an ally and it burns, this counts as a Ⓓ action burning an ally (eg. for Trophies). [ANK 20220507]
   ref: ANK 20220507
   hash: "a1724924"
-  status: not-testable
-  why: "the Trophies, which count a (D) action burning an ally, are not scripted"
+  status: todo
+  why: "the Trophies are scripted; a scenario is owed for Succubus burning a Red List ally by a stolen life"
 - ruling_of: 101919  # Sword of Judgment: You get the additional strike even if you don't use the weapon's strike [LSJ 20030213-2]
   ref: LSJ 20030213-2
   hash: "6acb1b34"
@@ -6251,8 +6251,8 @@
 - ruling_of: 101053  # Kindred Segregation: Imbued can be kept by paying 0 pool, as they have a "pool cost to recruit" of zero. [LSJ 20060409]
   ref: LSJ 20060409
   hash: "1d4ede8a"
-  status: not-testable
-  why: "no imbued is scripted"
+  status: todo
+  why: "imbued are built; a scenario is owed for an imbued kept at 0 pool under Kindred Segregation"
 - ruling_of: 101054  # Kindred Society Games: If a vampire has two copies of Kindred Society Games, each copy exerts its own effect. Unlocking the vampire normally would require a total of 2 blood. If the vampire does not unlock normally, both Games are moved to other vampire(s), although the vampire could burn 1 blood to prevent one of the Games from moving on. [RTR 19951017]
   ref: RTR 19951017
   hash: "c166ba5e"
@@ -6411,8 +6411,8 @@
 - ruling_of: 101254  # Murder of Crows: Are neither mortal nor monster. [ANK 20200203-2] [LSJ 20060515]
   ref: ANK 20200203-2
   hash: "0fba0f55"
-  status: not-testable
-  why: "monsters are a notion of the imbued's cards, which are not scripted"
+  status: todo
+  why: "a scenario is owed: Murder of Crows counted neither as mortal nor as monster"
 - ruling_of: 101357  # Patagia: Flaps Allowing Limited Flight: Can only be used when the vampire its on is in combat himself. [ANK 20221021]
   ref: ANK 20221021
   hash: "be50dbf7"
@@ -6911,8 +6911,8 @@
 - ruling_of: 100014  # Abyssal Hunter: If he burns an ally with his action, this counts as a directed action burning an ally (eg. for Trophies). [ANK 20220507]
   ref: ANK 20220507
   hash: "4961df5b"
-  status: not-testable
-  why: "a Trophy needs a vampire to burn the Red List minion, and no other scripted card reads an ally burning an ally with a directed action"
+  status: todo
+  why: "the Trophies are scripted; a scenario is owed for Abyssal Hunter burning a Red List ally"
 - ruling_of: 100023  # Admonitions, The: Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]
   ref: RTR 20040501
   hash: "32ea98f2"
@@ -7681,8 +7681,8 @@
 - ruling_of: 100239  # Book of Going Forth by Night, The: Does not apply to Imbued getting incapacitated. [ANK 20220816]
   ref: ANK 20220816
   hash: "239fc96a"
-  status: not-testable
-  why: "imbued (incapacitation) are not built"
+  status: todo
+  why: "imbued are built; a scenario is owed for an imbued incapacitated against The Book of Going Forth by Night"
 - ruling_of: 100265  # Bujo: The chosen action card does not provide its +1 Vote, since it was not played to call the Referendum. Another Political Action card can be discarded by the acting mehtuselah to gain +1 vote. [LSJ 20080219]
   ref: LSJ 20080219
   hash: "f3ef83d6"

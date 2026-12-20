@@ -20,11 +20,11 @@ Put this card on a vampire when an opposing minion attempts to inflict aggravate
   effect {
     put_on(self, v)
     // pending strikes are dropped, no damage prevention, no second Rötschreck
-    end_combat(abort: true)
-    // a separate sentence: re-checked after the combat-end step, skipped if combat continues (Telepathic Tracking) or a
-    // new one began (Psyche! in the after-combat window); the card stays on the vampire either way, so it still does not
-    // unlock as normal and burns in its next unlock phase
-    if not v.in_combat {
+    end_combat(abort: true, replaceable: true)
+    // a separate sentence: once combat has ended, skipped if combat continues (Telepathic Tracking) or a new one begins
+    // (Psyche!), RTR 20020501; the card stays on the vampire either way, so it still does not unlock as normal and burns
+    // in its next unlock phase
+    on combat_ends {
       together {
         lock(v)
         send_to_torpor(v)

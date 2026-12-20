@@ -392,7 +392,9 @@ public final class Catalog {
         effect("end_combat", "Combat ends. In a strike it is a combat-ends strike: it resolves before all others and at any range "
                 + "(Rulebook p. 33). abort: pending strikes are dropped (Rötschreck). after_resolution: combat ends right after this "
                 + "strike's resolution instead; the strike is not a combat-ends strike, its damage is prevented and mended as normal, and "
-                + "a dodge does not stop combat from ending (Anesthetic Touch, LSJ 20011210).", opt("abort", BOOL), opt("after_resolution", BOOL));
+                + "a dodge does not stop combat from ending (Anesthetic Touch, LSJ 20011210). replaceable: an abort that a \"combat would end\" "
+                + "effect may still replace, or a queued combat follow (Rötschreck, RTR 20020501).", opt("abort", BOOL), opt("after_resolution", BOOL),
+                opt("replaceable", BOOL));
         effect("hand_strike", "Strike: a hand strike, damage equal to the minion's strength, at close range (Rulebook p. 33). "
                         + "bonus: at +X damage. unpreventable_by: its damage can't be prevented by cards requiring that "
                         + "discipline (Bollix [tha]: Fortitude). aggravated: its damage is aggravated (Donnybrook [pro]).",
