@@ -651,6 +651,18 @@ final class ActionTask extends Task {
                     resolveBlock(g, a, false);
                     return AGAIN;
                 }
+                // a block cost made after the attempt was declared (Tenebrous Form [OBT]): the blocker pays it or
+                // resigns its attempt, paying nothing (G00088, LSJ 20031121-2)
+                if (g.isMinion(a.blocker) && Statics.blockCost(g, acting, a.blocker) > a.blockCostPaid) {
+                    int more = Statics.blockCost(g, acting, a.blocker) - a.blockCostPaid;
+                    List<Question.Option> opts = new ArrayList<>();
+                    if (g.card(a.blocker).counters >= more) {
+                        opts.add(Question.Option.of("blockcost:pay", g.name(a.blocker) + " burns " + more
+                                + (g.isVampire(a.blocker) ? " blood" : " life") + " to go on blocking"));
+                    }
+                    opts.add(Question.Option.of("blockcost:resign", g.name(a.blocker) + " resigns the block attempt"));
+                    return ask(new Question(g.controller(a.blocker), "block.cost", "A block cost was added", opts, false));
+                }
                 boolean wouldBlock = g.intercept(a.blocker) >= g.stealth(acting);
                 if (!attemptPassed) {
                     // cards "only usable when a minion attempts to block" (The Kiss of Ra) for the side the attempt
@@ -1006,7 +1018,19 @@ final class ActionTask extends Task {
                 }
             }
             case B -> {
-                if (q.kind().equals("block.attempt")) {
+                if (q.kind().equals("block.cost")) {
+                    int more = Statics.blockCost(g, acting, a.blocker) - a.blockCostPaid;
+                    if (chosen.id().equals("blockcost:pay")) {
+                        g.card(a.blocker).counters -= more;
+                        a.blockCostPaid += more;
+                        g.log(g.name(a.blocker) + " burns " + more + (g.isVampire(a.blocker) ? " blood" : " life")
+                                + " to go on blocking");
+                    } else {
+                        g.log(g.name(a.blocker) + " resigns the block attempt");
+                        a.blockCostPaid = Integer.MAX_VALUE;
+                        resolveBlock(g, a, false);
+                    }
+                } else if (q.kind().equals("block.attempt")) {
                     attemptPassed = true;
                 } else if (q.kind().equals("block.react")) {
                     bReactPassed = true; // passed: back to the acting Methuselah, who has passed already
@@ -1752,6 +1776,7 @@ final class ActionTask extends Task {
             }
         }
         int cost = g.isMinion(a.blocker) ? Statics.blockCost(g, a.acting, a.blocker) : 0;
+        a.blockCostPaid = cost;
         if (cost > 0) {
             // what it can: a "burn what they can" cost may be more than the blood left (Archon, LSJ 19970707)
             int paid = Math.min(cost, g.card(a.blocker).counters);

@@ -10,8 +10,11 @@ As this location is played or its controller changes, its controller chooses a r
     choose v: vampire where v.controller == you and v.ready { mark(self, v) }
   }
   ruling "RTR 19960112": "no new choice just for falling out of contention"
+  ruling "ANK 20200130-2": "the new controller of a stolen vampire decides"
   ability {
     when unlock_phase(you)
+    // the chosen vampire's controller decides, when another Methuselah has taken it (ANK 20200130-2)
+    by self.marked.controller
     limit 1 per turn
     // in torpor too, not in the uncontrolled region (PIB 20150522); the new controller of a stolen one decides
     // (ANK 20200130-2)

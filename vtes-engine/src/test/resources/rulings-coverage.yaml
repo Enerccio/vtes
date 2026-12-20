@@ -146,8 +146,8 @@
 - ruling_of: 101353  # Parity Shift: Changes in pool during the referendum (after terms are chosen) do not affect the outcome. 
   ref: "LSJ 20041004"
   hash: "3f5163d4"
-  status: todo
-  why: "a scenario is owed: pool burned for votes in Parity Shift's polling (Business Pressure)"
+  status: tested
+  scenarios: [OpenRulingsTest.parityShiftAfterPoolBurnedForVotes]
 - ruling_of: "G00158"  # Parity Shift: Cannot be used or played if the conditions for the terms of the referendum cannot be met (
   ref: "LSJ 20100129"
   hash: "8fa58d6b"
@@ -216,8 +216,8 @@
 - ruling_of: "G00132"  # Magic of the Smith: When choosing a card whose effect depend on Discipline level, the vampire decides in respe
   ref: "LSJ 20080803"
   hash: "c47bf808"
-  status: todo
-  why: "a scenario is owed: Magic of the Smith fetching equipment whose effect depends on the Discipline level"
+  status: tested
+  scenarios: [OpenRulingsTest.magicOfTheSmithFetchesAtTheVampiresLevel]
 - ruling_of: "G00132"  # Magic of the Smith: Is an action of the appropriate type for the chosen card (recruit/employ/equip). [TOM 1996
   ref: "TOM 19960130"
   hash: "8d870fc2"
@@ -2295,8 +2295,8 @@
 - ruling_of: 200890  # Lutz von Hohenzollern: His ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK 20220808]
   ref: "ANK 20220808"
   hash: "37aae9f4"
-  status: todo
-  why: "a scenario is owed: Lutz's controller ousted by the referendum's own effects"
+  status: tested
+  scenarios: [OpenRulingsTest.lutzNotWhenHisControllerIsOusted]
 - ruling_of: 101139  # Madness Network: Malkavians do not have to be ready to take an action via the Network. (i.e. a Malkavian in torpor could attempt to Leave Torpor) [RTR 19950509]
   ref: "RTR 19950509"
   hash: "07e5eb9a"
@@ -2325,8 +2325,8 @@
 - ruling_of: 101150  # Malkavian Dementia: It makes no difference if the target changes clan afterwards. [ANK 20221208-2]
   ref: "ANK 20221208-2"
   hash: "2a80b978"
-  status: todo
-  why: "a scenario is owed: the Malkavian's clan changed after Malkavian Dementia (Clan Impersonation)"
+  status: tested
+  scenarios: [OpenRulingsTest.malkavianDementiaAfterAClanChange]
 - ruling_of: 100527  # Derange: The clan and sect assigned to Derange is set when the card is played and does not change when it is moved. [LSJ 20070707]
   ref: "LSJ 20070707"
   hash: "14fe262b"
@@ -2385,8 +2385,8 @@
 - ruling_of: 101536  # Rack, The: May not select a new target just for falling out of contention. [RTR 19960112]
   ref: "RTR 19960112"
   hash: "ed4408e1"
-  status: todo
-  why: "a scenario is owed: a contest of The Rack with another Methuselah's copy"
+  status: tested
+  scenarios: [OpenRulingsTest.rackKeepsItsVampireAfterAContest]
 - ruling_of: 101536  # Rack, The: Will not target a new copy of the same vampire if the original is burned or yielded. [TOM 19960122]
   ref: "TOM 19960122"
   hash: "e4799328"
@@ -2405,8 +2405,8 @@
 - ruling_of: 101536  # Rack, The: If the target is stolen, the new controller chooses if the vampires gains blood during The Rack controllers unlock phase. [ANK 20200130-2]
   ref: "ANK 20200130-2"
   hash: "d3259375"
-  status: todo
-  why: "a scenario is owed: The Rack's chosen vampire taken by another Methuselah"
+  status: tested
+  scenarios: [OpenRulingsTest.rackChosenVampireStolen]
 - ruling_of: G00104  # Aranthebes, The Immortal: Can be played/used any time during the action before resolution; a block attempt is not required. [LSJ 20020612]
   ref: "LSJ 20020612"
   hash: "46ff355c"
@@ -2440,8 +2440,8 @@
 - ruling_of: G00081  # Spirit Marionette: If the action is unblocked when it resolves and the target is locked, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20210124] [LSJ 20070411] [LSJ 20090514]
   ref: "ANK 20210124"
   hash: "b0397e61"
-  status: todo
-  why: "a scenario is owed: Spirit Marionette's target locked before the action resolves"
+  status: tested
+  scenarios: [OpenRulingsTest.lockedTargetFizzlesForPerfectionist]
 - ruling_of: 101261  # Mylan Horseed: His action to unlock is undirected if the target is a vampire controlled by it's controller, directed otherwise. [PIB 20121028]
   ref: "PIB 20121028"
   hash: "cfab508b"
@@ -2510,8 +2510,8 @@
 - ruling_of: 101388  # Perfectionist: The blood can be gained if the action is unblocked even if it has no effect (due to lack of a suitable target, for example). [LSJ 20070411]
   ref: LSJ 20070411
   hash: "530fe532"
-  status: todo
-  why: "a scenario is owed: Perfectionist after an unblocked action that fizzles"
+  status: tested
+  scenarios: [OpenRulingsTest.lockedTargetFizzlesForPerfectionist]
 - ruling_of: 101956  # Tend the Flock: The blood comes from the blood bank. [ANK 20190311]
   ref: ANK 20190311
   hash: "be49239d"
@@ -6251,8 +6251,8 @@
 - ruling_of: 101053  # Kindred Segregation: Imbued can be kept by paying 0 pool, as they have a "pool cost to recruit" of zero. [LSJ 20060409]
   ref: LSJ 20060409
   hash: "1d4ede8a"
-  status: todo
-  why: "imbued are built; a scenario is owed for an imbued kept at 0 pool under Kindred Segregation"
+  status: tested
+  scenarios: [OpenRulingsTest.kindredSegregationKeepsAnImbuedForNothing]
 - ruling_of: 101054  # Kindred Society Games: If a vampire has two copies of Kindred Society Games, each copy exerts its own effect. Unlocking the vampire normally would require a total of 2 blood. If the vampire does not unlock normally, both Games are moved to other vampire(s), although the vampire could burn 1 blood to prevent one of the Games from moving on. [RTR 19951017]
   ref: RTR 19951017
   hash: "c166ba5e"
@@ -7121,8 +7121,8 @@
 - ruling_of: G00088  # Tenebrous Form: A minion previously attempting to block can resign his attempt and pay no blood. [LSJ 20031121-2]
   ref: LSJ 20031121-2
   hash: "951a6b1e"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [OpenRulingsTest.blockCostAddedDuringTheAttempt]
 - ruling_of: 101971  # Thin-Blooded Seer: When computing the cost of a card, multiplications and divisions are applied first, followed by additions and subtractions. [PIB 20150917] [RTR 20070707]
   ref: PIB 20150917
   hash: "ca046180"
@@ -7161,8 +7161,8 @@
 - ruling_of: 201087  # Owain Evans, The Wanderer: His ability can only be used once each unlock, even if control of Owain changes during that unlock phase. [LSJ 20040127]
   ref: LSJ 20040127
   hash: "f40a7ee2"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [OpenRulingsTest.owainEvansOnceEvenAfterAChangeOfControl]
 - ruling_of: 201087  # Owain Evans, The Wanderer: His ability can only be used when his controller has the opportunity to play effects. The acting player has to apply all mandatory effects (eg. lose pool to {100055|Anarch Revolt}) before passing the opportunity to play effects to another player. [LSJ 20100723]
   ref: LSJ 20100723
   hash: "0b92495a"
@@ -7681,8 +7681,8 @@
 - ruling_of: 100239  # Book of Going Forth by Night, The: Does not apply to Imbued getting incapacitated. [ANK 20220816]
   ref: ANK 20220816
   hash: "239fc96a"
-  status: todo
-  why: "imbued are built; a scenario is owed for an imbued incapacitated against The Book of Going Forth by Night"
+  status: tested
+  scenarios: [OpenRulingsTest.bookOfGoingForthByNightNotForAnImbued]
 - ruling_of: 100265  # Bujo: The chosen action card does not provide its +1 Vote, since it was not played to call the Referendum. Another Political Action card can be discarded by the acting mehtuselah to gain +1 vote. [LSJ 20080219]
   ref: LSJ 20080219
   hash: "f3ef83d6"

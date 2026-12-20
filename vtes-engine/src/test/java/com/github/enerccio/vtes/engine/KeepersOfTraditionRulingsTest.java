@@ -931,7 +931,7 @@ class KeepersOfTraditionRulingsTest {
         s.card("Bob", "Unleash Hell's Fury", Zone.IN_PLAY);
         s.hand("Anna", "Tenebrous Form");
         s.turn("Anna", Phase.MINION).until("Anna: Guido Lucciano bleeds Bob").until("Bob: Kathy Glens blocks")
-                .until("Anna: Tenebrous Form [OBT]");
+                .until("Anna: Tenebrous Form [OBT]").until("Bob: resigns");
         int from = s.asked.size();
         s.until("Bob: no block");
         assertTrue(log(s).contains("Tenebrous Form"), log(s));

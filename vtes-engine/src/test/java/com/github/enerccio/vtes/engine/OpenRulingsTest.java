@@ -2,6 +2,8 @@ package com.github.enerccio.vtes.engine;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.asked;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.offered;
@@ -1047,5 +1049,189 @@ class OpenRulingsTest {
                 "Anna: play Thoughts Betrayed [dom]", "Bob: strike with Majesty [PRE]");
         assertEquals(5 - 1, t.c(rob).counters, "Majesty's blood only, combat ended first: " + log(t) + asked(t));
         assertFalse(log(t).contains("prevent") || log(t).contains("mends"), log(t));
+    }
+
+    /** Lutz: not applied when the referendum's own effects oust his controller (ANK 20220808). */
+    @Test
+    void lutzNotWhenHisControllerIsOusted() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Lutz von Hohenzollern", 4);
+        s.pool("Anna", 2);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Lutz von Hohenzollern plays Kine Resources Contested",
+                "Anna: 1 point to Anna", "Anna: 1 point to Anna", "Anna: 1 point to Carl", "Anna: 1 point to Carl",
+                "Anna: Kine Resources Contested: 1 vote for", "Anna: Lutz von Hohenzollern: 4 votes for");
+        assertTrue(s.ousted("Anna"), log(s));
+        assertEquals(30, s.pool("Bob"), "no pool for Lutz: " + log(s));
+    }
+
+    /** Malkavian Dementia: the control stays when the Malkavian then changes clan (ANK 20221208-2). */
+    @Test
+    void malkavianDementiaAfterAClanChange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        int persia = s.ready("Bob", "Persia, The Beautiful Statue", 3);
+        s.hand("Anna", "Malkavian Dementia", "Clan Impersonation");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Malkavian Dementia", "Anna: Persia, The Beautiful Statue");
+        s.turn("Anna", Phase.MINION).run("Anna: Persia, The Beautiful Statue plays Clan Impersonation", "Anna: Toreador");
+        assertEquals(List.of("Toreador"), s.g.clans(persia), log(s) + asked(s));
+        assertEquals(s.seat("Anna"), s.g.controller(persia), log(s));
+    }
+
+    /**
+     * An action aimed at an unlocked minion whose target is locked as it resolves unblocked fizzles: successful, with
+     * no effect (G00081: ANK 20210124); Perfectionist still gives its blood (LSJ 20070411).
+     */
+    @Test
+    void lockedTargetFizzlesForPerfectionist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 3);
+        s.on("Anna", "Perfectionist", ayelech);
+        s.hand("Anna", "Art's Traumatic Essence");
+        int tamoszius = s.ready("Bob", "Tamoszius", 4);
+        s.turn("Anna", Phase.MINION).until("Anna: Ayelech plays Art's Traumatic Essence");
+        s.until("Anna: Tamoszius");
+        s.until("Bob: no block");
+        s.c(tamoszius).locked = true; // an effect locks it before the action resolves
+        s.c(tamoszius).counters = 4;
+        s.run("Anna: use Perfectionist");
+        assertEquals(4, s.c(tamoszius).counters, "no blood burned: " + log(s));
+        assertTrue(log(s).contains("fizzles"), log(s));
+        assertEquals(3 + 1, s.c(ayelech).counters, log(s) + asked(s));
+    }
+
+    /** Kindred Segregation: an imbued is kept for 0 pool, its pool cost being 0 (LSJ 20060409). */
+    @Test
+    void kindredSegregationKeepsAnImbuedForNothing() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        int pedro = s.ready("Bob", "Pedro Cortez", 4);
+        s.hand("Anna", "Kindred Segregation");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Kindred Segregation", "Bob: no block",
+                "Anna: Kindred Segregation: 1 vote for", "Bob: burn_pool");
+        assertTrue(log(s).contains("the referendum passes"), log(s));
+        assertEquals(Zone.READY, s.c(pedro).zone(), log(s));
+        assertEquals(30, s.pool("Bob"), log(s));
+    }
+
+    /** The Book of Going Forth by Night does not take an imbued going to the incapacitated region (ANK 20220816). */
+    @Test
+    void bookOfGoingForthByNightNotForAnImbued() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 5);
+        s.on("Anna", "Book of Going Forth by Night, The", ayelech);
+        int pedro = s.ready("Bob", "Pedro Cortez", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Pedro Cortez blocks");
+        assertEquals(Zone.INCAPACITATED, s.c(pedro).zone(), log(s) + asked(s));
+        assertEquals(s.seat("Bob"), s.g.controller(pedro), log(s));
+    }
+
+    /** The Rack's vampire taken by another Methuselah: its new controller decides whether it gains the blood (ANK 20200130-2). */
+    @Test
+    void rackChosenVampireStolen() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int saulot = s.ready("Anna", "Saulot, The Wanderer", 4);
+        s.hand("Anna", "Rack, The");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Rack, The", "Anna: Saulot, The Wanderer");
+        // taken for good (an auction, Succubus Club)
+        s.g.player(s.seat("Anna")).zone(Zone.READY).remove(Integer.valueOf(saulot));
+        s.g.player(s.seat("Bob")).zone(Zone.READY).add(saulot);
+        s.c(saulot).zoneSeat = s.seat("Bob");
+        s.turn("Anna", Phase.UNLOCK).run("Bob: use Rack, The");
+        assertFalse(offered(s, "Anna", "use Rack, The"), asked(s));
+        assertEquals(6, s.c(saulot).counters, log(s) + asked(s));
+    }
+
+    /** The Rack is not given a new vampire as it comes out of a contest (RTR 19960112). */
+    @Test
+    void rackKeepsItsVampireAfterAContest() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int saulot = s.ready("Anna", "Saulot, The Wanderer", 4);
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Bob", "Tamoszius", 4);
+        s.hand("Anna", "Rack, The");
+        s.hand("Bob", "Rack, The");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Rack, The", "Anna: Saulot, The Wanderer");
+        s.turn("Bob", Phase.MASTER).run("Bob: play Rack, The", "Bob: Tamoszius");
+        assertTrue(log(s).contains("contest"), log(s));
+        s.turn("Bob", Phase.UNLOCK).run("Bob: yield");
+        s.turn("Anna", Phase.UNLOCK).run("Anna: use Rack, The");
+        assertEquals(6, s.c(saulot).counters, "still Saulot's: " + log(s) + asked(s));
+        assertEquals(1, s.asked("Anna", "effect.choose").size(), "no new choice: " + asked(s));
+    }
+
+    /**
+     * A block cost made after the attempt was declared (Tenebrous Form [OBT]): the blocker may resign its attempt and pay
+     * no blood (G00088: LSJ 20031121-2), or pay and go on.
+     */
+    @Test
+    void blockCostAddedDuringTheAttempt() {
+        for (boolean pay : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Guido Lucciano", 5);
+            s.hand("Anna", "Tenebrous Form");
+            int hafthor = s.ready("Bob", "Hafthor Thorsteinsson", 5);
+            s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano bleeds Bob", "Bob: Hafthor Thorsteinsson blocks",
+                    "Anna: play Tenebrous Form [OBT]", pay ? "Bob: burns 1 blood to go on blocking" : "Bob: resigns");
+            assertEquals(pay, log(s).contains("burns 1 blood to go on blocking"), log(s) + asked(s));
+            if (!pay) {
+                assertEquals(5, s.c(hafthor).counters, log(s));
+            }
+            assertEquals(pay, log(s).contains("is blocked by Hafthor"), log(s));
+        }
+    }
+
+    /** Owain Evans: once each unlock phase, even when his control changes during it (LSJ 20040127). */
+    @Test
+    void owainEvansOnceEvenAfterAChangeOfControl() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int owain = s.ready("Anna", "Owain Evans, The Wanderer", 4);
+        int tamoszius = s.ready("Bob", "Tamoszius", 2);
+        s.turn("Bob", Phase.UNLOCK).until("Anna: use Owain Evans");
+        s.until("Anna: Tamoszius");
+        s.g.player(s.seat("Anna")).zone(Zone.READY).remove(Integer.valueOf(owain));
+        s.g.player(s.seat("Carl")).zone(Zone.READY).add(owain);
+        s.c(owain).zoneSeat = s.seat("Carl");
+        s.run();
+        assertFalse(offered(s, "Carl", "use Owain Evans"), asked(s));
+        assertEquals(3, s.c(tamoszius).counters, log(s));
+    }
+
+    /**
+     * Magic of the Smith fetching equipment whose effect depends on a Discipline level: the vampire uses it at its own
+     * level, as when equipping normally (G00132: LSJ 20080803): Inscription at [THA].
+     */
+    @Test
+    void magicOfTheSmithFetchesAtTheVampiresLevel() {
+        for (String name : new String[]{"Lauren", "Lord Vauxhall"}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int v = s.ready("Anna", name, 6);
+            s.hand("Anna", "Magic of the Smith", "Theft of Vitae");
+            s.library("Anna", "Blood Doll", "Inscription");
+            s.turn("Anna", Phase.MINION).run("Anna: " + name + " plays Magic of the Smith [tha]", "Anna: Inscription",
+                    "Anna: " + name, "Anna: Theft of Vitae");
+            int ins = s.c(v).attached.stream().filter(c -> s.g.name(c).equals("Inscription")).findFirst().orElseThrow();
+            assertEquals(name.equals("Lauren") ? 0 : 1, (int) s.c(ins).kinds.getOrDefault("superior", 0),
+                    name + ": " + log(s) + asked(s));
+        }
+    }
+
+    /**
+     * Parity Shift: pool changes during polling don't change the outcome (LSJ 20041004): the Methuselah chosen burns pool
+     * for votes under Business Pressure, ending with less than the caller, and still pays the 3.
+     */
+    @Test
+    void parityShiftAfterPoolBurnedForVotes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Sir Walter Nash", 5);
+        s.hand("Anna", "Parity Shift", "Business Pressure");
+        s.pool("Anna", 10);
+        s.pool("Bob", 12);
+        s.turn("Anna", Phase.MINION).run("Anna: Sir Walter Nash plays Parity Shift", "Anna: Bob",
+                "Anna: 1 point to Anna", "Anna: 1 point to Anna", "Anna: 1 point to Anna",
+                "Anna: play Business Pressure [PRE]", "Anna: burn no pool", "Bob: burn 5 pool",
+                "Anna: Parity Shift: 1 vote for", "Anna: Sir Walter Nash: 2 votes for");
+        assertTrue(log(s).contains("the referendum passes"), log(s) + asked(s));
+        assertEquals(12 - 5 - 3, s.pool("Bob"), "7 pool, below Anna's 10, and still pays: " + log(s));
     }
 }

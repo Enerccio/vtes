@@ -97,10 +97,20 @@ final class EquipTask extends Task {
             g.raise("equipped_from_hand", -1, minion, java.util.Map.of("equipper", new Eval.CardRef(minion),
                     "equipment", new Eval.CardRef(equipment)));
         }
-        var mode = program.modes().isEmpty() ? null : program.modes().getFirst();
+        // equipment with Discipline modes, equipped by an effect (Magic of the Smith): the vampire uses it at its own
+        // level, the highest mode it meets, as when equipping normally (G00132, LSJ 20080803)
+        int mi = 0;
+        for (int i = program.modes().size() - 1; i > 0; i--) {
+            if (CardPlays.meetsRequirements(g, seat, program, program.modes().get(i), minion)) {
+                mi = i;
+                break;
+            }
+        }
+        var mode = program.modes().isEmpty() ? null : program.modes().get(mi);
         if (!put && mode != null && mode.play() != null && !CardPlays.empty(mode.play().effect())) {
             equipped = true;
-            g.push(new EffectTask(mode.play().effect(), CardPlays.env(g, seat, new CardPlays.Play(equipment, 0, minion)),
+            g.card(equipment).mode = mi;
+            g.push(new EffectTask(mode.play().effect(), CardPlays.env(g, seat, new CardPlays.Play(equipment, mi, minion)),
                     seat, equipment));
             return AGAIN;
         }

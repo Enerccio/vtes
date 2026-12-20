@@ -62,6 +62,8 @@ public final class ActionState {
     String key = "";
     /** Minions woken this action: they block and play reactions as though unlocked (Rulebook glossary p. 44). */
     Set<Integer> woken = new HashSet<>();
+    /** The block cost the current blocker paid as it attempted the block (a cost made later is asked again, G00088). */
+    int blockCostPaid;
     /** Woken minions that may play only reactions requiring this Discipline (Helena: Auspex). */
     java.util.Map<Integer, String> wakeOnly = new java.util.HashMap<>();
     /** Methuselahs who declined to block: final for the action unless the target changes (p. 26). */
@@ -171,6 +173,7 @@ public final class ActionState {
         a.fizzled = fizzled;
         a.key = key;
         a.woken = new HashSet<>(woken);
+        a.blockCostPaid = blockCostPaid;
         a.wakeOnly = new java.util.HashMap<>(wakeOnly);
         a.passed = passed;
         a.blockDeclared = blockDeclared;

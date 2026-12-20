@@ -2032,6 +2032,12 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   where its strike had not been offered at all (Kpist m/45, whose additional strike is now only usable with the gun:
   `additional_strike(..., weapon:)`); Kevlar Vest's 2 against a gun strike may be split over two 1-damage gun strikes
   (LSJ 20081210).
+  A block cost made after the attempt was declared (Tenebrous Form [OBT]) is asked of the blocker, who pays it or
+  resigns the attempt paying nothing (G00088, LSJ 20031121-2); equipment with Discipline modes equipped by an effect
+  (Magic of the Smith fetching an Inscription) runs at the highest mode the vampire meets (G00132); The Rack's chosen
+  vampire's controller decides whether it gains the blood, the Rack's controller only while they control it
+  (ANK 20200130-2); Lutz von Hohenzollern's pool is not burned once the referendum's effects have ousted his controller
+  (ANK 20220808).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
