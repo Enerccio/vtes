@@ -8,7 +8,12 @@ equipment and master cards from scripts, abilities of cards in play, political a
 built on `llm-vaadin-commons` from ../llm-vaadin-commons) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
 The language is documented in `docs/dsl.md`.
 
-Design notes: @docs/design.md
+Design notes: `docs/design.md` (large: not loaded into context; read the section you need, found with
+`grep -n "^## \|^### " docs/design.md`, or by a term: a card name, a primitive, `ENGINE-CONV-NNN`). It holds the
+architecture, the engine kernel set by set ("For <set>" and "Found by its rulings" sections: what each kernel piece does and
+which ruling it follows), the technology and modules, card scripting, the engine conventions (`### ENGINE-CONV-NNN`), the
+bots, timing, combat and the rules cases. Before changing a kernel area, grep it for the area's cards and terms; when adding
+to it, append to the matching section.
 
 ## Source material (in repo root)
 - `Vampire The Eternal Struggle Fifth Edition rulebook ENG.pdf` is the authoritative rules source.
