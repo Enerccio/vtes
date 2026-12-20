@@ -820,6 +820,7 @@ PROP	action	recruits_ally	bool	-	The action card's mode has its minion recruit a
 PROP	action	targets_imbued	bool	-	The action names an imbued among its targets (Champion).
 PROP	action	brings_vampire	bool	-	The action puts a vampire or ghoul in play or adds counters to an uncontrolled vampire (Blood Cult Awareness Network): an action card that makes or moves a vampire or adds blood, or a recruit of a ghoul.
 PROP	action	puts_vampire_in_play	bool	-	The action card puts a vampire in play: it makes one (become_vampire) or moves one to the ready region (Jibade el-Bahrawi).
+PROP	action	block_combat_cancelled	bool	-	The block's combat is cancelled (a slave took it, Ghoul Escort): the acting minion is no longer about to enter combat with the blocker (Obedience, ANK 20171212).
 PROP	action	enters_combat	bool	-	The action is one to enter combat: the action card's effect, or the effect of an action given by the card in play, enters combat (Lithrac).
 PROP	action	pool_burned_by	int	methuselah:methuselah:r	Pool the Methuselah burned or paid during this action, by any effect, a bleed or a referendum's terms (Věnceslava, The Implacable).
 PROP	action	vp_gained_by	bool	player:methuselah:r	The Methuselah gained a victory point during this action (Edge of the World).

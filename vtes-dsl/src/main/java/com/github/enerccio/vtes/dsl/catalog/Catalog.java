@@ -1959,6 +1959,8 @@ public final class Catalog {
                 + "of a ghoul.");
         prop(ACTION, "puts_vampire_in_play", BOOL, "The action card puts a vampire in play: it makes one (become_vampire) or "
                 + "moves one to the ready region (Jibade el-Bahrawi).");
+        prop(ACTION, "block_combat_cancelled", BOOL, "The block's combat is cancelled (a slave took it, Ghoul Escort): "
+                + "the acting minion is no longer about to enter combat with the blocker (Obedience, ANK 20171212).");
         prop(ACTION, "enters_combat", BOOL, "The action is one to enter combat: the action card's effect, or the effect of an "
                 + "action given by the card in play, enters combat (Lithrac).");
         pred(MINION, "put_in_play_since_turn_of", BOOL, "The minion entered the ready region from outside play since that "

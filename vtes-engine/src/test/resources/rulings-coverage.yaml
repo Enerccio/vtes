@@ -1346,8 +1346,8 @@
 - ruling_of: G00047  # Ankara Citadel, Turkey, The: May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]
   ref: RTR 19960112
   hash: "89e71923"
-  status: not-testable
-  why: "no scripted card changes the controller of a location in play (Anarch Troublemaker gives away only itself)"
+  status: tested
+  scenarios: [LibraryRulingsTest.disputedTerritoryMovesLivingManse, LibraryRulingsTest.dominateKineStealsLivingManse]
 - ruling_of: G00047  # Ankara Citadel, Turkey, The: An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ 20090324]"
   ref: LSJ 20090324
   hash: "1043620b"
@@ -1357,8 +1357,8 @@
 - ruling_of: G00047  # Ankara Citadel, Turkey, The: Is an equipment while in hand, library or ash heap, both equipment and location when played (eg. for cost-related effects), and just a location while in play. [LSJ 20080114]
   ref: LSJ 20080114
   hash: "1bbbbb9c"
-  status: not-testable
-  why: "no scripted effect reads an equipment's cost or type in hand"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.danyloFetchesNoLocquipment]
 - ruling_of: G00013  # Femur of Toomler: Once in play, can be equipped from the minion it's on (rulebook action) by another minion that does not meet the requirements. [ANK 20180719-3]
   ref: ANK 20180719-3
   hash: "23a70179"
@@ -1707,8 +1707,8 @@
 - ruling_of: 101309  # Obedience: Cannot be played if the opponent is not the acting vampire, for example if a slave took his place. [ANK 20171212]
   ref: "ANK 20171212"
   hash: "42d32bd7"
-  status: not-testable
-  why: "no scripted Slave vampire enters combat instead of the acting minion"
+  status: tested
+  scenarios: [OpenRulingsTest.noObedienceAfterASlave]
 - ruling_of: 200179  # Beast, The Leatherface of Detroit: He cannot attempt an action to equip or employ, nor strike to steal an equipment or retainer. [LSJ 20050315] [LSJ 20010210]
   ref: "LSJ 20050315"
   hash: "6644b5a4"
@@ -1717,8 +1717,8 @@
 - ruling_of: 200179  # Beast, The Leatherface of Detroit: He can equip with an equipment that is a location when in play, but not by playing the card normally as it is an action card. (eg. Using {102092|Vast Wealth} would work). [LSJ 20050315] [LSJ 20050413-1] [LSJ 20050413-2]
   ref: "LSJ 20050315"
   hash: "618348b8"
-  status: not-testable
-  why: "no scripted equipment is a location"
+  status: tested
+  scenarios: [OpenRulingsTest.beastEquipsALocationOnlyThroughVastWealth]
 - ruling_of: 201354  # Teresita, The Godmother: She gains or looses intercept if the acting vampire changes sect during the action (eg. with {101575|The Red Question} or {101179|Mask of a Thousand Faces}). [ANK 20190416]
   ref: "ANK 20190416"
   hash: "fc41e052"
@@ -2050,8 +2050,8 @@
 - ruling_of: 100687  # Faceless Night: [OBF] A minion that has attempted to block but failed before it was played is not affected. [ANK 20190509] [LSJ 20020101]
   ref: ANK 20190509
   hash: "051ac2fe"
-  status: not-testable
-  why: "with these cards Faceless Night adds stealth, so it is played only during an attempt (ENGINE-CONV-018); a failure before it needs a second blocker at a table of more seats, and lock_failed_blockers forgets the earlier failures"
+  status: tested
+  scenarios: [OpenRulingsTest.facelessNightOnlyLaterFailures]
 - ruling_of: 100687  # Faceless Night: [OBF] The aspirant blocker is locked at resolution. He can play {100518|Deflection} before that, and even attempt to block again if it is deflected back. He can play {100863|Guard Dogs} before the lock, not after. [ANK 20171017] [ANK 20230305]
   ref: ANK 20171017
   hash: "f026536b"
@@ -2115,8 +2115,8 @@
 - ruling_of: 101114  # Living Manse: May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]
   ref: RTR 19960112
   hash: "89e71923"
-  status: not-testable
-  why: "no scripted card changes the controller of an equipment or location on a minion"
+  status: tested
+  scenarios: [LibraryRulingsTest.disputedTerritoryMovesLivingManse, LibraryRulingsTest.dominateKineStealsLivingManse]
 - ruling_of: 101075  # Lay Low: The anarch can return to play when it again has blood >= capacity on it at the end of its Methuselah's influence phase. [TOM 19951209] [ANK 20210630]
   ref: TOM 19951209
   hash: "63c7d544"
@@ -2165,8 +2165,8 @@
 - ruling_of: G00093  # One With the Land: Minions can (uselessly) gain additional strikes even if they cannot strike. [LSJ 19970814-2]
   ref: LSJ 19970814-2
   hash: "74a22595"
-  status: not-testable
-  why: "no card of these decks gives additional strikes to a minion that cannot strike in the first round"
+  status: tested
+  scenarios: [LibraryRulingsTest.pounceOpponentStillGainsAdditionalStrikes]
 - ruling_of: 101976  # Thoughts Betrayed: [dom] Damage is environmental. [RTR 19970630] [ANK 20200422]
   ref: RTR 19970630
   hash: "ca3bafa7"
@@ -2480,8 +2480,8 @@
 - ruling_of: 100598  # Eagle's Sight: [AUS] Only applies to one block attempt. If the action later continues as if unblocked (eg.{100771|Form of Mist}), another one is needed. [LSJ 20030227]
   ref: "LSJ 20030227"
   hash: "879c84ef"
-  status: not-testable
-  why: "no deck plays Eagle's Sight with a card that continues the action as if unblocked"
+  status: tested
+  scenarios: [OpenRulingsTest.eaglesSightOneAttempt]
 - ruling_of: 100066  # Anesthetic Touch: Does not end combat as a strike; it ends combat after strike resolution. It is still just a hand strike. [LSJ 20011210-1]
   ref: "LSJ 20011210-1"
   hash: "129c2a6b"
@@ -2535,8 +2535,8 @@
 - ruling_of: G00011  # Infernal Servitor: If they use their last life to pay for an action, the action still resolves fully. If that leads to an oust, the oust is resolved before resolving effects triggered by the fact that they burn. [LSJ 20080512]
   ref: LSJ 20080512
   hash: "485da3e9"
-  status: not-testable
-  why: "none of the scripted [dai] or [obf] action cards has a blood cost the Infernal Servitor would pay with its last life"
+  status: tested
+  scenarios: [NewBloodThreeRulingsTest.rottingBehemothLastLife]
 - ruling_of: G00011  # Infernal Servitor: If a card they play as a vampire sends them to torpor (eg. {101581|Reform Body}), they burn. REVERSAL of previous rulings. [LSJ 20060409]
   ref: LSJ 20060409
   hash: "6a005ae4"
@@ -5281,8 +5281,8 @@
 - ruling_of: 100190  # Blissful Agony: [VAL] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "fad205aa"
-  status: not-testable
-  why: "the cards that queue a combat (Psyche!, Coordinate Attacks) are played as combat would end, after every strike of the combat"
+  status: tested
+  scenarios: [LibraryRulingsTest.blissfulAgonyTwiceOnlyOneResolves]
 - ruling_of: 100190  # Blissful Agony: [VAL] Cannot be used to start a new combat with a vampire on his way to torpor. [LSJ 20100604-1]
   ref: LSJ 20100604-1
   hash: "4a97beef"
@@ -5326,8 +5326,8 @@
 - ruling_of: G00003  # Brother's Blood: A vampire with no circle designation is in his own unique circle. Vampires with the same name (eg. {100633|The Embrace}, non-unique vampires) do not share a circle by default, each has his own circle of one by default. [LSJ 20020609]
   ref: LSJ 20020609
   hash: "ea866601"
-  status: not-testable
-  why: "every Blood Brother printed has a circle and Blood Brothers are sterile (no Embrace), and no non-unique Blood Brother exists, so no two vampires of one name can be Blood Brothers without a circle"
+  status: tested
+  scenarios: [LibraryRulingsTest.newBloodJoinsACircleOfOne]
 - ruling_of: 100280  # Call the Great Beast: The action to put the 11th counter on it is an action to put a vampire into play, a sterile vampire cannot do it (eg. {100198|Blood Cult Awareness Network} gives it -1 stealth). [LSJ 20060815] [LSJ 20011212]
   ref: LSJ 20060815
   hash: "809c4b79"

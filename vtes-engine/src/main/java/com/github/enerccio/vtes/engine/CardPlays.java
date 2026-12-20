@@ -789,6 +789,10 @@ final class CardPlays {
                     if (ally && Statics.has(g, "cannot_recruit", m) || retainer && Statics.has(g, "cannot_employ", m)
                             || equipment && !program.tags().contains("not_equipment_in_play")
                             && Statics.has(g, "cannot_have_equipment", m) // a location may (LSJ 20050315)
+                            // a location that is equipment, played from hand, is played as an action card: not by
+                            // a minion that cannot play them (Beast, LSJ 20050413-1); Vast Wealth's action may give it
+                            || equipment && program.tags().contains("not_equipment_in_play")
+                            && Statics.has(g, "cannot_play_action_cards", m)
                             || !ally && !retainer && !equipment && !political && Statics.has(g, "cannot_play_action_cards", m)) {
                         continue;
                     }

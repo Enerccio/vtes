@@ -2018,7 +2018,10 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   vampire, and its stealth is the card's alone, where the basic equip action's +1 had been added to it; an infernal
   vampire under a "does not unlock as normal" effect may still be unlocked for a pool (G00005, LSJ 20050114), where it had
   not been offered. A Soul Gem of Etrius drawing an imbued reads its starting life as its capacity and puts it, with
-  the Gem, empty into the incapacitated region (LSJ 20060323), where an imbued had always gone to the uncontrolled region.
+  the Gem, empty into the incapacitated region (LSJ 20060323), where an imbued had always gone to the uncontrolled region. Obedience
+  is not offered once a slave has taken the acting vampire's place in the combat (`action.block_combat_cancelled`, ANK
+  20171212); Beast, The Leatherface of Detroit, who cannot play action cards, can't play a location that is equipment from
+  hand, but Vast Wealth's action gives him one (LSJ 20050413-1).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

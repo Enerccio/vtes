@@ -8,7 +8,8 @@ card 101309 "Obedience" {
   }
   // "about to enter combat with an acting younger vampire": its block has succeeded and the combat is about to begin;
   // ending the action then, neither the lock nor the combat happens (Rulebook p. 26)
-  when blocked_before_resolution if blocker == this and action.acting.younger_than(this)
+  // not once a slave took the acting vampire's place in the combat (ANK 20171212)
+  when blocked_before_resolution if blocker == this and action.acting.younger_than(this) and not action.block_combat_cancelled
   mode [dom] {
     effect {
       unlock(action.acting)

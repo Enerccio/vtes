@@ -774,4 +774,73 @@ class OpenRulingsTest {
         assertTrue(log(s).contains("Vascular Explosion"), log(s) + asked(s));
         assertEquals(4 - 2, s.c(nephandus).counters, "2 and 1 against an ally, less 1: " + log(s));
     }
+
+    /** Obedience is not played once a slave has taken the acting vampire's place in the combat (ANK 20171212). */
+    @Test
+    void noObedienceAfterASlave() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Cedric", 6);
+        s.ready("Anna", "Almiro Suarez", 3);
+        s.ready("Bob", "Alice Chen", 5);
+        s.hand("Bob", "Obedience");
+        s.turn("Anna", Phase.MINION).run("Anna: Almiro Suarez bleeds Bob", "Bob: Alice Chen blocks", "Anna: slave");
+        assertTrue(log(s).contains("Cedric"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "Obedience"), asked(s));
+        // with no slave, it is offered
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Almiro Suarez", 3);
+        t.ready("Bob", "Alice Chen", 5);
+        t.hand("Bob", "Obedience");
+        t.turn("Anna", Phase.MINION).run("Anna: Almiro Suarez bleeds Bob", "Bob: Alice Chen blocks");
+        assertTrue(offered(t, "Bob", "Obedience"), asked(t));
+    }
+
+    /** Eagle's Sight [AUS] is one block attempt: after Form of Mist's continuation it doesn't block again (LSJ 20030227). */
+    @Test
+    void eaglesSightOneAttempt() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Indira", 3);
+        s.hand("Anna", "Form of Mist");
+        s.ready("Carl", "Aitana, The Unholy", 4);
+        s.hand("Carl", "Eagle's Sight");
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Carl: play Eagle's Sight [AUS]",
+                "Anna: Form of Mist [PRO]", "Anna: yes");
+        assertTrue(log(s).contains("continues as if unblocked"), log(s) + asked(s));
+        assertEquals(29, s.pool("Bob"), log(s));
+    }
+
+    /** Faceless Night [OBF] locks only the minions whose attempt fails after it is played (ANK 20190509). */
+    @Test
+    void facelessNightOnlyLaterFailures() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Abid bin Haji, Scholar of Mirrors", 7);
+        int ayelech = s.ready("Bob", "Ayelech", 3);
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        s.hand("Anna", "Elder Impersonation", "Faceless Night");
+        s.hand("Bob", "Eyes of Argus");
+        s.turn("Anna", Phase.MINION).run("Anna: Abid bin Haji, Scholar of Mirrors bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: play Elder Impersonation [obf]", "Bob: Ayelech blocks", "Bob: play Eyes of Argus [aus]",
+                "Anna: play Faceless Night [OBF]");
+        assertTrue(log(s).contains("Faceless Night"), log(s) + asked(s));
+        assertFalse(s.c(tamoszius).locked, "failed before Faceless Night: " + log(s));
+        assertTrue(s.c(ayelech).locked, "failed after it: " + log(s));
+    }
+
+    /**
+     * Beast, The Leatherface of Detroit may have a location that is equipment, but not by playing it from hand, an action
+     * card he cannot play; Vast Wealth's equip action gives it to him (LSJ 20050413-1).
+     */
+    @Test
+    void beastEquipsALocationOnlyThroughVastWealth() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int beast = s.ready("Anna", "Beast, The Leatherface of Detroit", 6);
+        s.hand("Anna", "Catacombs");
+        s.on("Anna", "Vast Wealth", beast);
+        int cat = s.card("Anna", "Catacombs", Zone.LIBRARY);
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.MINION).pending();
+        assertTrue(s.labels().stream().noneMatch(l -> l.contains("equips with Catacombs")), s.labels().toString());
+        s.run("Anna: Beast, The Leatherface of Detroit equip");
+        assertEquals(beast, s.c(cat).host(), log(s) + asked(s));
+    }
 }

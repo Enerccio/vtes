@@ -1554,6 +1554,7 @@ final class Eval {
                 yield new CardRef(a.blocker);
             }
             case "attempting" -> a.blocker >= 0 && !a.blocked && !a.resolved;
+            case "block_combat_cancelled" -> a.noCombat;
             case "diablerie" -> "diablerise".equals(a.kind);
             case "bleed_successful" -> a.bleedSuccessful;
             case "hunt_successful" -> a.huntSuccessful;
