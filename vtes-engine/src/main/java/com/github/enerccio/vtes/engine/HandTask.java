@@ -35,8 +35,11 @@ final class HandTask extends Task {
                 break;
             }
         }
-        if (p.ousted || hand.size() <= want) {
+        if (p.ousted || hand.size() == want || hand.size() < want && p.zone(Zone.LIBRARY).isEmpty()) {
             return DONE;
+        }
+        if (hand.size() < want) {
+            return AGAIN; // the next card drawn up, after this one's additional card
         }
         List<Question.Option> options = new ArrayList<>();
         // "you can put any of the cards you discard on the top of your library instead" (Pandora's Whisper [MYT])

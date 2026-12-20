@@ -2140,8 +2140,8 @@
 - ruling_of: 101075  # Lay Low: If the vampire is permanently controlled by a Methuselah other than his owner, it goes to that Methuselah uncontrolled region and is still controlled by him. It is removed from the game if that Methuselah is ousted and kept in game if his owner is ousted. [ANK 20200408-2] [ANK 20210630]
   ref: ANK 20200408-2
   hash: "b3a81632"
-  status: todo
-  why: "a scenario is owed: a vampire taken for good (Malkavian Time Auction, Succubus Club) and then laid low"
+  status: tested
+  scenarios: [OpenRulingsTest.layLowUnderPermanentControl]
 - ruling_of: 101642  # Ritual of the Bitter Rose: Can be played after a diablerie, before the blood hunt. [ANK 20201228]
   ref: ANK 20201228
   hash: "2a9ede4c"
@@ -2550,8 +2550,8 @@
 - ruling_of: G00083  # Infernal Servitor: Does not stack with similar effects (or another copy of itself) to provide superior version of the discipline(s) (e.g. {101083|Leech} and {101526|Putrescent Servitude} together does not provide superior [POT]) [ANK 20180111]
   ref: ANK 20180111
   hash: "250d75a7"
-  status: todo
-  why: "a scenario is owed: the Infernal Servitor with another effect granting the same Discipline (Infernal Familiar)"
+  status: tested
+  scenarios: [OpenRulingsTest.twoBasicGrantsDoNotMakeSuperior]
 - ruling_of: G00085  # Infernal Servitor: While a minion has an effect that allows them to play cards that require Discipline(s), they do not actually have those Discipline(s). [LSJ 19980303]
   ref: LSJ 19980303
   hash: "e8334aa1"
@@ -2560,18 +2560,18 @@
 - ruling_of: G00085  # Infernal Servitor: Multiple similar effects (e.g. two {100978|Infernal Familiar}, or {200616|Ian Forestal} with an {100978|Infernal Familiar}) cannot be used to meet the requirements of a multi-Discipline card that the minion is missing one or more Disciplines to play. [LSJ 20020218]
   ref: LSJ 20020218
   hash: "94e00f99"
-  status: todo
-  why: "a scenario is owed: two similar grants (Infernal Familiar, Ian Forestal) against a multi-Discipline card"
+  status: tested
+  scenarios: [OpenRulingsTest.twoGrantsDoNotMeetTwoMissingDisciplines]
 - ruling_of: G00085  # Infernal Servitor: While using their ability to meet a discipline requirement, they also meet that requirement for any other cards associated with the original effect (e.g. meeting the [ani] requirement for {101342|Pack Alpha} or {101255|Muricia's Call} also meets the [ani] requirement for the {101550|Raven Spy} employed by that effect). [LSJ 20080205-2] [LSJ 20060417]
   ref: LSJ 20080205-2
   hash: "f6aeb807"
-  status: todo
-  why: "a scenario is owed: a Discipline requirement met through the Servitor carried to the card it brings in"
+  status: tested
+  scenarios: [OpenRulingsTest.grantedDisciplineCarriesToTheCardBroughtIn]
 - ruling_of: G00111  # Infernal Servitor: The ally counts as "independent" when playing cards as a vampire [LSJ 20020503] [LSJ 20060126]
   ref: LSJ 20020503
   hash: "fba79aec"
-  status: todo
-  why: "a scenario is owed: the Infernal Servitor playing a card as an Independent vampire"
+  status: tested
+  scenarios: [OpenRulingsTest.servitorPlaysAsAnIndependent]
 - ruling_of: G00118  # Infernal Servitor: The "can act the turn it is recruited" text does not let him act during an opponent's turn if it was recruited then (eg. using {100645|Enkil Cog}). [ANK 20200930] [ANK 20200813-3]
   ref: ANK 20200930
   hash: "b6f461ac"
@@ -3510,8 +3510,8 @@
 - ruling_of: 100954  # Illusions of the Kindred: If the card drawn is an imbued, the imbued would briefly come into play, become incapacitated, and then be removed from the game. [LSJ 20060323]
   ref: LSJ 20060323
   hash: "4ee97f7c"
-  status: todo
-  why: "imbued are built; a scenario is owed for an imbued at the bottom of the crypt under Illusions of the Kindred"
+  status: tested
+  scenarios: [OpenRulingsTest.illusionsOfTheKindredDrawsAnImbued]
 - ruling_of: 100954  # Illusions of the Kindred: If the vampire playing it goes to torpor (eg. {101338|Outside the Hourglass}), the new combat still occurs. [ANK 20180104]
   ref: ANK 20180104
   hash: "fc00f411"
@@ -4441,8 +4441,8 @@
 - ruling_of: 101892  # Succubus: If she steals a life from an ally and it burns, this counts as a Ⓓ action burning an ally (eg. for Trophies). [ANK 20220507]
   ref: ANK 20220507
   hash: "a1724924"
-  status: todo
-  why: "the Trophies are scripted; a scenario is owed for Succubus burning a Red List ally by a stolen life"
+  status: tested
+  scenarios: [OpenRulingsTest.demonAlliesBurnAnAllyByADirectedAction]
 - ruling_of: 101919  # Sword of Judgment: You get the additional strike even if you don't use the weapon's strike [LSJ 20030213-2]
   ref: LSJ 20030213-2
   hash: "6acb1b34"
@@ -6226,8 +6226,8 @@
 - ruling_of: 100980  # Infernal Pursuit: [CEL] Effects that make you discard (eg. {201057|Nicomedes}) are subject to Infernal Pursuit. [ANK 20180925-1]
   ref: ANK 20180925-1
   hash: "b7aa1d49"
-  status: todo
-  why: "Nicomedes' draw up is not a replacement draw, so Infernal Pursuit [CEL] adds nothing to it"
+  status: tested
+  scenarios: [OpenRulingsTest.infernalPursuitWithNicomedesDrawingUp]
 - ruling_of: 100980  # Infernal Pursuit: [CEL] When played multiple times, each time you replace a card, draw all additional cards at once then discard down to hand size. [TOM 19950921-2]
   ref: TOM 19950921-2
   hash: "6008c02b"
@@ -6911,8 +6911,8 @@
 - ruling_of: 100014  # Abyssal Hunter: If he burns an ally with his action, this counts as a directed action burning an ally (eg. for Trophies). [ANK 20220507]
   ref: ANK 20220507
   hash: "4961df5b"
-  status: todo
-  why: "the Trophies are scripted; a scenario is owed for Abyssal Hunter burning a Red List ally"
+  status: tested
+  scenarios: [OpenRulingsTest.demonAlliesBurnAnAllyByADirectedAction]
 - ruling_of: 100023  # Admonitions, The: Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]
   ref: RTR 20040501
   hash: "32ea98f2"

@@ -1284,14 +1284,32 @@ final class CardPlays {
             return false; // Grey Thorne: "Celerity or Potence", not a card requiring both (ANK 20180731-1)
         }
         if (!sel.isEmpty()) {
-            return sel.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d) || asSuperior(g, program, minion, d)
-                    || anyBasic(g, minion, d) || chosenSuperior(g, minion, d) || inscribed(g, program, minion, d) || echoed(g, program, minion, d));
+            return meetsAll(g, program, minion, sel);
         }
         List<List<DisciplineLevel>> groups = program.traits().disciplines();
         return groups.isEmpty() || groups.stream().anyMatch(gr -> !(gr.size() > 1 && gr.stream().anyMatch(d -> !g.has(minion, d)
-                && exclusiveGrant(g, minion, d))) && gr.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d)
-                || asSuperior(g, program, minion, d) || anyBasic(g, minion, d) || chosenSuperior(g, minion, d)
-                || inscribed(g, program, minion, d) || echoed(g, program, minion, d)));
+                && exclusiveGrant(g, minion, d))) && meetsAll(g, program, minion, gr));
+    }
+
+    /**
+     * Every Discipline of the requirement is met. "As if it had the basic level of any Discipline" (Ian Forestal, Infernal
+     * Familiar) meets a single one of them, two such effects together no more (G00084, G00085, LSJ 20020218).
+     */
+    private static boolean meetsAll(Game g, Ir.CardProgram program, int minion, List<DisciplineLevel> req) {
+        int byAnyBasic = 0;
+        for (DisciplineLevel d : req) {
+            if (g.has(minion, d) || asVampire(g, minion, d) || asSuperior(g, program, minion, d) || chosenSuperior(g, minion, d)
+                    || inscribed(g, program, minion, d) || echoed(g, program, minion, d)) {
+                continue;
+            }
+            if (!anyBasic(g, minion, d)) {
+                return false;
+            }
+            if (!namedBasic(g, minion, d)) {
+                byAnyBasic++;
+            }
+        }
+        return byAnyBasic <= 1;
     }
 
     /**
@@ -1540,14 +1558,25 @@ final class CardPlays {
         if (d.superior()) {
             return false;
         }
+        if (namedBasic(g, minion, d)) {
+            return true;
+        }
+        return d.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE
+                && Statics.has(g, "any_discipline_basic", minion);
+    }
+
+    /** The basic level of this Discipline from an effect naming it (Spontaneous Power, Phagian). */
+    private static boolean namedBasic(Game g, int minion, DisciplineLevel d) {
+        if (d.superior()) {
+            return false;
+        }
         for (Statics.Effect e : Statics.of(g, "discipline_basic_for")) {
             if (e.player() == g.controller(minion) && g.isVampire(minion) && e.value() instanceof DisciplineLevel l
                     && (e.minion() < 0 || e.minion() == minion) && l.discipline() == d.discipline() && !grantUsed(g, e)) {
                 return true;
             }
         }
-        return d.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE
-                && Statics.has(g, "any_discipline_basic", minion);
+        return false;
     }
 
     /**

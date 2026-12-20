@@ -3495,6 +3495,13 @@ public final class Game {
                     removeFromGame(iid);
                 }
             }
+            // another Methuselah's vampire controlled for good in their uncontrolled region (Lay Low) goes with them
+            // (ANK 20200408-2)
+            for (int iid : List.copyOf(p.zone(Zone.UNCONTROLLED))) {
+                if (card(iid).owner != s) {
+                    removeFromGame(iid);
+                }
+            }
             // ENGINE-CONV-019: the rulebook does not say; the Edge returns to the central area, uncontrolled
             if (edge == s) {
                 edge = -1;

@@ -5601,7 +5601,7 @@ class LibraryRulingsTest {
     }
 
     /** Felicia Mostrom bleeds Anna and Andrei Puxon blocks; Anna holds Illusions of the Kindred. */
-    private static Scenario illusions() {
+    static Scenario illusions() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Andrei Puxon", 5);
         s.ready("Bob", "Felicia Mostrom", 5);

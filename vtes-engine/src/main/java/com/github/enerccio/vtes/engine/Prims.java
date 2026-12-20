@@ -1893,6 +1893,11 @@ final class Prims {
             }
             case "draw_up" -> {
                 int p = seatArg(g, a.get(0), env);
+                // each card drawn up replaces one, so Infernal Pursuit [CEL] adds its card to each (Nicomedes, ANK 20180925-1)
+                if (Statics.of(g, "draw_extra_on_replace").stream().anyMatch(e -> e.player() == p)) {
+                    g.push(new HandTask(p));
+                    return;
+                }
                 while (g.player(p).zone(Zone.HAND).size() < g.handWanted(p) && !g.player(p).zone(Zone.LIBRARY).isEmpty()) {
                     g.draw(p);
                 }

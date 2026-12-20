@@ -330,8 +330,9 @@ final class ActionTask extends Task {
                     if (at == seat) {
                         at = -1;
                     }
-                } else if (card >= 0 && !ability && play(g) != null && play(g).act() != null && play(g).act().directed()
-                        && !kind.equals("bleed")) {
+                } else if (card >= 0 && (!ability || target < 0) && play(g) != null && play(g).act() != null
+                        && play(g).act().directed() && !kind.equals("bleed")) {
+                    // an ability action too (Succubus's steal: directed at the controller of the minion it targets)
                     at = directedAt(g, seat);
                 }
                 a = g.startAction(acting, kind, at);

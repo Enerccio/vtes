@@ -466,7 +466,7 @@ final class MinionPhase extends Task {
     }
 
     private static void becomeAnarch(Game g, int seat, int m, List<Question.Option> options) {
-        if (g.card(m).zone != Zone.READY || "Anarch".equals(g.sect(m)) || g.title(m) != null
+        if (g.card(m).zone != Zone.READY || !g.isVampire(m) || "Anarch".equals(g.sect(m)) || g.title(m) != null
                 || g.card(m).counters < anarchCost(g, seat, m) + Torpor.kindCost(g, m, "anarch")
                 || !g.mayTake(m, ActionTask.basicKey("anarch", -1, -1))) {
             return;

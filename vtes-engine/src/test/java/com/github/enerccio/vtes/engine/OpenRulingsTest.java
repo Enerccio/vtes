@@ -1234,4 +1234,157 @@ class OpenRulingsTest {
         assertTrue(log(s).contains("the referendum passes"), log(s) + asked(s));
         assertEquals(12 - 5 - 3, s.pool("Bob"), "7 pool, below Anna's 10, and still pays: " + log(s));
     }
+
+    /**
+     * An ally burned by the steal of Succubus's action, or by Abyssal Hunter's damage, is burned by a (D) action (ANK
+     * 20220507): the action records it, as it does for a vampire's (Predator's Transformation, trophies).
+     */
+    @Test
+    void demonAlliesBurnAnAllyByADirectedAction() {
+        for (String demon : new String[]{"Succubus", "Abyssal Hunter"}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", demon, 3);
+            int gypsies = s.ready("Bob", "Gypsies", 1);
+            if (demon.equals("Succubus")) {
+                s.turn("Anna", Phase.MINION).run("Anna: Succubus action", "Anna: Gypsies");
+            } else {
+                s.turn("Anna", Phase.MINION).run("Anna: Abyssal Hunter action", "Anna: Bob", "Anna: Gypsies");
+            }
+            assertEquals(Zone.ASH_HEAP, s.c(gypsies).zone(), demon + ": " + log(s) + asked(s));
+            assertTrue(s.g.lastAction.burned.stream().anyMatch(b -> b[0] == gypsies), demon + " target " + s.g.lastAction.target + ": " + log(s));
+        }
+    }
+
+    /** Illusions of the Kindred drawing an imbued: it comes into play, is incapacitated and removed from the game (LSJ 20060323). */
+    @Test
+    void illusionsOfTheKindredDrawsAnImbued() {
+        Scenario s = LibraryRulingsTest.illusions();
+        int pedro = s.card("Anna", "Pedro Cortez", Zone.CRYPT);
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Andrei Puxon blocks",
+                "Anna: play Illusions of the Kindred [chi]");
+        assertEquals(Zone.REMOVED, s.c(pedro).zone(), log(s) + asked(s));
+        assertFalse(log(s).contains("combat: Felicia Mostrom and Pedro Cortez"), "no combat: " + log(s));
+    }
+
+    /**
+     * Lay Low on a vampire another Methuselah controls for good: it goes to that Methuselah's uncontrolled region, still
+     * theirs, kept when its owner is ousted and removed from the game when they are (ANK 20200408-2).
+     */
+    @Test
+    void layLowUnderPermanentControl() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl", "Dan");
+        int adrino = s.card("Carl", "Adrino Manauara", Zone.READY);
+        s.c(adrino).counters = 3;
+        s.g.player(s.seat("Carl")).zone(Zone.READY).remove(Integer.valueOf(adrino));
+        s.g.player(s.seat("Anna")).zone(Zone.READY).add(adrino);
+        s.c(adrino).zoneSeat = s.seat("Anna");
+        s.torpor("Bob", "Crystal Lynn", 2);
+        s.hand("Anna", "Lay Low");
+        s.library("Anna", "Lost in Crowds");
+        s.edge("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Adrino Manauara diablerises Crystal Lynn",
+                "Bob: burn the Edge: 1 vote for", "Anna: play Lay Low");
+        assertEquals(Zone.UNCONTROLLED, s.c(adrino).zone(), log(s) + asked(s));
+        assertEquals(s.seat("Anna"), s.g.controller(adrino), log(s));
+        assertTrue(s.g.player(s.seat("Anna")).zone(Zone.UNCONTROLLED).contains(adrino), log(s));
+        s.pool("Carl", 0);
+        s.g.checkOusts();
+        assertTrue(s.ousted("Carl"), log(s));
+        assertEquals(Zone.UNCONTROLLED, s.c(adrino).zone(), "kept when its owner is ousted: " + log(s));
+        s.pool("Anna", 0);
+        s.g.checkOusts();
+        assertEquals(Zone.REMOVED, s.c(adrino).zone(), "removed with its controller: " + log(s));
+    }
+
+    /**
+     * Two grants of the basic level of one Discipline don't add up to the superior level (ANK 20180111): Ghouled Street
+     * Thug with Putrescent Servitude plays Brick Laying at [pot] only.
+     */
+    @Test
+    void twoBasicGrantsDoNotMakeSuperior() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int thug = s.ready("Anna", "Ghouled Street Thug", 2);
+        s.on("Anna", "Putrescent Servitude", thug);
+        s.ready("Bob", "Gypsies", 1);
+        s.hand("Anna", "Brick Laying");
+        s.turn("Anna", Phase.MINION).until("Anna: end the minion phase");
+        assertTrue(offered(s, "Anna", "Ghouled Street Thug plays Brick Laying [pot]"), asked(s));
+        assertFalse(offered(s, "Anna", "Ghouled Street Thug plays Brick Laying [POT]"), asked(s));
+    }
+
+    /**
+     * Two "as if it had the basic level" grants (Ian Forestal with an Infernal Familiar) can't meet a card requiring two
+     * Disciplines the vampire lacks (LSJ 20020218): no Meia Lua [cel][pot]; one lacking Discipline is met (G00084).
+     */
+    @Test
+    void twoGrantsDoNotMeetTwoMissingDisciplines() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ian = s.ready("Anna", "Ian Forestal", 6);
+        s.on("Anna", "Infernal Familiar", ian);
+        s.ready("Bob", "Felicia Mostrom", 5);
+        s.hand("Anna", "Meia Lua", "Dodge");
+        s.turn("Bob", Phase.MINION).until("Bob: Felicia Mostrom bleeds Anna").until("Anna: Ian Forestal blocks");
+        s.run();
+        assertTrue(offered(s, "Anna", "Dodge"), "one missing Discipline is met: " + asked(s));
+        assertFalse(offered(s, "Anna", "Meia Lua"), asked(s));
+    }
+
+    /**
+     * A Discipline met by a grant is met for the card the effect brings in too (LSJ 20080205-2): Ian Forestal, with no
+     * Animalism, plays Pack Alpha [ani] and employs Raven Spy, which requires Animalism.
+     */
+    @Test
+    void grantedDisciplineCarriesToTheCardBroughtIn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ian = s.ready("Anna", "Ian Forestal", 6);
+        s.ready("Bob", "Felicia Mostrom", 5);
+        s.hand("Anna", "Pack Alpha", "Raven Spy");
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Ian Forestal blocks",
+                "Anna: play Pack Alpha [ani]", "Anna: Raven Spy");
+        assertTrue(s.c(ian).attached.stream().anyMatch(c -> s.g.name(c).equals("Raven Spy")), log(s) + asked(s));
+    }
+
+    /**
+     * An ally with no sect plays cards as an Independent vampire (G00111, LSJ 20020503): the Infernal Servitor [DAI] is
+     * not an Anarch, so it can't play Make the Misere [obf], though it may play Obfuscate cards.
+     */
+    @Test
+    void servitorPlaysAsAnIndependent() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "unnamed, The", 6);
+        int sv = s.ready("Anna", "Infernal Servitor", 2);
+        s.c(sv).mode = 1;
+        s.ready("Bob", "Tamoszius", 3);
+        s.c(s.g.player(1).zone(Zone.READY).getFirst()).locked = true;
+        s.hand("Anna", "Make the Misere");
+        s.turn("Anna", Phase.MINION).until("Anna: end the minion phase");
+        assertFalse(offered(s, "Anna", "Infernal Servitor plays Make the Misere"), asked(s));
+    }
+
+    /**
+     * Infernal Pursuit [CEL] adds its card to effects that make you draw up (ANK 20180925-1): Nicomedes shuffles the
+     * hand into the library during the combat, and each card drawn up brings an additional card, then a discard down.
+     */
+    @Test
+    void infernalPursuitWithNicomedesDrawingUp() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Catalina Vega", 6);
+        s.ready("Anna", "Nicomedes", 5);
+        s.ready("Bob", "Tamoszius", 5);
+        s.hand("Anna", "Infernal Pursuit", "Dodge", "Dodge", "Dodge", "Dodge", "Dodge", "Dodge");
+        s.library("Anna", "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll",
+                "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll",
+                "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll", "Blood Doll");
+        s.turn("Anna", Phase.MINION).run("Anna: Catalina Vega bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: play Infernal Pursuit [CEL]", "Anna: use Nicomedes", "Anna: discard Blood Doll");
+        String l = log(s);
+        int from = l.indexOf("shuffles their library");
+        assertTrue(from >= 0, l + asked(s));
+        int extras = (l.substring(from).length() - l.substring(from).replace("draws an additional card", "").length())
+                / "draws an additional card".length();
+        // drawn one at a time from an empty hand: each draw and its additional card count toward the 7, the last one
+        // discarded down: four replacements
+        assertEquals(4, extras, l);
+        assertEquals(7, s.g.player(0).zone(Zone.HAND).size(), l);
+    }
 }

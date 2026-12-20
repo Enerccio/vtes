@@ -2038,6 +2038,12 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   vampire's controller decides whether it gains the blood, the Rack's controller only while they control it
   (ANK 20200130-2); Lutz von Hohenzollern's pool is not burned once the referendum's effects have ousted his controller
   (ANK 20220808).
+  A vampire laid low while another Methuselah controls it for good goes to that Methuselah's uncontrolled region and
+  is removed from the game with them (ANK 20200408-2); an ability action directed with no Methuselah named (Succubus's
+  steal) is directed at the controller of the minion it targets, so an ally it burns is burned by a (D) action (ANK
+  20220507); "the basic level of any Discipline" (Ian Forestal, Infernal Familiar) meets one Discipline of a card, two
+  such effects together no more (G00084, G00085); a draw up (Nicomedes) under Infernal Pursuit [CEL] brings its
+  additional card with each card drawn (ANK 20180925-1); only a vampire may take the action to become Anarch (p. 24).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
