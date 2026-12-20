@@ -713,7 +713,7 @@
   ref: "LSJ 20100505"
   hash: "e7675d4e"
   status: tested
-  scenarios: [DeckRulingsTest.channel10AfterACancelledAction]
+  scenarios: [DeckRulingsTest.channel10AfterACancelledAction, DeckRulingsTest.channel10AfterATangledAction]
   note: "the other half (cancelled after it was played) needs Tangle Atropos' Hand (101935)"
 - ruling_of: 100620  # Elder Library: If there is another copy in play, it enters contest without modifying the hand size. 
   ref: "ANK 20221028"

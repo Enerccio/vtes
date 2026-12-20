@@ -352,14 +352,36 @@ class DeckRulingsTest {
     @Test
     void channel10AfterACancelledAction() {
         Scenario s = Scenario.table("Anna", "Bob", "Carol");
-        s.ready("Anna", "Ayelech", 4);
-        s.hand("Anna", "Test Hex", "Test Hex");
-        s.ready("Bob", "Lauren", 4);
+        s.ready("Anna", "Xaviar", 8);
+        s.hand("Anna", "Cat Burglary", "Cat Burglary");
+        s.ready("Bob", "Ayelech", 4);
         s.card("Bob", "Channel 10", Zone.IN_PLAY);
         s.hand("Carol", "Direct Intervention");
-        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Test Hex", "Anna: Lauren", "Carol: play Direct Intervention",
-                "Anna: Ayelech plays Test Hex", "Anna: Lauren");
+        s.turn("Anna", Phase.MINION).until("Anna: Xaviar plays Cat Burglary [cel]").until("Carol: play Direct Intervention")
+                .until("Anna: Xaviar plays Cat Burglary [cel]").until("Bob: Ayelech blocks");
+        s.pending();
+        // Bob has nothing to answer the stealth with: the block fails without a question
+        assertTrue(log(s).contains("Ayelech fails to block"), log(s));
         assertFalse(offered(s, "Bob", "Channel 10"), "the first action: " + asked(s));
+    }
+
+    /**
+     * Channel 10 after a first action cancelled once it was played (Tangle Atropos' Hand): that one counts, so the next
+     * action is not the first (ANK 20210124).
+     */
+    @Test
+    void channel10AfterATangledAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Xaviar", 8);
+        s.hand("Anna", "Tangle Atropos' Hand", "Cat Burglary");
+        s.ready("Bob", "Ayelech", 4);
+        s.card("Bob", "Channel 10", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).until("Anna: Xaviar bleeds Bob").until("Bob: Ayelech blocks")
+                .until("Anna: Tangle Atropos' Hand [pot]").until("Anna: Xaviar plays Cat Burglary [cel]")
+                .until("Bob: Ayelech blocks");
+        Question q = s.pending();
+        assertEquals("block.intercept", q.kind(), "Bob may answer the stealth: " + q + log(s));
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Channel 10")), "the second action: " + q);
     }
 
     /**
