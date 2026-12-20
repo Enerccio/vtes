@@ -10331,8 +10331,8 @@
 - ruling_of: 201409  # Undele: Undele's ability returns cards by name (i.e. if there is more than 1 copy of the same card in your ash heap, it will return one of them even if another is removed during polling). It will return one of the two named cards if the other is removed during polling. [LSJ 20100917]
   ref: LSJ 20100917
   hash: "941be7c5"
-  status: todo
-  why: "waits for a card that removes a minion card from an ash heap during polling, and terms read by name"
+  status: tested
+  scenarios: [OpenRulingsTest.undeleReturnsCardsByName]
 - ruling_of: 100030  # Ailing Spirit, The: [OBE] If one is ousted while having temporary control of a minion, the minion is removed from the game. [LSJ 20081105]
   ref: LSJ 20081105
   hash: "e3be90fe"
@@ -10346,8 +10346,8 @@
 - ruling_of: 100134  # Barrenness: [mal] is unaffected by {101331|Orun}. [MAL] is affected by {101331|Orun} (add and subtract before applying the minimum of 1). [ANK 20180719-1]
   ref: ANK 20180719-1
   hash: "1aafdaa3"
-  status: todo
-  why: "Barrenness [MAL]'s capacity reduction against Orun's +2 for other Methuselahs' cards needs Orun's bonus summed before the minimum of 1"
+  status: tested
+  scenarios: [OpenRulingsTest.barrennessAgainstOrun]
 - ruling_of: 100134  # Barrenness: The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]
   ref: LSJ 20091203
   hash: "f5fd44c0"
@@ -10486,8 +10486,8 @@
 - ruling_of: 101020  # Jar of Skin Eaters: {100819|Ghoul Retainer} is not the bearer so he can use the Jar even if it has no counter on it. [ANK 20171003]
   ref: ANK 20171003
   hash: "15ffaec7"
-  status: todo
-  why: "a Ghoul Retainer using the Jar is checked against the Jar's blood like its bearer"
+  status: tested
+  scenarios: [OpenRulingsTest.ghoulRetainerUsesAnEmptyJar]
 - ruling_of: 101020  # Jar of Skin Eaters: When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
   ref: LSJ 20001127-2
   hash: "6c412e02"
@@ -10511,8 +10511,8 @@
 - ruling_of: G00080  # Lord of Serenity: [for] If the action is unblocked when it resolves and all targets are no longer in torpor, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect).
   ref: ANK 20210124
   hash: "a4c49bd8"
-  status: todo
-  why: "Lord of Serenity [for] chooses its vampires as it resolves, so there are no targets to fizzle on"
+  status: tested
+  scenarios: [OpenRulingsTest.lordOfSerenityFizzlesOnlyWhenAllTargetsAreGone]
 - ruling_of: 101128  # Loving Agony: [ani] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "d86bd72c"
@@ -10646,8 +10646,8 @@
 - ruling_of: 101673  # Safe Passage: [obe] The additional cost does not apply to reaction powers [POWER][REACTION]. [ANK 20180805]
   ref: ANK 20180805
   hash: "280e588b"
-  status: todo
-  why: "Safe Passage's cost on reaction powers needs imbued powers played as reactions"
+  status: tested
+  scenarios: [OpenRulingsTest.safePassageNotOnReactionPowers]
 - ruling_of: 101688  # Scarlet Lore: [nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "353bcd30"
@@ -10656,8 +10656,8 @@
 - ruling_of: 101757  # Shatter the Gate: The counters stay active after the acting Methuselah is ousted. [LSJ 20100206-2]
   ref: LSJ 20100206-2
   hash: "c803cb46"
-  status: todo
-  why: "Shatter the Gate's counters go with the ousted Methuselah's card"
+  status: tested
+  scenarios: [OpenRulingsTest.shatterTheGateAfterItsPlayerIsOusted]
 - ruling_of: 101761  # Shattering Crescendo: [mel], [MEL] Requires to have the second in hand to play it. [LSJ 20100208-2] [LSJ 20100823]
   ref: LSJ 20100208-2
   hash: "0ddeba68"

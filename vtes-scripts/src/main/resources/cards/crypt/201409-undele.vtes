@@ -16,9 +16,14 @@ card 201409 "Undele" {
       choose a: card in ash_heap(you) where a.minion_card
       choose b: card in ash_heap(you) where b.minion_card and b != a
     }
+    ruling "LSJ 20100917": "the cards are named: a copy removed during polling, another copy of that name comes back"
     passes {
-      move_to_hand(a)
-      move_to_hand(b)
+      if a.in_ash_heap { move_to_hand(a) } else {
+        choose c: card in ash_heap(you) where c.name == a.name and c != b { move_to_hand(c) }
+      }
+      if b.in_ash_heap { move_to_hand(b) } else {
+        choose d: card in ash_heap(you) where d.name == b.name { move_to_hand(d) }
+      }
     }
   }
 }

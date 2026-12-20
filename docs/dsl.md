@@ -415,7 +415,10 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   (Kindred Restructure); `on turn_begins(any: true)` with `skip_turn()` (First Tradition). `on card_unlocks` (binds
   `unlocked`), `on range_determined` (binds `combat`), `no_hunt_blood(m)`, `action.hunt_gain`, `card.copies_in_play`.
   `contested()`, `let y = pick_yields()` and `yield_contests(y)` (Praxis Solomon). Tags: `stays_in_play` and
-  `no_transfers` (Brainwash), `outsider` (a combat card any Methuselah may play: Nosferatu Putrescence).
+  `no_transfers` (Brainwash), `outsider` (a combat card any Methuselah may play: Nosferatu Putrescence),
+  `outlasts_oust` (a card in play that stays when its player is ousted, its counters on others still active: Shatter
+  the Gate), `fizzles_if_all_targets` on a mode (an action of "up to two" targets fizzling only when every target is
+  gone: Lord of Serenity [for]).
 - Combat: `queue_combat()` in `when combat_would_end` and `combat.queued` (Psyche!); `on weapon_inflicted` (binds
   `weapon`, `victim`, `combat`) and `weapon.combat_damage` (Wooden Stake), with `lasting torpor { does_not_unlock(v) }`
   (the minion of its first modifier, while it stays in torpor); `damage_once_each_round(m[, aggravated: true])` (Flesh of

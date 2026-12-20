@@ -202,7 +202,7 @@ class HeirsToTheBloodRulingsTest {
         int t = s.ready("Anna", "Blanche Hill", 4);
         int a = s.torpor("Anna", "Ayelech", 1);
         s.hand("Anna", "Lord of Serenity");
-        s.turn("Anna", Phase.MINION).run("Anna: Blanche Hill plays Lord of Serenity [for]", "Anna: yes", "Anna: Ayelech");
+        s.turn("Anna", Phase.MINION).run("Anna: Blanche Hill plays Lord of Serenity [for]", "Anna: Ayelech", "Anna: Ayelech");
         assertEquals(Zone.READY, s.c(a).zone(), log(s));
         assertEquals(1, s.c(t).counters, log(s));
         assertEquals(1, s.c(a).counters, log(s));

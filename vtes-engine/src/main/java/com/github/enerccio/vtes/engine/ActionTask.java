@@ -1722,12 +1722,25 @@ final class ActionTask extends Task {
             return g.name(acting) + " no longer meets the card's requirements";
         }
         List<Ir.Target> ts = targets(g);
+        // "up to two vampires": it fizzles only when every target is gone (Lord of Serenity [for], G00080)
+        var prog = g.program(card);
+        boolean all = mode >= 0 && mode < prog.modes().size() && prog.modes().get(mode).tags().contains("fizzles_if_all_targets");
+        String gone = null;
+        int left = 0;
         for (int i = 0; i < ts.size(); i++) {
             Ir.Target t = ts.get(i);
             Object chosen = env.get(t.name());
             if (chosen != null && !Choices.targetCandidates(g, t, env, seat).contains(chosen)) {
-                return Choices.label(g, chosen) + " is no longer a target it can have";
+                if (!all) {
+                    return Choices.label(g, chosen) + " is no longer a target it can have";
+                }
+                gone = Choices.label(g, chosen) + " is no longer a target it can have";
+            } else if (chosen != null) {
+                left++;
             }
+        }
+        if (all && gone != null && left == 0) {
+            return gone;
         }
         int[] cost = cost(g);
         if (Math.max(0, cost[0] - g.reducedBlood) > g.card(acting).counters

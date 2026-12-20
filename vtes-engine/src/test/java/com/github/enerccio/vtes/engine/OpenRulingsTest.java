@@ -1387,4 +1387,122 @@ class OpenRulingsTest {
         assertEquals(4, extras, l);
         assertEquals(7, s.g.player(0).zone(Zone.HAND).size(), l);
     }
+
+    /**
+     * A Ghoul Retainer is not the Jar of Skin Eaters' bearer, so it uses the Jar with no blood on it (ANK 20171003),
+     * where its employer may not.
+     */
+    @Test
+    void ghoulRetainerUsesAnEmptyJar() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 8);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.c(s.on("Bob", "Ghoul Retainer", kathy)).counters = 2;
+        int jar = s.on("Bob", "Jar of Skin Eaters", kathy);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks",
+                "Bob: Ghoul Retainer uses Jar of Skin Eaters");
+        String l = log(s);
+        assertFalse(offered(s, "Bob", "strike with Jar of Skin Eaters"), "not by its bearer: " + asked(s));
+        assertTrue(l.contains("Ghoul Retainer uses Jar of Skin Eaters"), l + asked(s));
+        assertEquals(Zone.TORPOR, s.c(tamoszius).zone(), "the Jar's 3 aggravated: " + l);
+        assertEquals(Zone.ASH_HEAP, s.c(jar).zone(), "burned after use: " + l);
+    }
+
+    /** Shatter the Gate's counters stay active once its player is ousted (LSJ 20100206-2): Bob still burns 3 pool. */
+    @Test
+    void shatterTheGateAfterItsPlayerIsOusted() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int gate = s.card("Anna", "Shatter the Gate", Zone.IN_PLAY);
+        s.c(gate).kinds.put("shattered@" + s.seat("Bob"), 1);
+        s.pool("Anna", 0);
+        s.g.checkOusts();
+        assertTrue(s.ousted("Anna"), log(s));
+        int pool = s.pool("Bob");
+        s.turn("Bob", Phase.UNLOCK).run();
+        assertEquals(pool - 3, s.pool("Bob"), log(s));
+    }
+
+    /**
+     * Barrenness [MAL] reads Orun's +2 capacity for other Methuselahs' cards, added and subtracted before the minimum
+     * of 1 (ANK 20180719-1): a 3-capacity Laibon under a Barrenness is a 1-capacity vampire, but not with an Orun.
+     */
+    @Test
+    void barrennessAgainstOrun() {
+        for (boolean orun : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int baali = s.ready("Anna", "unnamed, The", 6);
+            s.on("Anna", "Maleficia", baali);
+            s.on("Anna", "Maleficia", baali);
+            int kamaria = s.ready("Bob", "Kamaria", 3);
+            s.on("Anna", "Barrenness", kamaria);
+            if (orun) {
+                s.on("Bob", "Orun", kamaria);
+            }
+            s.hand("Anna", "Barrenness");
+            s.turn("Anna", Phase.MINION).until("Anna: end the minion phase");
+            assertEquals(!orun, offered(s, "Anna", "unnamed, The plays Barrenness [MAL]"), "Orun " + orun + ": " + asked(s));
+        }
+    }
+
+    /**
+     * Undele returns its cards by name (LSJ 20100917): one named card removed from the ash heap during polling, another
+     * copy of it comes back instead.
+     */
+    @Test
+    void undeleReturnsCardsByName() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Undele", 6);
+        int first = s.card("Anna", "Gypsies", Zone.ASH_HEAP);
+        int second = s.card("Anna", "Gypsies", Zone.ASH_HEAP);
+        int other = s.card("Anna", "Raven Spy", Zone.ASH_HEAP);
+        s.turn("Anna", Phase.MINION).until("Anna: Undele calls a referendum");
+        s.until("Anna: Gypsies");
+        s.until("Anna: Raven Spy");
+        s.g.move(first, Zone.REMOVED, 0); // removed during polling
+        s.run("Anna: Undele: 2 votes for", "Anna: Gypsies");
+        assertEquals(Zone.HAND, s.c(second).zone(), "the other copy: " + log(s) + asked(s));
+        assertEquals(Zone.HAND, s.c(other).zone(), log(s));
+    }
+
+    /**
+     * Lord of Serenity [for] chooses its vampires as it is announced, and fizzles only when none of them is in torpor
+     * any more as it resolves (G00080): with one of the two gone it rescues the other; with both gone it fizzles.
+     */
+    @Test
+    void lordOfSerenityFizzlesOnlyWhenAllTargetsAreGone() {
+        for (boolean both : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Blanche Hill", 4);
+            int ayelech = s.torpor("Anna", "Ayelech", 1);
+            int tam = s.torpor("Anna", "Tamoszius", 1);
+            s.hand("Anna", "Lord of Serenity");
+            s.turn("Anna", Phase.MINION).until("Anna: Blanche Hill plays Lord of Serenity [for]");
+            s.until("Anna: Ayelech");
+            s.until("Anna: Tamoszius");
+            s.g.move(ayelech, Zone.ASH_HEAP, 0);
+            if (both) {
+                s.g.move(tam, Zone.ASH_HEAP, 0);
+            }
+            s.run();
+            assertEquals(both, log(s).contains("fizzles"), log(s));
+            if (!both) {
+                assertEquals(Zone.READY, s.c(tam).zone(), log(s));
+            }
+        }
+    }
+
+    /** Safe Passage [obe]'s extra cost on reactions doesn't apply to an imbued's reaction power (ANK 20180805): Discern. */
+    @Test
+    void safePassageNotOnReactionPowers() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Saulot, The Wanderer", 8);
+        int jack = s.ready("Bob", "Jack \"Hannibal137\" Harmon", 4);
+        s.on("Bob", "Discern", jack);
+        s.hand("Anna", "Safe Passage");
+        s.turn("Anna", Phase.MINION).run("Anna: Saulot, The Wanderer hunts", "Anna: play Safe Passage [obe]",
+                "Bob: Jack \"Hannibal137\" Harmon blocks", "Bob: use Discern");
+        String l = log(s);
+        assertTrue(l.contains("Discern"), l + asked(s));
+        assertEquals(4, s.c(jack).counters, "no life paid: " + l);
+    }
 }

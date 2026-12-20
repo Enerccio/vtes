@@ -2044,6 +2044,12 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   20220507); "the basic level of any Discipline" (Ian Forestal, Infernal Familiar) meets one Discipline of a card, two
   such effects together no more (G00084, G00085); a draw up (Nicomedes) under Infernal Pursuit [CEL] brings its
   additional card with each card drawn (ANK 20180925-1); only a vampire may take the action to become Anarch (p. 24).
+  A Ghoul Retainer uses its employer's Jar of Skin Eaters with no blood on it, not being its bearer (ANK 20171003);
+  Shatter the Gate's card stays in play when its player is ousted, so its counters still burn pool (tag `outlasts_oust`,
+  LSJ 20100206-2); Undele's referendum returns its cards by name, another copy coming back for one removed during
+  polling (LSJ 20100917); Lord of Serenity [for] chooses its two vampires as it is announced and fizzles only when
+  neither is in torpor any more (tag `fizzles_if_all_targets`, G00080); Barrenness [MAL] reads Orun's capacity before
+  its minimum of 1 (ANK 20180719-1); Safe Passage's reaction surcharge leaves an imbued's reaction power alone.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

@@ -8,12 +8,16 @@ card 101123 "Lord of Serenity" {
 [obe] Put this card on this vampire. During your unlock phase, this vampire can gain 1 blood. Vampires can burn this card as a (D) action.
 [OBE] As [obe] above, but this vampire can gain 2 blood."""
   }
+  // "up to two": the second target may be the first again, for one; chosen as the action is announced, it fizzles only
+  // when neither is in torpor any more (G00080)
   mode [for] {
-    tags blockable_any_seat
+    tags blockable_any_seat, fizzles_if_all_targets
     act other undirected { stealth(+1) }
+    target v: vampire where v.in_torpor
+    target w: vampire where w.in_torpor
     effect {
-      may { choose v: vampire where v.in_torpor { move_to_ready(v) } }
-      may { choose v: vampire where v.in_torpor { move_to_ready(v) } }
+      if v.in_torpor { move_to_ready(v) }
+      if w != v and w.in_torpor { move_to_ready(w) }
     }
   }
   mode [obe] {

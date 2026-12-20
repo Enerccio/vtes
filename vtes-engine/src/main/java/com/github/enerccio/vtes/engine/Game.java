@@ -3485,6 +3485,10 @@ public final class Game {
             p.ousted = true;
             for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.INCAPACITATED, Zone.IN_PLAY, Zone.CONTESTED)) {
                 for (int iid : List.copyOf(p.zone(z))) {
+                    // a card whose counters on other Methuselahs stay active (Shatter the Gate, LSJ 20100206-2)
+                    if (z == Zone.IN_PLAY && program(iid).tags().contains("outlasts_oust")) {
+                        continue;
+                    }
                     java.util.Set<String> tags = new java.util.HashSet<>();
                     // the cards on them go too, another Methuselah's included (Charnas the Imp, ANK 20180408)
                     for (int on : List.copyOf(card(iid).attached)) {

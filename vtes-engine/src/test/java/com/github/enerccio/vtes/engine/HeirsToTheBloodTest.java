@@ -83,7 +83,7 @@ class HeirsToTheBloodTest {
         s.torpor("Anna", "Ariel", 0);
         s.ready("Cid", "Ayelech", 3);
         s.hand("Anna", "Lord of Serenity");
-        s.turn("Anna", Phase.MINION).run("Anna: Brock Sterling plays Lord of Serenity");
+        s.turn("Anna", Phase.MINION).run("Anna: Brock Sterling plays Lord of Serenity [for]", "Anna: Ariel", "Anna: Ariel");
         assertTrue(offered(s, "Ayelech blocks"), log(s));
     }
 

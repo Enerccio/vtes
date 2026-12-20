@@ -7,6 +7,9 @@ card 101757 "Shatter the Gate" {
     text: """+1 stealth action. Requires an infernal Baali with capacity 9 or more.
 Put this card on this Baali; if this Baali has three copies of this card, burn these copies to give each other Methuselah who has no shattered counters 1 shattered counter with "During your unlock phase, burn 3 pool". A vampire with capacity 6 or more can burn the Edge to burn this card as a (D) action."""
   }
+  // "the counters stay active after the acting Methuselah is ousted": the card holding them stays in play
+  tags outlasts_oust
+  ruling "LSJ 20100206-2": "the counters stay active after its player is ousted"
   requires this.clan == Baali and this.infernal and this.capacity >= 9
   act other undirected { stealth(+1) }
   // the third copy stays in play to hold the shattered counters ("During your unlock phase, burn 3 pool"), as
