@@ -7,6 +7,8 @@ import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.offered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Scenarios for rulings that waited for a card, now that every card is scripted. */
@@ -620,5 +622,156 @@ class OpenRulingsTest {
         // offered after the combat, in the after-combat window, never as Majesty is played
         assertFalse(s.asked.stream().filter(q -> q.seat() == s.seat("Bob") && !q.kind().startsWith("action.after"))
                 .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Eyes of Argus"))), asked(s));
+    }
+
+    /** Soul Gem of Etrius draws an imbued younger than the burned vampire: it goes empty into the incapacitated region with the Gem (LSJ 20060323). */
+    @Test
+    void soulGemGrabsAnImbued() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 1);
+        int gem = s.on("Anna", "Soul Gem of Etrius", ayelech);
+        int imbued = s.card("Anna", "Béatrice \"Oracle171\" Tremblay", Zone.CRYPT);
+        s.turn("Anna", Phase.MINION);
+        s.g.burn(ayelech);
+        s.run();
+        assertEquals(Zone.INCAPACITATED, s.c(imbued).zone(), log(s));
+        assertEquals(0, s.c(imbued).counters(), log(s));
+        assertEquals(imbued, s.c(gem).host(), log(s));
+    }
+
+    /** Nightmares upon Nightmares: an already locked infernal minion may be locked, then unlocked with a pool (ANK 20210322-2). */
+    @Test
+    void nightmaresLockAnInfernalThenUnlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int horde = s.ready("Anna", "Horde, The", 3);
+        s.c(horde).locked = true;
+        s.hand("Anna", "Bonding");
+        // capacity 3 is not above the Gehenna events in play, so Nightmares upon Nightmares reaches the Horde
+        s.card("Bob", "Nightmares upon Nightmares", Zone.IN_PLAY);
+        s.card("Bob", "Restricted Vitae", Zone.IN_PLAY);
+        s.card("Bob", "Torpid Blood", Zone.IN_PLAY);
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.UNLOCK).run("Anna: resolve the effect of Nightmares", "Anna: lock", "Anna: burn 1 pool to unlock Horde, The");
+        assertFalse(s.c(horde).locked, log(s) + asked(s));
+        assertEquals(1, named(s, "Bonding", Zone.HAND).size(), "nothing discarded: " + log(s));
+    }
+
+    /** Aline Gädeke unlocks after another vampire's action to become Anarch: it is an Anarch once the action succeeds (ANK 20220814). */
+    @Test
+    void alineAfterAnActionToBecomeAnarch() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int aline = s.ready("Anna", "Aline Gädeke", 5);
+        s.c(aline).locked = true;
+        s.ready("Anna", "Tamoszius", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius becomes Anarch");
+        assertTrue(offered(s, "Anna", "Aline"), asked(s));
+    }
+
+    /** The Anarch Free Press's hunt bonus doesn't make the hunt an action requiring an Anarch: no CrimethInc. (ANK 20220317). */
+    @Test
+    void anarchFreePressHuntNoCrimethInc() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int monica = s.ready("Anna", "Monica Chang", 0);
+        s.card("Anna", "Anarch Free Press, The", Zone.IN_PLAY);
+        s.hand("Anna", "CrimethInc.");
+        s.turn("Anna", Phase.MINION).run("Anna: Monica Chang hunts", "Anna: Anarch Free Press");
+        assertEquals(2, s.c(monica).counters(), "the hunt's 1 and the Press's 1: " + log(s) + asked(s));
+        assertFalse(offered(s, "Anna", "CrimethInc."), asked(s));
+    }
+
+    /** Bollix [tha]: its damage can't be prevented by cards requiring Fortitude, so none is offered, even to cycle it (LSJ 20050628). */
+    @Test
+    void bollixNoFortitudePrevention() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Monica Chang", 3);
+        s.ready("Bob", "Bear Paw", 5);
+        s.hand("Anna", "Bollix");
+        s.hand("Bob", "Superior Mettle");
+        s.turn("Anna", Phase.MINION).run("Anna: Monica Chang bleeds Bob", "Bob: Bear Paw blocks", "Anna: strike with Bollix [tha]");
+        assertTrue(log(s).contains("Bollix"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "Superior Mettle"), asked(s));
+        // against a plain hand strike it is offered
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Monica Chang", 3);
+        t.ready("Bob", "Bear Paw", 5);
+        t.hand("Bob", "Superior Mettle");
+        t.turn("Anna", Phase.MINION).run("Anna: Monica Chang bleeds Bob", "Bob: Bear Paw blocks");
+        assertTrue(offered(t, "Bob", "Superior Mettle"), asked(t));
+    }
+
+    /** Restricted Vitae's special hunt: blood the hunter can't take goes to the blood bank (LSJ 20010809-1). */
+    @Test
+    void restrictedVitaeExcessToTheBank() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lauren = s.ready("Anna", "Lauren", 3);
+        s.on("Anna", "Aaron's Feeding Razor", lauren);
+        s.on("Bob", "XTC-Laced Blood", lauren);
+        s.card("Bob", "Restricted Vitae", Zone.IN_PLAY);
+        int saiz = s.ready("Bob", "Saiz", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Lauren hunts Restricted Vitae", "Anna: Saiz");
+        assertEquals(4, s.c(lauren).counters(), "capacity 4: " + log(s) + asked(s));
+        assertEquals(1, s.c(saiz).counters(), "1 and the razor's 1 stolen: " + log(s));
+    }
+
+    /** New Blood joins a circle, never the Inner Circle: no title (ANK 20190117-2). */
+    @Test
+    void newBloodGetsNoTitle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        int nb = s.uncontrolled("Anna", "New Blood", 4);
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move New Blood to the ready region", "Anna: Ayelech's circle of one");
+        assertEquals(Zone.READY, s.c(nb).zone(), log(s));
+        assertNull(s.g.title(nb), log(s));
+    }
+
+    /** Secure Haven allows actions targeting the equipment on its minion (TOM 19951208-1): Loss burns it. */
+    @Test
+    void secureHavenAllowsTargetingEquipment() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ali Kar", 3);
+        int ayelech = s.ready("Bob", "Ayelech", 3);
+        s.on("Bob", "Secure Haven", ayelech);
+        int vest = s.on("Bob", "Kevlar Vest", ayelech);
+        s.hand("Anna", "Loss");
+        s.turn("Anna", Phase.MINION).run("Anna: Ali Kar plays Loss [qui]", "Anna: Kevlar Vest");
+        assertEquals(Zone.ASH_HEAP, s.c(vest).zone(), log(s) + asked(s));
+    }
+
+    /** Fall of the Camarilla: a card making a vampire Camarilla still goes on it, and it is Independent (LSJ 20040519). */
+    @Test
+    void writOfAcceptanceUnderTheFall() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int d = s.ready("Anna", "Dame Hollerton", 5);
+        s.card("Bob", "Fall of the Camarilla", Zone.IN_PLAY);
+        s.hand("Anna", "Writ of Acceptance");
+        s.turn("Anna", Phase.MINION).run("Anna: Dame Hollerton equips with Writ of Acceptance");
+        assertTrue(log(s).contains("Writ of Acceptance"), log(s) + asked(s));
+        assertEquals("Independent", s.g.sect(d), log(s));
+    }
+
+    /** Concealed Weapon's damage limit counts the weapon alone, not the minion's strength (LSJ 20020821): Khurshid, +2 strength, takes Bang Nakh. */
+    @Test
+    void concealedWeaponIgnoresStrength() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Khurshid", 5);
+        s.ready("Bob", "Anson", 8);
+        s.pool("Anna", 10);
+        s.hand("Anna", "Concealed Weapon", "Bang Nakh — Tiger's Claws");
+        s.turn("Anna", Phase.MINION).run("Anna: Khurshid bleeds Bob", "Bob: Anson blocks", "Anna: Concealed Weapon",
+                "Anna: Bang Nakh");
+        assertTrue(log(s).contains("Bang Nakh"), log(s) + asked(s));
+    }
+
+    /** Nephandus's reduction applies to unpreventable damage (LSJ 20100519): Vascular Explosion's 3 against an ally does 2. */
+    @Test
+    void nephandusReducesUnpreventableDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ali Kar", 3);
+        int nephandus = s.ready("Bob", "Nephandus", 0);
+        s.c(nephandus).counters = 4;
+        s.hand("Anna", "Vascular Explosion");
+        s.turn("Anna", Phase.MINION).run("Anna: Ali Kar bleeds Bob", "Bob: Nephandus blocks", "Anna: strike with Vascular Explosion");
+        assertTrue(log(s).contains("Vascular Explosion"), log(s) + asked(s));
+        assertEquals(4 - 2, s.c(nephandus).counters, "2 and 1 against an ally, less 1: " + log(s));
     }
 }

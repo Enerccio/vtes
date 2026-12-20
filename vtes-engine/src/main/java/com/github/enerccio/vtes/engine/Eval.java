@@ -862,7 +862,8 @@ final class Eval {
             case "may_hold" -> Rearrange.mayHold(g, ((CardRef) expr(g, args.getFirst(), env)).iid(), iid);
             case "younger_than" -> {
                 int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
-                yield g.isVampire(iid) && g.isVampire(other) && capacityFor(g, iid, env) < capacityFor(g, other, env);
+                // an imbued's starting life read as its capacity, for blind crypt effects (the imbued appendix; Soul Gem, LSJ 20060323)
+                yield (g.isVampire(iid) || g.isImbued(iid)) && g.isVampire(other) && capacityFor(g, iid, env) < capacityFor(g, other, env);
             }
             case "card_type" -> {
                 if (Game.inPlay(c.zone) && g.program(iid).tags().contains("not_equipment_in_play")) {

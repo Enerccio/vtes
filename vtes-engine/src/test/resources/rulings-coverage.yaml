@@ -444,8 +444,8 @@
 - ruling_of: 101832  # Soul Gem of Etrius: Can grab an imbued. In that case, the imbued is either placed in the uncontrolle
   ref: "LSJ 20060323"
   hash: "65cf2eba"
-  status: not-testable
-  why: "imbued are not built (no incapacitated region); no imbued is scripted"
+  status: tested
+  scenarios: [OpenRulingsTest.soulGemGrabsAnImbued]
 - ruling_of: 101832  # Soul Gem of Etrius: Still produces its full effect if the new younger vampire cannot use equipment (
   ref: "LSJ 20100527"
   hash: "95befa1d"
@@ -675,8 +675,8 @@
 - ruling_of: 101285  # Nightmares upon Nightmares: You can handle the effect by locking an already locked minion, then use 
   ref: "ANK 20210322-2"
   hash: "dc8c8912"
-  status: not-testable
-  why: "no infernal minion is scripted"
+  status: tested
+  scenarios: [OpenRulingsTest.nightmaresLockAnInfernalThenUnlock]
 - ruling_of: 101285  # Nightmares upon Nightmares: Mortal allies are not affected, and vampires with capacity above the num
   ref: "LSJ 20040415"
   hash: "5a95779c"
@@ -692,8 +692,8 @@
 - ruling_of: 201576  # Aline Gädeke: Can unlock after a vampire performs an action to become Anarch. [ANK 20220814]
   ref: "ANK 20220814"
   hash: "7e0d1202"
-  status: not-testable
-  why: "no scripted action makes its acting vampire Anarch"
+  status: tested
+  scenarios: [OpenRulingsTest.alineAfterAnActionToBecomeAnarch]
 - ruling_of: "G00027"  # Aline Gädeke: The ability can be used when in torpor. [LSJ 20011022]
   ref: "LSJ 20011022"
   hash: "fa03b0bb"
@@ -707,8 +707,8 @@
 - ruling_of: 100052  # Anarch Free Press, The: Using it for the hunt bonus does not make the hunt an action "requiring an A
   ref: "ANK 20220317"
   hash: "62ee2072"
-  status: not-testable
-  why: "Powerbase: Los Angeles reads cards in hand, not actions; no scripted card reads whether an action requires an Anarch from the Free Press hunt"
+  status: tested
+  scenarios: [OpenRulingsTest.anarchFreePressHuntNoCrimethInc]
 - ruling_of: 100327  # Channel 10: Cannot be used if the first action was cancelled "as played" ({100545|Direct Interventio
   ref: "LSJ 20100505"
   hash: "e7675d4e"
@@ -765,8 +765,8 @@
 - ruling_of: "G00054"  # Childe of the Revolution: If it would be put into the crypt for any reason, it is burned instead [LS
   ref: "LSJ 20041201-2"
   hash: "2b945c20"
-  status: not-testable
-  why: "no scripted effect puts a card into a crypt"
+  status: tested
+  scenarios: [LibraryRulingsTest.memorysFadingGlimpseOnAnEmbrace]
 - ruling_of: 100416  # Constant Revolution: The cards are all discarded at once (no replace). One cannot discard more cards
   ref: "LSJ 20090618"
   hash: "6d1a0f50"
@@ -786,8 +786,8 @@
 - ruling_of: 100232  # Bollix: [tha] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: "TOM 19960225"
   hash: "f179a693"
-  status: not-testable
-  why: "no scripted card changes a hand strike's damage (aggravated, ranged) for the +1 to inherit"
+  status: tested
+  scenarios: [OpenRulingsTest.bollixNoFortitudePrevention]
 - ruling_of: 100232  # Bollix: [tha] Does not protect from weapons if played at long range. [ANK 20230823]
   ref: "ANK 20230823"
   hash: "5d337077"
@@ -817,13 +817,13 @@
 - ruling_of: "G00058"  # Bollix: A card played "as if from hand" can be canceled "as played" [LSJ 20060106]
   ref: "LSJ 20060106"
   hash: "dfd284b1"
-  status: not-testable
-  why: "no scripted card plays another as if from hand"
+  status: tested
+  scenarios: [CarnaFakirTest.erciyesCardIsNotInHand]
 - ruling_of: "G00141"  # Bollix: The opponent cannot play prevention cards of that discipline (eg. for cycling). [LSJ 2005062
   ref: "LSJ 20050628"
   hash: "850d8514"
-  status: not-testable
-  why: "no scripted prevention card requires Fortitude"
+  status: tested
+  scenarios: [OpenRulingsTest.bollixNoFortitudePrevention]
 - ruling_of: 100392  # Concealed Weapon: A weapon's "current damage" is the amount of damage that it would inflict if used 
   ref: "RTR 19980623"
   hash: "41459550"
@@ -832,8 +832,8 @@
 - ruling_of: 100392  # Concealed Weapon: Strength or other bonus from the minion or other cards in play are not counted for
   ref: "LSJ 20020821"
   hash: "ca7bb6a9"
-  status: not-testable
-  why: "no scripted card adds strength or damage to a minion's strikes"
+  status: tested
+  scenarios: [OpenRulingsTest.concealedWeaponIgnoresStrength]
 - ruling_of: 100392  # Concealed Weapon: Cost modifications that are not limited to cards "played" are considered before ch
   ref: "LSJ 20040701"
   hash: "9053c51b"
@@ -917,8 +917,8 @@
 - ruling_of: "G00121"  # Restricted Vitae: The blood stolen by this special hunt goes to the blood bank if it cannot be gaine
   ref: "LSJ 20010809-1"
   hash: "5792fb04"
-  status: not-testable
-  why: "a vampire that must hunt has room for the stolen blood, and no scripted card raises the steal"
+  status: tested
+  scenarios: [OpenRulingsTest.restrictedVitaeExcessToTheBank]
 - ruling_of: "G00121"  # Restricted Vitae: This special hunt must be directed at a vampire, even if none has any blood. It ca
   ref: "LSJ 19970224"
   hash: "f6a7a5d9"
@@ -952,8 +952,8 @@
 - ruling_of: 201052  # New Blood: Cannot choose to be part of the "Inner Circle" and get the title. The Inner Circle title 
   ref: "ANK 20190117-2"
   hash: "fec4c768"
-  status: not-testable
-  why: "no scripted card reads circles (choose_circle only logs the choice), so the title is never affected"
+  status: tested
+  scenarios: [OpenRulingsTest.newBloodGetsNoTitle]
 - ruling_of: 100106  # Ashur Tablets: Can be played with no card in the ash heap. [PIB 20130119]
   ref: "PIB 20130119"
   hash: "0914f0d8"
@@ -1004,8 +1004,8 @@
 - ruling_of: 101711  # Secure Haven: Actions that target retainers, equipment, or other cards on the minion are allowed, as
   ref: "TOM 19951208-1"
   hash: "c704dbf4"
-  status: not-testable
-  why: "no scripted action targets a card on another Methuselah's minion"
+  status: tested
+  scenarios: [OpenRulingsTest.secureHavenAllowsTargetingEquipment]
 - ruling_of: 101711  # Secure Haven: There is no additional cost for using the effects of cards already in play (eg. {10106
   ref: "ANK 20221120"
   hash: "2ce38b0f"
@@ -1075,8 +1075,8 @@
 - ruling_of: 101272  # Nephandus: Damage reduction applies to unpreventable damage. [LSJ 20100519]
   ref: "LSJ 20100519"
   hash: "22ee2437"
-  status: not-testable
-  why: "no scripted strike that can hit Nephandus is unpreventable"
+  status: tested
+  scenarios: [OpenRulingsTest.nephandusReducesUnpreventableDamage]
 - ruling_of: 101272  # Nephandus: Additional damage provided by Aim cards are not reduced separately. [LSJ 20091123-2]
   ref: "LSJ 20091123-2"
   hash: "cb5ded74"
@@ -1130,8 +1130,8 @@
 - ruling_of: 100695  # Fall of the Camarilla: Cards that change a vampire's sect to Camarilla can still be played, but he b
   ref: "LSJ 20040519"
   hash: "33398bd4"
-  status: not-testable
-  why: "no scripted card sets a vampire's sect to Camarilla"
+  status: tested
+  scenarios: [OpenRulingsTest.writOfAcceptanceUnderTheFall]
 - ruling_of: 100695  # Fall of the Camarilla: Is a temporary effect that overrides the underlying sect. The most recent ove
   ref: "LSJ 20080510"
   hash: "07d1d113"

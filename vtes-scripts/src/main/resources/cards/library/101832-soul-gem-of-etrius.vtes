@@ -13,7 +13,14 @@ If this vampire is burned, draw the top card from your crypt. If it is younger, 
       let c = minion(top(crypt(you)))
       reveal(c)
       // younger: by the burned vampire's capacity as it was burned (ENGINE-CONV-017)
-      if c.is_vampire and c.younger_than(minion) {
+      if c.is_imbued and c.younger_than(minion) {
+        // an imbued: placed empty into the incapacitated region with the Gem (LSJ 20060323)
+        together {
+          put_on(self, c)
+          move_to_ready(c)
+          incapacitate(c)
+        }
+      } else if c.is_vampire and c.younger_than(minion) {
         // the Gem first: a copy burned as it comes in (yours already in play, Rulebook p. 17) sets it off again
         together {
           put_on(self, c)

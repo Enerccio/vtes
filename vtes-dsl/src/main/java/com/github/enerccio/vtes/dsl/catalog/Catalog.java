@@ -1689,7 +1689,7 @@ public final class Catalog {
                 req("kind", STRING), opt("owner", METHUSELAH));
         pred(MINION, "may_hold", BOOL, "The minion may have the card on it: not a second copy of a unique card, nor more than "
                 + "its holding limit (Lucian's steal: LSJ 19980206).", req("card", CARD));
-        pred(MINION, "younger_than", BOOL, "A vampire younger than the other; false for allies.", req("other", MINION));
+        pred(MINION, "younger_than", BOOL, "A vampire younger than the other (an imbued by its starting life, as blind crypt effects read it); false for allies.", req("other", MINION));
         prop(MINION, "sterile", BOOL, "The vampire is sterile.");
         prop(MINION, "mortal", BOOL, "A mortal ally or retainer; an imbued counts as a mortal ally.");
         prop(MINION, "is_imbued", BOOL, "An imbued (Nights of Reckoning's hunters).");

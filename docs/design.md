@@ -2017,7 +2017,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   action (Magic of the Smith, Anonymous Freight, TOM 19960130) equips through its own effect, where it had put itself on the
   vampire, and its stealth is the card's alone, where the basic equip action's +1 had been added to it; an infernal
   vampire under a "does not unlock as normal" effect may still be unlocked for a pool (G00005, LSJ 20050114), where it had
-  not been offered.
+  not been offered. A Soul Gem of Etrius drawing an imbued reads its starting life as its capacity and puts it, with
+  the Gem, empty into the incapacitated region (LSJ 20060323), where an imbued had always gone to the uncontrolled region.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
