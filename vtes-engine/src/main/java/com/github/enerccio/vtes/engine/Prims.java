@@ -15,7 +15,7 @@ import java.util.Set;
  */
 final class Prims {
 
-    static final Set<String> EFFECTS = Set.of("cancel_tagged_effects", "remove_random_from_game", "win_contest", "use_shared_this_turn", "call_blood_hunt", "strike_at_retainer", "reduce_capacity", "burn_conviction", "gain_conviction", "recover", "incapacitate", "next_action_stealth", "swap_combatant", "igoli", "repeat_action", "next_actions_stealth", "gain_discipline_of_victim", "coalition_votes", "redistribute_circle", "lock_named_on", "lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "slake", "add_blood",
+    static final Set<String> EFFECTS = Set.of("replace_gain", "cancel_tagged_effects", "remove_random_from_game", "win_contest", "use_shared_this_turn", "call_blood_hunt", "strike_at_retainer", "reduce_capacity", "burn_conviction", "gain_conviction", "recover", "incapacitate", "next_action_stealth", "swap_combatant", "igoli", "repeat_action", "next_actions_stealth", "gain_discipline_of_victim", "coalition_votes", "redistribute_circle", "lock_named_on", "lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "slake", "add_blood",
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "shuffle_top", "not_burned", "lift_blood_curse", "swap_blocker", "return_action_card", "equip", "change_target", "move_blood_to_card",
             "move_counters", "spend_transfers", "abstain", "coerce_votes", "damage", "damage_retainer", "borrow_strike", "use_borrowed_strike", "steal_blood", "end_combat", "dodge", "hand_strike",
@@ -791,6 +791,18 @@ final class Prims {
      * Damage to a retainer: its life is its counters; aggravated damage is normal to it (glossary), and no card prevents
      * damage to a retainer yet, so it is resolved at once. {@code from} is the minion dealing it, or -1.
      */
+    /**
+     * A card's effect gives a vampire blood: during an action, first the blood_would_gain window (Final Loosening), which
+     * then gains what is not replaced; the effect goes on after it (EffectTask runs a pushed task first).
+     */
+    static void gain(Game g, int m, int amount) {
+        if (GainWindow.applies(g, m, amount)) {
+            g.push(new GainWindow(m, amount, true));
+        } else {
+            g.gainBlood(m, amount);
+        }
+    }
+
     static void damageRetainer(Game g, int r, int amount, boolean aggravated, int from) {
         CardInstance rc = g.card(r);
         if (!Game.inPlay(rc.zone) || amount <= 0) {
@@ -929,19 +941,27 @@ final class Prims {
                 }
             }
             case "burn_pool" -> g.burnPool(seatArg(g, a.get(0), env), intArg(g, a.get(1), env), cause(g, source));
-            case "gain_blood" -> g.gainBlood(cardArg(g, a.get(0), env), intArg(g, a.get(1), env));
+            case "gain_blood" -> gain(g, cardArg(g, a.get(0), env), intArg(g, a.get(1), env));
             case "slake" -> {
                 int to = cardArg(g, a.get(0), env);
                 int from = cardArg(g, a.get(1), env);
                 boolean inCombat = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
                 List<Integer> amounts = g.bloodGainsOf(from, inCombat).stream().map(Game.BloodGain::amount).toList();
                 if (amounts.size() == 1 || amounts.stream().distinct().count() == 1) {
-                    g.gainBlood(to, amounts.getFirst());
+                    gain(g, to, amounts.getFirst());
                 } else if (!amounts.isEmpty()) {
                     g.push(new SlakeTask(g.controller(to), to, amounts));
                 }
             }
-            case "add_blood" -> g.card(cardArg(g, a.get(0), env)).counters += intArg(g, a.get(1), env);
+            case "add_blood" -> {
+                int m = cardArg(g, a.get(0), env);
+                int n = intArg(g, a.get(1), env);
+                if (GainWindow.applies(g, m, n)) {
+                    g.push(new GainWindow(m, n, true)); // onto a vampire in play it is a gain like another
+                } else {
+                    g.card(m).counters += n;
+                }
+            }
             case "burn_conviction" -> g.burnConviction(cardArg(g, a.get(0), env), intArg(g, a.get(1), env));
             case "gain_conviction" -> {
                 int m = cardArg(g, a.get(0), env);
@@ -989,8 +1009,8 @@ final class Prims {
                 int m = cardArg(g, a.get(0), env);
                 int from = a.get(2) == null ? g.controller(m) : seatArg(g, a.get(2), env);
                 int amount = intArg(g, a.get(1), env);
-                g.gainBlood(m, amount);
                 g.burnPool(from, amount, cause(g, source));
+                gain(g, m, amount);
             }
             case "burn" -> {
                 int t = cardArg(g, a.get(0), env);
@@ -1481,7 +1501,7 @@ final class Prims {
                     c.stolen[c.side(to)] += amount;
                 } else {
                     f.counters -= amount;
-                    g.gainBlood(to, amount);
+                    gain(g, to, amount);
                     if (!g.isVampire(from) && f.counters <= 0 && f.zone == Zone.READY) {
                         g.burnAtNoLife(from);
                     }
@@ -2007,6 +2027,14 @@ final class Prims {
                     g.replace(holder, c, -1, null, env);
                 }
             }
+            case "replace_gain" -> {
+                if (g.wouldGain >= 0) {
+                    int n = a.size() > 0 && a.get(0) != null ? intArg(g, a.get(0), env) : g.wouldGainAmount;
+                    g.gainCut = Math.min(g.wouldGainAmount, g.gainCut + Math.max(0, n));
+                    g.log(g.name(g.wouldGain) + "'s gain of " + g.wouldGainAmount + " blood is replaced" + (g.gainCut < g.wouldGainAmount
+                            ? " in part (" + g.gainCut + ")" : ""));
+                }
+            }
             case "cancel_tagged_effects" -> {
                 int m = cardArg(g, a.get(0), env);
                 String tag = String.valueOf(Eval.expr(g, a.get(1), env)).replace("#", "");
@@ -2383,7 +2411,7 @@ final class Prims {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
                 int amount = Math.min(from.counters, intArg(g, a.get(2), env));
                 from.counters -= amount;
-                g.gainBlood(cardArg(g, a.get(1), env), amount);
+                gain(g, cardArg(g, a.get(1), env), amount);
             }
             case "distribute_blood" -> {
                 int from = cardArg(g, a.get(0), env);
@@ -2563,7 +2591,7 @@ final class Prims {
                 int n = Math.min(from.counters, intArg(g, a.get(2), env));
                 if (n > 0) {
                     from.counters -= n;
-                    g.gainBlood(cardArg(g, a.get(1), env), n);
+                    gain(g, cardArg(g, a.get(1), env), n);
                 }
             }
             case "no_fortitude_prevention" -> {

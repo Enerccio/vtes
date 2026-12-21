@@ -56,6 +56,8 @@ final class CardPlays {
         TITLED_LEFT,
         /** A bleed would be successful: the acting Methuselah's action modifiers (Spying Mission [OBF], FAQ p. 50). */
         BLEED_WOULD_SUCCEED,
+        /** During an action a vampire would gain blood: replacements of the gain (Final Loosening [aus]; {@link GainWindow}). */
+        BLOOD_WOULD_GAIN,
         /** A combat's strikes are declared, before they resolve: out-of-turn master cards (Rötschreck, LSJ 19990217). */
         STRIKE_DECLARED,
         /**
@@ -319,6 +321,18 @@ final class CardPlays {
                 }
                 minions.add(g.burnedBy[0]);
                 type = g.combat != null ? CardType.COMBAT : CardType.ACTION_MODIFIER;
+            }
+            case BLOOD_WOULD_GAIN -> {
+                if (a == null || g.wouldGain < 0) {
+                    return out;
+                }
+                if (a.actingSeat == seat) {
+                    minions.add(a.acting);
+                    type = CardType.ACTION_MODIFIER;
+                } else {
+                    minions.addAll(g.mayReact(seat));
+                    type = CardType.REACTION;
+                }
             }
             case BLEED_WOULD_SUCCEED -> {
                 if (a == null) {
@@ -593,6 +607,7 @@ final class CardPlays {
             case VAMPIRE_BURNED, DIABLERIZED -> Set.of("vampire_burned");
             case TITLED_LEFT -> Set.of("titled_leaves_ready");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
+            case BLOOD_WOULD_GAIN -> Set.of("blood_would_gain");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
             case ATTEMPT -> Set.of("block_attempted");
             default -> Set.of("during_action");
@@ -604,9 +619,10 @@ final class CardPlays {
         if (play.when() != null && play.when().timing().name().equals("blood_gained")) {
             windows = g.action != null && !List.of(Window.AS_PLAYED, Window.OUSTING, Window.BLOOD_HUNT_BURNS, Window.DIABLERIZED,
                     Window.TITLED_LEFT, Window.STRIKE_DECLARED, Window.COMBAT_STEP, Window.COMBAT_REACT, Window.WOULD_BURN,
-                    Window.DIABLERIE_BEGINS).contains(w) || w == Window.VAMPIRE_BURNED ? Set.of("blood_gained") : Set.of();
+                    Window.DIABLERIE_BEGINS, Window.BLOOD_WOULD_GAIN).contains(w) || w == Window.VAMPIRE_BURNED ? Set.of("blood_gained") : Set.of();
         }
         if (play.when() != null && play.when().timing().name().equals("any_time") && w != Window.AS_PLAYED
+                && w != Window.BLOOD_WOULD_GAIN
                 && w != Window.COMBAT_STEP && w != Window.COMBAT_REACT && g.action != null) {
             windows = Set.of("any_time");
         }
@@ -618,7 +634,7 @@ final class CardPlays {
         boolean lateWake = play.when() == null && (w == Window.AFTER || w == Window.AFTER_COMBAT)
                 && (mode.tags().contains("wake") || program.tags().contains("wake"));
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.WOULD_BURN, Window.VAMPIRE_BURNED, Window.DIABLERIZED, Window.TITLED_LEFT, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.WOULD_BURN, Window.VAMPIRE_BURNED, Window.DIABLERIZED, Window.TITLED_LEFT, Window.BLEED_WOULD_SUCCEED, Window.BLOOD_WOULD_GAIN, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
                 Window.BLOCKED,
                 Window.BLOCKED_REACT, Window.COMBAT_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
@@ -669,7 +685,7 @@ final class CardPlays {
             return false; // Rulebook p. 20: the bleed is already increased by a card counting against the limit
         }
         if (w == Window.AS_PLAYED || w == Window.BLOOD_HUNT_BURNS || w == Window.DIABLERIE_BEGINS || w == Window.WOULD_BURN
-                || w == Window.BLEED_WOULD_SUCCEED) {
+                || w == Window.BLEED_WOULD_SUCCEED || w == Window.BLOOD_WOULD_GAIN) {
             return true;
         }
         if (play.when() != null && play.when().timing().name().equals("block_attempted")) {
@@ -2516,6 +2532,10 @@ final class CardPlays {
         }
         if (g.bloodHuntBurning >= 0) {
             env.put("vampire", new Eval.CardRef(g.bloodHuntBurning)); // blood_hunt_burns
+        }
+        if (g.wouldGain >= 0) {
+            env.put("gainer", new Eval.CardRef(g.wouldGain)); // blood_would_gain
+            env.put("gained", g.wouldGainAmount);
         }
         if (g.wouldBurn >= 0) {
             env.put("vampire", new Eval.CardRef(g.wouldBurn)); // would_burn

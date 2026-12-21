@@ -124,6 +124,8 @@ public final class ActionState {
     Set<Integer> vpGained = new HashSet<>();
     /** Pool each Methuselah burned or paid during this action, by any effect (Věnceslava, The Implacable). */
     java.util.Map<Integer, Integer> poolBurned = new java.util.HashMap<>();
+    /** The vampires a gain of blood of which was replaced this action (GainWindow): the hunt was successful all the same. */
+    java.util.Set<Integer> gainReplaced = java.util.Set.of();
     /** Blood each minion lost to damage in this action's combats (Momentary Delay). */
     java.util.Map<Integer, Integer> bloodLostTo = new java.util.HashMap<>();
     /** The minions that ended a combat of this action with a strike, before the press step (Momentary Delay). */
@@ -212,6 +214,7 @@ public final class ActionState {
         a.failedBlockers = new HashSet<>(failedBlockers);
         a.vpGained = new HashSet<>(vpGained);
         a.poolBurned = new java.util.HashMap<>(poolBurned);
+        a.gainReplaced = gainReplaced;
         a.bloodLostTo = new java.util.HashMap<>(bloodLostTo);
         a.combatEnders = new HashSet<>(combatEnders);
         a.convictionNamed = new java.util.ArrayList<>(convictionNamed);

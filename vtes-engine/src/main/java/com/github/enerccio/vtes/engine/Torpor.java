@@ -215,6 +215,8 @@ final class Torpor {
         private final int diablerist;
         private final int victim;
         private boolean bloodMoved;
+        /** The diablerist's blood_would_gain window was opened. */
+        private boolean gainAsked;
         /** The window as the diablerie begins (Ritual of the Bitter Rose, ENGINE-CONV-031) has been opened. */
         private boolean opened;
         /** Equipment already asked about. */
@@ -292,13 +294,22 @@ final class Torpor {
                     return AGAIN;
                 }
             }
+            if (!bloodMoved && !gainAsked) {
+                // the diablerist would gain the victim's blood: its replacements first (Final Loosening [aus])
+                gainAsked = true;
+                if (GainWindow.applies(g, diablerist, g.card(victim).counters)) {
+                    g.push(new GainWindow(diablerist, g.card(victim).counters, false));
+                    return AGAIN;
+                }
+            }
             if (!bloodMoved) {
                 bloodMoved = true;
                 CardInstance v = g.card(victim);
                 int blood = v.counters;
                 v.counters = 0;
                 g.log(g.name(diablerist) + " diablerises " + g.name(victim) + " and takes " + blood + " blood");
-                g.gainBlood(diablerist, blood); // excess over capacity drains (p. 34)
+                // the replaced part goes to the bank (Final Loosening [aus]); excess over capacity drains (p. 34)
+                g.gainBlood(diablerist, Math.max(0, blood - g.takeGainCut(diablerist)));
             }
             for (int e : g.card(victim).attached) {
                 if (asked.contains(e) || !CardRegistry.is(g.program(e), CardType.EQUIPMENT)

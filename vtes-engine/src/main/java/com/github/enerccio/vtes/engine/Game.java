@@ -197,6 +197,14 @@ public final class Game {
     Mirror mirror;
     /** The vampire that would be burned, in the would_burn window (Reform Body), or -1. */
     int wouldBurn = -1;
+    /** The vampire that would gain blood, in the blood_would_gain window (Final Loosening), or -1; and how much. */
+    int wouldGain = -1;
+    int wouldGainAmount;
+    /** How much of that gain is replaced so far (replace_gain). */
+    int gainCut;
+    /** The replaced part of the last gain whose window has closed, for the kernel step that gains it next. */
+    int gainCutFor = -1;
+    int gainCutAmount;
     /** Tajdid: "Until the end of the game, the Blood Curse no longer prevents Assamites from committing diablerie". */
     boolean bloodCurseLifted;
     /** The diablerist of the diablerie in its would-be-burned window (Crimson Fury), -1 otherwise. */
@@ -771,6 +779,11 @@ public final class Game {
         g.bloodHuntBurning = bloodHuntBurning;
         g.mirror = mirror;
         g.wouldBurn = wouldBurn;
+        g.wouldGain = wouldGain;
+        g.wouldGainAmount = wouldGainAmount;
+        g.gainCut = gainCut;
+        g.gainCutFor = gainCutFor;
+        g.gainCutAmount = gainCutAmount;
         g.bloodCurseLifted = bloodCurseLifted;
         g.wouldBurnBy = wouldBurnBy;
         g.burnAverted = burnAverted;
@@ -3163,6 +3176,20 @@ public final class Game {
         }
     }
 
+    /**
+     * The part of the vampire's coming gain that its blood_would_gain window replaced (Final Loosening), taken once: the
+     * kernel step that opened the window ({@link GainWindow}) gains the rest.
+     */
+    int takeGainCut(int iid) {
+        if (gainCutFor != iid) {
+            return 0;
+        }
+        int cut = gainCutAmount;
+        gainCutFor = -1;
+        gainCutAmount = 0;
+        return cut;
+    }
+
     /** Gains blood from the bank; a vampire's excess over capacity drains at once (Rulebook p. 21). */
     void gainBlood(int iid, int amount) {
         CardInstance c = card(iid);
@@ -3201,6 +3228,21 @@ public final class Game {
     }
 
     /** The vampire's gains of blood in the current combat, or the current action. */
+    /** The replaced part of a gain made of moves ({@link #movedBlood}) was not gained (GainWindow). */
+    void cutMovedBlood(int iid, int source, int cut) {
+        for (int i = bloodGains.size() - 1; i >= 0 && cut > 0; i--) {
+            BloodGain b = bloodGains.get(i);
+            if (b.minion() == iid && b.source() == source && action != null && b.action() == action.id) {
+                if (b.amount() <= cut) {
+                    bloodGains.remove(i);
+                } else {
+                    bloodGains.set(i, new BloodGain(iid, b.amount() - cut, b.combat(), b.action(), source));
+                }
+                return;
+            }
+        }
+    }
+
     List<BloodGain> bloodGainsOf(int iid, boolean inCombat) {
         int id = inCombat ? (combat == null ? -2 : combat.id) : (action == null ? -2 : action.id);
         return bloodGains.stream().filter(b -> b.minion() == iid && (inCombat ? b.combat() : b.action()) == id).toList();
@@ -3912,6 +3954,8 @@ public final class Game {
 
     /** Modifiers of the action expire with it (Rulebook p. 26). */
     void endAction() {
+        gainCutFor = -1; // a replaced gain left unread ends with the action
+        gainCutAmount = 0;
         int id = action.id;
         presetRange = -1;
         // "after this action, the chosen Osebo must attempt the same action" (Massassi's Honor)

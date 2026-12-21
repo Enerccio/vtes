@@ -31,6 +31,6 @@ final class SlakeTask extends Task {
 
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
-        g.gainBlood(to, Integer.parseInt(chosen.id().substring("gain:".length())));
+        Prims.gain(g, to, Integer.parseInt(chosen.id().substring("gain:".length())));
     }
 }

@@ -8,18 +8,15 @@ card 100730 "Final Loosening" {
 [for] Only usable if an ally is acting. The action fails and the ally takes 1 environmental damage. Lock this Anarch."""
   }
   requires this.sect == Anarch
-  // [aus]: during a hunt that would gain blood, as it resolves the hunt gains nothing, and the acting vampire and this
-  // Anarch gain 1 blood each instead
+  // [aus]: as the acting vampire would gain blood during the action (a hunt, a diablerie, a steal, a card's effect), that
+  // gain is replaced: the acting vampire and this Anarch gain 1 blood each instead
   mode [aus] {
-    when during_action if action.acting.is_vampire and action.hunt_would_gain >= 1
+    when blood_would_gain if gainer == action.acting and gained >= 1
     effect {
-      let a = action.acting
-      let r = this
-      lasting action { no_hunt_blood(a) }
-      on action_resolved if action.successful {
-        gain_blood(a, 1)
-        gain_blood(r, 1)
-      }
+      let a = gainer
+      replace_gain()
+      gain_blood(a, 1)
+      gain_blood(this, 1)
     }
   }
   mode [dem] {

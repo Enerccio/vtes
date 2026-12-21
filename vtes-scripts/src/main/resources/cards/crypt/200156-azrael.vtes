@@ -9,8 +9,14 @@ card 200156 "Azrael" {
     text: """Sabbat: Azrael can move 1 of the blood he would gain from a hunt to another vampire you control instead. He cannot press to end combat."""
   }
   static { cannot_end_by_press(self) }
-  // "move 1 of the blood he would gain from a hunt to another vampire you control instead"
-  on successful_hunt if action.acting == self and action.hunt_gain >= 1 {
-    may { choose v: vampire where v.ready and v.controller == you and v != self { move_blood(self, v, 1) } }
+  // "move 1 of the blood he would gain from a hunt to another vampire you control instead": as the hunt would gain it
+  ability "move blood" {
+    when blood_would_gain if gainer == self and action.acting == self and action.kind == hunt and gained >= 1
+    limit 1 per action
+    target v: vampire where v.ready and v.controller == self.controller and v != self
+    effect {
+      replace_gain(1)
+      gain_blood(v, 1)
+    }
   }
 }

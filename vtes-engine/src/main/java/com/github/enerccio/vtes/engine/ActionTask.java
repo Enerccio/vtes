@@ -61,6 +61,8 @@ final class ActionTask extends Task {
     private int prevPolitical;
     /** The paying_cost window of the action card has been offered. */
     private boolean costAsked;
+    /** The basic hunt's blood_would_gain window was opened (GainWindow). */
+    private boolean gainAsked;
     /** In state B, the side the block attempt already favours has passed on its "as a block is attempted" cards. */
     private boolean attemptPassed;
     /**
@@ -740,6 +742,15 @@ final class ActionTask extends Task {
                         return AGAIN;
                     }
                 }
+                if (card < 0 && kind.equals("hunt") && !gainAsked) {
+                    // the basic hunt would gain blood: its replacements first (Final Loosening [aus])
+                    gainAsked = true;
+                    int gain = 1 + Statics.minionTotal(g, "hunt_bonus", acting);
+                    if (!Statics.has(g, "no_hunt_blood", acting) && GainWindow.applies(g, acting, gain)) {
+                        g.push(new GainWindow(acting, gain, false));
+                        return AGAIN;
+                    }
+                }
                 state = State.RESOLVED;
                 // "actions directed at him cost 1 additional pool" (Ambrosio Luis Monçada): another Methuselah's directed
                 // action naming the minion among its targets, paid with the action's cost (LSJ 20030214-2)
@@ -963,6 +974,7 @@ final class ActionTask extends Task {
             case MASTER, DISCARD, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
                  BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, INFLUENCED, VAMPIRE_BURNED, DIABLERIZED, TITLED_LEFT, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT, INFLUENCE -> null;
             case BLEED_WOULD_SUCCEED -> Abilities.Window.WOULD_SUCCEED;
+            case BLOOD_WOULD_GAIN -> Abilities.Window.WOULD_GAIN;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -1430,8 +1442,10 @@ final class ActionTask extends Task {
                     // "+1 hunt" (Aaron's Feeding Razor): the basic hunt gains more
                     int before = g.card(acting).counters;
                     int gain = 1 + Statics.minionTotal(g, "hunt_bonus", acting);
-                    if (gain > 0) {
-                        g.gainBlood(acting, gain);
+                    // the part replaced in its blood_would_gain window is not gained (Final Loosening [aus])
+                    int cut = g.takeGainCut(acting);
+                    if (gain - cut > 0) {
+                        g.gainBlood(acting, gain - cut);
                     }
                     a.huntGain = Math.max(0, g.card(acting).counters - before);
                     if (gain > 0) {
@@ -1636,6 +1650,8 @@ final class ActionTask extends Task {
     static final class HuntResult extends Task {
         private final int hunter;
         private final int before;
+        /** The hunt bonus's blood_would_gain window was opened. */
+        private boolean gainAsked;
 
         HuntResult(int hunter, int before) {
             this.hunter = hunter;
@@ -1648,9 +1664,18 @@ final class ActionTask extends Task {
             if (g.card(hunter).counters > before && a != null && Statics.has(g, "no_hunt_blood", hunter)) {
                 g.card(hunter).counters = before;
                 g.log(g.name(hunter) + " cannot gain blood by hunting: not a successful hunt");
-            } else if (g.card(hunter).counters > before && a != null) {
+            } else if (a != null && (g.card(hunter).counters > before || a.gainReplaced.contains(hunter))) {
                 // "+1 hunt" (Amadeo) applies to a hunt from a card too, the blood from the hunt's target (RTR 20030519)
                 int bonus = Statics.minionTotal(g, "hunt_bonus", hunter);
+                if (bonus > 0 && !gainAsked) {
+                    // the bonus would be gained: its replacements first (Final Loosening [aus])
+                    gainAsked = true;
+                    if (GainWindow.applies(g, hunter, bonus)) {
+                        g.push(new GainWindow(hunter, bonus, false));
+                        return AGAIN;
+                    }
+                }
+                bonus -= g.takeGainCut(hunter);
                 if (bonus > 0 && a.card >= 0 && g.program(a.card).tags().contains("hunt_burns_target")) {
                     // the target's blood is burned, not taken: the bonus is the bank's (Loki's Gift [PRO], ANK 20220809)
                     g.gainBlood(hunter, bonus);
@@ -1668,7 +1693,7 @@ final class ActionTask extends Task {
                         }
                     }
                 }
-                a.huntGain = g.card(hunter).counters - before;
+                a.huntGain = Math.max(0, g.card(hunter).counters - before);
                 a.huntSuccessful = true;
                 g.card(hunter).huntSuccessTurn = g.turnNumber;
                 g.raise("successful_hunt", -1, hunter, Map.of("action", new Eval.ActionRef()));

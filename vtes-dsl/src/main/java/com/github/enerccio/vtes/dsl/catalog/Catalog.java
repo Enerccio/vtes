@@ -1524,6 +1524,10 @@ public final class Catalog {
                 + "capacity below 4); combat begins as usual.", req("minion", MINION));
         modifier("edge_pool_to", "The minion's controller, gaining pool from the Edge, may move it to the minion as 1 blood "
                 + "instead (Heather Florent).", req("minion", MINION));
+        effect("replace_gain", "In the blood_would_gain window, the gain is replaced: the vampire gains that much less, all of it "
+                + "with no amount (Final Loosening [aus]: \"Instead, the acting vampire and this reacting Anarch each gain 1 "
+                + "blood\"; Azrael: \"move 1 of the blood he would gain from a hunt to another vampire you control instead\"). "
+                + "Blood a steal would take is still taken from its source.", opt("amount", INT));
         effect("cancel_tagged_effects", "End the lasting effects of cards with the tag that were used on the minion (Tranquility "
                 + "Shield: \"cancel the effects of frenzy cards that have already been used on this vampire this combat\"): those "
                 + "naming it as a target or as the opposing minion, not played by it.", req("minion", MINION), req("tag", TAG));
@@ -2367,6 +2371,11 @@ public final class Catalog {
         timing("influenced", Timing.Kind.WINDOW, "Right after you move a vampire from your uncontrolled region to your ready "
                 + "region in your influence phase (Proxy Kissed), for out-of-turn master cards tagged any_turn. Binds vampire.",
                 Map.of("vampire", VAMPIRE));
+        timing("blood_would_gain", Timing.Kind.WINDOW, "During an action, a vampire would gain blood: from a hunt, a diablerie, "
+                + "a steal, or any card's effect, outside combat, before the gain (ENGINE-CONV-042). Every Methuselah in sequencing order may play a card "
+                + "that replaces the gain (Final Loosening [aus]: \"Only usable if the acting vampire would gain 1 or more blood. "
+                + "Instead, ...\"), the acting one action modifiers, the others reactions; abilities too (Azrael). Binds "
+                + "gainer and gained (the blood it would gain), and the action.", ordered("gainer", VAMPIRE, "gained", INT, "action", ACTION));
         timing("would_burn", Timing.Kind.WINDOW, "A controlled vampire would be burned: by aggravated damage in combat, or "
                 + "by a diablerie, before the diablerist takes its blood (Reform Body); its controller may play cards. Binds "
                 + "vampire. Not for a blood hunt (LSJ 20010814-4).", Map.of("vampire", VAMPIRE));

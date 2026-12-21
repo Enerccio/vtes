@@ -4448,3 +4448,17 @@ Both are directed at several Methuselahs. The engine announces a target as one c
 at announcement. Instead the action is directed at every Methuselah who could be chosen: for Inquisition, every other
 Methuselah controlling a ready bishop; for Blessed Audience, the predator and the prey, each only if they control a ready ally
 or a younger vampire. Each of them may block. The minions are chosen as the action resolves, from those Methuselahs' minions.
+
+### ENGINE-CONV-042: when a vampire "would gain" blood during an action (Convention)
+Final Loosening [aus] is "only usable if the acting vampire would gain 1 or more blood. Instead, ...", and Azrael moves "1 of
+the blood he would gain from a hunt". No ruling says when that is. The engine opens a window (`GainWindow`, timing
+`blood_would_gain`) just before each gain of blood by a vampire during an action, whatever gives it: the basic hunt with its
+bonus as one gain, a card's hunt and then its bonus, a diablerie, a steal, blood moved from another card, a card's effect.
+Every Methuselah gets it in sequencing order (Rulebook p. 8), the acting one with action modifiers, the others with reactions;
+it is asked only when someone has something to use in it.
+- **Not in combat:** "the only minion cards that can be played during combat are combat cards" (Rulebook p. 29), so a strike's
+  steal, Taste of Vitae or a diablerie during combat opens no window.
+- **Only the gain is replaced:** blood stolen, moved or taken by a diablerie has left its source, and the replaced part goes to
+  the bank. The replacing card's own gains open no window.
+- **A hunt whose gain is replaced is still successful.** One that would gain nothing (Vampiric Disease) opens no window.
+- **Blood moved one at a time** (Redistribution, Rave) makes one gain, once the moves are done.

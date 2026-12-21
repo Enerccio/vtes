@@ -420,4 +420,91 @@ class CardClausesTest {
         assertTrue(new PlayerView(s.g, s.seat("Anna")).handOf(s.seat("Bob")) != null, log(s) + asked(s));
         assertTrue(new PlayerView(s.g, s.seat("Bob")).handOf(s.seat("Anna")) == null, log(s));
     }
+    /** Final Loosening [aus] replaces the gain of a basic hunt: the hunter and the reacting Anarch gain 1 blood each. */
+    @Test
+    void finalLooseningReplacesAHunt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 2);
+        s.on("Anna", "Aaron's Feeding Razor", kathy);
+        int aluc = s.ready("Bob", "Aluc Romas de Leon", 3);
+        s.hand("Bob", "Final Loosening");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens hunts", "Bob: play Final Loosening [aus] with Aluc Romas de Leon");
+        assertEquals(3, s.c(kathy).counters, "1 instead of the razor's 2: " + log(s) + asked(s));
+        assertEquals(4, s.c(aluc).counters, log(s));
+    }
+
+    /** Final Loosening [aus] replaces a diablerie's gain: the victim's blood goes to the bank. */
+    @Test
+    void finalLooseningReplacesADiablerie() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int kathy = s.ready("Anna", "Kathy Glens", 1);
+        s.torpor("Bob", "Trevon Parker", 4);
+        int aluc = s.ready("Carl", "Aluc Romas de Leon", 3);
+        s.hand("Carl", "Final Loosening");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens diablerises Trevon Parker",
+                "Carl: play Final Loosening [aus] with Aluc Romas de Leon");
+        assertEquals(2, s.c(kathy).counters, "1 instead of Trevon's 4: " + log(s) + asked(s));
+        assertEquals(4, s.c(aluc).counters, log(s));
+    }
+
+    /** "The only minion cards that can be played during combat are combat cards" (p. 29): no Final Loosening on a strike's steal. */
+    @Test
+    void finalLooseningNotInCombat() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int cao = s.ready("Anna", "Cao Nguyen", 1);
+        s.ready("Bob", "Agatha", 4);
+        s.ready("Carl", "Aluc Romas de Leon", 3);
+        s.hand("Anna", "Tongue of the Serpent");
+        s.hand("Carl", "Final Loosening");
+        s.turn("Anna", Phase.MINION).run("Anna: Cao Nguyen bleeds Bob", "Bob: Agatha blocks",
+                "Anna: strike with Tongue of the Serpent [SER]");
+        assertTrue(s.asked("Carl", "action.would_gain").isEmpty(), log(s) + asked(s));
+        assertEquals(2, s.c(cao).counters, "1 + 2 stolen, less 1 to Agatha's hand strike: " + log(s));
+    }
+
+    /** Final Loosening [aus] replaces a steal outside combat (Legacy of Caine's hunt): the blood is still taken. */
+    @Test
+    void finalLooseningReplacesASteal() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int ayelech = s.ready("Anna", "Ayelech", 2);
+        s.on("Anna", "Legacy of Caine", ayelech);
+        int agatha = s.torpor("Bob", "Agatha", 4);
+        int aluc = s.ready("Carl", "Aluc Romas de Leon", 3);
+        s.hand("Carl", "Final Loosening");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech hunts Legacy of Caine", "Anna: Agatha",
+                "Carl: play Final Loosening [aus] with Aluc Romas de Leon");
+        assertEquals(3, s.c(agatha).counters, log(s) + asked(s));
+        assertEquals(3, s.c(ayelech).counters, log(s));
+        assertEquals(4, s.c(aluc).counters, log(s));
+        assertTrue(log(s).contains("is replaced") && !log(s).contains("not a successful hunt"), log(s));
+    }
+
+    /** Redistribution: the acting vampire's gain of 1 is one gain, all the blood then moved to it another. */
+    @Test
+    void finalLooseningReplacesMovedBlood() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int terry = s.ready("Anna", "Terry", 1);
+        int tom = s.ready("Anna", "Tom", 3);
+        int aluc = s.ready("Carl", "Aluc Romas de Leon", 3);
+        s.hand("Anna", "Redistribution");
+        s.hand("Carl", "Final Loosening");
+        s.turn("Anna", Phase.MINION).run("Anna: Terry plays Redistribution", "Carl: no block", "Carl: pass",
+                "Anna: move 1 blood from Tom to Terry", "Anna: move 1 blood from Tom to Terry", "Anna: done",
+                "Carl: play Final Loosening [aus] with Aluc Romas de Leon");
+        assertEquals(2, s.asked("Carl", "action.would_gain").size(), log(s) + asked(s));
+        assertEquals(1, s.c(tom).counters, log(s));
+        assertEquals(3, s.c(terry).counters, "1 + 1, then 1 instead of the 2 moved: " + log(s));
+        assertEquals(4, s.c(aluc).counters, log(s));
+    }
+
+    /** Azrael moves 1 of the blood he would gain from a hunt to another vampire, before he gains it. */
+    @Test
+    void azraelMovesTheHuntsBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int azrael = s.ready("Anna", "Azrael", 3);
+        int kathy = s.ready("Anna", "Kathy Glens", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Azrael hunts", "Anna: use Azrael \"move blood\"", "Anna: Kathy Glens");
+        assertEquals(3, s.c(azrael).counters, log(s) + asked(s));
+        assertEquals(3, s.c(kathy).counters, log(s));
+    }
 }

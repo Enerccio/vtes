@@ -228,7 +228,7 @@ public final class RuleBot implements Agent {
             case "action.after" -> o.pass() ? 0 : o.id().startsWith("after:") ? 5 : 20; // cards before the damage
             case "action.modifiers" -> o.pass() ? 0 : modifier(v, o);
             case "action.announced", "action.reactions", "action.blocked",
-                 "block.stealth", "block.intercept", "combat.prevent" -> o.pass() ? 0 : params.modifier();
+                 "block.stealth", "block.intercept", "combat.prevent", "action.would_gain" -> o.pass() ? 0 : params.modifier();
             case "referendum.polling" -> polling(v, q, o);
             case "effect.allocate" -> allocate(v, q, o);
             case "effect.choose", "play.target", "ability.target", "action.target" -> target(v, q, o);

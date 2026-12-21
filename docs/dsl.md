@@ -748,6 +748,9 @@ the lack of one: Vidal Jarbeaux), the tag
   [OBT]: the action may be taken again the same turn, 1 more blood each time). A card that "counts as a master: Discipline
   card" in play has `master_discipline` (Spontaneous Power); a weapon whose strike is lent to the opposing minion
   (`strikes_from`) keeps the strike while it stays on its bearer (Meat Hook).
+  The window `blood_would_gain` (binds `gainer`, `gained` and `action`): a vampire would gain blood during an action, outside
+  combat (a hunt, a diablerie, a steal, a card's effect; ENGINE-CONV-042); the effect `replace_gain([n])` in it takes n of that
+  blood away, or all of it, and the card gives what it says instead (Final Loosening [aus], Azrael's ability).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

@@ -28,6 +28,8 @@ final class Abilities {
         AS_PLAYED,
         /** The bleed would be successful: the acting Methuselah alone (Dis Pater). */
         WOULD_SUCCEED,
+        /** During an action a vampire would gain blood: its replacements (Azrael; {@link GainWindow}). */
+        WOULD_GAIN,
         /** A minion would be burned: its replacements (Charigger, The Axe). */
         WOULD_BURN,
         /** A passed blood hunt would burn a vampire: its controller's replacements (Count Zaroff). */
@@ -108,6 +110,10 @@ final class Abilities {
         }
         if (g.combat != null) {
             env.put("combat", new Eval.CombatRef());
+        }
+        if (g.wouldGain >= 0) {
+            env.putIfAbsent("gainer", new Eval.CardRef(g.wouldGain)); // blood_would_gain
+            env.putIfAbsent("gained", g.wouldGainAmount);
         }
         if (g.wouldBurn >= 0) {
             env.putIfAbsent("vampire", new Eval.CardRef(g.wouldBurn)); // would_burn
@@ -248,7 +254,8 @@ final class Abilities {
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
         if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.BEFORE_VOTES, Window.BEFORE_REFERENDUM, Window.AFTER, Window.AFTER_COMBAT, Window.PREVENT, Window.ENTERS, Window.PAYING,
-                Window.COMBAT, Window.AS_PLAYED, Window.BLOCKED, Window.WOULD_BURN, Window.BLOOD_HUNT_BURNS).contains(w) && !actionMinionOk(g, seat, w, minion, play, card)) {
+                Window.COMBAT, Window.AS_PLAYED, Window.BLOCKED, Window.WOULD_BURN, Window.BLOOD_HUNT_BURNS, Window.WOULD_GAIN).contains(w)
+                && !actionMinionOk(g, seat, w, minion, play, card)) {
             return false;
         }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
@@ -270,7 +277,7 @@ final class Abilities {
             return true; // "as a minion attempts to block": during the attempt, whoever it helps (as cards)
         }
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, BEFORE_REFERENDUM, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED, WOULD_SUCCEED, WOULD_BURN, BLOOD_HUNT_BURNS -> true;
+            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, BEFORE_REFERENDUM, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED, WOULD_SUCCEED, WOULD_BURN, BLOOD_HUNT_BURNS, WOULD_GAIN -> true;
             // stealth when it is needed; or taking the blocker away (Puppet Master, LSJ 20080326)
             case STEALTH -> shape.stealth() > 0 || Prims.contains(play.effect(), "take_control")
                     && g.action != null && g.action.blocker >= 0
@@ -350,6 +357,7 @@ final class Abilities {
             case AFTER -> t.equals("after_resolution");
             case WOULD_SUCCEED -> t.equals("bleed_would_succeed");
             case WOULD_BURN -> t.equals("would_burn") && g.wouldBurn >= 0 && !g.burnAverted;
+            case WOULD_GAIN -> t.equals("blood_would_gain") && g.wouldGain >= 0;
             case BLOOD_HUNT_BURNS -> t.equals("blood_hunt_burns") && g.bloodHuntBurning >= 0 && !g.bloodHuntCancelled;
             // "after a combat involving this vampire ends" (Monster): the after-combat window of a blocked action
             case AFTER_COMBAT -> t.equals("after_combat");

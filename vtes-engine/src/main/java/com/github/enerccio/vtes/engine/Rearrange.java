@@ -18,6 +18,10 @@ final class Rearrange extends Task {
     private final int a;
     private final int b;
     private boolean done;
+    private int gainer = -2;
+    private int start;
+    private boolean gainAsked;
+    private int inWindow;
 
     Rearrange(int a, int b) {
         this.a = a;
@@ -119,6 +123,22 @@ final class Rearrange extends Task {
 
     @Override
     protected Step step(Game g) {
+        if (gainer == -2) {
+            gainer = g.action == null || g.combat != null || !(g.action.acting == a || g.action.acting == b) ? -1 : g.action.acting;
+            start = gainer < 0 ? 0 : g.card(gainer).counters;
+        }
+        if (inWindow > 0) {
+            int left = inWindow - g.takeGainCut(gainer);
+            g.card(gainer).counters += left;
+            inWindow = 0;
+        }
+        if (done && !gainAsked) {
+            gainAsked = true;
+            inWindow = openGain(g, gainer, start);
+            if (inWindow > 0) {
+                return AGAIN;
+            }
+        }
         if (done || !g.isMinion(a) || !g.isMinion(b) || g.card(a).zone != Zone.READY || g.card(b).zone != Zone.READY) {
             return DONE;
         }
@@ -136,7 +156,8 @@ final class Rearrange extends Task {
             }
         }
         if (options.isEmpty()) {
-            return DONE;
+            done = true; // the gain so far, then
+            return AGAIN;
         }
         options.add(Question.Option.pass("done"));
         return ask(new Question(g.controller(a), "effect.rearrange", "move blood and cards between " + g.name(a) + " and "
@@ -163,6 +184,23 @@ final class Rearrange extends Task {
             g.putOn(card, to);
             g.log(g.name(card) + " moves to " + g.name(to));
         }
+    }
+
+    /**
+     * Blood moved one at a time: once the moves are done, what they leave the acting vampire beyond what it had is one gain,
+     * put back while its blood_would_gain window is open. Returns the gain now in the window, 0 for none.
+     */
+    private static int openGain(Game g, int acting, int start) {
+        if (acting < 0 || !Game.inPlay(g.card(acting).zone)) {
+            return 0;
+        }
+        int net = g.card(acting).counters - start;
+        if (!GainWindow.applies(g, acting, net)) {
+            return 0;
+        }
+        g.card(acting).counters -= net;
+        g.push(new GainWindow(acting, net, false));
+        return net;
     }
 
     /**
@@ -708,6 +746,10 @@ final class Rearrange extends Task {
     static final class Circle extends Task {
         private final int minion;
         private boolean done;
+        private int gainer = -2;
+        private int start;
+        private boolean gainAsked;
+        private int inWindow;
 
         Circle(int minion) {
             this.minion = minion;
@@ -727,6 +769,23 @@ final class Rearrange extends Task {
 
         @Override
         protected Step step(Game g) {
+            if (gainer == -2) {
+                gainer = g.action == null || g.combat != null || !(members(g).contains(g.action.acting)) ? -1 : g.action.acting;
+                start = gainer < 0 ? 0 : g.card(gainer).counters;
+            }
+            if (inWindow > 0) {
+                int left = inWindow - g.takeGainCut(gainer);
+                g.cutMovedBlood(gainer, minion, inWindow - left);
+                g.card(gainer).counters += left;
+                inWindow = 0;
+            }
+            if (done && !gainAsked) {
+                gainAsked = true;
+                inWindow = openGain(g, gainer, start);
+                if (inWindow > 0) {
+                    return AGAIN;
+                }
+            }
             if (done || g.card(minion).zone != Zone.READY) {
                 return DONE;
             }
@@ -748,7 +807,8 @@ final class Rearrange extends Task {
                 }
             }
             if (options.isEmpty()) {
-                return DONE;
+                done = true; // the gain so far, then
+                return AGAIN;
             }
             options.add(Question.Option.pass("done"));
             return ask(new Question(g.controller(minion), "effect.redistribute", "move blood and equipment among the circle",
