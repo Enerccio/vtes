@@ -6,6 +6,7 @@ import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.TableSnapshot;
+import com.github.enerccio.vtes.bots.LlmAgent;
 import com.github.enerccio.vtes.engine.Agent;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.Game;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A game in which one seat is played by a person and the others by bots. The engine runs on until it asks the person
+ * A game in which one seat, or none, is played by a person and the others by bots. The engine runs on until it asks the person
  * something; {@link #prompt()} is that question, {@link #answer} the answer, after which the bots play on to the next
  * question for the person.
  * <p>
@@ -35,6 +36,12 @@ import java.util.Set;
  * ({@link Choice#later()}), found by playing the phases on a copy of the game. Choosing one passes the phases between
  * (dropping a master card in the unlock phase skips the rest of it), and if the play is no longer there when its phase
  * arrives, the person gets the question as it is, with a notice.
+ * <p>
+ * <b>Automatic games</b>: with no seat for a person ({@code human} -1) every seat is played by a bot, all cards are shown,
+ * and the reasons a model gives for its decisions stand in the log.
+ * <p>
+ * <b>Threads</b>: one thread at a time plays the game ({@link #step}, {@link #accept}); what a page shows is the last
+ * {@link Frame}, which never changes, so it can be read from any thread while a model thinks ({@link GameRunner}).
  */
 public final class LiveGame {
 
@@ -51,6 +58,19 @@ public final class LiveGame {
     private record Intent(String optionId, Phase phase) {
     }
 
+    /**
+     * The game as it stood when the last question came up.
+     *
+     * @param thinking who a model is deciding for now, null when none is
+     * @param warning  a model that can't be asked any more, and why (the rule bot plays on for it), or null
+     */
+    public record Frame(TableSnapshot table, Prompt prompt, String notice, List<String> log, List<String> answers, String result,
+                        boolean over, int turn, String thinking, String warning) {
+    }
+
+    /** Starts a log line with a model's reason. */
+    public static final String REASON = "\u00bb ";
+
     private final Game g;
     private final int human;
     private final Agent[] agents;
@@ -65,6 +85,13 @@ public final class LiveGame {
     private int seq;
     private Intent intent;
     private String notice;
+    private boolean ended;
+    /** Shown as it goes: every step makes a frame, not only the ones the game stops at. */
+    private boolean watched;
+    private volatile Frame frame;
+    /** The log as shown: the engine's lines and, in an automatic game, the models' reasons between them. */
+    private final List<String> shown = new ArrayList<>();
+    private int logged;
 
     private LiveGame(Game g, int human, Agent[] agents, List<Deck> decks, List<Bot> bots, long seed) {
         this.decks = List.copyOf(decks);
@@ -80,8 +107,15 @@ public final class LiveGame {
      * @param human the person's seat
      */
     public static LiveGame start(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
-        LiveGame live = create(library, decks, bots, human, seed, true); // new games strike bargains
+        LiveGame live = prepare(library, decks, bots, human, seed);
         live.advance();
+        return live;
+    }
+
+    /** A game that has not begun: its steps are for a {@link GameRunner} to play. {@code human} is -1 for an automatic game. */
+    public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
+        LiveGame live = create(library, decks, bots, human, seed, true); // new games strike bargains
+        live.publish(null);
         return live;
     }
 
@@ -89,14 +123,28 @@ public final class LiveGame {
                                    boolean bargains) {
         Game g = Game.start(library.registry(), decks, seed);
         g.bargains(bargains);
+        if (human < 0) {
+            g.turnLimit(com.github.enerccio.vtes.app.replay.ReplayService.TURN_LIMIT); // bots alone may never finish
+        }
         Agent[] agents = new Agent[decks.size()];
         List<Bot> seats = new ArrayList<>();
         for (int i = 0; i < agents.length; i++) {
             Bot b = i == human ? null : bots.get(i);
             seats.add(b);
-            agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1);
+            agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1, library::plan);
         }
         LiveGame live = new LiveGame(g, human, agents, decks, seats, seed);
+        for (int i = 0; i < agents.length && human < 0; i++) { // a person playing must not read what the others think
+            if (agents[i] instanceof LlmAgent a) {
+                String name = g.seatName(i);
+                a.listener(d -> {
+                    if (!d.reason().isBlank()) {
+                        live.collectLog();
+                        live.shown.add(REASON + name + ": " + d.option() + " \u2013 " + d.reason());
+                    }
+                });
+            }
+        }
         live.bargains = bargains;
         return live;
     }
@@ -109,8 +157,15 @@ public final class LiveGame {
      * changed since).
      */
     public static LiveGame resume(CardLibrary library, SavedGame save) {
-        if (save.human() < 0 || save.human() >= save.decks().size()) {
-            throw new IllegalArgumentException("Nobody played a seat of this game: it can only be replayed.");
+        LiveGame live = restore(library, save);
+        live.advance();
+        return live;
+    }
+
+    /** As {@link #resume}, stopping where it was saved: the steps from there are for a {@link GameRunner} to play. */
+    public static LiveGame restore(CardLibrary library, SavedGame save) {
+        if (save.human() >= save.decks().size()) {
+            throw new IllegalArgumentException("The saved game has no seat " + save.human() + ".");
         }
         List<Bot> bots = new ArrayList<>();
         for (int i = 0; i < save.decks().size(); i++) {
@@ -130,12 +185,17 @@ public final class LiveGame {
                         + ") is not an option of " + q.kind());
             }
             if (q.seat() != live.human) {
-                live.agents[q.seat()].choose(g.view(q.seat()), q); // keeps the bot's memory; the saved answer stands
+                Agent a = live.agents[q.seat()]; // keeps the bot's memory; the saved answer stands
+                if (a instanceof LlmAgent llm) {
+                    llm.skip(g.view(q.seat()), q);
+                } else {
+                    a.choose(g.view(q.seat()), q);
+                }
             }
             g.answer(id);
             n++;
         }
-        live.advance();
+        live.publish(null);
         return live;
     }
 
@@ -144,12 +204,27 @@ public final class LiveGame {
      * question the person is looking at is not answered yet, so a replay stops there.
      */
     public SavedGame toSave(String id, String title, String scripts) {
-        return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, g.answers(), result(),
+        return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
                 bargains);
     }
 
     public int human() {
         return human;
+    }
+
+    /** No person plays: the bots play the whole game by themselves. */
+    public boolean automatic() {
+        return human < 0;
+    }
+
+    /** Whether a seat is played by a model, which takes its time over a decision. */
+    public boolean slow() {
+        return bots.contains(Bot.CLAUDE);
+    }
+
+    /** The game as it stands, for a page to show. */
+    public Frame frame() {
+        return frame;
     }
 
     public Game game() {
@@ -162,11 +237,12 @@ public final class LiveGame {
         if (prompt != null && prompt.mode() == Mode.WINDOW) {
             prompt = new Prompt(prompt.seq(), prompt.mode(), prompt.text(), prompt.passId(), prompt.passLabel(), this.graceMs,
                     prompt.choices());
+            publish(null);
         }
     }
 
     public List<String> log() {
-        return g.log();
+        return frame.log();
     }
 
     /** The question for the person now, null when the game is over (or the person is out of it). */
@@ -180,7 +256,7 @@ public final class LiveGame {
     }
 
     public boolean over() {
-        return question == null;
+        return ended;
     }
 
     public TableSnapshot table() {
@@ -188,11 +264,11 @@ public final class LiveGame {
     }
 
     public String result() {
-        if (g.player(human).ousted()) {
+        if (human >= 0 && g.player(human).ousted()) {
             return "You were ousted on turn " + g.turnNumber();
         }
         if (!g.over()) {
-            return null;
+            return ended ? "No winner by turn " + g.turnNumber() + " (the limit)" : null;
         }
         List<String> standing = g.players().stream().filter(p -> !p.ousted()).map(PlayerState::name).toList();
         return standing.size() == 1 ? standing.getFirst() + " wins on turn " + g.turnNumber() : "Game over on turn " + g.turnNumber();
@@ -202,50 +278,111 @@ public final class LiveGame {
 
     /** Answers the question with {@code optionId} (an option of the prompt, or a later play), then plays on. */
     public void answer(int seq, String optionId) {
+        if (accept(seq, optionId)) {
+            advance();
+        }
+    }
+
+    /** Takes the person's answer without playing on; false when it answers nothing (a late one, an unknown option). */
+    boolean accept(int seq, String optionId) {
         if (prompt == null || seq != prompt.seq()) {
-            return; // a late answer to a question that is gone
+            return false; // a late answer to a question that is gone
         }
         Choice later = prompt.choices().stream().filter(c -> c.id().equals(optionId) && c.later()).findFirst().orElse(null);
         if (later != null) {
             intent = new Intent(optionId, Phase.valueOf(later.phase().toUpperCase()));
             if (!applyIntent(question)) {
-                return;
+                publish(null);
+                return false;
             }
         } else {
             boolean known = question.options().stream().anyMatch(o -> o.id().equals(optionId));
             if (!known) {
-                return;
+                return false;
             }
             g.answer(optionId);
         }
-        advance();
-    }
-
-    private void advance() {
         notice = null;
         prompt = null;
         question = null;
+        publish(null);
+        return true;
+    }
+
+    private void advance() {
         for (int n = 0; n < MAX_QUESTIONS; n++) {
-            if (g.player(human).ousted()) {
-                return; // the rest of the game is the bots' and of no use to the person
-            }
-            Question q = g.next();
-            if (q == null) {
+            if (!step(() -> true)) {
                 return;
             }
-            if (q.seat() != human) {
-                g.answer(agents[q.seat()].choose(g.view(q.seat()), q));
-                continue;
-            }
+        }
+        throw new IllegalStateException("the game does not stop asking");
+    }
+
+    /**
+     * Plays on by one decision of a bot. False when there is none to play: the person is asked, or the game is over.
+     *
+     * @param wanted asked once the bot has decided, which may take a model minutes: false drops the decision (the game
+     *               was left meanwhile)
+     */
+    boolean step(java.util.function.BooleanSupplier wanted) {
+        // the rest of the game after the person is ousted is the bots' and of no use to them
+        Question q = human >= 0 && g.player(human).ousted() ? null : g.next();
+        if (q == null) {
+            ended = true;
+            publish(null);
+            return false;
+        }
+        if (q.seat() == human) {
             if (intent != null && applyIntent(q)) {
-                continue;
+                return true;
             }
             intent = null;
             question = q;
             prompt = prompt(q);
-            return;
+            publish(null);
+            return false;
         }
-        throw new IllegalStateException("the game does not stop asking");
+        Agent a = agents[q.seat()];
+        if (watched) {
+            publish(a instanceof LlmAgent && q.options().size() > 1 ? g.seatName(q.seat()) : null);
+        }
+        String id = a.choose(g.view(q.seat()), q);
+        if (!wanted.getAsBoolean()) {
+            return false;
+        }
+        g.answer(id);
+        return true;
+    }
+
+    private void collectLog() {
+        List<String> log = g.log();
+        shown.addAll(log.subList(logged, log.size()));
+        logged = log.size();
+    }
+
+    private void publish(String thinking) {
+        collectLog();
+        String warning = null;
+        for (int i = 0; i < agents.length; i++) {
+            if (agents[i] instanceof LlmAgent a && a.gone() != null) {
+                warning = g.seatName(i) + ": the model can't be asked (" + a.gone() + "); the rule bot plays on";
+            }
+        }
+        frame = new Frame(TableSnapshot.of(g, human), prompt, notice, List.copyOf(shown), g.answers(), result(), ended, g.turnNumber(),
+                thinking, warning);
+    }
+
+    void watched() {
+        watched = true;
+    }
+
+    /** Ends the models' processes; the game can't be played on. */
+    void close() {
+        for (Agent a : agents) {
+            if (a instanceof LlmAgent llm) {
+                llm.close();
+            }
+        }
     }
 
     /**

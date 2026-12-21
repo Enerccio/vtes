@@ -35,7 +35,7 @@ public final class ReplayService {
         g.bargains(true); // the bots strike bargains, shown in the log
         Agent[] agents = new Agent[decks.size()];
         for (int i = 0; i < agents.length; i++) {
-            agents[i] = bots.get(i).create(seed * 31 + i * 7 + 1);
+            agents[i] = bots.get(i).create(seed * 31 + i * 7 + 1, library::plan);
         }
         return run(g, seed, q -> agents[q.seat()].choose(g.view(q.seat()), q));
     }

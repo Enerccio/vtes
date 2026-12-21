@@ -94,6 +94,7 @@
         <targetPath>decks</targetPath>
         <includes>
           <include>*.txt</include>
+          <include>plans/*.yaml</include>
         </includes>
       </resource>
     </resources>

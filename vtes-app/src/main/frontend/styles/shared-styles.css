@@ -24,6 +24,12 @@
     border-left: 3px solid var(--lumo-primary-color);
 }
 
+.replay-log .log-reason {
+    opacity: 0.7;
+    font-style: italic;
+    padding-inline-start: 1em;
+}
+
 .replay-log .log-turn {
     margin-top: var(--lumo-space-s);
     font-weight: bold;

@@ -551,7 +551,8 @@ class VtesTable extends HTMLElement {
       if (s.action) text(g, s.action, w - 12, cy, 14, '#ffd27a', 'right');
     } else {
       const inner = Math.max(80, 2 * (out - sh) - 16);
-      const rows = [[line, 13, '#f2e6c9', 'bold']];
+      // whose turn it is on a line of its own: a deck's name is long, the middle narrow
+      const rows = [[turnName, 13, '#f2e6c9', 'bold'], [line.replace(` · ${turnName}`, ''), 12, '#f2e6c9', 'normal']];
       if (s.action) rows.push([s.action, 12, '#ffd27a', 'normal']);
       const lh = 18, bh = rows.length * lh + 10;
       g.fillStyle = 'rgba(0,0,0,0.35)';
@@ -562,7 +563,7 @@ class VtesTable extends HTMLElement {
         g.beginPath();
         g.rect(cx - inner / 2, cy - bh / 2, inner, bh);
         g.clip();
-        text(g, t, cx, cy - bh / 2 + 5 + lh * (i + 0.5), size, color, 'center', weight);
+        text(g, t, cx, cy - bh / 2 + 5 + lh * (i + 0.5), size, color, 'center', weight, inner - 12);
         g.restore();
       });
     }

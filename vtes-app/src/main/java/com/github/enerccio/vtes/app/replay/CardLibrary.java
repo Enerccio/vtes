@@ -92,6 +92,16 @@ public final class CardLibrary {
         return out;
     }
 
+    /** The plan of a deck by the deck's name ({@code plans/<deck>.yaml} among the deck lists), as written, or null. */
+    public String plan(String deck) {
+        try {
+            return read("plans/" + deck.replaceFirst("\\.txt$", "") + ".yaml");
+        } catch (IOException e) {
+            log.warn("The plan of {} could not be read: {}", deck, e.toString());
+            return null;
+        }
+    }
+
     /** A file of the deck lists by name, from the folder or the bundled {@code decks/}; null when it isn't there. */
     private String read(String file) throws IOException {
         if (folder != null) {

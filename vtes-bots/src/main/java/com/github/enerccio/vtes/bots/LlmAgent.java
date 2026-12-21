@@ -1,0 +1,392 @@
+package com.github.enerccio.vtes.bots;
+
+import com.github.enerccio.vtes.bots.llm.DeckCount;
+import com.github.enerccio.vtes.bots.llm.LlmClient;
+import com.github.enerccio.vtes.bots.llm.PlayerTools;
+import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.Agent;
+import com.github.enerccio.vtes.engine.PlayerView;
+import com.github.enerccio.vtes.engine.Question;
+import com.github.enerccio.vtes.engine.Zone;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/**
+ * A seat played by a language model (docs/llm-player-prompt.md). The model gets each question with the table and the log
+ * since the last one, reads more through its {@link PlayerTools}, and answers with an option's id; the engine offers only
+ * legal options, so whatever it answers is a legal game.
+ * <p>
+ * A {@link RuleBot} sits behind it: it answers the few routine questions, and any question the model fails (no answer after
+ * {@value #TRIES} tries, a client that is gone or out of its allowance, more than {@link Config#perTurn} questions in one
+ * turn), so a game always goes on. The conversation starts anew each turn; what the model wants to keep it notes.
+ */
+public final class LlmAgent implements Agent, AutoCloseable {
+
+    static final int TRIES = 3;
+    private static final int LOG_LINES = 60;
+
+    /**
+     * @param routine question kinds the rule bot answers
+     * @param perTurn questions a turn put to the model at most, against a model that goes round in circles
+     */
+    public record Config(Set<String> routine, int perTurn) {
+        public static final Config DEFAULT = new Config(Set.of("play.reduce", "replace", "replace.extra", "rescue.cost",
+                "trophy.search", "trophy.move", "diablerie.equipment"), 60);
+    }
+
+    /** One decision, for the record: who made it ("model", "rules", "then", "pass", "only") and why. */
+    public record Decision(int turn, String kind, String option, String by, String reason) {
+    }
+
+    /** What the seat did over the game. */
+    public record Stats(Map<String, Integer> by, Map<String, Integer> asked, Map<String, Integer> tools, int refused, int failures,
+                        String lastFailure, LlmClient.Usage usage) {
+    }
+
+    private final Config config;
+    private final BiFunction<String, PlayerTools, LlmClient> clients;
+    private final Function<String, String> plans;
+    private final RuleBot rules;
+    private Consumer<Decision> listener = d -> { };
+
+    private PlayerTools tools;
+    private LlmClient client;
+    private Set<Integer> deck = Set.of();
+
+    private int turn = -1;
+    private int askedThisTurn;
+    private int logged;
+    private String lastTable = "";
+    private final Set<Integer> explained = new HashSet<>();
+    private final Deque<String> then = new ArrayDeque<>();
+    private int passing = -1;
+    private final Set<String> declined = new HashSet<>();
+    /** The model can't be asked any more: why, or null. */
+    private String gone;
+
+    private final Map<String, Integer> by = new TreeMap<>();
+    private final Map<String, Integer> asked = new TreeMap<>();
+    private int refused;
+    private int failures;
+    private String lastFailure;
+
+    /**
+     * @param clients makes the model's client from the system prompt and the seat's tools
+     * @param plans   the text of a deck's plan by the deck's name, or null
+     * @param rules   the bot behind the model
+     */
+    public LlmAgent(Config config, BiFunction<String, PlayerTools, LlmClient> clients, Function<String, String> plans, RuleBot rules) {
+        this.config = config;
+        this.clients = clients;
+        this.plans = plans;
+        this.rules = rules;
+    }
+
+    /** Told of every decision with more than one option as it is made. */
+    public LlmAgent listener(Consumer<Decision> listener) {
+        this.listener = listener;
+        return this;
+    }
+
+    @Override
+    public String choose(PlayerView v, Question q) {
+        rules.observe(v);
+        if (q.options().size() == 1) {
+            return q.options().getFirst().id();
+        }
+        if (v.turnNumber() != turn) {
+            turn = v.turnNumber();
+            askedThisTurn = 0;
+            fresh();
+        }
+        String next = then.poll();
+        if (next != null) {
+            if (offered(q, next)) {
+                return decide(v, q, next, "then", "");
+            }
+            then.clear();
+        }
+        String pass = pass(v, q);
+        if (pass != null) {
+            return decide(v, q, pass, "pass", "");
+        }
+        if (routine(v, q) || gone != null || askedThisTurn >= config.perTurn()) {
+            return byRules(v, q);
+        }
+        PlayerTools.Answer a = ask(v, q);
+        if (a == null) {
+            return byRules(v, q);
+        }
+        then.addAll(a.then());
+        boolean passed = q.option(a.optionId()).pass();
+        if (v.actionId() >= 0 && (a.passAction() || passed && bystander(v))) {
+            if (passing != v.actionId()) {
+                passing = v.actionId();
+                declined.clear();
+            }
+            q.options().forEach(o -> declined.add(o.id()));
+        }
+        return decide(v, q, a.optionId(), "model", a.reason());
+    }
+
+    /** The action is neither the seat's own nor at it: what it declined once there, it is not asked again. */
+    private static boolean bystander(PlayerView v) {
+        PlayerView.ActionInfo a = v.action();
+        return a != null && a.actingSeat() != v.seat() && a.target() != v.seat();
+    }
+
+    /** Sees a question that was answered before (a saved game played again), without asking the model. */
+    public void skip(PlayerView v, Question q) {
+        rules.choose(v, q);
+    }
+
+    private static boolean offered(Question q, String id) {
+        return q.options().stream().anyMatch(o -> o.id().equals(id));
+    }
+
+    /** The pass of a question that offers nothing but what the model declined for the rest of this action, or null. */
+    private String pass(PlayerView v, Question q) {
+        if (passing < 0 || v.actionId() != passing) {
+            passing = -1;
+            declined.clear();
+            return null;
+        }
+        if (q.options().stream().anyMatch(o -> !o.pass() && !declined.contains(o.id()))) {
+            return null;
+        }
+        return q.options().stream().filter(Question.Option::pass).map(Question.Option::id).findFirst().orElse(null);
+    }
+
+    private boolean routine(PlayerView v, Question q) {
+        // the unlock phase with nothing but the Edge and what triggers by itself
+        boolean unlock = q.kind().equals("unlock") && q.options().stream()
+                .allMatch(o -> o.pass() || o.id().equals("edge") || o.id().startsWith("trigger:"));
+        // a truce about bleeds and blocks when it has no minion to do either
+        boolean truce = q.kind().startsWith("bargain.") && v.publicZone(v.seat(), Zone.READY).isEmpty();
+        return unlock || truce || config.routine().contains(q.kind());
+    }
+
+    private String byRules(PlayerView v, Question q) {
+        String id = rules.choose(v, q);
+        tell(v, q, id, "rules", "");
+        return id;
+    }
+
+    private String decide(PlayerView v, Question q, String id, String who, String reason) {
+        rules.record(v, q, q.option(id));
+        tell(v, q, id, who, reason);
+        return id;
+    }
+
+    private void tell(PlayerView v, Question q, String id, String who, String reason) {
+        by.merge(who, 1, Integer::sum);
+        listener.accept(new Decision(v.turnNumber(), q.kind(), q.option(id).label(), who, reason));
+    }
+
+    // ---- asking -------------------------------------------------------------------------------------------------
+
+    private PlayerTools.Answer ask(PlayerView v, Question q) {
+        askedThisTurn++;
+        asked.merge(q.kind(), 1, Integer::sum);
+        try {
+            if (client == null) {
+                String plan = plans.apply(v.name(v.seat()));
+                tools = new PlayerTools(plan);
+                deck = v.deck().keySet();
+                client = clients.apply(system(v, plan), tools);
+            }
+        } catch (RuntimeException e) {
+            fail(e.getMessage(), true);
+            return null;
+        }
+        tools.open(v, q);
+        String message = message(v, q);
+        try {
+            for (int i = 0; i < TRIES; i++) {
+                try {
+                    client.ask(message);
+                } catch (LlmClient.LlmException e) {
+                    if (tools.answered()) { // it answered before it broke off
+                        fresh();
+                        return tools.close();
+                    }
+                    fail(e.getMessage(), e.lasting());
+                    if (e.lasting()) {
+                        return null;
+                    }
+                    fresh(); // the conversation is gone: tell it everything again
+                    message = message(v, q);
+                    continue;
+                }
+                if (tools.answered()) {
+                    return tools.close();
+                }
+                message = "You have not answered. Call the tool answer with one of these ids:\n" + tools.question();
+            }
+            fail("no answer to " + q.kind() + " after " + TRIES + " tries", false);
+            return null;
+        } finally {
+            refused += tools.refused();
+            tools.close();
+        }
+    }
+
+    private void fail(String why, boolean lasting) {
+        failures++;
+        lastFailure = why;
+        if (lasting) {
+            gone = why;
+        }
+    }
+
+    /** Starts a new conversation with the next question. */
+    private void fresh() {
+        if (client != null) {
+            client.reset();
+        }
+        lastTable = "";
+        explained.clear();
+    }
+
+    private String message(PlayerView v, Question q) {
+        StringBuilder b = new StringBuilder();
+        boolean first = lastTable.isEmpty();
+        if (first && !tools.notes().isEmpty()) {
+            b.append("YOUR NOTES\n").append(String.join("\n", tools.notes())).append("\n\n");
+        }
+        if (first) {
+            b.append("LEFT TO DRAW (get_deck has the chances)\nLibrary ").append(DeckCount.of(v, false).brief())
+                    .append("\nCrypt ").append(DeckCount.of(v, true).brief()).append("\n\n");
+        }
+        List<String> log = v.log(logged);
+        if (!log.isEmpty()) {
+            b.append("SINCE THE LAST QUESTION\n");
+            if (log.size() > LOG_LINES) {
+                b.append("(").append(log.size() - LOG_LINES).append(" earlier lines: get_log)\n");
+            }
+            b.append(String.join("\n", log.subList(Math.max(0, log.size() - LOG_LINES), log.size()))).append("\n\n");
+        }
+        logged += log.size();
+        String table = tools.table();
+        if (table.equals(lastTable)) {
+            b.append("TABLE: as before.\n\n");
+        } else {
+            b.append("TABLE\n").append(table).append("\n\n");
+        }
+        lastTable = table;
+        if (v.action() != null || v.combat() != null || v.referendum() != null) {
+            b.append("NOW\n").append(tools.action()).append("\n\n");
+        }
+        if (q.kind().equals("discard") || q.kind().equals("hand.discard")) {
+            b.append("LEFT IN YOUR LIBRARY of the cards in your hand\n").append(left(v)).append("\n\n");
+        }
+        List<String> cards = unexplained(v, q);
+        if (!cards.isEmpty()) {
+            b.append("CARDS\n").append(String.join("\n", cards)).append("\n\n");
+        }
+        return b.append("QUESTION ").append(tools.question()).toString();
+    }
+
+    private static String left(PlayerView v) {
+        DeckCount count = DeckCount.of(v, false);
+        List<String> out = new ArrayList<>();
+        new java.util.TreeSet<>(v.hand().stream().map(v::cardName).toList()).forEach(n -> {
+            int k = count.copies(l -> l.name().equals(n));
+            out.add(n + ": " + k + " of " + count.left() + (k == 0 ? "" : ", " + String.format(java.util.Locale.ROOT, "%.0f%%",
+                    100 * DeckCount.chance(count.left(), k, 5)) + " to draw one within 5"));
+        });
+        return String.join("\n", out);
+    }
+
+    /** The cards the question is about that the model has not been told of yet: its own deck's are in its prompt. */
+    private List<String> unexplained(PlayerView v, Question q) {
+        List<String> out = new ArrayList<>();
+        List<Ir.CardProgram> cards = new ArrayList<>();
+        v.played().forEach(p -> cards.add(v.registry().get(p.cardId())));
+        tools.cardsInOptions().forEach(i -> cards.add(v.program(i)));
+        for (int iid = 0; iid < v.cards(); iid++) { // the card whose effect asks: "<card>: choose n"
+            if (v.sees(iid) && q.prompt().startsWith(v.cardName(iid) + ":")) {
+                cards.add(v.program(iid));
+            }
+        }
+        PlayerView.ActionInfo a = v.action();
+        if (a != null) {
+            cards.add(v.program(a.acting()));
+        }
+        for (Ir.CardProgram p : cards) {
+            if (!deck.contains(p.id()) && explained.add(p.id())) {
+                out.add(PlayerTools.brief(p));
+            }
+        }
+        return out;
+    }
+
+    // ---- the system prompt --------------------------------------------------------------------------------------
+
+    /** The prompt, the seat's own deck with every card explained, and its plan: the same for every question of a game. */
+    static String system(PlayerView v, String plan) {
+        StringBuilder b = new StringBuilder(PROMPT).append("""
+
+                =====================================================================
+                YOUR DECK
+                =====================================================================
+                "engine" lines say how this game plays the card.
+                """);
+        for (boolean crypt : new boolean[]{true, false}) {
+            b.append(crypt ? "\nCRYPT\n" : "\nLIBRARY\n");
+            for (Map.Entry<Integer, Integer> e : v.deck().entrySet()) {
+                Ir.CardProgram p = v.registry().get(e.getKey());
+                if (p.traits().crypt() == crypt) {
+                    b.append(e.getValue()).append("x ").append(PlayerTools.brief(p)).append('\n');
+                }
+            }
+        }
+        if (plan != null) {
+            b.append("\nYOUR DECK'S PLAN\n").append(plan);
+        }
+        return b.toString();
+    }
+
+    private static final String PROMPT = prompt();
+
+    private static String prompt() {
+        try (InputStream in = LlmAgent.class.getResourceAsStream("/llm/player-prompt.md")) {
+            if (in == null) {
+                throw new IllegalStateException("llm/player-prompt.md is missing");
+            }
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new IllegalStateException("llm/player-prompt.md can't be read", e);
+        }
+    }
+
+    public Stats stats() {
+        return new Stats(new TreeMap<>(by), new TreeMap<>(asked), tools == null ? Map.of() : tools.calls(), refused, failures, lastFailure,
+                client == null ? LlmClient.Usage.NONE : client.usage());
+    }
+
+    /** Why the model is no longer asked and the rule bot plays on, or null. */
+    public String gone() {
+        return gone;
+    }
+
+    @Override
+    public void close() {
+        if (client != null) {
+            client.close();
+        }
+    }
+}

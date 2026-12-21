@@ -1,0 +1,309 @@
+package com.github.enerccio.vtes.bots.llm;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * A model played through Claude Code's command line ({@code claude -p}), on the login it already has. One process holds
+ * one conversation, fed a message for each question, and is started anew after {@link #reset}. It gets the seat's tools
+ * from {@link McpToolServer} and nothing else: no built-in tools, settings, memory or other MCP servers, and an empty
+ * folder to run in, so it can only play.
+ * <p>
+ * The reply to the model's {@code answer} is held back until the next question comes and brings it along, so a
+ * question costs one call of the model, not a second one that only ends its message. When no question comes within
+ * {@link Config#hold}, the reply says so, the model ends its message, and the next question is a new message.
+ */
+public final class ClaudeCli implements LlmClient {
+
+    /**
+     * @param command the program ("claude")
+     * @param model   a model or its alias ("sonnet")
+     * @param effort  its reasoning effort ("low", "medium", ...), or null for its own
+     * @param timeout the longest a question may take
+     * @param hold    how long the reply to an answer waits for the next question; clients give up on a tool after a minute
+     */
+    public record Config(String command, String model, String effort, Duration timeout, Duration hold) {
+        public static final Config SONNET = new Config("claude", "sonnet", "low", Duration.ofMinutes(4), Duration.ofSeconds(45));
+    }
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    /** Ends the queue of a process's lines. */
+    private static final String EOF = "";
+    /** Stands in the queue where the model answered: its message goes on, waiting for the next question. */
+    private static final String ANSWERED = "answered";
+
+    private final Config config;
+    private final String system;
+    private final String url;
+    private final Path dir;
+    private Process process;
+    private BufferedWriter in;
+    private BlockingQueue<String> lines;
+    private Usage usage = Usage.NONE;
+    /** The model is still at its last message. */
+    private boolean open;
+    private String counted = "";
+
+    private final Object gate = new Object();
+    private boolean holding;
+    private String next;
+
+    /** @param system the system prompt */
+    public ClaudeCli(Config config, String system, PlayerTools tools) {
+        this.config = config;
+        this.system = system;
+        try {
+            this.url = McpToolServer.shared().register(tools, this::hold);
+            this.dir = Files.createTempDirectory("vtes-llm");
+            Files.writeString(dir.resolve("system.md"), system);
+            ObjectNode mcp = JSON.createObjectNode();
+            mcp.putObject("mcpServers").putObject("vtes").put("type", "http").put("url", url);
+            Files.writeString(dir.resolve("mcp.json"), JSON.writeValueAsString(mcp));
+            Files.createDirectory(dir.resolve("empty"));
+        } catch (IOException e) {
+            throw new LlmException("the model's files could not be written: " + e.getMessage(), true, e);
+        }
+    }
+
+    List<String> command() {
+        List<String> c = new ArrayList<>(List.of(config.command(), "-p", "--model", config.model(),
+                "--system-prompt-file", dir.resolve("system.md").toString(),
+                "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--mcp-config", dir.resolve("mcp.json").toString(),
+                "--allowedTools", "mcp__vtes", "--no-session-persistence",
+                "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"));
+        if (config.effort() != null) {
+            c.addAll(List.of("--effort", config.effort()));
+        }
+        return c;
+    }
+
+    private void start() {
+        try {
+            ProcessBuilder b = new ProcessBuilder(command()).directory(dir.resolve("empty").toFile())
+                    .redirectError(dir.resolve("errors.txt").toFile());
+            b.environment().keySet().removeIf(k -> k.equals("CLAUDECODE")
+                    || k.startsWith("CLAUDE_CODE_") && !k.equals("CLAUDE_CODE_OAUTH_TOKEN")); // not part of the session it may be started from
+            process = b.start();
+        } catch (IOException e) {
+            throw new LlmException("\"" + config.command() + "\" does not start: " + e.getMessage(), true, e);
+        }
+        in = new BufferedWriter(new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8));
+        BlockingQueue<String> queue = new LinkedBlockingQueue<>();
+        synchronized (gate) {
+            lines = queue;
+        }
+        open = false;
+        Process p = process;
+        Thread.ofVirtual().name("claude-output").start(() -> {
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+                for (String l = r.readLine(); l != null; l = r.readLine()) {
+                    if (!l.isBlank()) {
+                        queue.add(l);
+                    }
+                }
+            } catch (IOException e) {
+                // the process was ended: its lines end here
+            }
+            queue.add(EOF);
+        });
+    }
+
+    /** The reply to an answer: the next question, or {@code done} when none comes in time. */
+    private String hold(String done) {
+        synchronized (gate) {
+            holding = true;
+            next = null;
+            lines.add(ANSWERED);
+            long until = System.nanoTime() + config.hold().toNanos();
+            try {
+                while (holding && next == null) {
+                    long ms = (until - System.nanoTime()) / 1_000_000;
+                    if (ms <= 0) {
+                        break;
+                    }
+                    gate.wait(ms);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            holding = false;
+            return next == null ? done : next;
+        }
+    }
+
+    /** Gives the message to the answer that waits for it; false when none does. */
+    private boolean pass(String message) {
+        synchronized (gate) {
+            if (!holding || next != null) {
+                return false;
+            }
+            next = message;
+            holding = false;
+            gate.notifyAll();
+            return true;
+        }
+    }
+
+    @Override
+    public void ask(String message) {
+        long begun = System.nanoTime();
+        if (process != null && !process.isAlive()) {
+            String why = errors();
+            stop();
+            throw new LlmException("the model's client stopped: " + why, false, null); // and the conversation with it
+        }
+        if (process == null) {
+            start();
+        }
+        long deadline = begun + config.timeout().toNanos();
+        if (!open || !pass(message)) {
+            while (open) { // it was told that no question came: it is ending its message
+                read(deadline);
+            }
+            send(message);
+            open = true;
+        }
+        while (open && !read(deadline)) {
+            // until it has answered or ended its message
+        }
+        usage = usage.plus(new Usage(1, 0, 0, 0, 0, (System.nanoTime() - begun) / 1_000_000));
+    }
+
+    private void send(String message) {
+        ObjectNode m = JSON.createObjectNode().put("type", "user");
+        m.putObject("message").put("role", "user").put("content", message);
+        try {
+            in.write(JSON.writeValueAsString(m));
+            in.newLine();
+            in.flush();
+        } catch (IOException e) {
+            String why = errors();
+            stop();
+            throw new LlmException("the model's client stopped: " + why, false, e);
+        }
+    }
+
+    /** Takes in the process's next line; true when it is the model's answer. */
+    private boolean read(long deadline) {
+        String line;
+        try {
+            line = lines.poll(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            stop();
+            Thread.currentThread().interrupt();
+            throw new LlmException("interrupted", true, e);
+        }
+        if (line == null) {
+            stop();
+            throw new LlmException("no answer within " + config.timeout().toSeconds() + " s", false, null);
+        }
+        if (line.equals(ANSWERED)) {
+            return true;
+        }
+        if (line.equals(EOF)) {
+            String why = errors();
+            stop();
+            throw new LlmException("the model's client stopped: " + why, false, null);
+        }
+        JsonNode e;
+        try {
+            e = JSON.readTree(line);
+        } catch (IOException x) {
+            return false; // not an event
+        }
+        switch (e.path("type").asText()) {
+            case "assistant" -> count(e.path("message"));
+            case "result" -> {
+                open = false;
+                if (e.path("is_error").asBoolean(false)) {
+                    String why = e.path("result").asText(e.path("subtype").asText("an error"));
+                    int status = e.path("api_error_status").asInt(0);
+                    stop();
+                    throw new LlmException(why, lasting(why, status), null);
+                }
+            }
+            default -> { }
+        }
+        return false;
+    }
+
+    /** Whether an error stays until a person does something about it, or for hours: no use in asking again. */
+    static boolean lasting(String why, int status) {
+        String w = why.toLowerCase(java.util.Locale.ROOT);
+        return status == 401 || status == 403 || w.contains("limit") && !w.contains("overloaded") || w.contains("log in")
+                || w.contains("/login") || w.contains("credit") || w.contains("api key");
+    }
+
+    /** Counts a call of the model once: each part of its reply comes as an event of its own, with the same usage. */
+    private void count(JsonNode message) {
+        String id = message.path("id").asText();
+        if (id.equals(counted)) {
+            return;
+        }
+        counted = id;
+        JsonNode u = message.path("usage");
+        usage = usage.plus(new Usage(0, 1, u.path("input_tokens").asLong(0), u.path("cache_creation_input_tokens").asLong(0),
+                u.path("cache_read_input_tokens").asLong(0), 0));
+    }
+
+    private String errors() {
+        try {
+            String s = Files.readString(dir.resolve("errors.txt")).strip();
+            return s.isEmpty() ? "no reason given" : s.length() > 500 ? s.substring(s.length() - 500) : s;
+        } catch (IOException e) {
+            return "no reason given";
+        }
+    }
+
+    @Override
+    public void reset() {
+        stop();
+    }
+
+    private void stop() {
+        synchronized (gate) {
+            holding = false;
+            gate.notifyAll();
+        }
+        open = false;
+        if (process != null) {
+            process.destroy();
+            process = null;
+        }
+    }
+
+    @Override
+    public Usage usage() {
+        return usage;
+    }
+
+    @Override
+    public void close() {
+        stop();
+        try {
+            McpToolServer.shared().unregister(url);
+            for (String f : List.of("system.md", "mcp.json", "errors.txt", "empty")) {
+                Files.deleteIfExists(dir.resolve(f));
+            }
+            Files.deleteIfExists(dir);
+        } catch (IOException e) {
+            // a temporary folder left behind harms nobody
+        }
+    }
+}

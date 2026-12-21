@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.ui.play;
 
+import com.github.enerccio.vtes.app.play.GameRunner;
 import com.github.enerccio.vtes.app.play.LiveGame;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
@@ -11,6 +12,7 @@ import com.github.enerccio.vtes.engine.Deck;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.Shortcuts;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
@@ -33,6 +35,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Play a game against bots: choose the number of seats, a deck for each and which seat is yours (the others are bots),
@@ -42,6 +45,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * decided stops the game; optional plays flash lightly and pass by themselves after a few seconds. The game can be
  * saved, to be replayed in {@code /replay}; it is saved when it ends and when you leave the page. An unfinished saved game
  * can be carried on (Resume), from the question you were looking at when it was saved.
+ * <p>
+ * With no seat yours the game is automatic: the bots play it by themselves while you watch, all cards face up, at the
+ * speed you choose; it can be paused, saved and carried on like any other. A game with a model at the table (Claude) is
+ * played in the background too, so the page stays usable while it thinks.
  */
 @Configurable(preConstruction = true)
 public class PlayView extends VerticalLayout {
@@ -52,7 +59,8 @@ public class PlayView extends VerticalLayout {
 
     /** Who plays a seat. */
     enum Role {
-        YOU("You", null), RULES("Rule bot", Bot.RULES), SEARCH("Search bot", Bot.SEARCH), LOOKAHEAD("Lookahead bot", Bot.LOOKAHEAD);
+        YOU("You", null), RULES("Rule bot", Bot.RULES), SEARCH("Search bot", Bot.SEARCH), LOOKAHEAD("Lookahead bot", Bot.LOOKAHEAD),
+        CLAUDE(Bot.CLAUDE.label(), Bot.CLAUDE);
 
         final String label;
         final Bot bot;
@@ -65,6 +73,10 @@ public class PlayView extends VerticalLayout {
 
     /** How long an optional play waits before the table passes for you. */
     private record Grace(String label, int ms) {
+    }
+
+    /** How long each step of an automatic game stays on the table. */
+    private record Pace(String label, int ms) {
     }
 
     @Autowired
@@ -88,7 +100,12 @@ public class PlayView extends VerticalLayout {
     private int logShown;
     private final List<Div> logLines = new ArrayList<>();
 
+    private final Select<Pace> pace = new Select<>();
+    private final Button pause = new Button("Pause", VaadinIcon.PAUSE.create(), e -> togglePause());
+
     private LiveGame live;
+    /** Plays the game in the background, null when it is played as the person answers. */
+    private GameRunner runner;
     private String saveId;
     private String saveTitle;
     private boolean savedAtEnd;
@@ -119,7 +136,7 @@ public class PlayView extends VerticalLayout {
             r.setWidth("10em");
             int seat = i;
             r.addValueChangeListener(e -> {
-                if (e.getValue() == Role.YOU) { // exactly one seat is yours
+                if (e.getValue() == Role.YOU) { // one seat at most is yours
                     for (int k = 0; k < MAX_SEATS; k++) {
                         if (k != seat && roles.get(k).getValue() == Role.YOU) {
                             roles.get(k).setValue(Role.RULES);
@@ -150,11 +167,24 @@ public class PlayView extends VerticalLayout {
         grace.setWidth("11em");
         grace.setTooltipText("Optional plays (a reaction, the Edge) flash lightly and are passed for you after this time");
         grace.addValueChangeListener(e -> {
-            if (live != null) {
+            if (live != null && runner == null) { // a game in the background takes it with its next question
                 live.graceMs(e.getValue().ms());
                 refresh();
             }
         });
+        pace.setLabel("Speed");
+        pace.setItems(new Pace("slow", 2500), new Pace("normal", 1000), new Pace("fast", 250), new Pace("no waiting", 0));
+        pace.setItemLabelGenerator(Pace::label);
+        pace.setValue(pace.getListDataView().getItem(1));
+        pace.setWidth("9em");
+        pace.setTooltipText("How long each step of an automatic game stays on the table");
+        pace.addValueChangeListener(e -> {
+            if (runner != null && live.automatic()) {
+                runner.pace(e.getValue().ms());
+            }
+        });
+        pace.setVisible(false);
+        pause.setVisible(false);
         save.setEnabled(false);
         save.setTooltipText("Save the game to replay it in the replay page");
 
@@ -178,7 +208,7 @@ public class PlayView extends VerticalLayout {
             }
         });
         resume.setTooltipText("Carry on a saved game from where it was saved");
-        HorizontalLayout top = new HorizontalLayout(players, seed, random, start, grace, save, setupToggle, resumable, resume);
+        HorizontalLayout top = new HorizontalLayout(players, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         VerticalLayout setup = new VerticalLayout(top, seatRow);
@@ -189,7 +219,9 @@ public class PlayView extends VerticalLayout {
         table.setSizeFull();
         table.upright(false);
         table.onAnswer((seq, id) -> {
-            if (live != null) {
+            if (runner != null) {
+                runner.answer(seq, id);
+            } else if (live != null) {
                 live.answer(seq, id);
                 refresh();
             }
@@ -229,7 +261,8 @@ public class PlayView extends VerticalLayout {
         }
         LiveGame resumed;
         try {
-            resumed = LiveGame.resume(replays.library(), save);
+            resumed = background(save.human(), save.bots()) ? LiveGame.restore(replays.library(), save)
+                    : LiveGame.resume(replays.library(), save);
         } catch (RuntimeException e) {
             log.warn("The saved game {} can't be resumed", save.id(), e);
             String changed = replays.library().registry().version().equals(save.version()) ? ""
@@ -239,8 +272,8 @@ public class PlayView extends VerticalLayout {
         }
         seed.setValue(String.valueOf(save.seed()));
         begin(resumed, save.id(), save.title());
-        if (live.prompt() != null) {
-            Notification.show("Carried on from turn " + live.game().turnNumber() + ".", 3000, Notification.Position.BOTTOM_START);
+        if (!live.frame().over()) {
+            Notification.show("Carried on from turn " + live.frame().turn() + ".", 3000, Notification.Position.BOTTOM_START);
         }
     }
 
@@ -275,26 +308,29 @@ public class PlayView extends VerticalLayout {
                 human = i;
             }
         }
-        if (human < 0) {
-            error("Choose the seat you play.");
-            return;
-        }
         if (live != null && !savedAtEnd) {
             save(false); // the game left behind is kept
         }
         LiveGame started;
         try {
-            started = LiveGame.start(replays.library(), chosen, bots, human, s);
+            started = background(human, bots) ? LiveGame.prepare(replays.library(), chosen, bots, human, s)
+                    : LiveGame.start(replays.library(), chosen, bots, human, s);
         } catch (RuntimeException e) {
             log.error("The game failed to start", e);
             error("The game failed: " + e.getMessage());
             return;
         }
-        begin(started, saves.newId(), String.join(" vs ", chosen.stream().map(Deck::name).toList()) + " (you: "
-                + chosen.get(human).name() + ", seed " + s + ")");
+        begin(started, saves.newId(), String.join(" vs ", chosen.stream().map(Deck::name).toList()) + " ("
+                + (human < 0 ? "automatic" : "you: " + chosen.get(human).name()) + ", seed " + s + ")");
+    }
+
+    /** A game nobody plays, or with a model at the table, runs in the background. */
+    private static boolean background(int human, List<Bot> bots) {
+        return human < 0 || bots.contains(Bot.CLAUDE);
     }
 
     private void begin(LiveGame game, String id, String title) {
+        stop();
         live = game;
         live.graceMs(grace.getValue().ms());
         saveId = id;
@@ -305,7 +341,50 @@ public class PlayView extends VerticalLayout {
         logShown = 0;
         save.setEnabled(true);
         seatRow.setVisible(false); // the table needs the room
+        boolean automatic = live.automatic();
+        grace.setVisible(!automatic);
+        pace.setVisible(automatic);
+        pause.setVisible(automatic || live.slow());
+        showPause(false);
         refresh();
+        if (automatic || live.slow()) {
+            UI ui = UI.getCurrent();
+            GameRunner[] mine = new GameRunner[1];
+            AtomicBoolean waiting = new AtomicBoolean();
+            mine[0] = new GameRunner(live, () -> {
+                if (waiting.compareAndSet(false, true)) { // a page behind draws only the latest
+                    ui.access(() -> {
+                        waiting.set(false);
+                        if (runner == mine[0]) {
+                            refresh();
+                        }
+                    });
+                }
+            });
+            runner = mine[0];
+            runner.pace(automatic ? pace.getValue().ms() : 0);
+            runner.start();
+        }
+    }
+
+    private void stop() {
+        if (runner != null) {
+            runner.close();
+            runner = null;
+        }
+    }
+
+    private void togglePause() {
+        if (runner != null) {
+            runner.pause(!runner.paused());
+            showPause(runner.paused());
+            refresh();
+        }
+    }
+
+    private void showPause(boolean paused) {
+        pause.setText(paused ? "Continue" : "Pause");
+        pause.setIcon((paused ? VaadinIcon.PLAY : VaadinIcon.PAUSE).create());
     }
 
     /** Draws the table, the question and the log lines written since. */
@@ -316,37 +395,43 @@ public class PlayView extends VerticalLayout {
             status.setText("");
             return;
         }
+        LiveGame.Frame f = live.frame();
         try {
-            table.viewSeat(live.human());
-            table.show(live.table());
-            table.notice(live.notice());
-            table.prompt(live.prompt());
+            table.viewSeat(Math.max(0, live.human()));
+            table.show(f.table());
+            table.notice(f.notice());
+            table.prompt(f.prompt());
         } catch (RuntimeException e) {
             log.error("The game failed", e);
             error("The game failed: " + e.getMessage());
             return;
         }
-        showLog();
-        String result = live.result();
-        if (live.over()) {
-            status.setText(result == null ? "The game is over." : result);
+        showLog(f.log());
+        if (f.over()) {
+            pause.setVisible(false);
+            status.setText(f.result() == null ? "The game is over." : f.result());
             if (!savedAtEnd) {
                 savedAtEnd = true;
                 save(false);
             }
+        } else if (runner != null && runner.failure() != null) {
+            status.setText("The game failed: " + runner.failure());
         } else {
-            status.setText("");
+            boolean paused = runner != null && runner.paused();
+            status.setText((paused ? "Paused. " : f.thinking() == null ? "" : f.thinking() + " is thinking\u2026 ") + (f.warning() == null ? "" : f.warning()));
         }
     }
 
-    private void showLog() {
-        List<String> lines = live.log();
+    private void showLog(List<String> lines) {
         for (Div d : logLines) {
             d.removeClassName("current");
         }
         for (int i = logShown; i < lines.size(); i++) {
             Div d = new Div(lines.get(i));
             d.addClassNames("log-line", "current");
+            if (lines.get(i).startsWith(LiveGame.REASON)) {
+                d.addClassName("log-reason");
+            }
             if (lines.get(i).startsWith("turn ")) {
                 d.addClassName("log-turn");
             }
@@ -388,6 +473,7 @@ public class PlayView extends VerticalLayout {
     protected void onDetach(DetachEvent detachEvent) {
         if (live != null) {
             save(false); // leaving the page keeps the game
+            stop();
         }
         super.onDetach(detachEvent);
     }

@@ -2206,6 +2206,16 @@ vtes/
     found by playing the question on a copy of the game with the phases passed (`LiveGame.later`); choosing one passes the
     phases in between (a master card dropped in the unlock phase skips the rest of it, the Edge with it) and, if the play
     is no longer there when its phase arrives, the person gets the question as it is, with a notice.
+  - **Automatic games and games with a model** (`play.GameRunner`): with no seat "You" the game is automatic: the bots play it
+    while it is watched, every card face up (`TableSnapshot.of(game, -1)`), each step that writes to the log staying on the
+    table for a time (the Speed setting), with Pause and Continue; it ends at the replay's turn limit if nobody wins. A seat
+    can be "Claude Sonnet" (`Bot.CLAUDE`, an `LlmAgent` with the deck's plan); its reasons are lines of the log in an
+    automatic game, never in one a person plays. Both kinds of game run on a thread of their own, because a model takes
+    seconds over a decision: `LiveGame.step` plays one decision and publishes an immutable `Frame` (table, question, log,
+    result, who is thinking), the only thing the page reads, drawn by push. A person's answer goes to the same thread. Leaving
+    the page or starting another game drops the decision in progress and ends the models' processes. A game of a person
+    against the quick bots is played in the request, as before. `/replay` doesn't offer the model: it plays a whole game while
+    the page waits.
   - **The action on the table** (`TableSnapshot.Stack`, `ActionState.stack/aims`): while an action runs, the cards played in it
     (the action card first, then each modifier, reaction and combat card, with who played it) are drawn in a strip beside
     the acting minion, and a curved arrow runs from the action to each of its targets: a Methuselah's name line (a
@@ -2219,10 +2229,10 @@ vtes/
     view saves on the Save button, when the game ends, when another game is started and when the page is left; `/replay`
     lists them (the latest first) and plays one again to where it was saved (`ReplayService.replay`), failing with a
     message if the card scripts changed so that an answer is no longer an option. A save names the bot of each seat too.
-  - **Resuming a saved game** (`LiveGame.resume`): an unfinished game a person played is carried on in `/play` (Resume,
+  - **Resuming a saved game** (`LiveGame.resume`): an unfinished game, a person's or an automatic one, is carried on in `/play` (Resume,
     or "Carry on playing" in `/replay`, which opens `/play?resume=<id>`). The game is played again from its answers;
     each bot is asked its old questions again and its answer thrown away, the saved one given, so that what it
-    remembers (a block already attempted, its random numbers) is as it was, and the game goes on as if it had never
+    remembers (a block already attempted, its random numbers) is as it was (a model isn't asked again, `LlmAgent.skip`), and the game goes on as if it had never
     stopped (`LiveGameTest`: the resumed game and the original stay the same, answer for answer). It then stops at the
     question the person was looking at, and saves to the same file. A save from before the bots were written down gets
     rule bots.
@@ -2519,6 +2529,9 @@ Plan (layers, mixed per decision through the agent interface):
    deals. Roughly 10–30 calls per game. LLM-only bots are just a mode for the full experience.
    The deck's own strategy (its combo, what to hold, when to bleed or vote) is not an LLM call during a game: it is a
    **deck plan** written once (below, "Built: deck plans"), which replaced the planned plain-text deck strategy notes.
+   **Built (2026-12-21):** the LLM-only seat, `LlmAgent`: every question but the routine ones goes to the model, which reads the
+   table, counts its own deck (`PlayerView.unseen`, exact draw chances) and answers through tools; a rule bot stands behind it.
+   The tools, the prompt, the client (`claude -p`) and how it was wired are in `docs/llm-player-prompt.md`.
 3. **Later, a learned value network** replacing the hand-written evaluation function, trained on the logs of games played by layers 1 and 2.
 
 **Training data comes from game logs only.** The engine is deterministic, so seed + answers replays every state.

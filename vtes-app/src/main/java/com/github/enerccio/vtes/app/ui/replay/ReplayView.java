@@ -206,7 +206,7 @@ public class ReplayView extends VerticalLayout {
     private static Select<Bot> botSelect() {
         Select<Bot> s = new Select<>();
         s.setLabel("Played by");
-        s.setItems(Bot.values());
+        s.setItems(java.util.Arrays.stream(Bot.values()).filter(Bot::quick).toList()); // a model's game is watched in the play page
         s.setItemLabelGenerator(Bot::label);
         s.setValue(Bot.RULES);
         s.setWidth("10em");

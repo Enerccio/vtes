@@ -26,9 +26,9 @@ public record SavedGame(String id, String title, Instant saved, String version, 
         answers = List.copyOf(answers);
     }
 
-    /** A game a person was playing that hasn't ended: it can be carried on in the play page. */
+    /** A game that hasn't ended: it can be carried on in the play page. */
     public boolean resumable() {
-        return human >= 0 && result == null;
+        return result == null;
     }
 
     /** The bot of a seat other than the person's; a save that doesn't say had the rule bot (the play page's default). */

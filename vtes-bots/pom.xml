@@ -25,6 +25,11 @@
       <groupId>org.yaml</groupId>
       <artifactId>snakeyaml</artifactId>
     </dependency>
+    <!-- the LLM seat's tools (MCP) and claude -p's messages are JSON -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
     <!-- CMA-ES, for the evaluation tuner (a test run by hand) -->
     <dependency>
       <groupId>org.apache.commons</groupId>

@@ -132,10 +132,7 @@ class LiveGameTest {
     }
 
     @Test
-    void aGameOfBotsOrAFinishedOneIsNotCarriedOn() {
-        SavedGame bots = new SavedGame("x", "t", java.time.Instant.now(), "v", 1, -1, List.of(deck("v5-toreador"),
-                deck("v5-tremere")), List.of(Bot.RULES, Bot.RULES), List.of(), null, false);
-        assertFalse(bots.resumable());
+    void aFinishedGameIsNotCarriedOn() {
         SavedGame over = new SavedGame("y", "t", java.time.Instant.now(), "v", 1, 0, List.of(deck("v5-toreador"),
                 deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9", false);
         assertFalse(over.resumable());
@@ -149,5 +146,93 @@ class LiveGameTest {
             pick = p.choices().get(rnd.nextInt(p.choices().size()));
         }
         live.answer(p.seq(), pick != null ? pick.id() : p.passId());
+    }
+
+    private static LiveGame automatic(long seed) {
+        return LiveGame.prepare(LIBRARY, List.of(deck("v5-toreador"), deck("v5-tremere"), deck("Arika Turbo")),
+                List.of(Bot.RULES, Bot.RULES, Bot.RULES), -1, seed);
+    }
+
+    private static void until(java.util.function.BooleanSupplier done) throws InterruptedException {
+        for (int i = 0; i < 1200 && !done.getAsBoolean(); i++) {
+            Thread.sleep(50);
+        }
+        assertTrue(done.getAsBoolean(), "in time");
+    }
+
+    /** With nobody at the table the bots play the whole game in the background, the same game as in the replay. */
+    @Test
+    void anAutomaticGamePlaysItself() throws Exception {
+        LiveGame live = automatic(4);
+        java.util.concurrent.atomic.AtomicInteger frames = new java.util.concurrent.atomic.AtomicInteger();
+        try (GameRunner r = new GameRunner(live, frames::incrementAndGet)) {
+            assertTrue(live.automatic());
+            r.start();
+            until(() -> live.frame().over() || r.failure() != null);
+            assertEquals(null, r.failure());
+        }
+        LiveGame.Frame f = live.frame();
+        assertEquals(null, f.prompt());
+        assertTrue(f.result() != null && frames.get() > 50, f.result() + ", " + frames);
+        assertTrue(f.table().seats().stream().allMatch(s -> s.hand().stream().noneMatch(TableSnapshot.Card::back)), "all cards face up");
+        SavedGame save = live.toSave("x", "t", LIBRARY.registry().version());
+        assertFalse(save.resumable());
+        Replay again = new ReplayService(LIBRARY).replay(save);
+        assertEquals(f.log(), again.log());
+    }
+
+    /** Paused, an automatic game stands still; saved there, it is carried on to the same end. */
+    @Test
+    void anAutomaticGameIsPausedAndCarriedOn() throws Exception {
+        LiveGame live = automatic(4);
+        SavedGame save;
+        try (GameRunner r = new GameRunner(live, () -> { })) {
+            r.pace(20);
+            r.start();
+            until(() -> live.frame().log().size() > 30);
+            r.pause(true);
+            Thread.sleep(200);
+            LiveGame.Frame at = live.frame();
+            Thread.sleep(200);
+            assertTrue(at == live.frame(), "nothing moves while it is paused");
+            save = live.toSave("x", "t", LIBRARY.registry().version());
+            assertTrue(save.resumable());
+            r.pace(0);
+            r.pause(false);
+            until(() -> live.frame().over());
+        }
+        LiveGame resumed = LiveGame.restore(LIBRARY, save);
+        try (GameRunner r = new GameRunner(resumed, () -> { })) {
+            r.start();
+            until(() -> resumed.frame().over());
+        }
+        assertEquals(live.frame().log(), resumed.frame().log());
+        assertEquals(live.frame().result(), resumed.frame().result());
+    }
+
+    /** A person's game played in the background asks the same questions as one played as they answer. */
+    @Test
+    void aPersonsGameInTheBackgroundIsTheSame() throws Exception {
+        List<Deck> decks = List.of(deck("v5-toreador"), deck("v5-tremere"));
+        List<Bot> bots = java.util.Arrays.asList(null, Bot.RULES);
+        LiveGame here = LiveGame.start(LIBRARY, decks, bots, 0, 6);
+        LiveGame there = LiveGame.prepare(LIBRARY, decks, bots, 0, 6);
+        Random rnd = new Random(6);
+        try (GameRunner r = new GameRunner(there, () -> { })) {
+            r.start();
+            for (int n = 0; n < 60 && here.prompt() != null; n++) {
+                int seq = here.prompt().seq();
+                until(() -> there.frame().prompt() != null && there.frame().prompt().seq() == seq);
+                assertEquals(here.prompt().choices().stream().map(Prompt.Choice::id).toList(),
+                        there.frame().prompt().choices().stream().map(Prompt.Choice::id).toList());
+                Prompt p = here.prompt();
+                String id = p.passId() != null && rnd.nextBoolean() || p.choices().isEmpty() ? p.passId()
+                        : p.choices().get(rnd.nextInt(p.choices().size())).id();
+                here.answer(seq, id);
+                r.answer(seq, id);
+            }
+            until(() -> there.frame().log().size() == here.log().size());
+        }
+        assertEquals(here.log(), there.frame().log());
     }
 }
