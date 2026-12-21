@@ -15,4 +15,5 @@ card 100718 "Feline Saboteur" {
       discard_random(hand(m), 1)
     }
   }
+  ruling "ANK 20180725": "the discard, then the four cards burned, then the replacement: the replacement comes with the discard, so the library's cards are burned first, which leaves ..."
 }

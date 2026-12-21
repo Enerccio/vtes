@@ -7,7 +7,7 @@ card 100986 "Inner Essence" {
 [VIC] As above, and this vampire gains 1 blood."""
   }
   when before_range
-  limit 1 per combat
+  limit 1 per combat per minion
   // "once this combat, this vampire can reduce the cost of a combat card they play by 1 blood": as its cost is paid
   mode [vic] {
     effect {

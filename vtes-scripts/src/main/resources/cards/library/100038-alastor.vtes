@@ -24,4 +24,5 @@ Choose a ready Camarilla vampire. Successful referendum means you search your li
     target t: vampire where t.ready and t.controller == m
     effect { enter_combat(this, t) }
   }
+  ruling "LSJ 20050331-2": "'finding equipment is optional; when no equipment is found, Alastor is still attached'"
 }

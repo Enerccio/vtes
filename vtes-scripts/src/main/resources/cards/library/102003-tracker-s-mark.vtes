@@ -6,7 +6,7 @@ card 102003 "Tracker's Mark" {
     text: """Play when the opposing minion burns blood or life due to damage. Put this card on the opposing minion. This Salubri antitribu gets +1 intercept when attempting to block the minion with this card. If the vampire with this card is Tremere or Baali, this Salubri antitribu can enter combat with him or her as a (D) action. The minion with this card may burn it as a +1 stealth action. A vampire can play only one Tracker's Mark each combat."""
   }
   requires this.clan == Salubri_antitribu
-  limit 1 per combat per name
+  limit 1 per combat per minion
   // "when the opposing minion burns blood or life due to damage": at the round's end, once it has taken damage
   when round_ends if combat.damage_this_round(combat.opponent_of(this)) >= 1
   effect {

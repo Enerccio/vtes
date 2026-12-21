@@ -5,4 +5,21 @@ card 101666 "Sabbat Inquisitor" {
 Choose a Sabbat vampire who is not an Inquisitor. If this referendum is successful, put this card on the chosen vampire. This vampire is an Inquisitor and gets +1 bleed. He or she may look at the top card of any Methuselah's crypt as a (D) action; if it is a vampire with Thaumaturgy [tha], burn that card. Any Sabbat vampire may call a referendum to burn this card as a +1 stealth political action."""
   }
   requires this.title in {archbishop, cardinal, regent}
+  terms { choose t: vampire where t.sect == Sabbat and not t.has_named("Sabbat Inquisitor") }
+  passes { put_on(self, t) }
+  static { bleed(bearer, +1) }
+  // the (D) action is directed at the Methuselah whose crypt is looked at
+  ability "look at crypt" {
+    act other directed at m: methuselah where m != you
+    requires this == bearer
+    effect {
+      let c = top(crypt(m))
+      if vampire(c).is_vampire and vampire(c).has([tha]) { burn(c) }
+    }
+  }
+  ability "burn" {
+    act political undirected
+    requires this.is_vampire and this.sect == Sabbat
+    passes { burn(self) }
+  }
 }

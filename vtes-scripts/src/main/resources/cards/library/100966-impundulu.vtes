@@ -20,4 +20,6 @@ Impundulu has flight [FLIGHT], gets one optional maneuver each combat, and may s
     target t: minion where t.ready and t != self and t.controller == p
     effect { steal_blood(t, self, 1) }
   }
+  ruling "ANK 20180917": "directed at the minion's controller; at one of his own, undirected"
+  ruling "RTR 20010711": "a vampire with no blood too"
 }

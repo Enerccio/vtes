@@ -24,4 +24,5 @@ Put this card in play; it becomes a 1-capacity non-unique Laibon of the same cla
       may { move_blood(this, v, 1) }
     }
   }
+  ruling "LSJ 20090528-1": "one Master: Discipline card in all, from the library, the hand or the ash heap"
 }

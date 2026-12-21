@@ -28,4 +28,7 @@ card 100608 "Echo of Harmonies" {
       if action.card.in_ash_heap { store(action.card, this, playable_by: this) }
     }
   }
+  ruling "ANK 20200515": "[mel]: by the acting minion or another ready vampire of its Methuselah, one copy each"
+  ruling "LSJ 20020911": "[MEL]: the political action card that called the referendum, stored on this vampire and played from there as if from hand; not usable with no such card in the ..."
+  ruling "LSJ 20050804": "[MEL]: the political action card that called the referendum, stored on this vampire and played from there as if from hand; not usable with no such card in the ..."
 }

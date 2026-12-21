@@ -8,6 +8,7 @@ card 200597 "High Priest Angra Mainyu" {
     group: 2
     text: """Independent: While Angra is ready, your prey gets -1 hand size. During a non-bleed action, he can burn the Edge to get +1 stealth. Infernal."""
   }
+  tags infernal
   static if self.ready { hand_size(you.prey, -1) }
   ability "stealth" {
     when during_action if action.acting == self and action.kind != bleed

@@ -13,4 +13,5 @@ card 100205 "Blood of the Cobra" {
     cost { choose c: card in hand(you) where c.borrowable_strike(this, [qui]) { borrow_strike(c, this, [qui]) } }
     strike { range ranged effect { use_borrowed_strike() } }
   }
+  ruling "RTR 20010711": "the other strike is played as this one is chosen; its hand or melee weapon portion still only effective at close range"
 }

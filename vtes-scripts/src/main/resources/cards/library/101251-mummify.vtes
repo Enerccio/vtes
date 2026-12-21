@@ -35,4 +35,6 @@ card 101251 "Mummify" {
     }
   }
   on leaves_torpor if vampire == bearer { burn(self) }
+  ruling "RTR 19970630": "'the unlock before the end of combat, the rest after it'; none of it if combat goes on"
+  ruling "RTR 20020501": "'the unlock before the end of combat, the rest after it'; none of it if combat goes on"
 }

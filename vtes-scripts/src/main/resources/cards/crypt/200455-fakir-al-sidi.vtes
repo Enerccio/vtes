@@ -20,4 +20,5 @@ card 200455 "Fakir al Sidi" {
     bleed(self, +1)
     strength(self, +1)
   }
+  ruling "ANK 20220705": "usable while locked or in torpor, once each referendum"
 }

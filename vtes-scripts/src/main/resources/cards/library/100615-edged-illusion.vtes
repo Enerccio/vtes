@@ -21,4 +21,5 @@ card 100615 "Edged Illusion" {
       for each m: minion where m.ready and m.controller == p and m.targetable { damage(m, 1, unpreventable: true) }
     }
   }
+  ruling "RTR 20080808": "not the minions it may not target"
 }

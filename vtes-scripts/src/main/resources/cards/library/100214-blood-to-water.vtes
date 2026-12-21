@@ -21,4 +21,6 @@ card 100214 "Blood to Water" {
     requires combat.range == close_range and combat.round > 1 and combat.opponent_of(this).is_vampire
     effect { burn_blood(combat.opponent_of(this), 5) }
   }
+  ruling "ANK 20200703": "after range is chosen, before or after strikes are chosen"
+  ruling "LSJ 20031008": "after range is chosen, before or after strikes are chosen"
 }

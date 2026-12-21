@@ -12,7 +12,7 @@ card 100571 "Domain of Evernight" {
   }
   mode [TEM] {
     when after_resolution if action.acting == this and action.successful
-    limit 1 per turn per name
+    limit 1 per turn per minion
     effect { unlock(this) }
   }
 }

@@ -9,4 +9,6 @@ card 101302 "Nosferatu Putrescence" {
   target v: vampire where combat.involves(v) and v.clan == Nosferatu
   effect { put_on(self, v) }
   static { strength(bearer, -1) }
+  ruling "ANK 20181101": "'you may play this card even if you are not involved in the current combat': played with the cards that have no timing in combat, after strikes are chosen"
+  ruling "LSJ 20020416": "'you may play this card even if you are not involved in the current combat': played with the cards that have no timing in combat, after strikes are chosen"
 }

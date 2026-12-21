@@ -30,4 +30,5 @@ card 101761 "Shattering Crescendo" {
       for each c: card in select(ready_region(m), 2) { damage(minion(c), 3, unpreventable: true) }
     }
   }
+  ruling "LSJ 20100208-2": "the second copy must be in hand"
 }

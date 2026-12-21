@@ -28,4 +28,5 @@ card 100182 "Blessing of Chaos" {
     cannot_play_discipline_cards(action.acting, discipline: [dom], card_type: Action_Modifier)
     cannot_play_discipline_cards(action.acting, discipline: [pre], card_type: Action_Modifier)
   }
+  ruling "LSJ 20080818": "'If this vampire attempts to block .."
 }

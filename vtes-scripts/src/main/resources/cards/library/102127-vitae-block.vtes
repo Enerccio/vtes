@@ -8,7 +8,7 @@ card 102127 "Vitae Block" {
 [OBE] As [obe] above, but move up to 3 blood to this card."""
   }
   when before_range if combat.opponent_of(this).is_vampire
-  limit 1 per combat per name
+  limit 1 per combat per minion
   mode [ani] { effect { grant_optional_press(this, 1) } }
   mode [obe] {
     effect {

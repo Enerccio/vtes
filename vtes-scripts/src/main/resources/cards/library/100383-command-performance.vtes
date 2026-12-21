@@ -16,7 +16,7 @@ Put this card in play. You can lock this card during your minion phase to unlock
     effect { unlock(v) }
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire and this.titled
     passes { burn(self) }
   }

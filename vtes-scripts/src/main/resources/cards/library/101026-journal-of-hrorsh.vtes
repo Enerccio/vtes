@@ -18,4 +18,5 @@ Add 1 counter to this card after this Salubri performs a successful action. Burn
       remove_from_game(bearer)
     }
   }
+  ruling "LSJ 20100207-2": "equipping it is no such action"
 }

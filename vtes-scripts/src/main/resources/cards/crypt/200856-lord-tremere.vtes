@@ -19,4 +19,5 @@ card 200856 "Lord Tremere" {
       }
     }
   }
+  ruling "LSJ 20011022": "usable from torpor too"
 }

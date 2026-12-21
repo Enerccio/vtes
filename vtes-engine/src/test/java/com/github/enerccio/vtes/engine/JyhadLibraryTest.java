@@ -2026,4 +2026,88 @@ class JyhadLibraryTest {
         assertEquals(Zone.HAND, s.c(kine).zone(), "the political action card back in hand: " + log(s));
         assertFalse(s.labels().stream().anyMatch(l -> l.contains("plays Charming Lobby")), s.labels().toString());
     }
+
+    // ---- rulings of four Jyhad cards ------------------------------------------------------------------------------
+
+    /** Body of Sun [pro]: the damage on the striking minion is environmental, so a dodge doesn't stop it (LSJ 19970801). */
+    @Test
+    void bodyOfSunStrikerDamagedThroughADodge() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int camille = s.ready("Anna", "Camille Devereux, The Raven", 5);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Body of Sun");
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Camille Devereux, The Raven bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Body of Sun [pro]", "Bob: Dodge");
+        assertTrue(log(s).contains("Dodge"), log(s));
+        // 3 aggravated damage she cannot heal: torpor, then burned by the rest (Rulebook p. 33)
+        assertEquals(Zone.ASH_HEAP, s.c(camille).zone(), "3 aggravated damage on Camille despite the dodge: " + log(s));
+    }
+
+    /** Brujah Frenzy needs a ready unlocked minion of another Methuselah to send the Brujah into combat with (RTR 19951110, RTR 19980928). */
+    @Test
+    void brujahFrenzyNeedsAMinionToFight() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        s.c(tamoszius).locked = true;
+        s.ready("Bob", "Bianca", 4);
+        s.hand("Anna", "Brujah Frenzy");
+        s.turn("Bob", Phase.MINION).run("Bob: Bianca bleeds Anna");
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Brujah Frenzy")), s.labels().toString());
+    }
+
+    /** Brujah Frenzy only on a ready acting Brujah: not on one leaving torpor (RTR 19980623). */
+    @Test
+    void brujahFrenzyNotOnABrujahInTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.torpor("Bob", "Bianca", 4);
+        s.hand("Anna", "Brujah Frenzy");
+        s.turn("Bob", Phase.MINION).run("Bob: Bianca leaves torpor");
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Brujah Frenzy")), s.labels().toString());
+    }
+
+    /**
+     * Brujah Frenzy: the combat begins at once, with no window for action modifiers or reactions (TOM 19950829), and the
+     * minion the Brujah fights is not blocking it (RTR 19950906).
+     */
+    @Test
+    void brujahFrenzyCombatAtOnceAndNoBlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.ready("Bob", "Bianca", 4);
+        s.hand("Anna", "Brujah Frenzy");
+        s.turn("Bob", Phase.MINION).run("Bob: Bianca bleeds Anna", "Anna: no block", "Anna: play Brujah Frenzy", "Anna: Tamoszius");
+        String log = log(s);
+        int frenzy = log.indexOf("Brujah Frenzy");
+        int combat = log.indexOf("combat: Bianca and Tamoszius");
+        assertTrue(frenzy >= 0 && combat > frenzy, log);
+        assertFalse(log.substring(frenzy, combat).contains(" plays "), "nothing played before the combat: " + log);
+        assertFalse(log.contains("Tamoszius blocks"), log);
+    }
+
+    /** Malkavian Time Auction: requirements don't apply to taking control of a card in play (TOM 19960226-1). */
+    @Test
+    void malkavianTimeAuctionIgnoresRequirements() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Aleph", 2);
+        int library = s.card("Anna", "Arcane Library", Zone.READY);
+        s.ready("Bob", "Kathy Glens", 3);
+        s.hand("Anna", "Malkavian Time Auction");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Malkavian Time Auction", "Anna: Arcane Library", "Bob: bid 1 pool");
+        assertEquals(1, s.g.controller(library), "Bob, with no Tremere, takes the Tremere location: " + log(s));
+    }
+
+    /** Nosferatu Putrescence may be played by a Methuselah whose only vampire is in torpor (LSJ 20020416). */
+    @Test
+    void nosferatuPutrescenceFromTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cora");
+        s.ready("Anna", "Tamoszius", 3);
+        int agrippina = s.ready("Bob", "Agrippina", 3);
+        s.torpor("Cora", "Kathy Glens", 2);
+        s.hand("Cora", "Nosferatu Putrescence");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Agrippina blocks",
+                "Cora: play Nosferatu Putrescence", "Cora: Agrippina");
+        assertTrue(s.c(agrippina).attached.stream().anyMatch(c -> s.g.name(c).equals("Nosferatu Putrescence")), log(s));
+    }
 }

@@ -37,4 +37,5 @@ card 101603 "Renewed Vigor" {
     cost { burn(self) }
     effect { move_to_ready(bearer) }
   }
+  ruling "PIB 20121210": "[obe], [OBE]: undirected if you control the target, else directed at its controller"
 }

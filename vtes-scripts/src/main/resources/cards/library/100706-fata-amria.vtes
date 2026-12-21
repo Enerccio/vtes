@@ -30,4 +30,6 @@ card 100706 "Fata Amria" {
       lasting turn { does_not_unlock(bearer) }
     }
   }
+  ruling "LSJ 20010814-3": "even if already unlocked, but not while it does not unlock as normal"
+  ruling "LSJ 20020109": "even if already unlocked, but not while it does not unlock as normal"
 }

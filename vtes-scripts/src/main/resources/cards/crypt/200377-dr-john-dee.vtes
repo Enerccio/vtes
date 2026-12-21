@@ -16,7 +16,7 @@ card 200377 "Dr. John Dee" {
   ability "+2 votes" {
     when polling
     // "During the polling step ... he can discard": once each referendum
-    limit 1 per action
+    limit 1 per referendum
     requires self.ready
     cost {
       choose c: card in hand(you) where c.requires_discipline([tha]) { discard(c) }

@@ -24,4 +24,5 @@ card 101486 "Principia Discordia" {
     target v: vampire where v.ready
     effect { if v.blood >= 1 { steal_blood(v, this, 1) } }
   }
+  ruling "RTR 20010711": "a vampire with no blood may be chosen: nothing is stolen"
 }

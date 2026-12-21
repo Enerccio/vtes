@@ -8,7 +8,7 @@ card 101795 "Skin Trap" {
 [VIC] As above, and the opposing minion cannot strike this round unless they burn 1 blood immediately (allies cannot burn blood)."""
   }
   when before_range
-  limit 1 per round
+  limit 1 per round per minion
   mode [vic] { effect { lasting round { cannot_dodge(combat.opponent_of(this)) } } }
   mode [VIC] {
     effect {

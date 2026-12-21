@@ -29,4 +29,5 @@ As this location is played or its controller changes, its controller chooses a r
       choose v: vampire where v.controller == this.controller and v.ready { mark(self, v) }
     }
   }
+  ruling "PIB 20150522": "in torpor too, not in the uncontrolled region; the new controller of a stolen one decides"
 }

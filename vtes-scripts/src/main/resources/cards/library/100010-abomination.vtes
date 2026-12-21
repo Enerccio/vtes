@@ -22,7 +22,7 @@ Burn a ready unlocked werewolf ally you control to put this card in play. It bec
     strength(minion(self), +1)
   }
   static during combat if self.in_play and combat.involves(minion(self)) {
-    optional_additional_strike(minion(self), 1, limited: true)
+    additional_strike_each_round(minion(self), 1, limited: true)
   }
   on combat_begins if self.in_play and combat.involves(minion(self)) { grant_optional_maneuver(minion(self), 1) }
   ability "enter combat" {
@@ -31,4 +31,5 @@ Burn a ready unlocked werewolf ally you control to put this card in play. It bec
     target t: minion where t.ready
     effect { enter_combat(this, t) }
   }
+  ruling "PIB 20121028": "the additional strike is mandatory"
 }

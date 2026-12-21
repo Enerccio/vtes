@@ -11,4 +11,5 @@ card 101501 "Protection Racket" {
     // read live: gained or lost as the acting minion changes (Mask of a Thousand Faces, ANK 20190416)
     lasting action { if action.acting.titled { intercept(b, +1) } }
   }
+  ruling "ANK 20190416": "read live: gained or lost as the acting minion changes"
 }

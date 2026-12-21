@@ -8,11 +8,11 @@ card 101827 "Song of Serenity" {
   }
   when before_range
   mode [ani] {
-    limit 1 per combat per name
+    limit 1 per combat per minion
     effect { lasting round { strength(opponent, -1) } }
   }
   mode [ANI] {
-    limit 1 per combat per name
+    limit 1 per combat per minion
     effect { lasting combat { strength(opponent, -1) } }
   }
 }

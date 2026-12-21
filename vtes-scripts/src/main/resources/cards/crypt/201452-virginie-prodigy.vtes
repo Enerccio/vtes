@@ -10,9 +10,10 @@ card 201452 "Virginie, Prodigy" {
     text: """Sabbat bishop: During an action, Virginie can burn 1 blood to get +1 bleed."""
   }
   ability "+1 bleed" {
-    when during_action if action.acting == self
+    when during_action if action.acting == self and action.kind == bleed
     limit 1 per action
     cost { burn_blood(self, 1) }
     effect { bleed(self, +1) }
   }
+  ruling "ANK 20231124": "only during a bleed action, before resolution"
 }

@@ -26,4 +26,5 @@ card 101746 "Shadow Twin" {
   }
   static { stealth(bearer, -1) }
   on unlock_phase(you) { burn(self) }
+  ruling "LSJ 20010503": "'[OBT] has no additional effect on a retainer'"
 }

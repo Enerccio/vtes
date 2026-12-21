@@ -15,4 +15,5 @@ When a minion equips with the Helicopter, lock it. After resolving a successful 
     cost { lock(self) }
     effect { unlock(bearer) }
   }
+  ruling "LSJ 20100119": "'When a minion equips with the Helicopter, lock it': the Helicopter comes locked"
 }

@@ -21,4 +21,7 @@ Choose three library cards in your ash heap by name. Move them to the top of you
     draw_up(you)
     discard_random(hand(you), 3)
   }
+  ruling "LSJ 20050422": "the three cards are named as the action is announced, never this Sudario Refraction; any copy of a name is taken as it resolves, and a name with none left ..."
+  ruling "LSJ 20090722": "the three cards are named as the action is announced, never this Sudario Refraction; any copy of a name is taken as it resolves, and a name with none left ..."
+  ruling "LSJ 20080612-2": "an empty library and a hand short: the returned cards are drawn up to the hand size first"
 }

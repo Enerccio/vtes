@@ -17,4 +17,5 @@ card 201095 "Parmenides" {
   static {
     strength(self, +1)
   }
+  ruling "LSJ 20030304": "'your predator takes control of him until your next unlock phase'; entering a contest, control does not change"
 }

@@ -21,4 +21,5 @@ Strike: strength damage, only usable at close range. If the opposing vampire {wo
     cost { burn(self) }
     effect { burn(combat.opponent_of(bearer)) }
   }
+  ruling "ANK 20210612": "'if the opposing vampire would go to torpor during the strike resolution step of this strike and the bearer remains ready, the bearer may burn this card to ..."
 }

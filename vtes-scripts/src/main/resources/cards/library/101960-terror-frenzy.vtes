@@ -22,7 +22,7 @@ card 101960 "Terror Frenzy" {
     }
   }
   mode [ANI] {
-    limit 1 per combat per name
+    limit 1 per combat per minion
     effect {
       let o = combat.opponent_of(this)
       lasting combat { blood_cost_change(o, +1, card_type: Combat) }

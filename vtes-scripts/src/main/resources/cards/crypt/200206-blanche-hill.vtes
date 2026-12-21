@@ -9,7 +9,9 @@ card 200206 "Blanche Hill" {
     text: """Independent: Once each turn, Blanche can unlock after successfully hunting. Scarce."""
   }
   tags scarce
-  on successful_hunt if action.acting == self and self.locked {
-    may { unlock(self) }
+  // "once each turn": a counter of the turn, cleared as it ends
+  on successful_hunt if action.acting == self and self.locked and self.counters_of("unlocked") == 0 {
+    may { unlock(self); set_counters(self, 1, kind: "unlocked") }
   }
+  on turn_ends { set_counters(self, 0, kind: "unlocked") }
 }

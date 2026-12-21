@@ -36,4 +36,6 @@ card 101554 "Raw Recruit" {
     discipline(minion(self), [vis])
     discipline(minion(self), [fli])
   }
+  ruling "LSJ 20100302-2": "the blood and the cards on it are burned"
+  ruling "LSJ 20011212": "an action to put a vampire into play: not by a sterile vampire"
 }

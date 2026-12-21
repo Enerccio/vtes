@@ -24,4 +24,5 @@ You may lock this location to move a library card from your ash heap to this loc
     requires this.is_vampire
     effect { burn(self) }
   }
+  ruling "ANK 20200523": "the other Methuselahs see which card it is"
 }

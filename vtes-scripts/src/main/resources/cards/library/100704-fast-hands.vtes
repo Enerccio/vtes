@@ -20,4 +20,5 @@ card 100704 "Fast Hands" {
       effect { choose e: card where e.bearer == opponent and e.has_tag(#weapon) and this.may_hold(e) { put_on(e, this) } }
     }
   }
+  ruling "RTR 19980928": "not usable with no weapon to steal, nor by a minion that may not have it"
 }

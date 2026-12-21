@@ -6,7 +6,7 @@ card 100958 "Immense Size" {
 [vic] The opposing minion cannot play grapple cards (this includes cards named /Immortal Grapple/ and /Mighty Grapple/) this combat.
 [VIC] As above, with 1 optional press."""
   }
-  limit 1 per combat per name
+  limit 1 per combat per minion
   when before_range
   mode [vic] {
     effect { let o = opponent

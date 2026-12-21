@@ -42,7 +42,7 @@ final class Prims {
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "cannot_enter_combat", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
-            "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from", "first_strike", "hunt_bonus", "strike_damage",
+            "cannot_be_blocked_by_clan", "optional_additional_strike", "additional_strike_each_round", "strikes_from", "first_strike", "hunt_bonus", "strike_damage",
             "capacity", "standing_votes", "intercept", "blood_cost_change", "counter_sect", "merged_sect", "first_round_strikes", "reflect_damage", "no_target_change", "hunt_stealth");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */

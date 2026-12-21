@@ -24,4 +24,5 @@ If this referendum passes, put this card on the acting vampire and put a counter
       send_to_torpor(vampire(bearer))
     }
   }
+  ruling "ANK 20220805": "it went to the ash heap as it was played; removed from there, it does nothing"
 }

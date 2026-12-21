@@ -15,4 +15,5 @@ card 101426 "Pounce" {
       lasting round { cannot_strike(o) }
     }
   }
+  ruling "LSJ 19970801": "'if this strike is dodged, this striking minion takes 1 damage during strike resolution and the opposing minion gets an optional press': read by the engine as ..."
 }

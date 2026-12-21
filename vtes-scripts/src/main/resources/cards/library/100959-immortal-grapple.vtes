@@ -7,7 +7,7 @@ card 100959 "Immortal Grapple" {
 [POT] As above, with 1 optional press. If another round of combat occurs, that round is at close range (skip the determine range step for that round)."""
   }
   tags grapple
-  limit 1 per round per name
+  limit 1 per round per minion
   when before_strikes if combat.range == close_range
   mode [pot] {
     effect { lasting round { only_hand_strikes() } }

@@ -24,4 +24,5 @@ card 102236 "British Museum, London, The" {
       equip(action.acting, e)
     }
   }
+  ruling "ANK 20220824": "all such equipment, from hand or not, the unlock used or not; the type is read in hand, so a location that is equipment counts"
 }

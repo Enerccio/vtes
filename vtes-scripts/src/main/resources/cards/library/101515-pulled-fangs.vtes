@@ -26,4 +26,7 @@ Put this card on the opposing vampire; this minion inflicts 1 damage on them. Th
       if self.counters_of("removal") >= 2 { burn(self) }
     }
   }
+  ruling "TOM 19950304": "damage by the minions only: a retainer's and environmental damage don't count"
+  ruling "LSJ 20010812": "damage by the minions only: a retainer's and environmental damage don't count"
+  ruling "ANK 20170202-2": "'a total of two actions must be performed (by whomever) to remove it'"
 }

@@ -7,8 +7,16 @@ Put this card on a vampire you control. Once per turn, when this vampire success
   tags archetype
   target v: vampire where v.controller == you and v.ready and not v.has_tagged(#archetype)
   effect { put_on(self, v) }
-  on action_resolved if action.acting == bearer and action.successful and action.enters_combat {
+  // "once per turn": a counter of the turn, cleared as it ends
+  on action_resolved if action.acting == bearer and action.successful and action.enters_combat
+      and self.counters_of("used") == 0 {
     let b = bearer
-    on combat_ends { if b.ready { gain_blood(b, 1) } }
+    on combat_ends {
+      if b.ready {
+        gain_blood(b, 1)
+        set_counters(self, 1, kind: "used")
+      }
+    }
   }
+  on turn_ends { set_counters(self, 0, kind: "used") }
 }

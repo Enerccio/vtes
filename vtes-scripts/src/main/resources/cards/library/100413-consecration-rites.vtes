@@ -20,4 +20,6 @@ Put this card on a location you control. You may burn this card to cause an acti
     cost { burn(self) }
     effect { end_action(fails: true) }
   }
+  ruling "ANK 20260316": "not while a block is attempted, nor once it has succeeded"
+  ruling "LSJ 20041022": "not while a block is attempted, nor once it has succeeded"
 }

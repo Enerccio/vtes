@@ -7,7 +7,7 @@ card 102253 "Monstrous Form" {
   }
   mode [dom] [pro] {
     when before_range
-    limit 1 per round per name
+    limit 1 per round per minion
     effect { lasting combat { strength(this, +1) } }
   }
   mode [DOM] [PRO] {

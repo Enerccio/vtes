@@ -11,7 +11,7 @@ card 102303 "Raising the Portcullis" {
     for each v: vampire where v.controller == you and v.ready { bleed(v, +1) }
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     passes { burn(self) }
   }

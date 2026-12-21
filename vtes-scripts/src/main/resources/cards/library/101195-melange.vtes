@@ -26,4 +26,5 @@ card 101195 "Melange" {
     cost { burn(self) }
     effect { bleed(+1) }
   }
+  ruling "ANK 20220805": "from the ash heap it went to as it was played: removed from there, it does nothing"
 }

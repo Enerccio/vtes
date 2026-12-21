@@ -8,7 +8,7 @@ Put this card on a slave Gargoyle with a capacity above 4. This Gargoyle gets +2
   }
   requires this.clan == Tremere or this.clan == Tremere_antitribu
   act other undirected { stealth(+1) }
-  target g: vampire where g.clan == Gargoyle and g.capacity > 4 and g.copies_on(self) == 0
+  target g: vampire where g.clan == Gargoyle and g.has_tag(#slave) and g.capacity > 4 and g.copies_on(self) == 0
   effect { put_on(self, g) }
   static during during_action if action.directed { intercept(bearer, +2) }
 }

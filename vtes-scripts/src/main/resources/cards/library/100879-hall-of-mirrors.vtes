@@ -12,7 +12,7 @@ card 100879 "Hall of Mirrors" {
   }
   mode [CHI] {
     when as_played if combat.round == 1 and played.card_type == Combat and played.played_by == opponent and played.strike_card
-    limit 1 per combat per name
+    limit 1 per combat per minion
     cost { burn_blood(this, 1) }
     effect { cancel(played, cost_paid: false) }
   }

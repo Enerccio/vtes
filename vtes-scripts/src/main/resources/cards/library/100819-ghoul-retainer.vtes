@@ -12,4 +12,7 @@ During the initial strike resolution each round, the Ghoul Retainer inflicts 1 d
   static during combat if combat.involves(bearer) and combat.range == close_range {
     damage_at_strike_resolution(combat.opponent_of(bearer), 1)
   }
+  ruling "ANK 20210929": "'inflicts 1 damage' at the initial strike resolution: not a strike, damage from a retainer, so environmental (Rulebook glossary); not at long range"
+  ruling "LSJ 20080210": "'inflicts 1 damage' at the initial strike resolution: not a strike, damage from a retainer, so environmental (Rulebook glossary); not at long range"
+  ruling "TOM 19951114": "'inflicts 1 damage' at the initial strike resolution: not a strike, damage from a retainer, so environmental (Rulebook glossary); not at long range"
 }

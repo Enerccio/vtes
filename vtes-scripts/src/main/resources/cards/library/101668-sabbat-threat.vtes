@@ -24,4 +24,5 @@ Choose one or more Methuselahs. Successful referendum means each chosen Methusel
       burn_pool(turn_player, self.counters_of("threat", owner: turn_player))
     }
   }
+  ruling "TOM 19951214-1": "in their unlock phase, ordered with the Edge's pool: the pool may be gained first"
 }

@@ -4,5 +4,10 @@ card 100296 "Cardinal Sin: Insubordination" {
     text: """Requires a ready archbishop, priscus, cardinal or regent.
 Only usable after a combat involving this vampire and a non-titled Sabbat vampire; only usable if the opposing vampire is ready. Usable by a locked vampire. The opposing vampire goes into torpor."""
   }
+  tags usable_locked
   requires this.title in {archbishop, priscus, cardinal, regent}
+  when after_combat if combat.involves(this) and combat.opponent_of(this).is_vampire
+    and combat.opponent_of(this).sect == Sabbat and not combat.opponent_of(this).titled
+    and combat.opponent_of(this).ready
+  effect { send_to_torpor(vampire(combat.opponent_of(this))) }
 }

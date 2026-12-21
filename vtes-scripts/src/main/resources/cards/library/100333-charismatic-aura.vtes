@@ -6,7 +6,7 @@ card 100333 "Charismatic Aura" {
 [AUS][PRE] Strike: combat ends."""
   }
   mode [aus][pre] {
-    limit 1 per round per name
+    limit 1 per round per minion
     when as_played if played.played_by == opponent and (played.strike_card or played.has_tag(#grapple))
     cost { burn_blood(this, 1) }
     effect { cancel(played, cost_paid: false) }

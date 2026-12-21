@@ -13,13 +13,13 @@ card 200542 "Gualtiero Ghiberti" {
   ability "+1 stealth" {
     when action_announced if action.acting != self and action.acting.clan == Giovanni and action.acting.controller == you
       and action.card_requires([nec]) and self.ready
-    limit 1 per turn
+    limit 1 per turn shared either_ability
     cost { burn_blood(self, 1) }
     effect { stealth(action.acting, +1, even_if_not_needed: true) }
   }
   ability "+1 damage" {
     when strike_chosen if combat.acting != self and self.ready
-    limit 1 per turn
+    limit 1 per turn shared either_ability
     target g: vampire where combat.involves(g) and g != self and g.clan == Giovanni and g.controller == you
       and combat.strike_of(g).requires_discipline([nec])
     cost { burn_blood(self, 1) }

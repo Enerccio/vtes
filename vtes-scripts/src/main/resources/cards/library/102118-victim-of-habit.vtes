@@ -22,4 +22,6 @@ Put this card in play and choose a card in your prey's ash heap by name. During 
       if k >= 3 { burn_pool(you.prey, 1) }
     }
   }
+  ruling "LSJ 20050408-2": "fewer than three may be removed, and then the prey burns no pool; the prey of the moment, the name chosen staying"
+  ruling "ANK 20230103": "fewer than three may be removed, and then the prey burns no pool; the prey of the moment, the name chosen staying"
 }

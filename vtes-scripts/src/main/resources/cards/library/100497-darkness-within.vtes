@@ -8,7 +8,7 @@ card 100497 "Darkness Within" {
 [OBT] As above, with 1 optional maneuver."""
   }
   when before_range
-  limit 1 per combat
+  limit 1 per combat per minion
   mode [obt] {
     effect {
       put_in_play(self)

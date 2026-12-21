@@ -37,4 +37,6 @@ Only usable when this anarch diablerizes a vampire with capacity 7 or more. Put 
       remove_counters(v, v.counters_of("clot"), kind: "clot")
     }
   }
+  ruling "LSJ 20080612-3": "its controller chooses: to torpor or burned, or, in torpor, staying there or burned; an ally can't go to torpor, so it is burned"
+  ruling "PIB 20150122": "all of them"
 }

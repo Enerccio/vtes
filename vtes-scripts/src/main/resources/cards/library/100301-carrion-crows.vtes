@@ -7,7 +7,7 @@ card 100301 "Carrion Crows" {
 [ANI] As above, but for 2R environmental damage."""
   }
   // "A vampire can play only one Carrion Crows each combat"
-  limit 1 per combat per name
+  limit 1 per combat per minion
   when before_range
   mode [ani] {
     effect { lasting combat { damage_at_strike_resolution(opponent, 1) } }

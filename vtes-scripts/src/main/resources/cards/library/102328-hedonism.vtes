@@ -53,4 +53,6 @@ card 102328 "Hedonism" {
       lock(b)
     }
   }
+  ruling "LSJ 20090826": "the queued combat comes after the action's resolution, still part of it, and not if the action ends before"
+  ruling "ANK 20170918-2": "the queued combat comes after the action's resolution, still part of it, and not if the action ends before"
 }

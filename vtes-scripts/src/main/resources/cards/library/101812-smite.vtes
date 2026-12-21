@@ -10,7 +10,7 @@ card 101812 "Smite" {
     for each e: card where e.has_tag(#electronic) and e.in_play and (e.bearer == this or e.bearer == opponent) { burn(e) }
   }
   strike {
-    range long
+    range ranged
     effect { damage(opponent, this.strength + 1, aggravated: true) }
   }
 }

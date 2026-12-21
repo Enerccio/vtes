@@ -9,7 +9,7 @@ card 100489 "Dam the Heart's River" {
   // used on the opposing minion: not on one immune to frenzy cards (Blade of Enoch, ANK 20220409)
   tags frenzy, affects_opponent
   // "A vampire can play only one Dam the Heart's River each combat"
-  limit 1 per combat per name
+  limit 1 per combat per minion
   when before_range
   mode [qui] { effect { lasting combat { damage_taken_bonus(opponent, 1) } } }
   mode [QUI] {
@@ -21,4 +21,5 @@ card 100489 "Dam the Heart's River" {
       }
     }
   }
+  ruling "ANK 20220409": "used on the opposing minion: not on one immune to frenzy cards"
 }

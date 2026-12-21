@@ -18,4 +18,5 @@ Put this card in play. At the end of a combat involving an anarch you control, i
       enter_combat(a, o)
     }
   }
+  ruling "RTR 20020501": "not with another combat already queued"
 }

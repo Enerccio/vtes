@@ -23,4 +23,5 @@ card 101422 "Portrait, The" {
     }
     if vampire(c).capacity > 10 { burn_blood(this, 1) }
   }
+  ruling "LSJ 20021118": "'unlocks and bleeds your prey with +1 bleed as a +1 stealth (D) action': the basic bleed, at +1 stealth and +1 bleed for the rest of the turn"
 }

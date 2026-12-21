@@ -7,7 +7,7 @@ card 100145 "Bear's Skin" {
 [ANI][PRO] This combat, this vampire gets +1 strength and can prevent 1 damage each round."""
   }
   // "A vampire can play only one Bear's Skin each combat"
-  limit 1 per combat per name
+  limit 1 per combat per minion
   when before_range
   mode [ani][pro] {
     effect {

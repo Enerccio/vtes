@@ -17,4 +17,5 @@ card 101513 "Public Trust" {
       on action_resolved if action.bleed_successful { add_blood(vampire(v), 1) }
     }
   }
+  ruling "ANK 20240706": "the uncontrolled vampire is chosen as the action is announced"
 }

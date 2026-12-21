@@ -9,7 +9,8 @@ Choose an Osebo in combat. That Osebo gets an additional strike each round this 
   when before_range
   target o: vampire where combat.involves(o) and o.clan == Osebo
   effect {
-    lasting combat { optional_additional_strike(o, 1, limited: false) }
+    lasting combat { additional_strike_each_round(o, 1, limited: false) }
     lasting combat { press_step_burn(o, 1) }
   }
+  ruling "PIB 20121028": "the additional strike is mandatory"
 }

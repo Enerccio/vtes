@@ -15,7 +15,7 @@ Choose a Sabbat vampire. If this referendum is successful, put this card on the 
     effect { enter_combat(bearer, v) }
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire and this.sect == Sabbat
     passes { burn(self) }
   }

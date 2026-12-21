@@ -12,12 +12,12 @@ card 101006 "Invoking the Beast" {
     effect { cancel(played) }
   }
   mode [abo] {
-    limit 1 per combat per name
+    limit 1 per combat per minion
     when before_range
     effect { lasting combat { strength(this, +1) } }
   }
   mode [ABO] {
-    limit 1 per combat per name
+    limit 1 per combat per minion
     when before_range
     effect {
       lasting combat { strength(this, +1) }

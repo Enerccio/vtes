@@ -22,4 +22,5 @@ card 101683 "Savannah Runner" {
       choose v: vampire where v.ready and v.locked and v.sect == Laibon and v != this and v.controller == you { unlock(v) }
     }
   }
+  ruling "ANK 20210226": "the blood is burned as an effect, not a cost: no reduction, and none played without it"
 }

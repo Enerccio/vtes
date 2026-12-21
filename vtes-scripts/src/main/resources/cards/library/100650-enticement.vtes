@@ -25,4 +25,5 @@ card 100650 "Enticement" {
       burn_pool(m, 3)
     }
   }
+  ruling "LSJ 20100527": "'minions you control cannot bleed until the end of the turn' holds once the action succeeds, even if it fizzles because the Edge was lost meanwhile: a trigger ..."
 }

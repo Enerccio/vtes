@@ -40,4 +40,5 @@ card 101244 "Morphean Blow" {
   }
   static { cannot_act(bearer); cannot_block(bearer) }
   on turn_ends { burn(self) }
+  ruling "RTR 20020501": "after combat ends: not if the combat goes on or a new one begins"
 }

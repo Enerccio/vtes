@@ -6,4 +6,18 @@ card 100295 "Cardinal Sin: Failure of Mission" {
 Only usable when this vampire has blocked a Sabbat vampire without a title, before combat begins. Put this card on that vampire. You still control this card. Any Sabbat vampire controlled by another Methuselah may enter combat with the vampire with this card as a (D) action. Any Sabbat vampire can burn this card as a (D) action."""
   }
   requires this.title in {archbishop, cardinal, regent}
+  when blocked_before_resolution if action.blocker == this and action.acting.is_vampire
+    and action.acting.sect == Sabbat and not action.acting.titled
+  effect { put_on(self, action.acting) }
+  // "You still control this card": another Methuselah is one other than its controller
+  ability "enter combat" {
+    act other directed at m: methuselah where m == bearer.controller
+    requires this.is_vampire and this.sect == Sabbat and this.controller != self.controller
+    effect { enter_combat(this, bearer) }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire and this.sect == Sabbat
+    effect { burn(self) }
+  }
 }

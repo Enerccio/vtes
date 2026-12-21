@@ -11,6 +11,7 @@ Reduce the bleed amount by 3 or this vampire gains +3 votes against the referend
   }
   mode "votes" {
     when polling if referendum.political
-    effect { votes(this, 3) }
+    effect { loyal_votes(this, 3) }
   }
+  ruling "LSJ 20031115": "votes against: not usable by a vampire voting for, and not counted while it is forced to vote for"
 }

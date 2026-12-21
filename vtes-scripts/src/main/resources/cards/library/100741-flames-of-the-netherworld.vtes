@@ -8,7 +8,7 @@ card 100741 "Flames of the Netherworld" {
   }
   mode [tha] {
     strike {
-      range ranged
+      range long
       effect {
         burn_blood(this, 1)
         damage(opponent, 1, aggravated: true)

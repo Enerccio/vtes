@@ -16,4 +16,5 @@ card 200389 "Drozodny" {
     target c: card in ash_heap(you) where c.card_type == Political_Action
     effect { move_to_hand(c) }
   }
+  ruling "LSJ 20010627": "the card is named as the action is announced"
 }

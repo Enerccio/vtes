@@ -16,4 +16,5 @@ card 201332 "Synner-G" {
   on equipped_from_hand if equipper == self and equipment.has_tag(#electronic) {
     may { unlock(self) }
   }
+  ruling "PIB 20150105-2": "equipped from hand other than by an equip action"
 }

@@ -17,7 +17,7 @@ card 100569 "Dogs of War" {
     effect { cancel_blood_hunt() }
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     passes { burn(self) }
   }

@@ -10,13 +10,13 @@ card 102353 "Dogged Pursuit" {
   requires this.locked
   mode [ani] {
     effect {
-      attempt_block(this)
+      together { unlock(this); attempt_block(this) }
       on action_resolved if not (action.blocked and action.blocker == this) { lock(this) }
     }
   }
   mode [ANI] {
     effect {
-      attempt_block(this)
+      together { unlock(this); attempt_block(this) }
       on action_resolved if not (action.blocked and action.blocker == this) {
         lock(this)
         if this.copies_on(self) == 0 { put_on(self, this) }

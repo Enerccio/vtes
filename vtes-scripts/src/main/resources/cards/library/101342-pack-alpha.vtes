@@ -6,7 +6,7 @@ card 101342 "Pack Alpha" {
 [ani] Only usable before range is determined. Employ an animal retainer from your hand (requirements and cost apply as normal).
 [ANI] Burn an animal retainer employed by this vampire to put this card on this vampire. This minion gets +1 strength. A minion can have only one Pack Alpha."""
   }
-  limit 1 per round per name
+  limit 1 per round per minion
   mode [ani] {
     when before_range
     target r: card in hand(you) where r.card_type == Retainer and r.of_kind("animal") and this.meets_requirements(r)

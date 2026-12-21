@@ -29,6 +29,7 @@ public final class ScriptChecks {
     private static final Pattern MARKERS = Pattern.compile("^((?:\\[[^\\]]+]\\s*)+)");
     private static final Pattern ALTERNATIVES = Pattern.compile("^\\[[^\\]]+](?:\\s+or\\s+\\[[^\\]]+])+");
     private static final Pattern ONE_MARKER = Pattern.compile("\\[([^\\]]+)]");
+    private static final Pattern POLITICAL_STEALTH = Pattern.compile("act political[^{\\n]*\\{\\s*stealth\\(\\+1\\)");
 
     /** Keyword in the card text → tag the script must carry. Checked on the first line, where keywords are printed. */
     private static final Map<Pattern, String> KEYWORDS = new LinkedHashMap<>();
@@ -47,6 +48,8 @@ public final class ScriptChecks {
         KEYWORDS.put(Pattern.compile("^Vehicle\\."), "vehicle");
         KEYWORDS.put(Pattern.compile("\\bFrenzy\\."), "frenzy");
         KEYWORDS.put(Pattern.compile("^Master: out-of-turn\\b"), "out_of_turn");
+        // a vampire's "Infernal." sentence (Sargon), which the engine reads from the tag
+        KEYWORDS.put(Pattern.compile("(^|[.:] )Infernal\\."), "infernal");
     }
 
     private ScriptChecks() {
@@ -70,15 +73,54 @@ public final class ScriptChecks {
         return traits.crypt() && !text.contains(":") && text.split("\\.\\s").length == 1;
     }
 
+    /** A member that does something when the card is played or in play (in a mode, an ability or a strike too). */
+    static boolean behaviour(Ast.Member m) {
+        return switch (m) {
+            case Ast.Mode mode -> mode.members().stream().anyMatch(ScriptChecks::behaviour);
+            case Ast.Effect e -> true;
+            case Ast.Cost c -> true;
+            case Ast.Terms t -> true;
+            case Ast.Passes p -> true;
+            case Ast.Act a -> true;
+            case Ast.Static st -> true;
+            case Ast.Trigger t -> true;
+            case Ast.Ability a -> true;
+            case Ast.Strike st -> true;
+            case Ast.Replace r -> true;
+            case Ast.Native n -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean referendum(Ast.Member m) {
+        return m instanceof Ast.Passes || m instanceof Ast.Terms
+                || m instanceof Ast.Mode mode && mode.members().stream().anyMatch(ScriptChecks::referendum);
+    }
+
     /** @param rulings may be null to skip the ruling-reference check */
     public static void check(Ast.CardDecl decl, Ir.CardProgram program, Rulings rulings, List<Diagnostic> out) {
         Ir.Traits traits = program.traits();
         String text = traits.text();
         // an empty mode is no rule: a skeleton imported with "mode [vic] { }" for each Discipline is not scripted
-        boolean rules = decl.members().stream().anyMatch(m -> !(m instanceof Ast.Traits || m instanceof Ast.Tags
-                || m instanceof Ast.Ruling || m instanceof Ast.Mode mode && mode.members().isEmpty()));
+        // a requirement, a limit or a target alone does nothing: the importer writes "requires" from the text's
+        // "Requires a ..." line, so a skeleton with only that is not scripted
+        boolean rules = decl.members().stream().anyMatch(ScriptChecks::behaviour);
         if (!rules && !vanilla(traits) && !text.isBlank()) {
             out.add(Diagnostic.error(decl.pos(), "the script has no rules, but the card text has: \"" + firstLine(text) + "\""));
+        }
+        // a political action does what its referendum passes (or what its terms choose): with neither it calls a
+        // referendum that changes nothing
+        if (rules && program.nativeId() == null && traits.types().contains(CardType.POLITICAL_ACTION)
+                && decl.members().stream().noneMatch(ScriptChecks::referendum)) {
+            out.add(Diagnostic.error(decl.pos(), "a political action with no passes or terms: \"" + firstLine(text) + "\""));
+        }
+        // a political action is at +1 stealth already (Rulebook p. 22): "as a +1 stealth political action" is that default,
+        // and a stealth(+1) among the action's modifiers would make it +2. An action card played from hand says its own
+        // stealth instead (Charming Lobby: "+1 stealth political action" is its stealth(+1))
+        if (decl.source() != null && !traits.types().contains(CardType.ACTION)
+                && POLITICAL_STEALTH.matcher(decl.source()).find() && !text.contains("+2 stealth political")) {
+            out.add(Diagnostic.error(decl.pos(), "a political action has +1 stealth by default (Rulebook p. 22): "
+                    + "stealth(+1) in its act would make it +2"));
         }
         // an action card is played as an action: the engine offers a mode only with its act ("act other undirected"
         // for an action of no basic kind), so a mode with none would never be played

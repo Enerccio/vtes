@@ -11,7 +11,7 @@ card 200604 "Horatio Ballard" {
   // "if he doesn't have a title": a Camarilla vampire only (LSJ 20030202)
   ruling "LSJ 20030202": "not once he has changed sect and is no longer Camarilla"
   ability "become prince" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this == self and not self.titled and self.sect == Camarilla
     passes { lasting game { title(self, prince, city: "Chicago") } }
   }

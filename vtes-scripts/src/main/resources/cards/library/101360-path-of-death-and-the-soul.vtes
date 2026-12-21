@@ -23,4 +23,5 @@ Put this card in play. When a minion controlled by another Methuselah is burned,
       shuffle(library(you))
     }
   }
+  ruling "LSJ 20031209": "the blood comes even if no Discipline card is found"
 }

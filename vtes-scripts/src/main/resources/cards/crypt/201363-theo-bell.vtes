@@ -12,7 +12,6 @@ card 201363 "Theo Bell" {
   static { strength(self, +1) }
   ability "burn" {
     act political undirected {
-      stealth(+1)
       on referendum_resolved { if not referendum.passed { send_to_torpor(vampire(this)) } }
     }
     requires gehenna_events() >= 1 and (this.title == justicar or this.title == inner_circle)

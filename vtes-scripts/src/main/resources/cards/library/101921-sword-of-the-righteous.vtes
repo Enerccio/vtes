@@ -9,7 +9,7 @@ card 101921 "Sword of the Righteous" {
 [VAL] As [val] above, and this vampire may prevent 1 damage this round."""
   }
   when before_range
-  limit 1 per combat per name
+  limit 1 per combat per minion
   mode [ani] {
     effect { choose w: card where w.bearer == this and w.has_tag(#melee) { lasting combat { weapon_damage(w, 1) } } }
   }

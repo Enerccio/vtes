@@ -10,7 +10,7 @@ card 100190 "Blissful Agony" {
   mode [ani] { strike { effect { hand_strike(bonus: 1) } } }
   mode [val] {
     when before_strikes if combat.range == close_range
-    limit 1 per combat per name
+    limit 1 per combat per minion
     effect {
       let o = opponent
       lasting combat { damage_at_strike_resolution(o, 1, close_only: true) }
@@ -31,4 +31,5 @@ card 100190 "Blissful Agony" {
       }
     }
   }
+  ruling "PIB 20120225": "with both combatants' [VAL], only one resolves: the other finds a combat waiting and is lost"
 }

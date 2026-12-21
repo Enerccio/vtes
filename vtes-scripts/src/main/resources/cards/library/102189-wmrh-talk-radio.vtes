@@ -19,4 +19,5 @@ You can lock this card to give a minion +1 intercept. {If that minion does not b
       }
     }
   }
+  ruling "ANK 20230319": "blocks made before it was used don't count"
 }

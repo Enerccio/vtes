@@ -5,4 +5,20 @@ card 100525 "Deploy the Hand" {
 Choose one or more Methuselahs who do not have a target counter. Successful referendum means each chosen Methuselah gets a target counter. During his or her unlock phase, a Methuselah with a target counter chooses one of his or her ready minions, who takes 2 unpreventable damage. A Methuselah may burn the Edge to burn his or her target counter."""
   }
   requires this.title in {archbishop, cardinal, regent}
+  // the card stays in play to hold the target counters, one per chosen Methuselah, as Year of Fortune holds its own
+  terms { let chosen = pick_methuselahs(1, not_marked_by: self) }
+  passes {
+    put_in_play(self)
+    for each m: methuselah where chosen.of(m) >= 1 { add_counters(self, 1, kind: "target", owner: m) }
+  }
+  on unlock_phase(any: true) if self.counters_of("target", owner: turn_player) >= 1 {
+    choose v: minion where v.controller == turn_player and v.ready by turn_player { damage(v, 2, unpreventable: true) }
+  }
+  ability "burn target counter" {
+    when any_time
+    by anyone()
+    requires user.has_edge and self.counters_of("target", owner: user) >= 1
+    cost { burn_edge(user) }
+    effect { remove_counters(self, 1, kind: "target", owner: user) }
+  }
 }

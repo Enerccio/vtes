@@ -17,4 +17,5 @@ card 100290 "Canine Horde" {
       effect { choose e: card where e.card_type == Equipment and e.bearer == opponent { burn(e) } }
     }
   }
+  ruling "RTR 19980928": "'cannot be used if there is no equipment to destroy'"
 }

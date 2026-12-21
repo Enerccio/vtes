@@ -30,4 +30,5 @@ card 100105 "Ashes to Ashes" {
       add_blood(vampire(this), 2)
     }
   }
+  ruling "LSJ 20021122": "'goes to torpor (ending combat)': at the mend step, so cards played as a vampire goes to torpor come first"
 }

@@ -12,4 +12,7 @@ card 100362 "Cloak the Gathering" {
     requires this != action.acting and this.controller == action.acting.controller
     effect { stealth(action.acting, +1) }
   }
+  ruling "LSJ 19990425": "'only usable by a ready vampire other than the acting minion': the acting minion's controller's, a locked one too, several copies by different vampires"
+  ruling "RTR 19941109": "'only usable by a ready vampire other than the acting minion': the acting minion's controller's, a locked one too, several copies by different vampires"
+  ruling "ANK 20200515": "'only usable by a ready vampire other than the acting minion': the acting minion's controller's, a locked one too, several copies by different vampires"
 }

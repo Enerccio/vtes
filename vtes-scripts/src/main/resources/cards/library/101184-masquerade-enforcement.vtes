@@ -8,7 +8,7 @@ If this referendum is successful, put this card in play. While in play, when any
   passes { put_in_play(self) }
   static { influence_surcharge(1) }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire and this.sect == Camarilla
     passes { burn(self) }
   }

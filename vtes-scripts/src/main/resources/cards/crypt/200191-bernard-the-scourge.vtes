@@ -9,7 +9,7 @@ card 200191 "Bernard, the Scourge" {
     text: """Camarilla: Bernard can call a blood hunt on a vampire with capacity 4 or less as a +1 stealth political action."""
   }
   ability "blood hunt" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this == self
     terms { choose v: vampire where v.ready and v.capacity <= 4 }
     passes { burn(v) }

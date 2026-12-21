@@ -670,9 +670,11 @@ final class Abilities {
             case "player" -> "player:" + user;
             default -> "card:" + card;
         };
-        // "per name" counts every copy and every mode of the card ("only one Immortal Grapple each round")
+        // "per name" counts every copy and every mode of the card ("only one Immortal Grapple each round"); a card played
+        // from hand (card < 0: its id) counts every mode too, so "a vampire can play only one Quickness each round"
+        // (per minion) holds for [cel] and [CEL] together
         String what = l.sharedTag() != null ? "tag:" + l.sharedTag()
-                : "name".equals(l.subject()) ? "name:" + card : "ability:" + card + ":" + index;
+                : "name".equals(l.subject()) || card < 0 ? "name:" + card : "ability:" + card + ":" + index;
         return scope + ":" + subject + ":" + what;
     }
 

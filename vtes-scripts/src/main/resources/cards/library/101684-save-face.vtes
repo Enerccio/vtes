@@ -15,4 +15,6 @@ Choose a younger vampire of the same clan who is involved in the combat. The cho
     mandatory_press(v)
     on combat_ends if v.ready { gain_blood(v, 1) }
   }
+  ruling "LSJ 20020416": "by a vampire in torpor too, or one of a Methuselah with no minion in the combat"
+  ruling "ANK 20181101": "by a vampire in torpor too, or one of a Methuselah with no minion in the combat"
 }

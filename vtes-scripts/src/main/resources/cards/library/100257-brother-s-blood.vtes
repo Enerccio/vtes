@@ -31,4 +31,5 @@ card 100257 "Brother's Blood" {
       mend_for(damage, n)
     } }
   }
+  ruling "LSJ 20100527": "played by a Blood Brother outside the combat, of the circle of one in it, even before any damage"
 }

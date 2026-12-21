@@ -9,7 +9,7 @@ card 200743 "Kai Simmons" {
     text: """Sabbat: Titled Sabbat vampires controlled by other Methuselahs can call a referendum to steal Kai as a +1 stealth political action."""
   }
   ability "steal" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire and this.titled and this.sect == Sabbat and this.controller != self.controller
     passes { take_control(self, this.controller) }
   }

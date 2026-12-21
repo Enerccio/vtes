@@ -20,4 +20,5 @@ You can lock this location to reduce the cost of an action card a vampire you co
     requires this.is_vampire
     effect { take_control(self, this.controller) }
   }
+  ruling "ANK 20181007": "'an action card': any card played as an action, an ally, retainer, equipment or political action card too, its blood cost only"
 }

@@ -23,4 +23,5 @@ Choose a Camarilla vampire. Successful referendum means this card is put on the 
     requires this.is_vampire and this.sect == Camarilla
     passes { burn(self) }
   }
+  ruling "RTR 20030519": "not a title card: a vampire may have two, each with its own action"
 }

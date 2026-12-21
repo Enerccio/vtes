@@ -14,7 +14,7 @@ Successful referendum means this card is put in play. During your prey's unlock 
     gain_pool(you, 3)
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     cost { burn_pool(you, 1) }
     passes { burn(self) }

@@ -30,4 +30,5 @@ Before range is chosen in a round of combat, you may put the Shackles on any min
     act burn directed
     effect { burn(self) }
   }
+  ruling "RTR 19960708": "the Shackles stay their player's on the opposing minion: controlled by the controller of the vampire who used them, whoever that is now"
 }

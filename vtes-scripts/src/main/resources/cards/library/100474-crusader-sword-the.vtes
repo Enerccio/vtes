@@ -15,4 +15,5 @@ Strength+1 aggravated damage each strike. Only usable by a minion with True Fait
     and (bearer.is_imbued or bearer.has_named("True Faith")) {
     cannot_maneuver_to_close(combat.opponent_of(bearer))
   }
+  ruling "LSJ 20030607": "'only usable by': any minion may be equipped with it, but only these use it"
 }

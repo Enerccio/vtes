@@ -60,4 +60,7 @@ card 100142 "Bauble" {
   on leaves_play(card: self.marked_card) { add_counters(self, 1, kind: "gone") }
   // "or after the minion with the chosen equipment leaves the controlled region"
   on leaves_play(card: self.marked_card.bearer) { burn(self) }
+  ruling "RTR 20080808": "not once the chosen equipment has left play, even if it came back"
+  ruling "LSJ 20040726": "not once the chosen equipment has left play, even if it came back"
+  ruling "ANK 20191031": "the chosen equipment burned and back in play is not the one chosen"
 }

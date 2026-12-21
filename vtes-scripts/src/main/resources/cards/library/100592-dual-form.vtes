@@ -41,4 +41,6 @@ card 100592 "Dual Form" {
   on state_check if self.became_vampire and minion(self).in_torpor and self.marked.in_torpor {
     either { burn(minion(self)) } or { burn(self.marked) }
   }
+  ruling "LSJ 20050117": "'if either minion leaves the ready region, the other is burned'"
+  ruling "LSJ 20050805": "'if more than one go to torpor at the same time, the controller chooses which one they keep'"
 }

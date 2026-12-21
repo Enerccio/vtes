@@ -45,4 +45,5 @@ card 101672 "Sacrificial Lamb" {
       } else { gain_blood(this, c) }
     }
   }
+  ruling "LSJ 20100423": "'not considered diablerie': no blood hunt; no blood and no equipment if it did not burn"
 }

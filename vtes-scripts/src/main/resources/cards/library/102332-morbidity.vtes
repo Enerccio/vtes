@@ -7,7 +7,7 @@ card 102332 "Morbidity" {
 [obl] or [tha] Put this card in play and move up to 2 blood from the opposing vampire to this card. After combat ends, move all the blood from this card to the opposing vampire and burn this card.
 [OBL] or [THA] As above, and combat cards cost the opposing vampire +1 blood."""
   }
-  limit 1 per round per name
+  limit 1 per round per minion
   when before_range if combat.opponent_of(this).is_vampire
   mode [obl] {
     effect {

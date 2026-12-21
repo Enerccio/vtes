@@ -20,4 +20,6 @@ card 100177 "Blanket of Night" {
       lasting action { cannot_block(b) }
     }
   }
+  ruling "ANK 20200515": "'only usable by a ready vampire other than the acting minion if a minion attempts to block'; 'lock this modifying vampire to' is the cost"
+  ruling "LSJ 19990425": "only by the acting minion's controller"
 }

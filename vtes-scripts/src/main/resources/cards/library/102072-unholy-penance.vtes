@@ -35,4 +35,5 @@ card 102072 "Unholy Penance" {
     requires this == bearer
     effect { burn(self) }
   }
+  ruling "RTR 19970630": "the card goes on the opposing minion after the end of combat"
 }

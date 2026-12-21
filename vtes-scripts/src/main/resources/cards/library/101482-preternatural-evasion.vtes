@@ -12,4 +12,5 @@ card 101482 "Preternatural Evasion" {
     cost { burn_blood(this, 1) }
     strike { effect { end_combat() } }
   }
+  ruling "ANK 20200703-2": "the blood is burned as the card is played, even if the strike never resolves"
 }

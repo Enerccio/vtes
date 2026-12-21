@@ -10,4 +10,6 @@ Choose a vampire with capacity of 6 or less. Each Methuselah bids pool for contr
   // from the player, clockwise; the controller may bid up to twice their pool, paying half (LSJ 19990825)
   target v: vampire where v.capacity <= 6
   effect { auction(v, you, pays_to: v.controller, half_to_bank: true) }
+  ruling "LSJ 19990104": "'an open format, similar to a referendum"
+  ruling "LSJ 19990825": "'an open format, similar to a referendum"
 }

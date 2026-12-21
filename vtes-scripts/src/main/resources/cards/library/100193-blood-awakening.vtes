@@ -12,6 +12,10 @@ card 100193 "Blood Awakening" {
   }
   mode [QUI][ACTION MODIFIER] {
     when block_attempted if action.acting == this and blocker.is_vampire and blocker.younger_than(this)
-    effect { block_fails() }
+    effect {
+      let b = blocker
+      block_fails()
+      lasting action { cannot_block(b) }
+    }
   }
 }

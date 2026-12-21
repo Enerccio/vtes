@@ -25,4 +25,6 @@ card 100396 "Condemn the Sins of the Father" {
       }
     }
   }
+  ruling "RTR 20081119": "the clan is chosen as the action is announced, and the action is directed at every Methuselah controlling one of its younger vampires"
+  ruling "ANK 20180917": "the clan is chosen as the action is announced, and the action is directed at every Methuselah controlling one of its younger vampires"
 }

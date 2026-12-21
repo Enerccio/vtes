@@ -29,4 +29,5 @@ card 102247 "Break the Bonds" {
       if action.bleed_successful { add_blood(v, 1) }
     }
   }
+  ruling "ANK 20240706": "there must be an uncontrolled vampire, chosen as the action is announced"
 }

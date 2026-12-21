@@ -166,6 +166,23 @@ class CompilerErrorsTest {
         assertEquals("", errors(card(201535, ""))); // Ayelech: "Camarilla Prince of Addis Ababa."
         assertError(card(201540, ""), "the script has no rules, but the card text has"); // Catalina Vega: "+1 bleed"
         assertError(card(MISDIRECTION, ""), "the script has no rules, but the card text has");
+        // a requirement alone, as the importer writes it from "Requires a ...", is not a rule (Deploy the Hand)
+        assertError(card(100525, "requires this.title in {archbishop, cardinal, regent}"),
+                "the script has no rules, but the card text has");
+        assertError(card(100525, "requires this.title in {archbishop, cardinal, regent}\nlimit 1 per turn"),
+                "the script has no rules, but the card text has");
+    }
+
+    @Test
+    void aPoliticalActionHasItsStealthAlready() {
+        assertError(card(100285, "ability \"burn\" {\n act political undirected { stealth(+1) }\n requires this.is_vampire\n"
+                + " passes { burn(self) }\n}\npasses { put_in_play(self) }"), "a political action has +1 stealth by default");
+    }
+
+    @Test
+    void aPoliticalActionNeedsPassesOrTerms() {
+        assertError(card(100525, "requires this.title in {archbishop, cardinal, regent}\ncost { burn_blood(this, 1) }"),
+                "a political action with no passes or terms");
     }
 
     @Test

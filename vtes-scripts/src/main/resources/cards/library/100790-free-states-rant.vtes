@@ -23,4 +23,5 @@ Allocate X points among one or more ready vampires, where X is half the capacity
     }
   }
   passes { for each v: vampire where v.counters_of("rant") >= 1 { burn_blood(v, v.counters_of("rant")) } }
+  ruling "LSJ 20010810": "all X points must be allocatable, no more than 3 to a ready vampire"
 }

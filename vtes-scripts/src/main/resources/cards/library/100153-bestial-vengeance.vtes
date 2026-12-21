@@ -7,7 +7,7 @@ card 100153 "Bestial Vengeance" {
 [ANI] As above, but for 2 damage."""
   }
   requires this.sect == Laibon
-  limit 1 per combat per name
+  limit 1 per combat per minion
   when before_range
   target r: card where r.card_type == Retainer and r.bearer == this
   mode [ani] {
@@ -23,4 +23,5 @@ card 100153 "Bestial Vengeance" {
       if r.in_play { damage_at_strike_resolution(combat.opponent_of(this), 2) }
     }
   }
+  ruling "LSJ 20090616": "the retainer is checked as the card is played: the damage comes even if the opposing strike burns it"
 }

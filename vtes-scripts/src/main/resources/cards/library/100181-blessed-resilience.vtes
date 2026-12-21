@@ -7,4 +7,5 @@ card 100181 "Blessed Resilience" {
   target v: card in ash_heap(you) where v.card_type == Vampire and v.burned_from_play and minion(v).has([FOR])
       and minion(v).has([NEC])
   effect { move_to_ready(minion(v)) }
+  ruling "ANK 20210813": "'who was burned from play': not from an uncontrolled region or a contest"
 }

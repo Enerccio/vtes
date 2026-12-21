@@ -9,7 +9,7 @@ card 101636 "Rigor Mortis" {
 [THN] As [thn] above, and once each round this combat, you may cancel a maneuver used by the opposing minion."""
   }
   when before_range
-  limit 1 per round per name
+  limit 1 per round per minion
   mode [pre] {
     effect {
       let o = opponent

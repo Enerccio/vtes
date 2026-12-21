@@ -10,7 +10,10 @@ card 201697 "Ian Carfax" {
     text: """Camarilla Tremere Justicar: Once each turn after a combat involving Ian ends, he can unlock if the opposing minion is not ready. +1 intercept."""
   }
   static { intercept(self, +1) }
-  on combat_ends if combat.involves(self) and self.ready and self.locked and not combat.opponent_of(self).ready {
-    may { unlock(self) }
+  // "once each turn": a counter of the turn, cleared as it ends
+  on combat_ends if combat.involves(self) and self.ready and self.locked and not combat.opponent_of(self).ready
+      and self.counters_of("unlocked") == 0 {
+    may { unlock(self); set_counters(self, 1, kind: "unlocked") }
   }
+  on turn_ends { set_counters(self, 0, kind: "unlocked") }
 }

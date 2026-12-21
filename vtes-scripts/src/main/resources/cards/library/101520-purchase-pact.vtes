@@ -17,7 +17,7 @@ Put this card into play. When a Sabbat vampire you control is in combat with ano
     effect { end_combat() }
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire and this.sect == Sabbat and this.titled
     passes { burn(self) }
   }

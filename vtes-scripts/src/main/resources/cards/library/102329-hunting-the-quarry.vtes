@@ -7,7 +7,7 @@ card 102329 "Hunting the Quarry" {
 [cel] or [tha] Only usable if combat is about to end. Put this card on the opposing minion. You still control this card. Vampires you control can burn this card to attempt to enter combat with the attached minion as a +1 stealth (D) action.
 [CEL] or [THA] Only usable if combat would end. Instead, this vampire burns 1 blood to start a new round."""
   }
-  limit 1 per combat per name
+  limit 1 per combat per minion
   mode [cel] {
     when combat_would_end if this.ready and combat.opponent_of(this).ready
     effect {

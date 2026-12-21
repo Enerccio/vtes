@@ -26,4 +26,5 @@ Choose a ready Assamite you control and put this card on a minion controlled by 
     may { gain_pool(you, 3) }
     burn(self)
   }
+  ruling "ANK 20180129-2": "its minion removed from the game as its controller is ousted"
 }

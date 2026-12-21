@@ -17,4 +17,6 @@ card 102160 "Wave of Insanity" {
     act other undirected { stealth(+1) }
     effect { for each a: minion where a.is_ally and a.ready { lock(a) } }
   }
+  ruling "LSJ 20080809-1": "[DEM]: directed at every other Methuselah controlling an ally: each may block"
+  ruling "RTR 20081119": "[DEM]: directed at every other Methuselah controlling an ally: each may block"
 }

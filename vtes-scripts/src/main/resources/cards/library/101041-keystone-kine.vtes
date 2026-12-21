@@ -30,4 +30,6 @@ card 101041 "Keystone Kine" {
       }
     }
   }
+  ruling "LSJ 20080608": "chosen as the action resolves; an imbued's cost is its starting life"
+  ruling "ANK 20220528": "chosen as the action resolves; an imbued's cost is its starting life"
 }

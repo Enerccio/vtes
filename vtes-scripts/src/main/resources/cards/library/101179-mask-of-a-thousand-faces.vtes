@@ -18,4 +18,7 @@ card 101179 "Mask of a Thousand Faces" {
       and not this.locked and action.can_take(this)
     effect { take_over_action(this); stealth(+1) }
   }
+  ruling "LSJ 19990425": "'only usable by a ready, unlocked vampire other than the acting minion': the acting minion's controller's, one able to take the action; not in a referendum or ..."
+  ruling "RTR 19980623": "'only usable by a ready, unlocked vampire other than the acting minion': the acting minion's controller's, one able to take the action; not in a referendum or ..."
+  ruling "LSJ 19980825": "'only usable by a ready, unlocked vampire other than the acting minion': the acting minion's controller's, one able to take the action; not in a referendum or ..."
 }

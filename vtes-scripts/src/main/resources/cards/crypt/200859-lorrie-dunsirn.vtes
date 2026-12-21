@@ -24,4 +24,6 @@ card 200859 "Lorrie Dunsirn" {
   // the additional strike each round
   on combat_begins if combat.involves(self) { mandatory_press(self) }
   on range_determined if combat.involves(self) { additional_strike(self, 1, limited: true) }
+  ruling "LSJ 20051016": "her press and her additional strike are mandatory: the press used in the first round, the additional strike each round"
+  ruling "LSJ 20051017": "her press and her additional strike are mandatory: the press used in the first round, the additional strike each round"
 }

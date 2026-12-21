@@ -13,4 +13,6 @@ card 101204 "Mercy for the Weak" {
       end_combat()
     }
   }
+  ruling "RTR 19970630": "'the blood gain takes place after the end of combat'; not if it goes on"
+  ruling "RTR 20020501": "'the blood gain takes place after the end of combat'; not if it goes on"
 }

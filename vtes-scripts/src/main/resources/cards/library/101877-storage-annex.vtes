@@ -25,4 +25,7 @@ Put a card from your hand face down (out of play) on this card when you play it.
       }
     }
   }
+  ruling "LSJ 20100527": "'put a card from your hand .."
+  ruling "PIB 20150224": "to its controller's hand, whoever owns it or controlled the Annex before"
+  ruling "LSJ 20001031": "to its controller's hand, whoever owns it or controlled the Annex before"
 }

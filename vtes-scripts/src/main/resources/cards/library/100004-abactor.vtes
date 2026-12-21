@@ -11,4 +11,5 @@ card 100004 "Abactor" {
     // "successful resolution": unblocked and blood gained; none gained, no blood hunt (LSJ 20090411)
     if this.blood > before { call_blood_hunt(this) }
   }
+  ruling "LSJ 20090411": "'successful resolution': unblocked and blood gained; none gained, no blood hunt"
 }

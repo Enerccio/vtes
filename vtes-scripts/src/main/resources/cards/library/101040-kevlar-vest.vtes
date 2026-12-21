@@ -27,4 +27,5 @@ card 101040 "Kevlar Vest" {
     }
     ruling "LSJ 20081210": "can prevent the damage of two separate gun strikes of one damage each"
   }
+  ruling "ANK 20200318": "'can prevent': an optional prevention may keep the point unused against a 1-damage gun strike for a later gun strike of the combat"
 }

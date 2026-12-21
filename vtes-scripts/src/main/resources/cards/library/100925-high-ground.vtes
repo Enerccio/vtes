@@ -3,7 +3,7 @@ card 100925 "High Ground" {
     type: [COMBAT]
     text: """Maneuver, only usable to go to long range. If this minion has flight [FLIGHT] and the opposing minion does not, play before range is determined to set the range for the round to long. A minion may play only one High Ground each round."""
   }
-  limit 1 per round per name
+  limit 1 per round per minion
   ruling "RTR 19970630": "once it sets the range, nothing resets it; other effects before range still can be used"
   mode "maneuver" {
     when maneuver

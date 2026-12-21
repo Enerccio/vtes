@@ -3862,7 +3862,7 @@
   ref: PIB 20121028
   hash: "0f492136"
   status: tested
-  scenarios: [LibraryRulingsTest.blackSpiralBuddyAdditionalStrikeIsMandatory]
+  scenarios: [LibraryRulingsTest.blackSpiralBuddyAdditionalStrikeIsMandatory, CardClausesTest.renegadeGarouAdditionalStrikeIsMandatory]
 - ruling_of: 100182  # Blessing of Chaos: The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action, even if he fails to block. [LSJ 20080818]
   ref: LSJ 20080818
   hash: "2bb9d500"
@@ -11548,3 +11548,58 @@
   hash: "26b7b2f0"
   status: tested
   scenarios: [SabbatV5RulingsTest.venceslavaNotWhenOusted]
+- ruling_of: 100231  # Body of Sun: [pro] Damage done to the striking minion is environmental. [LSJ 19970801]
+  ref: "LSJ 19970801"
+  hash: "e7a18027"
+  status: tested
+  scenarios: [JyhadLibraryTest.bodyOfSunStrikerDamagedThroughADodge]
+- ruling_of: 100261  # Brujah Frenzy: Cannot be played if there is no suitable minion for the Brujah to enter combat with. 
+  ref: "RTR 19980928"
+  hash: "eb2d98a9"
+  status: tested
+  scenarios: [JyhadLibraryTest.brujahFrenzyNeedsAMinionToFight]
+- ruling_of: 100261  # Brujah Frenzy: There is no time to play further action modifiers or reactions before combat begins. 
+  ref: "TOM 19950829"
+  hash: "be3dd635"
+  status: tested
+  scenarios: [JyhadLibraryTest.brujahFrenzyCombatAtOnceAndNoBlock]
+- ruling_of: 100261  # Brujah Frenzy: Only causes the affected Brujah to enter combat with a second minion: that minion is 
+  ref: "RTR 19950906"
+  hash: "536c099c"
+  status: tested
+  scenarios: [JyhadLibraryTest.brujahFrenzyCombatAtOnceAndNoBlock]
+- ruling_of: 100261  # Brujah Frenzy: Must select a "ready, unlocked minion" to send the Brujah into combat with. It cannot
+  ref: "RTR 19951110"
+  hash: "02f3fb81"
+  status: tested
+  scenarios: [JyhadLibraryTest.brujahFrenzyNeedsAMinionToFight, JyhadLibraryTest.brujahFrenzySendsTheBrujahIntoCombat]
+- ruling_of: 100261  # Brujah Frenzy: Can only be played on a ready acting Brujah. [RTR 19980623]
+  ref: "RTR 19980623"
+  hash: "dd5fb88a"
+  status: tested
+  scenarios: [JyhadLibraryTest.brujahFrenzyNotOnABrujahInTorpor]
+- ruling_of: 101158  # Malkavian Time Auction: Requirements do not apply when taking control of a card already in play. [TO
+  ref: "TOM 19960226-1"
+  hash: "71568b78"
+  status: tested
+  scenarios: [JyhadLibraryTest.malkavianTimeAuctionIgnoresRequirements]
+- ruling_of: 101158  # Malkavian Time Auction: Bidding continues until noone wants to bid. You do not participate in the bi
+  ref: "LSJ 20030604"
+  hash: "b25501d2"
+  status: tested
+  scenarios: [JyhadLibraryTest.malkavianTimeAuctionTopTwoPay]
+- ruling_of: 101158  # Malkavian Time Auction: If an equipment, retainer or location on a minion changes controller, the ne
+  ref: "LSJ 20030606"
+  hash: "312a8787"
+  status: tested
+  scenarios: [JyhadLibraryTest.auctionedEquipmentMovesToTheWinner]
+- ruling_of: 101302  # Nosferatu Putrescence: Can be used by a vampire in torpor. [LSJ 20020416]
+  ref: "LSJ 20020416"
+  hash: "f588f3ae"
+  status: tested
+  scenarios: [JyhadLibraryTest.nosferatuPutrescenceFromTorpor]
+- ruling_of: 101302  # Nosferatu Putrescence: Can be played by a minion of a Methuselah not involved in the current combat.
+  ref: "ANK 20181101"
+  hash: "143aa6e6"
+  status: tested
+  scenarios: [JyhadLibraryTest.nosferatuPutrescenceFromOutside]

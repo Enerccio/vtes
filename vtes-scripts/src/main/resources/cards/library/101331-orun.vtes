@@ -14,4 +14,5 @@ Put this card on a Laibon. For non-Orun cards played by Methuselahs other than t
   on action_resolved if action.acting == bearer and bearer.sect == Laibon and action.successful and action.directed
       and action.targets_non_mortal and self.first_named_on_bearer { burn(self) }
   on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye") + bearer.count_named_on("Orun") > bearer.capacity { burn(self) }
+  ruling "ANK 20221208": "'the cards' effects do not apply if the vampire is not Laibon'"
 }

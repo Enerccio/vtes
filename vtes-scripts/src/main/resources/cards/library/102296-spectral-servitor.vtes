@@ -16,4 +16,6 @@ card 102296 "Spectral Servitor" {
     on unlock_phase(you) { either { burn_pool(you, 1) } or { burn(self) } }
   }
   tags acts_when_recruited
+  // "unlock this vampire if this is their first successful recruit ally action this turn"
+  on enters_play if in_action() and acting_minion().successful_recruits_this_turn == 1 { unlock(acting_minion()) }
 }

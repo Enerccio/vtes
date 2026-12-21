@@ -8,7 +8,7 @@ card 100203 "Blood of Acid" {
 [VIC] As above, but the damage is aggravated."""
   }
   when before_strikes if combat.range == close_range
-  limit 1 per round
+  limit 1 per round per minion
   ruling "PIB 20150426": "the damage is applied even if the wielder goes to torpor as a result of the opponent's strike"
   mode [vic] { effect { lasting round { reflect_damage(this) } } }
   mode [VIC] { effect { lasting round { reflect_damage(this, aggravated: true) } } }

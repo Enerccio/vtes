@@ -19,4 +19,5 @@ card 201460 "Vulture" {
   on equipped_from_hand if equipper.controller == you and minion(equipper).sect == Anarch and equipment.has_tag(#vehicle) {
     may { unlock(equipper) }
   }
+  ruling "PIB 20150105-2": "equipped from hand other than by an equip action; the once each turn is the ability's, not counted here"
 }

@@ -11,7 +11,7 @@ card 200190 "Benjamin Rose" {
     text: """Camarilla Prince of Washington, D.C.: Benjamin can call a referendum to give you +1 hand size until the end of the game as a +1 stealth political action."""
   }
   ability "hand size" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this == self
     passes { lasting game { hand_size(you, +1) } }
   }

@@ -21,4 +21,5 @@ card 200438 "Ethan Locke" {
       take_control(c, you)
     }
   }
+  ruling "LSJ 19990709": "his controller becomes the card's controller: a master card is otherwise its player's (p"
 }

@@ -37,4 +37,6 @@ card 100665 "Eternal Mask, The" {
       burn(self)
     }
   }
+  ruling "LSJ 20070928-1": "only while the vampire it brought back is in play, not one burned and returned"
+  ruling "LSJ 20040726": "only while the vampire it brought back is in play, not one burned and returned"
 }

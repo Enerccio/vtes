@@ -38,4 +38,5 @@ card 100418 "Contagion" {
   }
   // "During each other Methuselah's unlock phase, they burn 1 pool if this vampire is ready"
   on unlock_phase(any: true) if turn_player != you and bearer.ready { burn_pool(turn_player, 1) }
+  ruling "LSJ 20040130": "'once each combat, this vampire can strike: put 1 corruption counter on the opposing minion; .."
 }

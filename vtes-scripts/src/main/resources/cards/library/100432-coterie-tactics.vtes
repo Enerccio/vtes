@@ -18,4 +18,5 @@ card 100432 "Coterie Tactics" {
     }
     attempt_block(this)
   }
+  ruling "LSJ 20090309": "both have blocked: the one that ceases to block is still a vampire that blocked"
 }

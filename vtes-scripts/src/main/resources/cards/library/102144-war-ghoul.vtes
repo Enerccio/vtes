@@ -35,4 +35,6 @@ After this ally enters play, burn an ally or retainer you control. It can preven
     target l: card where l.in_play and l.has_tag(#location)
     effect { burn(l) }
   }
+  ruling "ANK 20170309-2": "'after this ally enters play', however it does; with no other ally or retainer, it burns itself"
+  ruling "RTR 19961113": "'after this ally enters play', however it does; with no other ally or retainer, it burns itself"
 }

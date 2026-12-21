@@ -11,7 +11,7 @@ card 101663 "Rumors of Gehenna" {
   // "two master phase actions during his or her master phase (instead of one)"
   on master_phase(any: true) if self.counters_of("rumor", owner: turn_player) > 0 { gain_master_phase_action(turn_player, 1) }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     passes { burn(self) }
   }

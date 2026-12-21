@@ -14,4 +14,5 @@ card 100320 "Chameleon" {
     take_control(v, you)
     set_sect(v, Anarch)
   }
+  ruling "LSJ 20080803-2": "one of your own too, to make it Anarch"
 }

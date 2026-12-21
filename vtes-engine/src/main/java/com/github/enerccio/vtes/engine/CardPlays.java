@@ -885,6 +885,10 @@ final class CardPlays {
                 || !Rearrange.mayHold(g, c, m)) {
             return null; // nor beyond its holding limit ("a minion may have only 1 vehicle")
         }
+        // the script's own requirements ("Requires a ready cardinal or regent": Harzomatuili; "Requires an Anarch": Cry Wolf)
+        if (mode != null && mode.play() != null && !requiresMet(g, mode.play(), env(g, seat, new Play(c, i, m)), m)) {
+            return null;
+        }
         if (program.tags().contains("unique") || program.traits().text().startsWith("Unique")) {
             for (int iid : Abilities.inPlay(g)) {
                 if (g.controller(iid) == seat && g.name(iid).equals(program.name())) {

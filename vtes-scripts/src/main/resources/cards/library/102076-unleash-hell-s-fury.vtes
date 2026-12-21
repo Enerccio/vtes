@@ -32,4 +32,5 @@ card 102076 "Unleash Hell's Fury" {
   }
   ruling "LSJ 20100301": "the damage is inflicted and the card burned even if the action is ended before block resolution"
   ruling "LSJ 20100210": "it can attempt to block even if locked, and is the same minion for every block attempt"
+  ruling "ANK 20220116": "'if successful': the damage and the burn come first, before any other effect, even if the action is then ended before block resolution"
 }

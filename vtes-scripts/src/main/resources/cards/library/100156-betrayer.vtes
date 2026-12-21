@@ -22,4 +22,6 @@ Put this card in play and name a Methuselah who controls a vampire who is also i
     }
   }
   on minion_burned if minion.name == self.marked.name and minion.is_vampire { burn(self) }
+  ruling "RTR 19980928": "the Methuselah is named as it is played, and one uncontrolled vampire chosen"
+  ruling "LSJ 19990419": "the Methuselah is named as it is played, and one uncontrolled vampire chosen"
 }

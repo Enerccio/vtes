@@ -32,4 +32,5 @@ card 102256 "One With the Land" {
     ruling "LSJ 20010813": "the strike restriction applies only in the combat resulting from the block"
     ruling "LSJ 20010814-2": "it applies again if a second block happens on the same action"
   }
+  ruling "ANK 20180623": "the restrictions on who may block still apply"
 }

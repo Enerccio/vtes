@@ -5,4 +5,12 @@ card 100158 "Beyond Reproach" {
 If this referendum is successful, put this card in play. Primogen cannot attempt political actions and get one less vote during political actions. This card may be burned by a referendum called by any vampire as a +1 stealth political action."""
   }
   requires this.title == prince
+  passes { put_in_play(self) }
+  static { for each v: vampire where v.title == primogen { cannot_take_political_actions(v) } }
+  static during polling { title_votes(primogen, -1) }
+  ability "burn" {
+    act political undirected
+    requires this.is_vampire
+    passes { burn(self) }
+  }
 }

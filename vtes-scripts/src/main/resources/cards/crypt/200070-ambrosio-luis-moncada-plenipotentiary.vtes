@@ -20,4 +20,5 @@ card 200070 "Ambrosio Luis Monçada, Plenipotentiary" {
     target v: vampire where v.ready and v.locked and v.controller == you and v.clan == Lasombra and v != self
     effect { unlock(v) }
   }
+  ruling "LSJ 20030214-2": "'actions directed at him': another Methuselah's actions only"
 }

@@ -17,4 +17,5 @@ card 200443 "Eurayle Gelasia Mylonas" {
     effect { unlock(t) }
   }
   static during during_action if action.acting == self and action.kind == other and action.targets_minion_of(you) { stealth(self, +2) }
+  ruling "PIB 20121210": "directed at the controller of the minion, undirected if you control it"
 }

@@ -9,7 +9,7 @@ Once each turn, a Sabbat vampire can call a referendum to have their controller 
   requires you.ready_vampires(sect: Sabbat) >= 1
   effect { put_in_play(self) }
   ability "pool" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire and this.sect == Sabbat
     limit 1 per turn
     passes { gain_pool(this.controller, 2) }

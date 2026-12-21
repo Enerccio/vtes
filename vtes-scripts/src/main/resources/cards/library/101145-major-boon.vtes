@@ -19,4 +19,6 @@ Put this card in play{}. You burn pool for {this} bleed instead of the target Me
     cost { burn(self) }
     effect { bleed_payer(self.marked_player) }
   }
+  ruling "RTR 19970630": "'the loss is due to a card effect, not a bleed': a second can't Boon the first"
+  ruling "LSJ 19990218": "'after the first is burned, you are no longer the Methuselah burning pool'"
 }

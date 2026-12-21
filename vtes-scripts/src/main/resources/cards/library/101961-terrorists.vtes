@@ -15,4 +15,6 @@ Terrorists may take a +1 stealth action to go through your library, find a Bomb,
       shuffle(library(you))
     }
   }
+  ruling "TOM 19960130": "an equip action, with the Bomb's requirements and cost"
+  ruling "ANK 20180817": "an equip action, with the Bomb's requirements and cost"
 }

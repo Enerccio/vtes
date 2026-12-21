@@ -18,4 +18,5 @@ Put this card on a ready vampire you control. During your influence phase, remov
       choose o: vampire in uncontrolled(you) where o.crypt_capacity > cap { add_blood(o, n) }
     }
   }
+  ruling "LSJ 20041015": "with no older vampire in the uncontrolled region the vampire is still removed, its blood lost"
 }

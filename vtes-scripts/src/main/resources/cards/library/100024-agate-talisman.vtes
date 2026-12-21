@@ -13,4 +13,5 @@ The bearer can lock this card during the polling step of any referendum before v
     cost { lock(self) }
     effect { lasting referendum { standing_votes(bearer, +1) } }
   }
+  ruling "LSJ 20030607": "any vampire may hold it; only one with capacity 4 or more can lock it for the vote"
 }

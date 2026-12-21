@@ -25,4 +25,5 @@ If another minion you control is in combat, Gianna can lock and burn herself to 
     cost { lock(self) }
     effect { lasting round { damage_at_strike_resolution(combat.opponent_of(combat.minion_of(you)), 1) } }
   }
+  ruling "ANK 20211130": "not when a combat-ends strike was chosen"
 }

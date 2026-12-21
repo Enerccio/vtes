@@ -23,4 +23,5 @@ card 200319 "Danylo" {
       discard_down(you)
     }
   }
+  ruling "LSJ 20080114": "not equipment that is a location in play"
 }

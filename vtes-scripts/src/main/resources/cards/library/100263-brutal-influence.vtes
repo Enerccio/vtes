@@ -31,4 +31,5 @@ card 100263 "Brutal Influence" {
       add_blood(v, x)
     }
   }
+  ruling "ANK 20221208": "'when the action is announced .."
 }

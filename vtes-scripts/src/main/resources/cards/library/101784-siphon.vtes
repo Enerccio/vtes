@@ -19,4 +19,6 @@ Choose one or more vampires in torpor, who must be younger if there are no Gehen
     }
     if this.clan == Giovanni { discard_down(you) }
   }
+  ruling "RTR 20010711": "a vampire with no blood can be chosen, and gives no card"
+  ruling "PIB 20110725": "a vampire with no blood can be chosen, and gives no card"
 }

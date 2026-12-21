@@ -4,6 +4,8 @@ card 101838 "Sowing Dissension" {
     text: """Requires a ready anarch.
 Each other Methuselah locks an unlocked ready younger vampire he or she controls. If this action is blocked by a non-titled vampire, the acting anarch can burn 1 blood to cancel combat and unlock."""
   }
+  // "a directed action against all (other) Methuselahs" (G00165): each of them may block
+  tags directed_all
   requires this.sect == Anarch
   act other undirected {
     on blocked {
@@ -21,4 +23,5 @@ Each other Methuselah locks an unlocked ready younger vampire he or she controls
       choose v: vampire where v.controller == m and v.ready and not v.locked and v.younger_than(this) by m { lock(v) }
     }
   }
+  ruling "LSJ 20010925": "directed at every other Methuselah"
 }

@@ -22,4 +22,5 @@ card 100498 "Darksight" {
     act other undirected { stealth(+1) }
     effect { burn(self) }
   }
+  ruling "ANK 20220805": "from the ash heap it went to as it was played: removed from there, it does nothing"
 }

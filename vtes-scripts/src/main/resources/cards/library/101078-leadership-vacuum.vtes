@@ -20,4 +20,5 @@ Only usable when a ready titled vampire controlled by another Methuselah is burn
     and self.marked_player.ready_vampires(titled: true) + self.marked_player.ready_vampires(min_capacity: 8) >= 1 {
     burn(self)
   }
+  ruling "ANK 20221024": "X is fixed as the card is played: counters moved later (Goth Band) don't change it"
 }

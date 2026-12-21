@@ -5,7 +5,7 @@ card 101565 "Rebirth" {
     text: """Requires a Red List minion. Only usable when a diablerie action is successful.
 No blood hunt may be called, and this vampire unlocks. A vampire can play only one Rebirth each turn."""
   }
-  limit 1 per turn per name
+  limit 1 per turn per minion
   requires this.red_list
   // "only usable when a diablerie action is successful": after the diablerie, before the blood hunt (the vampire_burned
   // window)

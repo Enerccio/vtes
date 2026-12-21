@@ -28,4 +28,8 @@ Ossian may enter combat with any vampire as a +1 stealth (D) action. In the firs
     and combat.mend_blood_of(combat.opponent_of(self)) >= 1 {
     gain_blood(self, combat.mend_blood_of(combat.opponent_of(self)))
   }
+  ruling "LSJ 20050201": "'In the first round of combat with a vampire who has played a card that requires Auspex during this action': any combat of the current action, not only his own ..."
+  ruling "LSJ 20100827": "'In the first round of combat with a vampire who has played a card that requires Auspex during this action': any combat of the current action, not only his own ..."
+  ruling "RTR 20030519": "'gains 1 life at the end of each round for each blood the opposing vampire used to heal damage or prevent destruction that round': after the presses, a round ..."
+  ruling "ANK 20171109": "'gains 1 life at the end of each round for each blood the opposing vampire used to heal damage or prevent destruction that round': after the presses, a round ..."
 }

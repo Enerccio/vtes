@@ -38,4 +38,5 @@ card 102104 "Venenation" {
       }
     }
   }
+  ruling "ANK 20181003": "the action is still blocked and the blocker locks; only the combat is cancelled"
 }

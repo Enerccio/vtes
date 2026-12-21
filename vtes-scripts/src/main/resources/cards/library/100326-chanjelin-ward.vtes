@@ -16,4 +16,5 @@ Put this card on a vampire you control. Other Methuselahs' actions targeting thi
     cost { burn(self) }
     effect { end_action(fails: true) }
   }
+  ruling "LSJ 20080809-2": "an action targeting him or her, any one of its targets, used or not as its controller chooses (G00161)"
 }

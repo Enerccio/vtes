@@ -30,4 +30,6 @@ card 201382 "Topaz" {
       }
     }
   }
+  ruling "LSJ 20080702-4": "neither its cost nor its requirements apply"
+  ruling "PIB 20150105-2": "'equipping in a non-normal way' too"
 }

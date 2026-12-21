@@ -23,4 +23,5 @@ card 101137 "Machine Blitz" {
       effect { damage(opponent, self.counters_of("blitz")) }
     }
   }
+  ruling "LSJ 19970224": "the weapon is chosen, and its damage set, as the strike is announced: kept on the card"
 }

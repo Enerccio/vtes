@@ -19,7 +19,7 @@ card 201506 "Zhenga" {
     if action.successful {
       for each i: card in top_cards(hand(you), self.counters_of("zhenga")) {
         may {
-          choose c: card in hand(you) where c.card_type == Ally or c.card_type == Retainer and self.meets_requirements(c) {
+          choose c: card in hand(you) where (c.card_type == Ally or c.card_type == Retainer) and self.meets_requirements(c) {
             if c.card_type == Ally { put_ally_in_play(c) } else { put_ally_in_play(c, minion: self) }
           }
         }

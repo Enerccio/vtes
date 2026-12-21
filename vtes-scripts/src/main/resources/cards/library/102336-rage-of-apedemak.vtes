@@ -8,7 +8,7 @@ card 102336 "Rage of Apedemak" {
 [ANI] or [POT] As above, but this vampire's hand strikes inflict +2 damage."""
   }
   tags frenzy
-  limit 1 per combat per name
+  limit 1 per combat per minion
   when before_range
   mode [ani] { effect { lasting combat { hand_size(you, +1); strike_damage(this, 1, hand_only: true) } } }
   mode [pot] { effect { lasting combat { hand_size(you, +1); strike_damage(this, 1, hand_only: true) } } }

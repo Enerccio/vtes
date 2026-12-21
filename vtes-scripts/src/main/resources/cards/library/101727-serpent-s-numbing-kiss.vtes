@@ -27,4 +27,8 @@ card 101727 "Serpent's Numbing Kiss" {
   }
   static { does_not_unlock(bearer) }
   on unlock_phase(bearer.controller) { burn(self) }
+  ruling "RTR 19970630": "after the end of combat, the blood burn included; the burn is not a choice; a dodge stops all of it"
+  ruling "ANK 20180420-1": "after the end of combat, the blood burn included; the burn is not a choice; a dodge stops all of it"
+  ruling "ANK 20180420-2": "after the end of combat, the blood burn included; the burn is not a choice; a dodge stops all of it"
+  ruling "RTR 20041202": "after the end of combat, the blood burn included; the burn is not a choice; a dodge stops all of it"
 }

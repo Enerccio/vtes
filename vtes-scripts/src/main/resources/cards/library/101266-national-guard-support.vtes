@@ -10,7 +10,7 @@ You may not play this card if another National Guard Support is in play. If this
   on unlock_phase(you) if self.in_play { add_counters(self, 1) }
   // "each counter represents a vote in favor of burning the card": votes for the calling vampire
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     terms { lasting referendum { votes(this, self.counters) } }
     passes { burn(self) }

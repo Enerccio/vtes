@@ -12,4 +12,5 @@ This minion equips with a non-unique weapon card from your hand (requirements an
   target w: card in hand(you) where w.has_tag(#weapon) and not w.unique and w.pool_cost < 3
     and not w.strike_aggravated and w.strike_damage < 4
   effect { equip(this, w) }
+  ruling "LSJ 20100130": "the weapon is named, and in hand, as the card is played, before it is replaced"
 }

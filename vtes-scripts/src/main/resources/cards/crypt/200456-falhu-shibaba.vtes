@@ -12,7 +12,8 @@ card 200456 "Falhu Shibaba" {
   // "Any Laibon may take a (D) action that costs 1 blood to lock Falhu and cause him not to unlock as normal"
   ability "lock Falhu" {
     act other directed at m: methuselah where m == self.controller and m != you
-    requires this.sect == Laibon and this.blood >= 1 and self.ready
+    requires this.sect == Laibon and self.ready
+    cost { burn_blood(this, 1) }
     effect {
       lock(self)
       lasting next_unlock { does_not_unlock(self) }

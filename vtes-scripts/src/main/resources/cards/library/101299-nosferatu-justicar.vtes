@@ -14,4 +14,5 @@ Choose a ready Nosferatu. If this referendum is successful, put this card on the
   }
   passes { put_on(self, t) }
   static { title(bearer, justicar) }
+  ruling "LSJ 20041026": "the unique Camarilla title: only a Camarilla vampire is chosen, none and the card is not played"
 }

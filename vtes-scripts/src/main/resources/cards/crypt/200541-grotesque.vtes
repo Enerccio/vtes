@@ -37,4 +37,5 @@ card 200541 "Grotesque" {
       enter_combat(self, b)
     }
   }
+  ruling "LSJ 20091216": "the location chosen carries a counter, so no other Grotesque chooses it with no location to choose, it removes itself from the game"
 }

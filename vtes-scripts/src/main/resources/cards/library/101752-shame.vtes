@@ -23,4 +23,5 @@ Burn this card. The opposing monster takes an amount of damage equal to his or h
       end_combat()
     }
   }
+  ruling "RTR 19970630": "inflicted by no minion: environmental"
 }

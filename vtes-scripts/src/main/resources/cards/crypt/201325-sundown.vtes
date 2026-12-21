@@ -10,7 +10,7 @@ card 201325 "Sundown" {
   }
   ability "+1 vote" {
     when polling if self.ready
-    limit 1 per action
+    limit 1 per referendum
     cost { burn_blood(self, 1) }
     effect { votes(self, 1) }
   }

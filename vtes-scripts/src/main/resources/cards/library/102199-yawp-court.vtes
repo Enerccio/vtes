@@ -23,4 +23,5 @@ If a political action is successful, before the referendum, you can lock this lo
       enter_combat(s, a)
     }
   }
+  ruling "LSJ 20080821": "made before the combat, so that its end finds it; 'still ready at the end of combat' is read as combat ends, so Rötschreck's torpor after it still leaves the ..."
 }

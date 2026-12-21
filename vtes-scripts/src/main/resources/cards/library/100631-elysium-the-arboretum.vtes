@@ -15,7 +15,7 @@ Only usable when a Camarilla vampire you control is in combat with another Camar
     effect { end_combat() }
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire and this.sect == Camarilla
     passes { burn(self) }
   }

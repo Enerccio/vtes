@@ -14,4 +14,5 @@ Play when you successfully inflict damage from a hand strike. After strike resol
     if this.ready { damage(o, 1) }
     lasting round { cannot_press(o) }
   }
+  ruling "ANK 20171225": "played after the strikes have resolved and inflicted damage, before another pair of strikes and the press step"
 }

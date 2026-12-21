@@ -23,4 +23,6 @@ card 101998 "Touch of Clarity" {
   mode [DEM] {
     effect { cancel(played, cost_paid: false) }
   }
+  ruling "LSJ 20090425": "'usable by a ready unlocked vampire other than the acting minion': as an action modifier by the acting Methuselah's other vampires too"
+  ruling "LSJ 20021011": "a woken vampire counts as unlocked (glossary), so one woken in this card's window may cancel it"
 }

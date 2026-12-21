@@ -16,7 +16,11 @@ card 100540 "Devil-Channel: Throat" {
     tags frenzy
     when during_action if action.attempting and (action.blocker.is_ally and not action.blocker.of_kind("werewolf")
       or action.blocker.is_vampire and action.blocker.younger_than(this))
-    effect { block_fails() }
+    effect {
+      let b = action.blocker
+      block_fails()
+      lasting action { cannot_block(b) }
+    }
   }
   mode [ABO] {
     tags frenzy
@@ -26,6 +30,7 @@ card 100540 "Devil-Channel: Throat" {
       let b = action.blocker
       block_fails()
       lock(b)
+      lasting action { cannot_block(b) }
     }
   }
 }

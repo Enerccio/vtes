@@ -19,9 +19,7 @@ class ThirdEditionRulingsTest {
         s.ready("Anna", "Hektor", 5);
         s.ready("Anna", "Antón de Concepción", 5);
         s.ready("Bob", "Kurt Densch", 5);
-        s.hand("Bob", "Enhanced Senses");
-        s.turn("Anna", Phase.MINION).run("Anna: Hektor calls a referendum on Black Forest Base", "Bob: Kurt Densch blocks",
-                "Bob: Enhanced Senses");
+        s.turn("Anna", Phase.MINION).run("Anna: Hektor calls a referendum on Black Forest Base", "Bob: Kurt Densch blocks");
         assertTrue(log(s).contains("is blocked by Kurt Densch"), log(s));
         assertFalse(s.labels().stream().anyMatch(l -> l.contains("calls a referendum on Black Forest Base")), s.labels() + log(s));
     }

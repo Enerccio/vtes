@@ -6,7 +6,7 @@ card 102349 "Angel's Gift" {
 [COMBAT] Equip this vampire with a melee weapon from your hand (requirements and cost apply as normal).
 [COMBAT] This round, this vampire gets 1 optional maneuver, only usable to get to close range."""
   }
-  limit 1 per round per name
+  limit 1 per round per minion
   when before_range
   mode [COMBAT] {
     target w: card in hand(you) where w.has_tag(#weapon) and w.has_tag(#melee)

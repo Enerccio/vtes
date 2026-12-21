@@ -6,9 +6,10 @@ card 100559 "Distant Friend" {
 [dom][pre] (D) Choose a vampire and put this card in play. If this action is successful, unlock the acting vampire at the end of the turn. You may burn this card during a referendum to change the votes and ballots of the chosen vampire to votes and ballots of your choice.
 [DOM][PRE] As above, and you can force the chosen vampire to cast his or her votes and ballots when you burn this card."""
   }
-  act other undirected { stealth(+1) }
+  // "(D) Choose a vampire": directed at its controller
+  act other directed at m: methuselah where m != you { stealth(+1) }
   mode [dom][pre] {
-    target v: vampire where v.ready
+    target v: vampire where v.ready and v.controller == m
     effect {
       put_in_play(self)
       mark(self, v)
@@ -17,7 +18,7 @@ card 100559 "Distant Friend" {
     }
   }
   mode [DOM][PRE] {
-    target v: vampire where v.ready
+    target v: vampire where v.ready and v.controller == m
     effect {
       put_in_play(self)
       mark(self, v)

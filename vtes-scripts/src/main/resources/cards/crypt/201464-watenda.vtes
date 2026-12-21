@@ -18,4 +18,5 @@ card 201464 "Watenda" {
     cost { burn_blood(self, played.paid_blood_cost + played.pool_cost) }
     effect { cancel(played) }
   }
+  ruling "LSJ 20091124": "'an amount of blood equal to the blood or pool cost of the card', as it is for the opposing minion"
 }

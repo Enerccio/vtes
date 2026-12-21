@@ -25,4 +25,7 @@ card 100334 "Charming Lobby" {
     effect { on referendum_resolved if referendum.passed { pass_next_referendum_any() } }
     terms { lasting referendum { votes(this, +2) } }
   }
+  ruling "ANK 20220704": "the political action card is announced with the action and stays in hand until it succeeds; its requirements apply, and its cost is paid as it is played, not ..."
+  ruling "LSJ 20100819": "the political action card is announced with the action and stays in hand until it succeeds; its requirements apply, and its cost is paid as it is played, not ..."
+  ruling "LSJ 20091021": "the political action card is announced with the action and stays in hand until it succeeds; its requirements apply, and its cost is paid as it is played, not ..."
 }

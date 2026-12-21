@@ -25,4 +25,5 @@ You can lock this card during the polling step of any referendum to get +2 votes
   on goes_to_torpor if vampire.has_tagged(#contract) and not self.locked {
     may { together { lock(self); gain_pool(you, 1) } }
   }
+  ruling "ANK 20180129-2": "removed from the game as its Methuselah is ousted"
 }

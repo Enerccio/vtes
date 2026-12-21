@@ -26,4 +26,5 @@ card 101275 "Netwar" {
     target v: minion where v.ready and v.controller == you and v != this
     effect { intercept(v, +1) }
   }
+  ruling "LSJ 20100507": "another Methuselah targeted declares or declines a block first"
 }

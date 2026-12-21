@@ -6,7 +6,7 @@ card 101626 "Revelation of Wrath" {
 [ser] Put 1 corruption counter on the opposing minion.
 [SER] As above, and put 1 additional corruption counter if the opposing minion inflicted 3 or more damage or 2 or more aggravated damage this round."""
   }
-  limit 1 per round per name
+  limit 1 per round per minion
   when round_ends if combat.damage_dealt_by(opponent) >= 2 or combat.aggravated_dealt_by(opponent) >= 1
   mode [ser] {
     effect { add_counters(opponent, 1, kind: "corruption", owner: you) }

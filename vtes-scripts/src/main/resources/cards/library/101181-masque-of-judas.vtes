@@ -7,7 +7,7 @@ card 101181 "Masque of Judas" {
 [aus][obf] Maneuver with an optional press.
 [AUS][OBF] Only usable before range is determined. The opposing minion's controller discards 2 cards at random. Those cards are not replaced until after combat."""
   }
-  limit 1 per combat per name
+  limit 1 per combat per minion
   requires combat.opponent_of(this).is_ally or combat.opponent_of(this).younger_than(this)
   mode [aus][obf] {
     when maneuver

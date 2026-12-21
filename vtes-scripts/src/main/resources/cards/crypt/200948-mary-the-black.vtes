@@ -8,6 +8,7 @@ card 200948 "Mary the Black" {
     group: 2
     text: """Independent: Once each round, Mary can burn 1 blood to make the damage from her hand strikes aggravated that round. Infernal."""
   }
+  tags infernal
   ability "aggravated" {
     when combat if combat.involves(self)
     limit 1 per round

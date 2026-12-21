@@ -15,4 +15,5 @@ This vampire gets +2 intercept. If the acting vampire is Sabbat, this vampire ge
     lasting action { if action.acting.sect == Sabbat { intercept(b, +1) } }
     on action_resolved if not action.blocked_by(b) { lock(b) }
   }
+  ruling "ANK 20190416": "read live: gained or lost as the acting vampire changes"
 }

@@ -41,4 +41,5 @@ card 101119 "Loki's Gift" {
     cost { burn(self) }
     effect { lasting referendum { standing_votes(bearer, +2) } }
   }
+  ruling "ANK 20220809": "[PRO]'s blood is burned, not taken: a '+1 hunt' gives its blood from the bank, the burn unchanged"
 }

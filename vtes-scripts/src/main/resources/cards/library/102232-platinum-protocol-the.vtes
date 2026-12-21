@@ -26,4 +26,5 @@ card 102232 "Platinum Protocol, The" {
       }
     }
   }
+  ruling "ANK 20200925": "the minion is chosen at resolution; a corruption counter gives no chance to steal it"
 }

@@ -7,7 +7,7 @@ card 101532 "Quickness" {
 [CEL] Additional strike that does not count against the limit."""
   }
   tags limited
-  limit 1 per round per name
+  limit 1 per round per minion
   mode [cel] { effect { additional_strike(this, 1, limited: true) } }
   mode [CEL] { effect { additional_strike(this, 1) } }
 }

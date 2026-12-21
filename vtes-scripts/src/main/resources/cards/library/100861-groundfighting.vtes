@@ -20,4 +20,6 @@ Maneuver or press or burn 1 blood to cancel a combat card played by the opposing
     cost { burn_blood(this, 1) }
     effect { cancel(played) }
   }
+  ruling "LSJ 20050224-2": "'burn 1 blood to cancel a combat card played by the opposing minion that would restrict this anarch's choice of strikes this round': the grapples, a card ..."
+  ruling "LSJ 20050221": "'burn 1 blood to cancel a combat card played by the opposing minion that would restrict this anarch's choice of strikes this round': the grapples, a card ..."
 }

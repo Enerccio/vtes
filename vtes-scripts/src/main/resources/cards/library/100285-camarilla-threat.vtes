@@ -6,7 +6,7 @@ card 100285 "Camarilla Threat" {
   passes { put_in_play(self) }
   static { for each m: methuselah { discard_action_cost(m, 1) } }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     passes { burn(self) }
   }

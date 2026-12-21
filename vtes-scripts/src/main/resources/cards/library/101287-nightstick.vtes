@@ -26,4 +26,5 @@ Strike: strength+1 damage. Or strike: prevent 3 damage to this striking minion f
       }
     }
   }
+  ruling "ANK 20260522": "effective at long range too"
 }

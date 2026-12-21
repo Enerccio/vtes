@@ -33,4 +33,5 @@ As a master phase action, you may burn 1 pool to move 3 blood counters from the 
       burn(self)
     }
   }
+  ruling "RTR 19980928": "'controlled by another Methuselah': not your own vampires"
 }

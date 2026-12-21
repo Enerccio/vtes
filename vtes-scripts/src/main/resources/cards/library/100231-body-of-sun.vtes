@@ -46,4 +46,5 @@ card 100231 "Body of Sun" {
       }
     }
   }
+  ruling "LSJ 19970801": "the damage on this striking minion is environmental"
 }

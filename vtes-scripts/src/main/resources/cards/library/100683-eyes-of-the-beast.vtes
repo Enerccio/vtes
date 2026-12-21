@@ -24,4 +24,5 @@ card 100683 "Eyes of the Beast" {
   }
   static { stealth(bearer, -1) }
   on discard_phase(bearer.controller) { burn(self) }
+  ruling "ANK 20191108": "'if this vampire blocks': on each block of this action by it, again after a continuation"
 }

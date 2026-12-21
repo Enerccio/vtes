@@ -24,4 +24,6 @@ card 101493 "Projectile" {
       }
     }
   }
+  ruling "LSJ 20050224-3": "'1R damage or use a ranged weapon strike': a weapon whose strike is ranged; the gun it maneuvered with, as its initial strike"
+  ruling "LSJ 20050304": "'1R damage or use a ranged weapon strike': a weapon whose strike is ranged; the gun it maneuvered with, as its initial strike"
 }

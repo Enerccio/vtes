@@ -10,7 +10,7 @@ card 200906 "Mamadou Keita" {
     text: """Laibon magaji: Mamadou may call a referendum to do 1 unpreventable damage to a ready minion as a +1 stealth political action."""
   }
   ability "damage" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this == self
     terms { choose t: minion where t.ready }
     passes { damage(t, 1, unpreventable: true) }

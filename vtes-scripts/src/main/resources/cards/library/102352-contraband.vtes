@@ -7,7 +7,7 @@ card 102352 "Contraband" {
 [obf] Equip this vampire with a non-unique equipment from your hand (requirements and cost apply as normal).
 [OBF] As above, and this vampire can pay up to half the cost rounded down of that equipment with their blood."""
   }
-  limit 1 per combat per name
+  limit 1 per combat per minion
   when before_range
   mode [obf] {
     target w: card in hand(you) where w.card_type == Equipment and not w.unique

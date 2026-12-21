@@ -18,7 +18,7 @@ Choose a ready non-Red List minion. If this referendum succeeds, put this card o
   }
   on state_check if not bearer.red_list { burn(self) }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.titled
     passes { burn(self) }
   }

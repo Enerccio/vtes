@@ -23,4 +23,5 @@ card 101309 "Obedience" {
       end_action()
     }
   }
+  ruling "ANK 20171212": "'about to enter combat with an acting younger vampire': its block has succeeded and the combat is about to begin; ending the action then, neither the lock nor ..."
 }

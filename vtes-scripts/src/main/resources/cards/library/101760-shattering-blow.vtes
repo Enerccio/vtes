@@ -19,4 +19,5 @@ card 101760 "Shattering Blow" {
       effect { choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) } }
     }
   }
+  ruling "RTR 19980928": "not usable with no equipment to destroy"
 }

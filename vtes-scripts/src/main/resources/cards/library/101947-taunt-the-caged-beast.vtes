@@ -27,4 +27,5 @@ card 101947 "Taunt the Caged Beast" {
       enter_combat(a, b, acting: b)
     }
   }
+  ruling "LSJ 20070319": "'the prey goes first in the combat': the prey's vampire is the acting one"
 }

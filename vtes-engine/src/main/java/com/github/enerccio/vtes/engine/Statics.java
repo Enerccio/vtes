@@ -55,6 +55,7 @@ final class Statics {
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "reactions_not_replaced", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
+            "additional_strike_each_round",
             "cannot_use_combat_ends", "no_votes_against", "block_library_cost", "no_votes_against_blood_hunt", "no_votes_for_blood_hunt", "votes_against_cost", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
             "cannot_play_action_cards", "cannot_play_reactions", "cannot_react_to", "tag_pool_cost", "tag_blood_cost", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
@@ -390,6 +391,10 @@ final class Statics {
                     case "optional_additional_strike" -> out.add(new Effect("optional_additional_strike", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "limited" : null));
+                    // the same strikes, taken without a choice as each round's strikes are done (G00134)
+                    case "additional_strike_each_round" -> out.add(new Effect("optional_additional_strike", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "limited" : null).with(Boolean.TRUE));
                     case "starting_life", "retainers_lose_abilities" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 0,
                             null, -1, -1));

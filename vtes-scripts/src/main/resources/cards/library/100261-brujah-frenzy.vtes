@@ -15,4 +15,7 @@ Only usable when a ready Brujah controlled by another Methuselah takes an action
     // the minion is not blocking (RTR 19950906); no modifiers or reactions before the combat (TOM 19950829)
     together { lock(m); enter_combat(b, m) }
   }
+  ruling "RTR 19980623": "'takes an action that remains unblocked': after blocks are declined, on a ready acting Brujah"
+  ruling "RTR 19950906": "the minion is not blocking; no modifiers or reactions before the combat"
+  ruling "TOM 19950829": "the minion is not blocking; no modifiers or reactions before the combat"
 }

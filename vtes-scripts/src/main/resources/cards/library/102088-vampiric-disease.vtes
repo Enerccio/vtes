@@ -26,4 +26,8 @@ card 102088 "Vampiric Disease" {
       add_counters(combat.opponent_of(w), 1, kind: "disease")
     }
   }
+  ruling "ANK 20221210-2": "any unlock, Freak Drive's too; not an unlocked vampire unlocking"
+  ruling "ANK 20170227": "any unlock, Freak Drive's too; not an unlocked vampire unlocking"
+  ruling "ANK 20210422": "after range is determined, before strikes are chosen, whatever the strikes"
+  ruling "LSJ 20040830": "after range is determined, before strikes are chosen, whatever the strikes"
 }

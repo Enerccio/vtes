@@ -17,7 +17,7 @@ Put this card in play. When a minion opposing an anarch in combat leaves the rea
     may by p { choose u: vampire in uncontrolled(p) by p { add_blood(u, 1) } }
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     passes { burn(self) }
   }

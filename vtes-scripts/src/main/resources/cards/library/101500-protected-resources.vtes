@@ -9,4 +9,5 @@ card 101500 "Protected Resources" {
   ruling "LSJ 20030211": "it doesn't change the bleed amount, only the pool the target burns"
   // a bleed for 0 is not a successful bleed, so it doesn't burn the card (LSJ 20030701-1)
   on successful_bleed if action.acting.controller == you { burn(self) }
+  ruling "LSJ 20030701-1": "a bleed for 0 is not a successful bleed, so it doesn't burn the card"
 }

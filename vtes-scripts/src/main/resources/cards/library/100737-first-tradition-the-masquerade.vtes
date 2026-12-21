@@ -20,4 +20,6 @@ If this referendum is successful, put this card in play. Each Methuselah must bu
     if turn_player == you { add_counters(self, 2, kind: "paid") }
     if self.counters_of("paid") >= 6 { burn(self) }
   }
+  ruling "ANK 20210110": "the choice to skip comes before the unlock phase; the controller's skips and payments count"
+  ruling "RTR 19941222": "ordered with the other unlock-phase effects; copies add up"
 }

@@ -22,7 +22,7 @@ card 100508 "Death of the Drum" {
   }
   mode [MEL] {
     strike "2R aggravated" {
-      range ranged
+      range long
       effect { damage(combat.opponent_of(this), 2, aggravated: true, only_preventable_by: [for], or_by: [vis]) }
     }
   }

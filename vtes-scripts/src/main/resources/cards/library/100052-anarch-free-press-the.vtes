@@ -21,4 +21,5 @@ Put this card in play. You can lock this card to give an Anarch you control +1 i
     cost { lock(self) }
     effect { gain_blood(action.acting, 1) }
   }
+  ruling "LSJ 20050720-2": "'after an Anarch successfully hunts': the hunt gained blood"
 }

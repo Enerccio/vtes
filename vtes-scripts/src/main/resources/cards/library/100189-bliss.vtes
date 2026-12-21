@@ -17,4 +17,6 @@ card 100189 "Bliss" {
       effect { end_combat() }
     }
   }
+  ruling "LSJ 20020416": "'usable by a vampire not involved in the current combat', one in torpor too"
+  ruling "ANK 20181101": "'usable by a vampire not involved in the current combat', one in torpor too"
 }

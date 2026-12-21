@@ -17,7 +17,7 @@ During each Methuselah's unlock phase, that Methuselah can choose a ready vampir
     }
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire and this.titled
     passes { burn(self) }
   }

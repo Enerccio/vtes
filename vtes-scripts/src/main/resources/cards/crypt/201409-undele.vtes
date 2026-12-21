@@ -10,7 +10,7 @@ card 201409 "Undele" {
     text: """Laibon magaji: Undele may call a referendum to move two minion cards from your ash heap to your hand as a +1 stealth political action (discard afterward)."""
   }
   ability "recover two" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this == self
     terms {
       choose a: card in ash_heap(you) where a.minion_card

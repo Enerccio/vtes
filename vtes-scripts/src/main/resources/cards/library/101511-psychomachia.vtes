@@ -37,4 +37,5 @@ card 101511 "Psychomachia" {
       damage(blocker, 1, unpreventable: true, environmental: true)
     }
   }
+  ruling "LSJ 20070709": "'the action ends (unsuccessfully)': it reached resolution, so it can't be repeated"
 }

@@ -16,4 +16,5 @@ card 101949 "Telepathic Misdirection" {
       change_target(action, m)
     }
   }
+  ruling "PIB 20130711": "chosen as played: with no valid new target the card can't be played"
 }

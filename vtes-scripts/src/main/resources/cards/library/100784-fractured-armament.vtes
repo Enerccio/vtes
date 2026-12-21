@@ -21,4 +21,5 @@ card 100784 "Fractured Armament" {
       }
     }
   }
+  ruling "RTR 19980928": "not usable with no equipment to destroy"
 }

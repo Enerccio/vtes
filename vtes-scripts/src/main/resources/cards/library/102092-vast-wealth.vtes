@@ -17,4 +17,8 @@ card 102092 "Vast Wealth" {
       shuffle(library(you))
     }
   }
+  ruling "TOM 19960130": "an equip action, usable only while the minion's controller controls the card; the library is searched only if it succeeds, the cards not shown"
+  ruling "RTR 19951017": "an equip action, usable only while the minion's controller controls the card; the library is searched only if it succeeds, the cards not shown"
+  ruling "TOM 19951107": "an equip action, usable only while the minion's controller controls the card; the library is searched only if it succeeds, the cards not shown"
+  ruling "PIB 20121028": "an equip action, usable only while the minion's controller controls the card; the library is searched only if it succeeds, the cards not shown"
 }

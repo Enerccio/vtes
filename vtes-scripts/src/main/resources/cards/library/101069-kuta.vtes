@@ -10,7 +10,7 @@ Choose a younger vampire with capacity 6 or less. If this referendum succeeds, p
   static { action_cost(bearer, 1, directed: true) }
   static { cannot_block_older(bearer) }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     passes { burn(self) }
   }

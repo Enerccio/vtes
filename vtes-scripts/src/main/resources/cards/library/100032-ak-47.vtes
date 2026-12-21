@@ -10,7 +10,7 @@ Strike: 2R damage, with 1 optional maneuver each combat. After the bearer strike
     range ranged
     effect {
       damage(opponent, 2)
-      additional_strike(bearer, 1, limited: true)
+      additional_strike(bearer, 1, limited: true, weapon: self)
     }
     ability "optional maneuver" {
       when maneuver

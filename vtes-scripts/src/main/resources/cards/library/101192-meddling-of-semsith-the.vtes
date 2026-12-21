@@ -14,7 +14,7 @@ card 101192 "Meddling of Semsith, The" {
     no_replacement_in_minion_phase(self.marked_player)
   }
   ability "burn" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     passes { burn(self) }
   }

@@ -2258,8 +2258,11 @@ vtes/
   - **Statement order is sentence order** (ENGINE-CONV-002): separate statements are separate steps; `together { }` is an
     "and" group. A lock that is a cost goes in `cost { }`, a lock that is a step in `effect { }`.
   - **Scripts are checked against their own text**: the mode markers (`[pre]` / `[PRE]` / `[REACTION]`), keyword tags
-    from the first line, "Do not replace until", the `disciplines` trait, no rules on a card whose text has some, and
-    cited rulings (they must be the card's or its groups'). Separately, drift from the CSV is reported.
+    from the first line ("Infernal." anywhere in it), "Do not replace until", the `disciplines` trait, no rules on a card
+    whose text has some (a `requires`, a `limit` or a `target` alone is no rule: the importer writes `requires` from
+    "Requires a ..."), a political action with neither `passes` nor `terms`, a `stealth(+1)` on a political act that is
+    +1 stealth already (Rulebook p. 22; an action card says its own), and cited rulings (they must be the card's or its
+    groups'). Separately, drift from the CSV is reported.
   - **Names are bound by context**: the card type and the `when` window decide what `this`, `action`, `referendum`,
     `combat`, `opponent`, `blocker`, `damage` mean; using one that is not bound is a compile error.
   - **Versions**: each card program carries a hash of its script, and the script set one over all cards, for the game log.
@@ -2492,8 +2495,8 @@ ally**. The engine:
   (`scenarios`: test methods, which must exist and not be disabled), `convention` (`convention`: an ENGINE-CONV of this
   document), `not-testable` (`why`, and `needs`: the card ids it waits for; once all are scripted the check asks for the
   scenario), `todo` (`why`: what it waits for, usually a kernel piece). `RulingCoverageTest` checks it, in place of the
-  JSON Schema first planned, and fails on any ruling of the Milestone 1 cards or the Milestone 2 to 5 decks with no
-  annotation. Scenarios written for rulings no other scenario covers are in `RulingsTest` (Milestone 1) and
+  JSON Schema first planned, and fails on any ruling of a scripted card (its own or its groups') with no annotation;
+  Monocle of Clarity, left unported on purpose, is covered too, its rulings saying why. Scenarios written for rulings no other scenario covers are in `RulingsTest` (Milestone 1) and
   `DeckRulingsTest` (Milestones 2 and 3), `GangrelDecksTest` (Milestone 5), `MagebabesRulingsTest` and
   `CaineRulingsTest` (Milestone 6).
 - Judge answers from the escape hatch use the same pattern: situation key → answer + scenario.

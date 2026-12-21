@@ -16,4 +16,5 @@ card 101009 "Iron Heart" {
     when as_played if played.card_type == Action_Modifier and played.played_requiring([dom])
     effect { cancel(played, cost_paid: false) }
   }
+  ruling "PIB 20130704": "the card as played: Virtuosa played at [mel] is not a card requiring Presence"
 }

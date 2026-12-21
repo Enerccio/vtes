@@ -10,7 +10,7 @@ card 201501 "Zane" {
     text: """Camarilla primogen: If Zane is not a prince, he can call a referendum to receive (and contest) the title held by a prince as a +1 stealth political action."""
   }
   ability "take the title" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this == self and self.title != prince
     terms { choose p: vampire where p.ready and p.title == prince }
     passes { lasting game { title(self, prince, city: p.city) } }

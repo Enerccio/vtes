@@ -23,4 +23,6 @@ card 201352 "Tegyrius, Vizier" {
   static {
     strength(self, +1)
   }
+  ruling "LSJ 20010616": "'any Assamite can put 1 allegiance counter on themselves as a +1 stealth action"
+  ruling "ANK 20180626-2": "'any Assamite can put 1 allegiance counter on themselves as a +1 stealth action"
 }

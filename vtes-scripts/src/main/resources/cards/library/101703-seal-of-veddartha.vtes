@@ -22,4 +22,6 @@ Only usable by a vampire with capacity above 5. This vampire can bleed at +1 ble
     set_counters(self, 0)
     mark_player(self, you)
   }
+  ruling "LSJ 20030607": "'only usable by a vampire with capacity above 5' is the bleed: a younger one may equip it and get the Disciplines"
+  ruling "ANK 20180801": "'only usable by a vampire with capacity above 5' is the bleed: a younger one may equip it and get the Disciplines"
 }

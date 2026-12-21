@@ -26,4 +26,5 @@ card 101633 "Rewind Time" {
       gain_master_phase_action(p, 1)
     }
   }
+  ruling "PIB 20120808": "[TEM] 'Usable even though there is no action' (tag no_action): by a ready unlocked vampire, no wake"
 }

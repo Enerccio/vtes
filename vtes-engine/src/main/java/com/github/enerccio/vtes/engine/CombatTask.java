@@ -1196,6 +1196,24 @@ final class CombatTask extends Task {
                     state = State.GROUP;
                     return AGAIN;
                 }
+                // "gets an additional strike each round" with no choice (G00134: the additional strike is mandatory)
+                for (int sd = 0; sd < 2; sd++) {
+                    int mm = minion(sd);
+                    if (c.optionalAdditionalUsed[sd] || mm < 0) {
+                        continue;
+                    }
+                    for (Statics.Effect e : Statics.of(g, "optional_additional_strike")) {
+                        if (e.minion() == mm && Boolean.TRUE.equals(e.value()) && !(e.by() != null && c.limitedAdditional[sd])) {
+                            c.optionalAdditionalUsed[sd] = true;
+                            c.additional[sd] += e.amount();
+                            if (e.by() != null) {
+                                c.limitedAdditional[sd] = true;
+                            }
+                            g.log(g.name(mm) + " gets " + e.amount() + " additional strike(s) from " + g.name(e.source()));
+                            break;
+                        }
+                    }
+                }
                 beginAlternating(State.ADDITIONAL);
                 c.step = "additional";
                 return AGAIN;

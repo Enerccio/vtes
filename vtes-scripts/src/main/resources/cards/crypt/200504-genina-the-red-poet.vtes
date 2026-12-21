@@ -12,4 +12,5 @@ card 200504 "Genina, The Red Poet" {
   static during during_action if action.acting == self and (action.kind == diablerise or action.undirected) { stealth(self, +1) }
   // "goes to torpor instead of being burned": nothing burns her, so she cannot play Lay Low (ANK 20220810)
   static { torpor_instead_of_blood_hunt(self) }
+  ruling "ANK 20220810": "'goes to torpor instead of being burned': nothing burns her, so she cannot play Lay Low"
 }

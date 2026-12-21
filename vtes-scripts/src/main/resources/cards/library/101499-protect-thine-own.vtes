@@ -6,4 +6,7 @@ card 101499 "Protect Thine Own" {
 Choose a non-Camarilla vampire with a capacity below 6. If the acting vampire is a member of the Inner Circle, you may choose any non-Camarilla vampire instead. If this referendum is successful, burn that vampire."""
   }
   requires this.title in {justicar, inner_circle}
+  // an Inner Circle member may choose any non-Camarilla vampire, the capacity notwithstanding
+  terms { choose t: vampire where t.sect != Camarilla and (t.capacity < 6 or this.title == inner_circle) }
+  passes { burn(t) }
 }

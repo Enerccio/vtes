@@ -7,7 +7,7 @@ card 100282 "Call the Wild Hunt" {
 [ANI][PRO] As above, and during the initial strike resolution phase of this round, you may burn X animals from your hand to inflict X ranged damage on the opposing minion."""
   }
   when before_range
-  limit 1 per combat per name
+  limit 1 per combat per minion
   mode [ani][pro] {
     effect { lasting combat { immune_to_tag(this, #frenzy) } }
   }

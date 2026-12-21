@@ -18,4 +18,5 @@ The vampire with this card gets +2 stealth when attempting diablerie. Blood hunt
     let t = self
     on action_resolved { burn(t) }
   }
+  ruling "LSJ 20050222": "taken for that very diablerie (awarded during its action, the diablerist having just diablerised), before its blood hunt: burned at the end of that action too"
 }

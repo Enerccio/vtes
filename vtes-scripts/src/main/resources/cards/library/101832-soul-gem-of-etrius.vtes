@@ -42,4 +42,5 @@ If this vampire is burned, draw the top card from your crypt. If it is younger, 
   ruling "RTR 20010711": "if the drawn vampire is burned as it comes in, the Gem works again, against its capacity"
   ruling "LSJ 20100527": "full effect even if the new vampire cannot use equipment"
   ruling "LSJ 20060620": "draws nothing from an empty crypt"
+  ruling "LSJ 20060323": "an imbued: placed empty into the incapacitated region with the Gem"
 }

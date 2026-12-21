@@ -12,4 +12,5 @@ Put this card on an uncontrolled minion in your prey's uncontrolled region. This
     act burn directed { stealth(+1) }
     effect { burn(self) }
   }
+  ruling "LSJ 20010211": "'remains in play' on the uncontrolled card; only transfers are forbidden"
 }

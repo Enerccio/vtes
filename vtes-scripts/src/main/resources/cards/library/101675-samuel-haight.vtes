@@ -18,7 +18,7 @@ Once each action, Samuel may burn a life to get +1 bleed. He may steal equipment
     effect { put_on(e, self) }
   }
   ability "Red List" {
-    act political undirected { stealth(+1) }
+    act political undirected
     requires this.is_vampire
     passes { lasting game { becomes_red_list(self) } }
   }
