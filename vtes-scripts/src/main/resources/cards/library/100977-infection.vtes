@@ -14,9 +14,16 @@ card 100977 "Infection" {
   }
   mode [thn] {
     requires not combat.involves(this)
+    // "a ghoul (ally or retainer) in combat": a retainer employed by a minion in the combat too
     effect {
-      choose m: minion where combat.involves(m) and m.is_ally and m.of_kind("ghoul") {
-        lasting round { damage_reduction(m, 99) }
+      either {
+        choose m: minion where combat.involves(m) and m.is_ally and m.of_kind("ghoul") {
+          lasting round { damage_reduction(m, 99) }
+        }
+      } or {
+        choose r: card where r.in_play and r.card_type == Retainer and r.of_kind("ghoul") and combat.involves(r.bearer) {
+          lasting round { retainer_damage_reduction(r, 99) }
+        }
       }
     }
   }

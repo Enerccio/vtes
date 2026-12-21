@@ -13,8 +13,10 @@ card 200337 "DeSalle" {
     by anyone()
     when during_action if action.acting == self and action.attempting and action.blocker.controller == user
       and action.blocker.is_vampire and action.blocker.sect == Sabbat
-    limit 1 per action per player
-    cost { burn_blood(action.blocker, 1) }
-    effect { intercept(action.blocker, +1) }
+    // "each Sabbat vampire attempting to block": once for each of them
+    limit 1 per action per minion
+    target b: vampire where b == action.blocker
+    cost { burn_blood(b, 1) }
+    effect { intercept(b, +1) }
   }
 }

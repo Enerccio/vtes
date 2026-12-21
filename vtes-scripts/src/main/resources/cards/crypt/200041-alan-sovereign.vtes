@@ -12,9 +12,8 @@ card 200041 "Alan Sovereign" {
   }
   ability "pay from an investment" {
     when paying_cost if played.card_type == Equipment and played.played_by.controller == you and self.ready
-      and played.pool_cost >= 1
+      and played.pool_cost - played.cost_reduced >= 1
     // "some or all of the pool cost": a counter at a time
-    limit 5 per action
     target i: card where i.has_tag(#investment) and i.controller == you and i.counters >= 1
     effect {
       remove_counters(i, 1)

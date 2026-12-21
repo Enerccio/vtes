@@ -782,7 +782,8 @@ final class ActionTask extends Task {
                 }
                 // "bleed actions cost Marciana 1 additional blood", paid as the action succeeds (Rulebook p. 25)
                 int extra = Torpor.kindCost(g, a.acting, a.kind) + (a.directed() ? Torpor.kindCost(g, a.acting, "directed") : 0)
-                        + (a.kind.equals("hunt") ? 0 : Torpor.kindCost(g, a.acting, "non_hunt"));
+                        // "Other non-hunt actions cost her an additional blood" (Black Annis): not her own ability's action
+                        + (a.kind.equals("hunt") || a.card == a.acting ? 0 : Torpor.kindCost(g, a.acting, "non_hunt"));
                 // "costs an additional blood or life" for any action (Blood Cult Awareness Network; Torpid Blood's actions
                 // of vampires in torpor): leave torpor pays it with its own 2 blood
                 if (!a.kind.equals("leave_torpor")) {
@@ -1198,6 +1199,29 @@ final class ActionTask extends Task {
             }
             return out;
         }
+        if (a.card >= 0 && g.program(a.card).tags().contains("directed_predator_prey")) {
+            // "allies or younger vampires controlled by your predator and/or prey" (Blessed Audience): each of them
+            // controlling such a minion
+            for (int s : new java.util.LinkedHashSet<>(List.of(g.prey(a.actingSeat), g.predator(a.actingSeat)))) {
+                if (s != a.actingSeat && !g.players.get(s).ousted && g.player(s).zone(Zone.READY).stream()
+                        .anyMatch(v -> g.isAlly(v) || g.isVampire(v) && g.capacity(v) < g.capacity(a.acting))) {
+                    out.add(s);
+                }
+            }
+            return out;
+        }
+        if (a.card >= 0 && g.program(a.card).tags().contains("directed_bishop_controllers")) {
+            // "Choose one or more bishops ... The controllers of the chosen bishops may attempt to block" (Inquisition):
+            // every other Methuselah controlling a ready bishop (ENGINE-CONV-041)
+            for (int i = 1; i < g.players.size(); i++) {
+                int s = g.around(a.actingSeat, i);
+                if (!g.players.get(s).ousted && g.player(s).zone(Zone.READY).stream()
+                        .anyMatch(v -> g.isVampire(v) && "bishop".equals(g.title(v)))) {
+                    out.add(s);
+                }
+            }
+            return out;
+        }
         if (a.card >= 0 && g.program(a.card).tags().contains("directed_clan_controllers")) {
             // "directed at all Methuselahs controlling one of the chosen targets" (Condemn the Sins of the Father,
             // RTR 20081119): the younger ready vampires of the clan named as the action was announced
@@ -1263,6 +1287,7 @@ final class ActionTask extends Task {
         }
         List<String> tags = cardTags(g, a);
         return tags.contains("directed_all") || tags.contains("directed_ally_controllers")
+                || tags.contains("directed_predator_prey") || tags.contains("directed_bishop_controllers")
                 || tags.contains("directed_discipline_controllers") || tags.contains("directed_clan_controllers");
     }
 

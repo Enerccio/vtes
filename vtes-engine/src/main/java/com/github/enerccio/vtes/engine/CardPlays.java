@@ -630,7 +630,7 @@ final class CardPlays {
         // a card that would start a new combat or round with a minion that cannot be in combat (Heaven's Gate: no
         // Psyche!, ANK 20220429)
         if (g.combat != null && (Prims.contains(play.effect(), "queue_combat") || Prims.contains(play.effect(), "new_round"))
-                && (Statics.has(g, "cannot_enter_combat", g.combat.minions[0]) || Statics.has(g, "cannot_enter_combat", g.combat.minions[1]))) {
+                && Statics.cannotFight(g, g.combat.minions[0], g.combat.minions[1])) {
             return false;
         }
         // only one combat may wait in an action (RTR 20020501): no card starts another after the block's combat while one
@@ -937,7 +937,8 @@ final class CardPlays {
 
     /** The same, for a card put in play outside an action (Piper): reductions of the actions don't apply (G00131). */
     static int[] allyCost(Game g, Ir.CardProgram program, int minion, boolean outsideAction) {
-        int blood = bloodCost(program);
+        // "with the cost increased by 1 blood (cumulative)" (Nocturn [OBT])
+        int blood = bloodCost(program) + (minion >= 0 && !outsideAction ? g.repeatCost(minion, program.id()) : 0);
         int pool = poolCost(program);
         String first = program.traits().text();
         int dot = first.indexOf('.');

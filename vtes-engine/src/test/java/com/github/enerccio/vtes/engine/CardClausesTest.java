@@ -359,4 +359,65 @@ class CardClausesTest {
         assertEquals(Zone.ASH_HEAP, s.c(saw).zone(), log(s));
         assertEquals(5, s.c(r).counters, "the Chainsaw burned before its strike: " + log(s));
     }
+    /** "At close range, a vampire with Potence may destroy this weapon as a strike with first strike that costs 1 blood." */
+    @Test
+    void meatHookDestroyedByPotence() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int abiku = s.ready("Anna", "Abiku", 6);
+        int hook = s.on("Anna", "Meat Hook", abiku);
+        int agatha = s.ready("Bob", "Agatha", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Abiku bleeds Bob", "Bob: Agatha blocks", "Bob: destroy Meat Hook");
+        assertEquals(Zone.ASH_HEAP, s.c(hook).zone, log(s) + asked(s));
+        assertEquals(2, s.c(agatha).counters, "1 blood for the strike, 1 to Abiku's hand strike: " + log(s));
+    }
+
+    /** Nocturn [OBT]: recruited again the same turn, at 1 more blood each time. */
+    @Test
+    void nocturnRecruitedAgainAtOneMoreBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int badr = s.ready("Anna", "Badr, Shadow of Granada", 8);
+        s.hand("Anna", "Nocturn", "Nocturn");
+        s.turn("Anna", Phase.MINION).run("Anna: Badr, Shadow of Granada recruits Nocturn [OBT]", "Anna: Badr, Shadow of Granada recruits Nocturn [OBT]");
+        assertEquals(8 - 1 - 2, s.c(badr).counters, log(s) + asked(s));
+    }
+
+    /** Blessed Audience is directed at the predator and the prey, each controlling a younger vampire: both may block. */
+    @Test
+    void blessedAudiencePredatorAndPreyMayBlock() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl", "Dan");
+        s.ready("Anna", "Gaël Pilet", 6);
+        s.ready("Bob", "Muse", 3);
+        s.ready("Dan", "Delilah Monroe", 4);
+        s.ready("Carl", "Janet Langer", 3);
+        s.hand("Anna", "Blessed Audience");
+        s.turn("Anna", Phase.MINION).run("Anna: Gaël Pilet plays Blessed Audience [mel] (X = 3)");
+        assertFalse(s.asked("Bob", "action.block").isEmpty(), log(s) + asked(s));
+        assertFalse(s.asked("Dan", "action.block").isEmpty(), log(s) + asked(s));
+        assertTrue(s.asked("Carl", "action.block").isEmpty(), log(s) + asked(s));
+    }
+
+    /** Inquisition: the controllers of the bishops it may choose may block, not only the prey (ENGINE-CONV-041). */
+    @Test
+    void inquisitionBlockedByBishopsControllers() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Black Wallace", 6);
+        s.ready("Carl", "Amelia", 7);
+        s.ready("Bob", "Agatha", 4);
+        s.hand("Anna", "Inquisition");
+        s.turn("Anna", Phase.MINION).run("Anna: Black Wallace plays Inquisition");
+        assertFalse(s.asked("Carl", "action.block").isEmpty(), log(s) + asked(s));
+        assertTrue(s.asked("Bob", "action.block").isEmpty(), "Bob controls no bishop: " + log(s) + asked(s));
+    }
+
+    /** Pulse of the Canaille [aus]: "For the remainder of this turn, you may look at all Methuselahs' hands." */
+    @Test
+    void pulseOfTheCanailleShowsHandsForTheTurn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Abiku", 6);
+        s.hand("Anna", "Pulse of the Canaille");
+        s.hand("Bob", "Deflection");
+        s.turn("Anna", Phase.MINION).run("Anna: Abiku plays Pulse of the Canaille [aus]");
+        assertTrue(new PlayerView(s.g, s.seat("Anna")).handOf(s.seat("Bob")) != null, log(s) + asked(s));
+        assertTrue(new PlayerView(s.g, s.seat("Bob")).handOf(s.seat("Anna")) == null, log(s));
+    }
 }

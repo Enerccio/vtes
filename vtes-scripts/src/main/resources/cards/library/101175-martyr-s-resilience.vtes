@@ -10,14 +10,25 @@ card 101175 "Martyr's Resilience" {
   tags bystander, from_torpor
   requires this.is_vampire and not this.locked and not combat.involves(this)
   mode [aus][for] {
-    effect { choose m: minion where combat.involves(m) { lasting round { damage_reduction(m, 1) } } }
+    effect {
+      either { choose m: minion where combat.involves(m) { lasting round { damage_reduction(m, 1) } } }
+      or {
+        choose r: card where r.in_play and r.card_type == Retainer and combat.involves(r.bearer) {
+          lasting round { retainer_damage_reduction(r, 1) }
+        }
+      }
+    }
   }
   mode [AUS][FOR] {
     effect {
-      choose m: minion where combat.involves(m) {
-        choose x: int where x >= 0 and x <= this.blood {
-          burn_blood(this, x)
-          lasting round { damage_reduction(m, x + 1) }
+      choose x: int where x >= 0 and x <= this.blood {
+        either {
+          choose m: minion where combat.involves(m) { burn_blood(this, x); lasting round { damage_reduction(m, x + 1) } }
+        } or {
+          choose r: card where r.in_play and r.card_type == Retainer and combat.involves(r.bearer) {
+            burn_blood(this, x)
+            lasting round { retainer_damage_reduction(r, x + 1) }
+          }
         }
       }
     }

@@ -15,7 +15,7 @@ import java.util.Set;
  */
 final class Prims {
 
-    static final Set<String> EFFECTS = Set.of("win_contest", "use_shared_this_turn", "call_blood_hunt", "strike_at_retainer", "reduce_capacity", "burn_conviction", "gain_conviction", "recover", "incapacitate", "next_action_stealth", "swap_combatant", "igoli", "repeat_action", "next_actions_stealth", "gain_discipline_of_victim", "coalition_votes", "redistribute_circle", "lock_named_on", "lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "slake", "add_blood",
+    static final Set<String> EFFECTS = Set.of("cancel_tagged_effects", "remove_random_from_game", "win_contest", "use_shared_this_turn", "call_blood_hunt", "strike_at_retainer", "reduce_capacity", "burn_conviction", "gain_conviction", "recover", "incapacitate", "next_action_stealth", "swap_combatant", "igoli", "repeat_action", "next_actions_stealth", "gain_discipline_of_victim", "coalition_votes", "redistribute_circle", "lock_named_on", "lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "slake", "add_blood",
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "shuffle_top", "not_burned", "lift_blood_curse", "swap_blocker", "return_action_card", "equip", "change_target", "move_blood_to_card",
             "move_counters", "spend_transfers", "abstain", "coerce_votes", "damage", "damage_retainer", "borrow_strike", "use_borrowed_strike", "steal_blood", "end_combat", "dodge", "hand_strike",
@@ -35,11 +35,11 @@ final class Prims {
             "change_votes", "lose_victory_point", "merge_from_crypt", "crypt_showdown",
             "release_replacement", "decline_block", "return_from_storage", "rearrange_equipment", "make_liaison", "loyal_votes");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
-    static final Set<String> LASTING_MODIFIERS = Set.of("must_strike_with", "ballots", "damage_taken_bonus", "edge_votes", "card_votes", "reactions_not_replaced", "gains_black_hand", "retainers_lose_abilities", "bleed_burn_cap", "block_any_seat", "no_equipment_intercept", "no_votes_for_blood_hunt", "acting_reaction_cost", "play_as_vampire", "strike_tax", "expiate", "cannot_gain_blood", "cannot_use_weapons", "cannot_be_blocked_by_capacity", "press_step_burn", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "sterile", "cannot_take_directed_actions", "burn_instead_of_torpor", "gun_additional_strike", "must_bleed", "weapon_damage_by_range", "untargetable_without", "title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "cannot_react_to", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
+    static final Set<String> LASTING_MODIFIERS = Set.of("retainer_damage_reduction", "must_strike_with", "ballots", "damage_taken_bonus", "edge_votes", "card_votes", "reactions_not_replaced", "gains_black_hand", "retainers_lose_abilities", "bleed_burn_cap", "block_any_seat", "no_equipment_intercept", "no_votes_for_blood_hunt", "acting_reaction_cost", "play_as_vampire", "strike_tax", "expiate", "cannot_gain_blood", "cannot_use_weapons", "cannot_be_blocked_by_capacity", "press_step_burn", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "sterile", "cannot_take_directed_actions", "burn_instead_of_torpor", "gun_additional_strike", "must_bleed", "weapon_damage_by_range", "untargetable_without", "title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "cannot_react_to", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "immune_to_aggravated_damage", "cannot_play_tagged", "steals_burning_allies", "cannot_use_combat_ends", "no_blood_hunt", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "gains_infernal", "becomes_red_list", "not_red_list", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons", "cannot_use_ranged_strikes",
             "cannot_use_equipment", "no_more_named", "cannot_vote", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "cannot_cancel_frenzy", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "face_down", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "no_block_lock",
             "damage_at_strike_resolution", "retainer_damage", "cannot_play_strike_cards", "discipline", "discipline_level", "bleed_bonus_vs", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
-            "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "cannot_enter_combat", "set_strength",
+            "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "sees_hands", "cannot_act", "cannot_enter_combat", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
             "cannot_be_blocked_by_clan", "optional_additional_strike", "additional_strike_each_round", "strikes_from", "first_strike", "hunt_bonus", "strike_damage",
@@ -66,7 +66,7 @@ final class Prims {
             "contested", "pick_seating", "pick_yields", "empty_crypts", "whose_turn", "acting_minion",
             "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters", "count_named", "red_list_count", "others_tagged");
     /** Properties {@link Eval} evaluates, of any owner type. */
-    static final Set<String> PROPERTIES = Set.of("targets_clan", "enslaved_to", "chose", "recruited", "recruited_by", "contests_with", "played_named", "used_shared_this_turn", "attached", "ready_unlocked_minions", "made_anarch", "follows", "path", "has_card_requiring_discipline", "printed_level", "targets_marked", "targets_tagged_of", "hunted_successfully_this_turn", "gained_blood_in_combat", "gained_blood_in_action", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by", 
+    static final Set<String> PROPERTIES = Set.of("blood_lost_by", "combat_ended_by", "reactions_unplayable", "cost_reduced", "targets_clan", "enslaved_to", "chose", "recruited", "recruited_by", "contests_with", "played_named", "used_shared_this_turn", "attached", "ready_unlocked_minions", "made_anarch", "follows", "path", "has_card_requiring_discipline", "printed_level", "targets_marked", "targets_tagged_of", "hunted_successfully_this_turn", "gained_blood_in_combat", "gained_blood_in_action", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by", 
             "ready_minions", "locked_minions", "ready_imbued", "imbued_in_play", "ready_clans", "hunted_since_turn_of", "vampires_with_counters", "has_named", "has_tagged",
             "succeeded_this_turn", "actions_this_turn", "combat_opponent", "previous_range", "minion_of", "declares_title", "requires_any_discipline", "puts_itself_in_play",
             "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "chosen_clan", "modifier_requiring", "requires_title", "others_control_kind", "damage_dealt_by", "aggravated_dealt_by", "used_discipline", "remove_named_everywhere", "red_list_count", "count_named", "remove_named", "first_round_strikes", "lacks_discipline_for",
@@ -814,6 +814,21 @@ final class Prims {
             g.push(new IlombaOrderTask(g.controller(rc.host), r, amount));
             return;
         }
+        // "prevent all damage to a ghoul (ally or retainer) in combat" (Infection [thn])
+        int reduced = 0;
+        for (Statics.Effect e : Statics.of(g, "retainer_damage_reduction")) {
+            if (e.minion() == r) {
+                reduced += e.amount();
+            }
+        }
+        if (reduced > 0) {
+            int prevented = Math.min(reduced, amount);
+            amount -= prevented;
+            g.log(prevented + " damage to " + g.name(r) + " is prevented");
+            if (amount <= 0) {
+                return;
+            }
+        }
         if (g.lifeFromBearer(r, amount)) {
             return;
         }
@@ -1474,6 +1489,9 @@ final class Prims {
             }
             case "end_combat" -> {
                 CombatState c = g.combat;
+                if (c != null && g.action != null && env.get("this") instanceof Eval.CardRef ender && c.side(ender.iid()) >= 0) {
+                    g.action.combatEnders.add(ender.iid()); // a strike ending combat, before the press step (Momentary Delay)
+                }
                 if (c != null) {
                     if (CombatTask.afterResolution(inv)) {
                         if (!(CombatTask.unlessDodged(inv) && Boolean.TRUE.equals(env.get("$dodged")))) {
@@ -1693,7 +1711,7 @@ final class Prims {
                 int m = cardArg(g, a.get(0), env);
                 int other = cardArg(g, a.get(1), env);
                 int acting = a.size() > 2 && a.get(2) != null ? cardArg(g, a.get(2), env) : m;
-                if (Statics.has(g, "cannot_enter_combat", m) || Statics.has(g, "cannot_enter_combat", other)) {
+                if (Statics.cannotFight(g, m, other)) {
                     return; // Heaven's Gate (ANK 20220429)
                 }
                 if (g.card(m).zone == Zone.READY && g.card(other).zone == Zone.READY) {
@@ -1987,6 +2005,28 @@ final class Prims {
                     g.delayed.add(new Game.Delayed(holder, "master_phase", holder, c, -1));
                 } else if (replace) {
                     g.replace(holder, c, -1, null, env);
+                }
+            }
+            case "cancel_tagged_effects" -> {
+                int m = cardArg(g, a.get(0), env);
+                String tag = String.valueOf(Eval.expr(g, a.get(1), env)).replace("#", "");
+                Eval.CardRef ref = new Eval.CardRef(m);
+                boolean removed = g.lasting.removeIf(l -> l.source() >= 0 && g.program(l.source()).tags().contains(tag)
+                        && !ref.equals(l.env().get("this")) && l.env().entrySet().stream()
+                        .anyMatch(en -> !en.getKey().equals("this") && !en.getKey().equals("self") && ref.equals(en.getValue())));
+                if (removed) {
+                    g.log("the effects of " + tag + " cards on " + g.name(m) + " are cancelled");
+                }
+            }
+            case "remove_random_from_game" -> {
+                List<Integer> cards = new java.util.ArrayList<>(Choices.zoneCards(g, Eval.expr(g, a.get(0), env)));
+                if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
+                    cards.removeIf(c -> g.program(c).traits().crypt());
+                }
+                for (int i = intArg(g, a.get(1), env); i > 0 && !cards.isEmpty(); i--) {
+                    int c = cards.remove(g.rng.nextInt(cards.size()));
+                    g.log(g.name(c) + " is removed from the game at random");
+                    g.removeFromGame(c);
                 }
             }
             case "discard_random" -> {
@@ -2631,6 +2671,10 @@ final class Prims {
                 if (g.referendum != null && !g.referendum.resolved) {
                     g.referendum.cancelled = true;
                     g.log("the referendum is cancelled");
+                    if (g.referendum.caller >= 0 && env.get("you") instanceof Eval.Meth canceller) {
+                        g.raise("referendum_cancelled", -1, g.referendum.caller, Map.of("caller",
+                                new Eval.CardRef(g.referendum.caller), "canceller", canceller));
+                    }
                 }
             }
             case "block_fails" -> {

@@ -18,6 +18,14 @@ card 101405 "Pocket Out of Time" {
       let b = action.blocker
       burn_blood(this, 1)
       enter_combat(this, b)
+      // "after each combat this action": again after the new one
+      lasting action {
+        grant "new combat" {
+          when after_combat if action.acting == this and action.blocker.ready and this.ready
+          cost { burn_blood(this, 1) }
+          effect { enter_combat(this, action.blocker) }
+        }
+      }
     }
   }
 }

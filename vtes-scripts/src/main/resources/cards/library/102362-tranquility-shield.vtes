@@ -11,6 +11,7 @@ card 102362 "Tranquility Shield" {
   when before_range if combat.round == 1
   mode [for] {
     effect {
+      cancel_tagged_effects(this, #frenzy)
       lasting combat {
         immune_to_tag(this, #frenzy)
         grant "prevent 1" {
@@ -23,6 +24,7 @@ card 102362 "Tranquility Shield" {
   }
   mode [FOR] {
     effect {
+      cancel_tagged_effects(this, #frenzy)
       lasting combat {
         immune_to_tag(this, #frenzy)
         grant "prevent 2" {

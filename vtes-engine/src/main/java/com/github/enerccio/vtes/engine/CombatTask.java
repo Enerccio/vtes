@@ -994,6 +994,9 @@ final class CombatTask extends Task {
                     }
                     if (wasReady && g.card(m).zone == Zone.READY || g.card(m).zone == Zone.ASH_HEAP) {
                         c.bloodLost[side] += Math.max(0, before - Math.max(0, g.card(m).counters));
+                        if (g.action != null) {
+                            g.action.bloodLostTo.merge(m, Math.max(0, before - Math.max(0, g.card(m).counters)), Integer::sum);
+                        }
                     }
                     // "if any damage is successfully inflicted from this vampire's hand strikes this round, send the
                     // opposing vampire to torpor or burn the opposing ally" (Basilisk's Touch), [MYT] burning 1 blood first
@@ -1220,6 +1223,9 @@ final class CombatTask extends Task {
                             c.optionalAdditionalUsed[sd] = true;
                             c.additional[sd] += e.amount();
                             c.handOnly[sd] |= "hand".equals(e.cardName());
+                            if (e.cardName() != null && e.cardName().startsWith("disc:")) {
+                                c.disciplineOnly[sd] = e.cardName().substring(5);
+                            }
                             if (e.by() != null) {
                                 c.limitedAdditional[sd] = true;
                             }
@@ -1944,7 +1950,7 @@ final class CombatTask extends Task {
             return false; // "a vampire can play only one Taste of Vitae each round"
         }
         if (g.combat != null && (Prims.contains(play.effect(), "queue_combat") || Prims.contains(play.effect(), "new_round"))
-                && (Statics.has(g, "cannot_enter_combat", g.combat.minions[0]) || Statics.has(g, "cannot_enter_combat", g.combat.minions[1]))) {
+                && Statics.cannotFight(g, g.combat.minions[0], g.combat.minions[1])) {
             return false; // no new combat or round with a minion that cannot be in combat (Heaven's Gate, ANK 20220429)
         }
         // "combat would end ... instead, start a new round" can't follow an "about to end" effect (ANK 20191219)
@@ -2201,12 +2207,26 @@ final class CombatTask extends Task {
             // "1 additional strike: dodge" (Wind Dance [THA]): only a dodge
             out.removeIf(o -> !o.id().startsWith("strike:") || !Prims.contains(strikeOf(g, o.id().substring(7)).play().effect(), "dodge"));
         }
+        if (additionalPair && c.disciplineOnly[side] != null) {
+            // "only usable to strike with a strike that requires Thaumaturgy" (Valerius Maior)
+            String want = c.disciplineOnly[side];
+            out.removeIf(o -> !o.pass() && (!o.id().startsWith("strike:card:") || !strikeRequires(g, o.id().substring(7), want)));
+        }
         if (additionalPair && c.handOnly[side]) {
             // "an additional strike this round, only usable to make a hand strike" (Devil-Channel: Back)
             out.removeIf(o -> !o.pass() && (!o.id().startsWith("strike:")
                     || !Prims.contains(strikeOf(g, o.id().substring(7)).play().effect(), "hand_strike")));
         }
         return out;
+    }
+
+    /** The strike card's mode requires the Discipline. */
+    private static boolean strikeRequires(Game g, String desc, String discipline) {
+        String[] f = desc.split(":");
+        Ir.CardProgram p = g.program(Integer.parseInt(f[1]));
+        int mode = Integer.parseInt(f[2]);
+        return mode < p.modes().size() && p.modes().get(mode).selector().disciplines().stream()
+                .anyMatch(l -> l.discipline().name().equals(discipline));
     }
 
     /** A hand strike or a melee weapon's strike (Inflict). */
@@ -2554,7 +2574,10 @@ final class CombatTask extends Task {
         }
         CardInstance w = g.card(src);
         // equipment only: a strike card held on the minion for its round (Improvised Tactics, Veiled Sight) is no weapon
-        return CardRegistry.is(g.program(src), CardType.EQUIPMENT) && (w.zone != Zone.ON_CARD || w.host != minion(side));
+        // one borrowed from the opposing minion (Meat Hook, Kaymakli Fragment: strikes_from) stays on its bearer
+        boolean borrowed = Statics.of(g, "strikes_from").stream().anyMatch(e -> e.minion() == minion(side)
+                && e.value() instanceof Integer card && card == src);
+        return CardRegistry.is(g.program(src), CardType.EQUIPMENT) && (w.zone != Zone.ON_CARD || w.host != minion(side) && !borrowed);
     }
 
     private boolean inGroup(Game g, int side) {
@@ -2821,6 +2844,10 @@ final class CombatTask extends Task {
         // Undead Flesh, LSJ 20031219), the weapon's damage made aggravated too (Dawn Operation)
         boolean aggravatedAll = g.combat != null && Statics.has(g, "aggravated_combat_damage", -1);
         int extra = doubled && !aggravatedAll ? Math.max(0, c.normal[side] - c.environmental[side]) : 0;
+        // "can heal 2 non-aggravated damage for each blood counter he or she burns" (Regenerative Blood)
+        if (g.isVampire(m) && Statics.has(g, "mends_two_per_blood", m)) {
+            extra -= (c.normal[side] + extra) / 2;
+        }
         c.normal[side] += extra;
         c.aggravatedMendFactor = doubled ? 2 : 1;
         try {
@@ -3210,6 +3237,9 @@ final class CombatTask extends Task {
                                 c.optionalAdditionalUsed[turn] = true;
                                 c.additional[turn] += e.amount();
                                 c.handOnly[turn] |= "hand".equals(e.cardName()); // "can only be hand strikes" (Fractura)
+                                if (e.cardName() != null && e.cardName().startsWith("disc:")) {
+                                    c.disciplineOnly[turn] = e.cardName().substring(5); // Valerius Maior
+                                }
                                 if (e.by() != null) {
                                     c.limitedAdditional[turn] = true; // its source counts against the limit (p. 31)
                                 }

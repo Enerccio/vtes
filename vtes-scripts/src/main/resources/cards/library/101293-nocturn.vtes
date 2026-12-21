@@ -13,8 +13,8 @@ card 101293 "Nocturn" {
   }
   on unlock_phase(you) { burn(self) }
   // "unlock this vampire if this is their first successful recruit ally action this turn"
-  // [OBT]'s repeated recruit (+1 blood, cumulative) is not built
   mode [obt] { }
-  mode [OBT] { }
+  // "this vampire can perform this action again this turn, with the cost increased by 1 blood (cumulative)"
+  mode [OBT] { tags repeatable_costlier }
   on enters_play if in_action() and acting_minion().successful_recruits_this_turn == 1 { unlock(acting_minion()) }
 }

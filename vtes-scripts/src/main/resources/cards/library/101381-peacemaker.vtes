@@ -12,8 +12,8 @@ card 101381 "Peacemaker" {
     effect {
       lock(this)
       block_fails()
-      for each m: minion { lasting action { bleed(m, -1) } }
-      for each m: minion { lasting action { strength(m, -1) } }
+      // "all minions": those that come into play during the action too
+      lasting action { for each m: minion { bleed(m, -1); strength(m, -1) } }
     }
   }
   mode [obe] {
@@ -21,8 +21,8 @@ card 101381 "Peacemaker" {
       let b = this
       lock(this)
       block_fails()
-      for each m: minion { lasting action { bleed(m, -1) } }
-      for each m: minion { lasting action { strength(m, -1) } }
+      // "all minions": those that come into play during the action too
+      lasting action { for each m: minion { bleed(m, -1); strength(m, -1) } }
       on action_resolved { unlock(b) }
     }
   }
@@ -31,9 +31,9 @@ card 101381 "Peacemaker" {
       let b = this
       lock(this)
       block_fails()
-      for each m: minion { lasting action { bleed(m, -2) } }
-      for each m: minion { lasting action { strength(m, -2) } }
-      for each m: minion { lasting action { cannot_use_weapons(m) } }
+      // "all minions": those that come into play during the action too
+      lasting action { for each m: minion { bleed(m, -2); strength(m, -2) } }
+      lasting action { for each m: minion { cannot_use_weapons(m) } }
       on action_resolved { unlock(b) }
     }
   }

@@ -4,14 +4,19 @@ card 101307 "Oath, The" {
     text: """Play when a vampire gains blood from a Taste of Vitae or steals blood from this vampire. Put an oath counter on that vampire. This vampire may put another oath counter on that vampire as a (D) action. A vampire with 2 oath counters from this vampire cannot block or enter combat with this vampire. A vampire can play only one Oath each round."""
   }
   limit 1 per round per minion
+  // "when a vampire gains blood from a Taste of Vitae or steals blood from this vampire": the opposing vampire
   when round_ends if combat.stole_from(combat.opponent_of(this), this)
+    or combat.played_named("Taste of Vitae", by: combat.opponent_of(this)) >= 1 and combat.damage_inflicted_by(combat.opponent_of(this)) >= 1
   effect {
     let t = combat.opponent_of(this)
     add_counters(t, 1, kind: "oath", owner: you)
     put_on(self, this)
   }
   static {
-    for each t: vampire where t.counters_of("oath", owner: self.controller) >= 2 { cannot_block_minion(t, bearer) }
+    for each t: vampire where t.counters_of("oath", owner: self.controller) >= 2 {
+      cannot_block_minion(t, bearer)
+      cannot_enter_combat_with(t, bearer)
+    }
   }
   ability "oath" {
     act other directed

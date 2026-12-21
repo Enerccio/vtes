@@ -13,7 +13,14 @@ card 200101 "Ankou, The" {
   ability "burn the hunter" {
     act other directed
     requires this == self
-    target v: vampire where v.ready and v != self and v.hunted_successfully_this_turn
+    // "If any vampire successfully hunts while the Ankou is ready and unlocked": marked as it hunts
+    target v: vampire where v.ready and v != self and v.counters_of("ankou") >= 1
     effect { burn(v) }
+  }
+  on successful_hunt if self.ready and not self.locked and action.acting != self {
+    add_counters(action.acting, 1, kind: "ankou")
+  }
+  on turn_ends(any: true) {
+    for each v: vampire where v.counters_of("ankou") >= 1 { remove_counters(v, v.counters_of("ankou"), kind: "ankou") }
   }
 }

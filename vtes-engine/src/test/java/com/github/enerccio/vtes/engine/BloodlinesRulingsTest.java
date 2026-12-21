@@ -541,7 +541,8 @@ class BloodlinesRulingsTest {
         s.ready("Carl", "Ariel", 2);
         s.hand("Carl", "Martyr's Resilience");
         s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Tamoszius blocks",
-                "Carl: play Martyr's Resilience [AUS][FOR] with Ariel", "Carl: Tamoszius");
+                "Carl: play Martyr's Resilience [AUS][FOR] with Ariel");
+        // X from 0 to Ariel's 2 blood, chosen before the minion or retainer
         assertTrue(s.pending() != null && s.pending().options().size() == 3, s.pending() + "\n" + log(s));
     }
 

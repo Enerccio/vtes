@@ -7,7 +7,7 @@ card 101766 "Shilmulo Deception" {
 [CHI] As above, and this vampire gets 1 optional maneuver during the first round of the resulting combat."""
   }
   when blocked_before_resolution if action.blocker.controller == you and action.blocker != this
-  requires this.ready and not this.locked
+  requires this.ready and not this.locked and not action.reactions_unplayable(action.blocker, this)
   mode [chi] { effect { swap_blocker(this) } }
   mode [CHI] {
     effect {

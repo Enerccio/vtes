@@ -124,6 +124,10 @@ public final class ActionState {
     Set<Integer> vpGained = new HashSet<>();
     /** Pool each Methuselah burned or paid during this action, by any effect (Věnceslava, The Implacable). */
     java.util.Map<Integer, Integer> poolBurned = new java.util.HashMap<>();
+    /** Blood each minion lost to damage in this action's combats (Momentary Delay). */
+    java.util.Map<Integer, Integer> bloodLostTo = new java.util.HashMap<>();
+    /** The minions that ended a combat of this action with a strike, before the press step (Momentary Delay). */
+    java.util.Set<Integer> combatEnders = new HashSet<>();
     /** Every minion that has attempted to block this action, whatever came of it (Blessing of Chaos, LSJ 20080818). */
     Set<Integer> attempted = new HashSet<>();
     /** The conviction cards named as the action was announced, to be burned for its cost (Travis, RTR 20111202). */
@@ -208,6 +212,8 @@ public final class ActionState {
         a.failedBlockers = new HashSet<>(failedBlockers);
         a.vpGained = new HashSet<>(vpGained);
         a.poolBurned = new java.util.HashMap<>(poolBurned);
+        a.bloodLostTo = new java.util.HashMap<>(bloodLostTo);
+        a.combatEnders = new HashSet<>(combatEnders);
         a.convictionNamed = new java.util.ArrayList<>(convictionNamed);
         a.attempted = new HashSet<>(attempted);
         a.stack = stack;

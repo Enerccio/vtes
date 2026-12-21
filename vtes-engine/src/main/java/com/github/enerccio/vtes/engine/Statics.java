@@ -51,7 +51,7 @@ final class Statics {
             "hand_size_by_capacity", "no_uncontrolled_transfers", "contest_in_blood", "discipline_basic_for", "strikes_only_dodge_or_end", "play_as_vampire_from_card", "capacity_for_others", "chosen_discipline_level", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "press_step_burn", "cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "counter_sect", "merged_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "no_replacement_while_unlocked", "kind_cost", "no_more", "no_blood_hunt",
-            "cannot_hunt", "sterile", "any_circle", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "no_equipment_intercept", "no_pool_gain_own_turn", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "cannot_use_ranged_strikes", "aggravated_melee_strikes", "rescue_cost",
+            "cannot_hunt", "mends_two_per_blood", "cannot_enter_combat_with", "retainer_damage_reduction", "kind_instead", "sterile", "any_circle", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "no_equipment_intercept", "no_pool_gain_own_turn", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "cannot_use_ranged_strikes", "aggravated_melee_strikes", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "reactions_not_replaced", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
@@ -62,7 +62,7 @@ final class Statics {
             "retarget_cost", "plain_equipment_cost", "become_anarch_cost", "play_from_ash_heaps", "sect_requirement_cost", "clan_requirement_cost", "blood_hunt_votes_on", "damage_taken_bonus", "edge_votes", "card_votes", "combat_acting_swapped", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "no_more_named", "cannot_play_strike_cards", "cannot_strike", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "no_cards_requiring_title", "life_from_bearer", "cannot_block_older", "cannot_cancel_frenzy", "life_steal_backlash", "damage_cap", "stored_names_as_superior", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "bleed_against", "title_votes",
-            "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
+            "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "sees_hands", "block_any_seat", "sees_top",
             "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "discipline_level", "bleed_bonus_vs", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace",
@@ -391,12 +391,19 @@ final class Statics {
                             null, Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
                     // limited rides in "by"
                     case "optional_additional_strike" -> out.add(new Effect("optional_additional_strike", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "hand" : null, -1, -1, null,
+                            Prims.intArg(g, a.get(1), env), a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "hand"
+                            : a.size() > 4 && a.get(4) != null ? "disc:" + ((com.github.enerccio.vtes.cards.DisciplineLevel) Eval.expr(g, a.get(4), env))
+                            .discipline().name() : null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "limited" : null));
                     // the same strikes, taken without a choice as each round's strikes are done (G00134)
                     case "additional_strike_each_round" -> out.add(new Effect("optional_additional_strike", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "limited" : null).with(Boolean.TRUE));
+                    case "cannot_enter_combat_with" -> out.add(new Effect("cannot_enter_combat_with", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, Prims.cardArg(g, a.get(1), env)));
+                    case "mends_two_per_blood" -> out.add(new Effect("mends_two_per_blood", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "kind_instead" -> out.add(new Effect("kind_instead", Prims.cardArg(g, a.get(0), env), 0,
+                            String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "retainers_lose_abilities" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
                             a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
                     case "starting_life" -> out.add(new Effect(inv.primitive().name(),
@@ -468,9 +475,9 @@ final class Statics {
                     case "discipline_cards_no_capacity" -> out.add(new Effect("discipline_cards_no_capacity",
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "sterile", "any_circle", "torpor_instead_of_blood_hunt", "double_blood_costs", "coin_dodge", "must_hunt", "cannot_hunt", "damage_reduction",
-                         "delayed_discipline_replacement", "reactions_not_replaced" -> out.add(new Effect(inv.primitive().name(),
+                         "retainer_damage_reduction", "delayed_discipline_replacement", "reactions_not_replaced" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null
-                            && List.of("damage_reduction").contains(inv.primitive().name())
+                            && List.of("damage_reduction", "retainer_damage_reduction").contains(inv.primitive().name())
                             ? Prims.intArg(g, a.get(1), env) : 0, null, -1, -1));
                     case "discipline_card_cost" -> out.add(new Effect("discipline_card_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
@@ -590,6 +597,7 @@ final class Statics {
                     case "contest_in_blood" -> out.add(new Effect("contest_in_blood", Prims.cardArg(g, a.get(1), env), 0, null,
                             Prims.seatArg(g, a.get(0), env), -1));
                     case "open_hand" -> out.add(new Effect("open_hand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
+                    case "sees_hands" -> out.add(new Effect("sees_hands", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "votes_with" -> out.add(new Effect("votes_with", Prims.cardArg(g, a.get(0), env), 0,
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "contest_cost" -> out.add(new Effect("contest_cost", -1, Prims.intArg(g, a.get(1), env), null,
@@ -950,6 +958,12 @@ final class Statics {
 
     static boolean cannotBleed(Game g, int minion, int seat) {
         return of(g, "cannot_bleed").stream().anyMatch(e -> e.minion() == minion && (e.player() == seat || e.player() == ANY_SEAT));
+    }
+
+    /** The two minions cannot be in combat together (Heaven's Gate on either; The Oath between them). */
+    static boolean cannotFight(Game g, int a, int b) {
+        return has(g, "cannot_enter_combat", a) || has(g, "cannot_enter_combat", b) || of(g, "cannot_enter_combat_with").stream()
+                .anyMatch(e -> e.minion() == a && e.target() == b || e.minion() == b && e.target() == a);
     }
 
     static boolean cannotBlock(Game g, int minion) {

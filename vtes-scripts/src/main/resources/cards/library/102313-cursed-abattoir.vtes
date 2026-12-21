@@ -8,6 +8,7 @@ After a zombie (ally or retainer) you control is burned, you can add 1 counter t
   tags unique, location
   effect { put_in_play(self) }
   on minion_burned if former_controller == you and minion.of_kind("zombie") { may { add_counters(self, 1) } }
+  on retainer_burned if former_controller == you and retainer.of_kind("zombie") { may { add_counters(self, 1) } }
   ability "bleed" {
     when during_action if action.kind == bleed and action.acting.controller == you and action.acting.is_ally
       and action.acting.of_kind("zombie")

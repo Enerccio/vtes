@@ -63,7 +63,8 @@ public final class PlayerView {
 
     /** Whether the Methuselah plays with an open hand (Owl Companion): every Methuselah sees the cards in it. */
     public boolean openHand(int seat) {
-        return seat == this.seat || Statics.of(game, "open_hand").stream().anyMatch(e -> e.player() == seat);
+        return seat == this.seat || Statics.of(game, "open_hand").stream().anyMatch(e -> e.player() == seat)
+                || Statics.of(game, "sees_hands").stream().anyMatch(e -> e.player() == this.seat); // Pulse of the Canaille
     }
 
     /** The cards in another Methuselah's hand, if it is open to this one ({@link #openHand}), else null. */

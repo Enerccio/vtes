@@ -13,4 +13,5 @@ card 200713 "Johannes Castelein" {
   on card_cancelled if played.played_by == self and (played.card_type == Political_Action) {
     burn_pool(canceller, 2)
   }
+  on referendum_cancelled if caller == self { burn_pool(canceller, 2) }
 }

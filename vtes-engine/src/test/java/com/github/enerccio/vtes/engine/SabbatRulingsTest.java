@@ -44,9 +44,8 @@ class SabbatRulingsTest {
         s.ready("Bob", "Angelica, The Canonicus", 6);
         s.hand("Anna", ".44 Magnum");
         s.hand("Bob", "Sudden Reversal", "Sudden Reversal", "Sudden Reversal");
-        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens equips with .44 Magnum", "Bob: Angelica, The Canonicus blocks",
-                "Bob: use Angelica, The Canonicus \"intercept\"", "Bob: discard, discard, discard",
-                "Bob: Sudden Reversal", "Bob: Sudden Reversal", "Bob: Sudden Reversal");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens equips with .44 Magnum",
+                "Bob: use Angelica, The Canonicus \"intercept\"", "Bob: 3", "Bob: Angelica, The Canonicus blocks");
         assertTrue(log(s).contains("is blocked by Angelica, The Canonicus"), log(s) + asked(s) + FinalNightsRulingsTest.pendingLabels(s));
         assertEquals(1, s.asked.stream().filter(q -> q.options().stream()
                 .anyMatch(o -> o.label().contains("\"intercept\""))).count(), asked(s));

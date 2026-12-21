@@ -10,8 +10,11 @@ card 101517 "Pulse of the Canaille" {
   act other undirected { stealth(+1) }
   holding_limit 1
   mode [aus] {
-    // "for the remainder of this turn": the hands as they are now go into the known facts
-    effect { for each m: methuselah where m != you { look_at_hand(you, m) } }
+    // "for the remainder of this turn": every hand seen, as it changes, until the turn ends
+    effect {
+      for each m: methuselah where m != you { look_at_hand(you, m) }
+      lasting turn { sees_hands(you) }
+    }
   }
   mode [AUS] {
     effect { put_on(self, this) }

@@ -735,6 +735,19 @@ the lack of one: Vidal Jarbeaux), the tag
   first strike (Talith); a weapon destroyed by a first strike loses its strike (Rulebook p. 34).
   `play_as_title(m, title, blood: n, action_only: true)` (Matteus: "burn 1 additional blood to play an action card that
   requires an archbishop or cardinal").
+  The events `retainer_burned` (binds `retainer`, `former_controller`: Cursed Abattoir) and `referendum_cancelled` (binds
+  `caller`, `canceller`: Johannes Castelein); the effects `remove_random_from_game(zone, n, library_only:)` (The Gate of
+  Acheron) and `cancel_tagged_effects(minion, #tag)` (Tranquility Shield: the lasting effects of frenzy cards used on it end);
+  the modifiers `retainer_damage_reduction(retainer, n)` (Infection, Martyr's Resilience), `kind_instead(minion, "zombie")`
+  (Pressing Flesh), `cannot_enter_combat_with(minion, other)` (The Oath), `sees_hands(player)` (Pulse of the Canaille) and
+  `mends_two_per_blood(minion)` (Regenerative Blood); the options `optional_additional_strike(..., discipline:)` (Valerius
+  Maior), `count(..., master:)` (Angelica) and `combat.played_named(name, by:)` (this round, by that minion: The Oath);
+  the properties `cost_reduced` (Alan Sovereign), `action.blood_lost_by(m)`, `action.combat_ended_by(m)` (Momentary
+  Delay) and `action.reactions_unplayable(m, other)` (Shilmulo Deception); the tags `directed_predator_prey` (Blessed
+  Audience), `directed_bishop_controllers` (Inquisition, ENGINE-CONV-041) and, on a mode, `repeatable_costlier` (Nocturn
+  [OBT]: the action may be taken again the same turn, 1 more blood each time). A card that "counts as a master: Discipline
+  card" in play has `master_discipline` (Spontaneous Power); a weapon whose strike is lent to the opposing minion
+  (`strikes_from`) keeps the strike while it stays on its bearer (Meat Hook).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

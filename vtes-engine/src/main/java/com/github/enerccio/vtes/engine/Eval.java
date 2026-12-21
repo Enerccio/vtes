@@ -139,7 +139,10 @@ final class Eval {
                     List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
                     yield new Cards(z.subList(0, Math.min(z.size(), integer(g, q.args().get(1), env))));
                 }
-                case "count" -> q.args().size() > 3 && q.args().get(3) != null
+                case "count" -> q.args().size() > 4 && q.args().get(4) != null && bool(g, q.args().get(4), env)
+                        ? (int) Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).stream()
+                                .filter(i -> CardRegistry.is(g.program(i), com.github.enerccio.vtes.cards.CardType.MASTER)).count()
+                        : q.args().size() > 3 && q.args().get(3) != null
                         ? (int) Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).stream()
                                 .filter(i -> requiresDiscipline(g, i, expr(g, q.args().get(3), env))).count()
                         : q.args().size() > 2 && q.args().get(2) != null
@@ -721,6 +724,10 @@ final class Eval {
                     // the combatant played a card requiring the Discipline in the current action (Ossian: whatever the action)
                     case "played_named" -> {
                         String named = String.valueOf(expr(g, args.getFirst(), env));
+                        if (args.size() > 1 && args.get(1) != null) {
+                            String key = named + "#" + ((CardRef) expr(g, args.get(1), env)).iid() + "#" + c.round;
+                            yield (int) c.playedNames.stream().filter(key::equals).count();
+                        }
                         yield (int) c.playedNames.stream().filter(named::equals).count();
                     }
                     case "used_discipline" -> g.action != null && g.action.disciplines.contains(
@@ -1037,7 +1044,10 @@ final class Eval {
                     && g.program(iid).traits().text().toLowerCase().contains(" mummy");
             case "library_card" -> !g.program(iid).traits().crypt();
             case "minion_card" -> g.program(iid).traits().types().stream().anyMatch(CardType::playedByMinion);
-            case "master_discipline" -> Game.isMasterDiscipline(g.program(iid));
+            case "cost_reduced" -> g.paying == iid ? g.costReduction : 0;
+            // "While in play, this card counts as a master: Discipline card" (Spontaneous Power)
+            case "master_discipline" -> Game.isMasterDiscipline(g.program(iid)) || Game.inPlay(c.zone)
+                    && g.program(iid).traits().text().contains("counts as a master: Discipline card");
             case "chosen_clan" -> g.card(iid).chosenClan == null ? "" : g.card(iid).chosenClan;
             case "chosen_discipline" -> g.card(iid).chosenDiscipline == null ? null : new com.github.enerccio.vtes.cards.DisciplineLevel(
                     com.github.enerccio.vtes.cards.Discipline.valueOf(g.card(iid).chosenDiscipline), true);
@@ -1486,6 +1496,15 @@ final class Eval {
     /** The card's first sentence names the kind ("Demon with 4 life": of_kind("demon")). */
     static boolean ofKind(Game g, int iid, String kind) {
         String k = kind.toLowerCase(java.util.Locale.ROOT);
+        // "This ally is a zombie instead of what it used to be" (Pressing Flesh)
+        CardInstance ci = g.card(iid);
+        if ((ci.zone == Zone.READY || ci.zone == Zone.TORPOR) && !ci.attached.isEmpty() && !g.isVampire(iid)) {
+            for (Statics.Effect e : Statics.of(g, "kind_instead")) {
+                if (e.minion() == iid) {
+                    return e.cardName().toLowerCase(java.util.Locale.ROOT).equals(k);
+                }
+            }
+        }
         return firstSentence(g, iid).contains(k) && !(k.equals("mortal") && Statics.has(g, "not_mortal", iid));
     }
 
@@ -1822,6 +1841,16 @@ final class Eval {
                         .noneMatch(v -> g.isVampire(v) && sect.equals(g.sect(v))));
             }
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
+            case "blood_lost_by" -> a.bloodLostTo.getOrDefault(((CardRef) expr(g, args.getFirst(), env)).iid(), 0);
+            case "combat_ended_by" -> a.combatEnders.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
+            case "reactions_unplayable" -> {
+                int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                int other = ((CardRef) expr(g, args.get(1), env)).iid();
+                yield a.stack.stream().anyMatch(p -> p.minion() == m && p.card() >= 0
+                        && CardRegistry.is(g.program(p.card()), CardType.REACTION) && !CardPlays.meetsRequirements(g,
+                        g.controller(other), g.program(p.card()), g.program(p.card()).modes().get(Math.min(Math.max(g.card(p.card()).mode, 0),
+                        g.program(p.card()).modes().size() - 1)), other));
+            }
             case "targets_clan" -> {
                 Object clan = expr(g, args.getFirst(), env);
                 yield a.aims.stream().anyMatch(x -> x.card() >= 0 && g.isVampire(x.card()) && g.clans(x.card()).contains(clan));

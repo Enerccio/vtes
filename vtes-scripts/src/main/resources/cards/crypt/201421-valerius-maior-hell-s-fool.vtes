@@ -12,6 +12,6 @@ card 201421 "Valerius Maior, Hell's Fool" {
   // "only usable to strike with a strike that requires Thaumaturgy": the additional strike is given only when the
   // initial strike requires it
   static during combat if combat.involves(self) and combat.strike_of(self).requires_discipline([tha]) {
-    optional_additional_strike(self, 1, limited: true)
+    optional_additional_strike(self, 1, limited: true, discipline: [tha])
   }
 }

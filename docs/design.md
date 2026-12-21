@@ -4440,3 +4440,11 @@ Rules items waiting for a source or decision:
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
 - The user may add more VDB decks.
 - Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), a vampire for one combat (Illusions of the Kindred: queued combat, no contest, delayed removal), Soul Gem of Etrius chains and Possession (crypt turbo), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).
+
+### ENGINE-CONV-041: an action directed at the controllers of minions it chooses as it resolves (Convention)
+Inquisition chooses "one or more bishops", and "the controllers of the chosen bishops may attempt to block in addition to
+the normally eligible blockers"; Blessed Audience locks "allies or younger vampires controlled by your predator and/or prey".
+Both are directed at several Methuselahs. The engine announces a target as one card, so it cannot hold several bishops chosen
+at announcement. Instead the action is directed at every Methuselah who could be chosen: for Inquisition, every other
+Methuselah controlling a ready bishop; for Blessed Audience, the predator and the prey, each only if they control a ready ally
+or a younger vampire. Each of them may block. The minions are chosen as the action resolves, from those Methuselahs' minions.

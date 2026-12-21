@@ -9,25 +9,14 @@ card 200092 "Angelica, The Canonicus" {
     group: 2
     text: """Sabbat cardinal: During an action, Angelica can discard X master cards to get +X intercept."""
   }
-  // "discard X master cards to get +X intercept": once each action (Rulebook p. 16), X from 1 to 3
+  // "discard X master cards to get +X intercept": once each action (Rulebook p. 16)
   ability "intercept" {
     when during_action
     limit 1 per action
     effect {
-      either {
-        choose a: card in hand(you) where a.card_type == Master { discard(a); intercept(self, +1) }
-      } or {
-        choose a: card in hand(you) where a.card_type == Master {
-          choose b: card in hand(you) where b.card_type == Master and b != a { discard(a); discard(b); intercept(self, +2) }
-        }
-      } or {
-        choose a: card in hand(you) where a.card_type == Master {
-          choose b: card in hand(you) where b.card_type == Master and b != a {
-            choose c: card in hand(you) where c.card_type == Master and c != a and c != b {
-              discard(a); discard(b); discard(c); intercept(self, +3)
-            }
-          }
-        }
+      choose n: int where n >= 1 and n <= count(hand(you), master: true) {
+        intercept(self, +n)
+        for each a: card in select(hand(you), n, exact: true) where a.card_type == Master { discard(a) }
       }
     }
   }

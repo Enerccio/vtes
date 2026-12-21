@@ -79,6 +79,8 @@ public final class CombatState {
     boolean[] dodgeOnly = new boolean[2];
     /** The additional strikes may only be hand strikes (Devil-Channel: Back). */
     boolean[] handOnly = new boolean[2];
+    /** The additional strikes only of cards requiring this Discipline (Valerius Maior), or null. */
+    String[] disciplineOnly = new String[2];
     /** The gun the minion's next additional strike must use (Caseless Rounds), -1 for none; used once each round. */
     int[] gunOnly = {-1, -1};
     boolean[] gunAdditionalUsed = new boolean[2];
@@ -277,6 +279,7 @@ public final class CombatState {
         c.limitedAdditional = limitedAdditional.clone();
         c.dodgeOnly = dodgeOnly.clone();
         c.handOnly = handOnly.clone();
+        c.disciplineOnly = disciplineOnly.clone();
         c.gunOnly = gunOnly.clone();
         c.gunAdditionalUsed = gunAdditionalUsed.clone();
         c.optionalAdditionalUsed = optionalAdditionalUsed.clone();
@@ -392,6 +395,7 @@ public final class CombatState {
         limitedAdditional = new boolean[2];
         dodgeOnly = new boolean[2];
         handOnly = new boolean[2];
+        disciplineOnly = new String[2];
         gunOnly = new int[]{-1, -1};
         gunAdditionalUsed = new boolean[2];
         optionalAdditionalUsed = new boolean[2];

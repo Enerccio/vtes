@@ -5,11 +5,18 @@ card 100988 "Inquisition" {
 (D) Choose one or more bishops. Each of the chosen bishops loses his or her title and takes 2 unpreventable damage. The controllers of the chosen bishops may attempt to block in addition to the normally eligible blockers."""
   }
   requires this.sect == Sabbat
-  act other directed at m: methuselah where m != you { stealth(+1) }
-  // "the controllers of the chosen bishops may attempt to block": directed at the one bishop's controller
-  target b: vampire where b.ready and b.title == bishop and b.controller == m
+  // "Choose one or more bishops ... The controllers of the chosen bishops may attempt to block": directed at every
+  // other Methuselah controlling a ready bishop, the bishops chosen as it resolves (ENGINE-CONV-041)
+  tags directed_bishop_controllers
+  act other directed { stealth(+1) }
   effect {
-    lose_title(b)
-    damage(b, 2, unpreventable: true)
+    choose f: vampire where f.ready and f.title == bishop and f.controller != you {
+      for each b: vampire in select(ready_regions(), 99) where b.title == bishop and b.controller != you and b != f {
+        lose_title(b)
+        damage(b, 2, unpreventable: true)
+      }
+      lose_title(f)
+      damage(f, 2, unpreventable: true)
+    }
   }
 }

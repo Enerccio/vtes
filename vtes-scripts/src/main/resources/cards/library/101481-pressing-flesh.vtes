@@ -39,6 +39,7 @@ card 101481 "Pressing Flesh" {
   ruling "LSJ 20100211": "an imbued comes back as a zombie ally, no imbued any more"
   ruling "LSJ 20100325-2": "a card burned as a placeholder is no valid target"
   static {
+    kind_instead(bearer, "zombie")
     bleed(bearer, -1)
     cannot_gain_blood(bearer)
     play_as_vampire(bearer, [for])

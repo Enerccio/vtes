@@ -6,26 +6,26 @@ card 101831 "Soul Feasting" {
 [nec] Hunt, or burn a wraith to hunt with +3 hunt (this is a directed action if you do not control the wraith).
 [NEC] As above, with an additional +1 hunt."""
   }
-  act hunt undirected { stealth(+1) }
+  // "burn a wraith ... (this is a directed action if you do not control the wraith)": directed at the wraith's
+  // controller; at yourself it is undirected (G00036)
+  act hunt directed at p: methuselah { stealth(+1) }
   mode [nec] {
     effect {
-      either { gain_blood(this, 1) }
-      or {
-        choose w: card where w.in_play and w.of_kind("wraith") {
-          burn(w)
-          gain_blood(this, 4)
-        }
+      if p == you {
+        either { gain_blood(this, 1) }
+        or { choose w: card where w.in_play and w.of_kind("wraith") and w.controller == you { burn(w); gain_blood(this, 4) } }
+      } else {
+        choose w: card where w.in_play and w.of_kind("wraith") and w.controller == p { burn(w); gain_blood(this, 4) }
       }
     }
   }
   mode [NEC] {
     effect {
-      either { gain_blood(this, 2) }
-      or {
-        choose w: card where w.in_play and w.of_kind("wraith") {
-          burn(w)
-          gain_blood(this, 5)
-        }
+      if p == you {
+        either { gain_blood(this, 2) }
+        or { choose w: card where w.in_play and w.of_kind("wraith") and w.controller == you { burn(w); gain_blood(this, 5) } }
+      } else {
+        choose w: card where w.in_play and w.of_kind("wraith") and w.controller == p { burn(w); gain_blood(this, 5) }
       }
     }
   }

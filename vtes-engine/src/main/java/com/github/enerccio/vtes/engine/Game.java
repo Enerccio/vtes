@@ -3486,6 +3486,9 @@ public final class Game {
         boolean minionInPlay = isMinion(iid) && (c.zone == Zone.READY || c.zone == Zone.TORPOR);
         boolean wasReady = c.zone == Zone.READY;
         int formerController = minionInPlay ? controller(iid) : -1;
+        // a retainer on a minion: "after a zombie (ally or retainer) you control is burned" (Cursed Abattoir)
+        int retainerController = c.zone == Zone.ON_CARD && c.host >= 0 && CardRegistry.is(program(iid),
+                com.github.enerccio.vtes.cards.CardType.RETAINER) ? controller(c.host) : -1;
         c.burnedRedList = minionInPlay && redList(iid); // read before the cards on it go (Trumped-Up Charges)
         if (isVampire(iid) && inPlay(c.zone)) {
             c.lastCapacity = capacity(iid); // as it burns, the title card still on it (ENGINE-CONV-017)
@@ -3537,6 +3540,10 @@ public final class Game {
         if (topLevel && wasInPlay && by >= 0 && by != iid) {
             raise("card_burned", -1, iid, Map.of("card", new Eval.CardRef(iid), "burner", new Eval.CardRef(by),
                     "was_ready", wasReady && isMinion(iid)));
+        }
+        if (retainerController >= 0) {
+            raise("retainer_burned", -1, iid, Map.of("retainer", new Eval.CardRef(iid),
+                    "former_controller", new Eval.Meth(retainerController)));
         }
         if (minionInPlay) { // Tension in the Ranks: "each time a ready minion is burned"
             raise("minion_burned", -1, iid, Map.of("minion", new Eval.CardRef(iid), "was_ready", wasReady,
@@ -3822,10 +3829,46 @@ public final class Game {
      */
     boolean mayTake(int minion, String key) {
         CardInstance c = card(minion);
-        if (!key.startsWith("basic:") && c.actedTurn == turnNumber && c.actedKeys.contains(key)) {
+        if (!key.startsWith("basic:") && c.actedTurn == turnNumber && c.actedKeys.contains(key) && !repeatable(minion, key)) {
             return false;
         }
         return !Statics.cannotRepeat(this, minion, key);
+    }
+
+    /**
+     * "This vampire can perform this action again this turn, with the cost increased by 1 blood (cumulative)" (Nocturn
+     * [OBT]): a card mode tagged repeatable_costlier, for a minion with its Discipline.
+     */
+    boolean repeatable(int minion, String key) {
+        return repeatableMode(minion, key) != null;
+    }
+
+    private Ir.ModeProgram repeatableMode(int minion, String key) {
+        if (!key.startsWith("card:")) {
+            return null;
+        }
+        Ir.CardProgram p = registry.find(Integer.parseInt(key.substring(5))).orElse(null);
+        if (p == null) {
+            return null;
+        }
+        for (Ir.ModeProgram m : p.modes()) {
+            if (m.tags().contains("repeatable_costlier") && m.selector().disciplines().stream().allMatch(l -> has(minion, l))) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    /** The extra blood a repeated action costs (Nocturn [OBT]: +1 for each time already taken this turn). */
+    int repeatCost(int minion, int cardId) {
+        CardInstance c = card(minion);
+        String key = "card:" + cardId;
+        if (c.actedTurn != turnNumber || repeatableMode(minion, key) == null) {
+            return 0;
+        }
+        int taken = (int) c.actedKeys.stream().filter(key::equals).count();
+        // the action being paid for is already recorded as taken
+        return Math.max(0, taken - (action != null && action.acting == minion && key.equals(action.key) ? 1 : 0));
     }
 
     /** Records an action taken, for {@link #mayTake}. */

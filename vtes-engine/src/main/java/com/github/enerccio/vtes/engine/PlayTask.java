@@ -82,6 +82,9 @@ final class PlayTask extends Task {
                 }
                 if (g.combat != null) {
                     g.combat.playedNames.add(program.name());
+                    if (play.minion() >= 0) { // by whom, this round (The Oath: "gains blood from a Taste of Vitae")
+                        g.combat.playedNames.add(program.name() + "#" + play.minion() + "#" + g.combat.round);
+                    }
                 }
                 if (play.minion() >= 0 && g.action != null) {
                     // a card used from an Inscription is not played normally: the vampire may still play its own copy

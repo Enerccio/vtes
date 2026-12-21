@@ -12,30 +12,12 @@ Put this card in play with 1 counter. During your unlock phase, add 1 counter to
     add_counters(self, 1, kind: "gate")
   }
   on unlock_phase(you) { add_counters(self, 1, kind: "gate") }
-  on unlock_phase(any: true) if turn_player == self.controller.prey {
-    if self.counters_of("gate") >= 1 {
-      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
-    }
-    if self.counters_of("gate") >= 2 {
-      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
-    }
-    if self.counters_of("gate") >= 3 {
-      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
-    }
-    if self.counters_of("gate") >= 4 {
-      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
-    }
-    if self.counters_of("gate") >= 5 {
-      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
-    }
-    if self.counters_of("gate") >= 6 {
-      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
-    }
-    if self.counters_of("gate") >= 7 {
-      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
-    }
-    if self.counters_of("gate") >= 8 {
-      either by turn_player { burn_pool(turn_player, 1) } or { remove_from_game(random_card(ash_heap(turn_player))) }
+  // "for each counter on this card, they burn 1 pool or remove a library card at random in their ash heap from the game":
+  // how many of each, chosen by them
+  on unlock_phase(any: true) if turn_player == self.controller.prey and self.counters_of("gate") >= 1 {
+    choose k: int where k >= 0 and k <= self.counters_of("gate") by turn_player {
+      burn_pool(turn_player, k)
+      remove_random_from_game(ash_heap(turn_player), self.counters_of("gate") - k, library_only: true)
     }
   }
   ability "counter" {

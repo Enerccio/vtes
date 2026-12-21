@@ -6,7 +6,9 @@ card 101236 "Momentary Delay" {
 The action continues as if unblocked."""
   }
   requires this.capacity >= 7
-  // "Not usable if ... more than 1 round of combat has occurred": the rest of that sentence is not read yet
+  // "Not usable if, during this action, more than 1 round of combat has occurred or this vampire has lost 3 or more
+  // blood or ended combat before the press step"
   when after_combat if action.acting == this and (action.blocker.is_ally or action.blocker.capacity <= 5) and combat.round <= 1
+    and action.blood_lost_by(this) < 3 and not action.combat_ended_by(this)
   effect { continue_as_unblocked(this, 0) }
 }

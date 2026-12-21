@@ -6,6 +6,7 @@ Strike: strength+1 damage, only usable once each round. Once each combat, if thi
   }
   tags weapon, melee
   strike "strength+1 damage" {
+    requires this != combat.opponent_of(bearer)
     limit 1 per round
     effect {
       damage(opponent, this.strength + 1)
@@ -18,4 +19,15 @@ Strike: strength+1 damage, only usable once each round. Once each combat, if thi
     }
   }
   on combat_ends if self.counters_of("hooked") >= 1 { remove_counters(self, 1, kind: "hooked") }
+  // "At close range, a vampire with Potence may destroy this weapon as a strike with first strike that costs 1 blood"
+  on combat_begins if combat.involves(bearer) {
+    let o = combat.opponent_of(bearer)
+    lasting combat { strikes_from(o, self) }
+  }
+  strike "destroy Meat Hook with first strike" {
+    range close
+    requires this == combat.opponent_of(bearer) and this.is_vampire and this.has([pot])
+    cost { burn_blood(this, 1) }
+    effect { burn(self) }
+  }
 }
