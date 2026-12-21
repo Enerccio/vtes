@@ -7,14 +7,17 @@ card 100171 "Black Sunrise" {
 [QUI] {This vampire unlocks and attempts to block.}"""
   }
   requires this.locked
-  when during_action if action.directed and (action.target == you or action.targets_location_of(you) or action.targets_minion_of(you))
   mode [qui] {
+    // "Only usable during an action directed at you (or a card you control)": [qui] only
+    when during_action if action.directed and (action.target == you or action.targets_location_of(you) or action.targets_minion_of(you)
+      or action.targets_card_of(you))
     effect {
       unlock(this)
       attempt_block(this)
     }
   }
   mode [QUI] {
+    when during_action
     effect {
       unlock(this)
       attempt_block(this)

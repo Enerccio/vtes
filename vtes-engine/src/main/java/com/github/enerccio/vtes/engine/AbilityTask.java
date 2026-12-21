@@ -26,6 +26,10 @@ final class AbilityTask extends Task {
         this.use = use;
         Map<String, Object> e = new java.util.HashMap<>(Abilities.env(g, use));
         e.put("user", new Eval.Meth(seat));
+        // "+1 bleed (limited)" given by a card in play's ability (Donate)
+        if (g.program(use.card()).tags().contains("limited")) {
+            e.put("$limited", true);
+        }
         this.env = Map.copyOf(e);
     }
 

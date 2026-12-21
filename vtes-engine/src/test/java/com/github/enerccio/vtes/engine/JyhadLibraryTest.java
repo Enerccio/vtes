@@ -1792,7 +1792,7 @@ class JyhadLibraryTest {
         s.ready("Anna", "Ayelech", 5);
         int kathy = s.ready("Bob", "Kathy Glens", 4);
         int charnas = s.card("Anna", "Charnas the Imp", Zone.HAND);
-        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Charnas the Imp", "Anna: Bob", "Anna: Kathy Glens");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Charnas the Imp \"another's\"", "Anna: Bob", "Anna: Kathy Glens");
         assertEquals(kathy, s.c(charnas).host(), log(s));
         assertEquals(1, s.c(charnas).counters, log(s));
         assertEquals(Zone.ON_CARD, s.c(charnas).zone(), log(s));

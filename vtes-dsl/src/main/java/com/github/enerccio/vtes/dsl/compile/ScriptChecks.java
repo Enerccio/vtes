@@ -170,7 +170,7 @@ public final class ScriptChecks {
         // "Do not replace as long as this card is in play" (the Falls, Recalled to the Founder) is a delay too
         // a quoted "Do not replace until" names another card's directive (Black Hand Ritual), not this card's
         boolean textDelays = text.replace("\"Do not replace until\"", "").contains("Do not replace until")
-                || text.contains("Do not replace as long as");
+                || text.contains("Do not replace this card until") || text.contains("Do not replace as long as");
         if (textDelays != replace) {
             out.add(Diagnostic.error(decl.pos(), textDelays ? "the card text delays replacement: add 'replace until ...'"
                     : "'replace until' but the card text has no \"Do not replace until\""));
@@ -184,7 +184,9 @@ public final class ScriptChecks {
             for (Ir.ModeProgram mode : program.modes()) {
                 for (Ir.Ability a : mode.abilities()) {
                     Ir.Play p = a.play();
+                    // paying a card's cost is no "During X" window: once for each card paid (Fatuus Mastery)
                     if (p.when() != null && p.act() == null && p.limits().isEmpty() && !invokes(p.cost(), "lock")
+                            && !p.when().timing().name().equals("paying_cost")
                             && !invokes(p.cost(), "spend_master_phase_action") && !invokes(p.cost(), "spend_transfers")) {
                         out.add(Diagnostic.error(decl.pos(), "the card text says \"During ...\": ability "
                                 + (a.label() == null ? "" : "\"" + a.label() + "\" ")
@@ -308,7 +310,7 @@ public final class ScriptChecks {
                 // ("Or play when ...": Determine), or one of two windows the text names ("Only usable during a bleed
                 // action against you or during the polling step": Protected District)
                 if (!text.contains("Alternatively") && !text.contains("\nOr play when") && !text.contains("play before range is determined to")
-                        && !text.contains(" or (D) ") && !text.matches("(?s).*Only usable during [^.]* or during .*") && !text.matches("(?s).* or burn (\\d+|a) blood to cancel .*") && !typeOnly) {
+                        && !text.contains(" or (D) ") && !text.matches("(?s).*\\(this is a [^)]*\\(D\\) action if .*") && !text.matches("(?s).*Only usable during [^.]* or during .*") && !text.matches("(?s).*Only usable if [^.]*, or during the polling step .*") && !text.matches("(?s).* or burn (\\d+|a) blood to cancel .*") && !typeOnly) {
                     out.add(Diagnostic.error(mode.pos(), "a mode with no marker needs an \"Alternatively\" in the card text"));
                 }
                 continue;

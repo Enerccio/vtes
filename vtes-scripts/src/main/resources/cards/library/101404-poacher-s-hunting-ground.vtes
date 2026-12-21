@@ -11,7 +11,9 @@ During your unlock phase, choose up to X ready anarchs you control who each gain
     limit 1 per turn
     effect {
       for each v: minion in select(ready_region(you), others_tagged(#hunting_ground, except: #derivative))
-          where v.is_vampire and v.sect == Anarch {
+          where v.is_vampire and v.sect == Anarch and not v.used_shared_this_turn(#hunting_ground) {
+        // "A vampire can gain blood from only one hunting ground card each turn"
+        use_shared_this_turn(v, #hunting_ground)
         gain_blood(v, 1)
       }
     }

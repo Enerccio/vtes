@@ -16,7 +16,7 @@ Put this card in play, and this Ahrimane may burn 1 blood to unlock at the end o
     }
   }
   ability "fail" {
-    when during_action if action.directed and (action.targets_location_of(you) or action.targets_minion_of(you))
+    when during_action if action.directed and (action.targets_location_of(you) or action.targets_minion_of(you, ally: true))
       and action.acting.controller != you
     cost { burn(self) }
     effect { end_action(fails: true) }

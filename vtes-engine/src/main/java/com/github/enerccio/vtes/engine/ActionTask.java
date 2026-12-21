@@ -1496,6 +1496,7 @@ final class ActionTask extends Task {
                 ally.mode = mode; // Shambling Hordes [NEC]: 4 life, read by its mode's static
                 ally.counters = Rearrange.startingLife(g, card);
                 ally.recruitedTurn = g.turnNumber;
+                ally.recruitedBy = acting;
                 g.log(g.name(acting) + " recruits " + g.name(card));
             }
             case "employ" -> {
@@ -1525,6 +1526,7 @@ final class ActionTask extends Task {
                 if (m.zone == Zone.READY) {
                     g.card(acting).sect = "Anarch";
                     g.log(g.name(acting) + " becomes Anarch");
+                    a.madeAnarch.add(acting);
                     g.raise("becomes_anarch", -1, acting, java.util.Map.of("vampire", new Eval.CardRef(acting)));
                 }
             }

@@ -9,7 +9,7 @@ Allocate X points among one or more ready vampires, where X is half the capacity
   requires this.is_vampire and (this.sect == Independent or this.sect == Anarch)
     and count_vampires(ready: true) * 3 >= (this.capacity + 1) / 2
   // "Allocate X points among one or more ready vampires, where X is half the capacity of the acting vampire (rounded up).
-  // No more than 3 points can be allocated to each vampire"; titles worth 1 less, the Edge 1 more (not built)
+  // No more than 3 points can be allocated to each vampire"
   // the points are rant counters put on the vampires, one point at a time, removed once the referendum is over
   terms {
     if (action.acting.capacity + 1) / 2 >= 1 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
@@ -18,6 +18,13 @@ Allocate X points among one or more ready vampires, where X is half the capacity
     if (action.acting.capacity + 1) / 2 >= 4 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
     if (action.acting.capacity + 1) / 2 >= 5 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
     if (action.acting.capacity + 1) / 2 >= 6 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
+    // "non-priscus titles are worth 1 less vote each, priscus title is worth 1 less ballot, and burning the Edge is worth
+    // 1 additional vote" (as Eat the Rich)
+    lasting referendum {
+      for each p: vampire where p.ready and p.title == priscus { ballots(p, -1) }
+      for each v: vampire where v.ready and v.titled and v.title != priscus { votes(v, -1) }
+      edge_votes(1)
+    }
     on referendum_resolved {
       for each v: vampire where v.counters_of("rant") >= 1 { remove_counters(v, v.counters_of("rant"), kind: "rant") }
     }

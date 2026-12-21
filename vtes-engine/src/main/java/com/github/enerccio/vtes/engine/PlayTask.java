@@ -80,6 +80,9 @@ final class PlayTask extends Task {
                 if (play.minion() >= 0 && !g.isVampire(play.minion()) && !program.traits().disciplines().isEmpty()) {
                     g.card(play.minion()).asVampireTurn = g.turnNumber; // once each turn (Ananasi Vampirephile)
                 }
+                if (g.combat != null) {
+                    g.combat.playedNames.add(program.name());
+                }
                 if (play.minion() >= 0 && g.action != null) {
                     // a card used from an Inscription is not played normally: the vampire may still play its own copy
                     // (ANK 20180627-1)
@@ -226,6 +229,7 @@ final class PlayTask extends Task {
                 if (cancelled) {
                     return DONE;
                 }
+                g.raise("card_resolved", -1, play.card(), Map.of("played", new Eval.CardRef(play.card())));
                 if (master(g)) {
                     g.endBatch();
                 }

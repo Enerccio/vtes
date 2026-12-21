@@ -94,4 +94,168 @@ class CardClausesTest {
         int sargon = s.ready("Anna", "Sargon", 5);
         assertTrue(s.g.infernal(sargon));
     }
+
+    /** Aye: "If this Laibon burns a minion ... he or she burns one Aye": in combat, the ally the Laibon burned. */
+    @Test
+    void ayeBurnsWhenTheLaibonBurnsAnAlly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int abu = s.ready("Anna", "Abu Nuwasi", 3);
+        int aye = s.on("Anna", "Aye", abu);
+        s.card("Bob", "Political Ally", Zone.READY);
+        s.turn("Bob", Phase.MINION).run("Bob: Political Ally bleeds Anna", "Anna: Abu Nuwasi blocks");
+        assertTrue(log(s).contains("Political Ally") && s.g.card(aye).zone == Zone.ASH_HEAP, log(s) + asked(s));
+    }
+
+    /** Dagger: "Burn this weapon if any damage from it is prevented." */
+    @Test
+    void daggerBurnsWhenItsDamageIsPrevented() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        int dagger = s.on("Anna", "Dagger", kathy);
+        int tam = s.ready("Bob", "Tamoszius", 5);
+        s.on("Bob", "Flak Jacket", tam);
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Tamoszius blocks", "Anna: Dagger: strength+1",
+                "Bob: Flak Jacket");
+        assertEquals(Zone.ASH_HEAP, s.g.card(dagger).zone, log(s) + asked(s));
+    }
+
+    /** Dark Influences: "That card cannot be played again this turn." */
+    @Test
+    void darkInfluencesBansTheCardThisTurn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Computer Hacking", "Computer Hacking");
+        s.hand("Bob", "Dark Influences");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens plays Computer Hacking", "Bob: Dark Influences");
+        assertTrue(log(s).contains("Computer Hacking is cancelled"), log(s) + asked(s));
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("plays Computer Hacking")), s.labels().toString());
+    }
+
+    /** Deal with the Devil: "Do not replace this card until after you discard your hand": the replacement is kept. */
+    @Test
+    void dealWithTheDevilReplacesAfterTheDiscard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Deal with the Devil", "Computer Hacking", "Computer Hacking");
+        s.library("Anna", "Bum's Rush", "Bum's Rush", "Bum's Rush", "Bum's Rush", "Bum's Rush", "Bum's Rush", "Bum's Rush",
+                "Bum's Rush", "Bum's Rush", "Bum's Rush");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Deal with the Devil");
+        assertEquals(3, s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).size(), "two discarded and the card: " + log(s));
+    }
+
+    /** Cryptic Mission [THA]: "1 unpreventable damage to any ally or retainer": a retainer too. */
+    @Test
+    void crypticMissionDamagesARetainer() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arjun Shah", 5);
+        s.hand("Anna", "Cryptic Mission");
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        int spy = s.on("Bob", "Raven Spy", kathy);
+        s.c(spy).counters = 1;
+        s.turn("Anna", Phase.MINION).run("Anna: Arjun Shah plays Cryptic Mission [THA]", "Anna: Bob", "Anna: Raven Spy");
+        assertEquals(Zone.ASH_HEAP, s.g.card(spy).zone, log(s) + asked(s));
+    }
+
+    /** Poker: "If all of the damage done by this strike is prevented by ... Fortitude, burn this weapon." */
+    @Test
+    void pokerBurnsWhenFortitudePreventsItAll() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        int poker = s.on("Anna", "Poker", kathy);
+        s.ready("Bob", "Lindsay Yates", 5);
+        s.hand("Bob", "Hidden Strength");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Lindsay Yates blocks", "Anna: Poker",
+                "Bob: (X = 1)");
+        assertEquals(Zone.ASH_HEAP, s.g.card(poker).zone, log(s) + asked(s));
+    }
+
+    /** Proxy Kissed: "+1 level of Potence": an inferior Potence becomes superior, without being a Master: Discipline card. */
+    @Test
+    void proxyKissedRaisesALevel() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int eric = s.ready("Anna", "Eric Milliner", 2);
+        s.on("Anna", "Proxy Kissed", eric);
+        assertTrue(s.g.has(eric, new com.github.enerccio.vtes.cards.DisciplineLevel(com.github.enerccio.vtes.cards.Discipline.POTENCE, true)));
+        assertTrue(s.g.has(eric, new com.github.enerccio.vtes.cards.DisciplineLevel(com.github.enerccio.vtes.cards.Discipline.FORTITUDE, false)));
+        assertEquals(3, s.g.capacity(eric));
+    }
+
+    /** Polaris Coach: "A minion may have only one haven and only one vehicle": both limits hold. */
+    @Test
+    void polarisCoachHoldsBothLimits() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        int tam = s.ready("Anna", "Tamoszius", 5);
+        s.on("Anna", "Helicopter", kathy);
+        int coach = s.card("Anna", "Polaris Coach", Zone.HAND);
+        assertFalse(Rearrange.mayHold(s.g, coach, kathy), "a second vehicle");
+        assertTrue(Rearrange.mayHold(s.g, coach, tam));
+    }
+
+    /** Haunt: "A location can have only one Haunt": a haunted location is no target. */
+    @Test
+    void oneHauntForALocation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Brigitte Mandisa", 5);
+        int barrens = s.card("Anna", "Barrens, The", Zone.IN_PLAY);
+        int old = s.card("Anna", "Haunt", Zone.IN_PLAY);
+        s.c(old).marked = barrens;
+        s.hand("Anna", "Haunt");
+        s.turn("Anna", Phase.MINION);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("plays Haunt [nec]")), s.labels().toString());
+    }
+
+    /** Minor Curse: "doesn't replace cards played by this minion until the end of the action". */
+    @Test
+    void minorCurseHoldsReplacements() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        s.on("Bob", "Minor Curse", kathy);
+        s.hand("Anna", "Computer Hacking");
+        s.library("Anna", "Bum's Rush", "Bum's Rush");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens plays Computer Hacking");
+        assertTrue(log(s).contains("Computer Hacking is not replaced until the action ends"), log(s));
+    }
+
+    /** Journal of Hrorsh: "Burn these counters if this card is moved." */
+    @Test
+    void journalLosesItsCountersWhenMoved() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int malachi = s.ready("Anna", "Malachi", 6);
+        int tam = s.ready("Bob", "Tamoszius", 5);
+        int journal = s.on("Anna", "Journal of Hrorsh", malachi);
+        s.c(journal).counters = 2;
+        s.turn("Anna", Phase.MINION);
+        s.g.putOn(journal, tam);
+        s.run("Anna: Malachi hunts");
+        assertEquals(0, s.c(journal).counters, log(s));
+    }
+
+    /** Hexaped: "The Tremere antitribu who recruited it gets +1 bleed and +1 stealth when bleeding" the linked Methuselah. */
+    @Test
+    void hexapedLinksItsRecruiter() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int brooke = s.ready("Anna", "Brooke", 3);
+        int hex = s.card("Anna", "Hexaped", Zone.READY);
+        s.c(hex).counters = 3;
+        s.c(hex).recruitedBy = brooke;
+        s.turn("Anna", Phase.MINION).run("Anna: Hexaped action: link", "Anna: Bob");
+        assertEquals(Zone.REMOVED, s.c(hex).zone, log(s) + asked(s));
+        int pool = s.g.player(s.seat("Bob")).pool;
+        s.run("Anna: Brooke bleeds Bob");
+        assertEquals(pool - 2, s.g.player(s.seat("Bob")).pool, log(s) + asked(s));
+    }
+
+    /** The Path of Blood: "1 unpreventable environmental damage on acting vampires": not on an acting ally. */
+    @Test
+    void pathOfBloodSparesAnAlly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.card("Anna", "Path of Blood, The", Zone.IN_PLAY);
+        int ally = s.card("Bob", "Political Ally", Zone.READY);
+        s.c(ally).counters = 1;
+        s.turn("Bob", Phase.MINION).run("Bob: Political Ally burn");
+        assertEquals(1, s.c(ally).counters, log(s) + asked(s));
+    }
 }

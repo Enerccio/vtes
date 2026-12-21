@@ -20,5 +20,5 @@ card 101220 "Minor Curse" {
       add_counters(self, 1, kind: "superior")
     }
   }
-  static { no_replacement_while_acting(bearer) }
+  static { no_replacement_while_acting(bearer, until_discard_phase: self.counters_of("superior") >= 1) }
 }

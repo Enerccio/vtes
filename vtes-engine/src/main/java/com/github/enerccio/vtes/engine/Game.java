@@ -261,7 +261,7 @@ public final class Game {
                 return false;
             }
             return switch (t) {
-                case "leaves_play" -> card == subject;
+                case "leaves_play", "card_resolved" -> card == subject;
                 case "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "methuselah_ousted", "titled_to_torpor",
                      "becomes_liaison", "turn_ends" -> true; // "until after the current turn" (Sonar)
                 // Blood Weakens: the end of that action (whose: the action id), or a hand emptied (w: -1)
@@ -1931,6 +1931,12 @@ public final class Game {
                 levels = Math.max(levels, d.superior() ? 2 : 1);
             }
         }
+        // "+1 level of Potence" from a card that is no Master: Discipline card (Proxy Kissed)
+        for (Statics.Effect e : Statics.of(this, "discipline_level")) {
+            if (e.minion() == iid && e.value() instanceof DisciplineLevel d && d.discipline() == level.discipline()) {
+                levels++;
+            }
+        }
         if (isVampire(iid)) {
             // "each Master: Discipline card placed on him gives him the superior level of that Discipline" (Ian Forestal)
             boolean superior = Statics.has(this, "master_discipline_superior", iid);
@@ -2044,6 +2050,14 @@ public final class Game {
             for (Statics.Effect e : Statics.of(this, "actions_stealth")) {
                 if (e.player() == controller(minion) && (e.by() == null || isVampire(minion))) {
                     base += e.amount();
+                }
+            }
+        }
+        // "+1 stealth when bleeding the Methuselah with that link counter" (Hexaped)
+        if (action != null && action.acting == minion && action.kind.equals("bleed")) {
+            for (Statics.Effect e : Statics.of(this, "bleed_bonus_vs")) {
+                if (e.minion() == minion && e.player() == action.target) {
+                    base += e.target();
                 }
             }
         }
@@ -2423,6 +2437,13 @@ public final class Game {
             return 0;
         }
         int total = 0;
+        if (action.kind.equals("bleed")) {
+            for (Statics.Effect e : Statics.of(this, "bleed_bonus_vs")) {
+                if (e.minion() == minion && e.player() == action.target) {
+                    total += e.amount(); // Hexaped's link counter
+                }
+            }
+        }
         for (Statics.Effect e : Statics.of(this, "bleed_against")) {
             // Orun's "considered to have 2 additional capacity" for the cards of other Methuselahs (LSJ 20051110)
             int cap = capacity(minion) + (e.player() != controller(minion) ? capacityForOthers(minion) : 0);
@@ -2672,6 +2693,7 @@ public final class Game {
         }
         boolean wasInPlay = inPlay(c.zone);
         Zone from = c.zone;
+        int oldHost = c.zone == Zone.ON_CARD ? c.host : -1;
         detach(c);
         c.zone = Zone.ON_CARD;
         c.host = host;
@@ -2683,6 +2705,9 @@ public final class Game {
         card(host).attached.add(iid);
         handsDirty = true;
         events(iid, from, wasInPlay);
+        if (oldHost >= 0 && oldHost != host && wasInPlay) {
+            raise("card_moved", -1, iid, Map.of("card", new Eval.CardRef(iid)));
+        }
     }
 
     /**
@@ -2981,6 +3006,26 @@ public final class Game {
             delayed.add(new Delayed(seat, "minion_phase_ends", turnPlayer, card, minion));
             log(name(card) + " is not replaced until the minion phase ends");
             return;
+        }
+        if (until == null && card >= 0 && minion >= 0 && action != null && action.acting == minion) {
+            // "doesn't replace cards played by this minion until the end of the action" (Minor Curse, Skidmark); "until
+            // the discard phase of that turn" ([MAL])
+            int held = -1;
+            for (Statics.Effect e : Statics.of(this, "no_replacement_while_acting")) {
+                if (e.minion() == minion) {
+                    held = Math.max(held, e.amount());
+                }
+            }
+            if (held == 1) {
+                delayed.add(new Delayed(seat, "discard_phase", turnPlayer, card, minion));
+                log(name(card) + " is not replaced until the discard phase");
+                return;
+            }
+            if (held == 0) {
+                delayed.add(new Delayed(seat, "after_action", action.id, card, minion));
+                log(name(card) + " is not replaced until the action ends");
+                return;
+            }
         }
         if (until == null && turnPlayer == seat && card >= 0 && heldBy(seat) >= 0) {
             // "while he is unlocked, you do not replace cards you play during your turn until he locks or your turn
@@ -3418,11 +3463,16 @@ public final class Game {
         return true;
     }
 
+    /** The minion whose card or ability is burning a card now (the burn primitive sets it), else -1. */
+    int burnBy = -1;
+
     void burn(int iid) {
         if (lifeFromBearer(iid, 1)) {
             return;
         }
         CardInstance c = card(iid);
+        boolean topLevel = burningHosts.isEmpty();
+        boolean wasInPlay = inPlay(c.zone) || c.zone == Zone.ON_CARD;
         boolean combatant = combat != null && combat.side(iid) >= 0 && c.zone == Zone.READY && isMinion(iid);
         boolean minionInPlay = isMinion(iid) && (c.zone == Zone.READY || c.zone == Zone.TORPOR);
         boolean wasReady = c.zone == Zone.READY;
@@ -3472,6 +3522,12 @@ public final class Game {
         if (c.burnedRedList && !combatant && action != null && action.directed() && !"diablerise".equals(action.kind)
                 && action.acting != iid && isVampire(action.acting) && card(action.acting).zone == Zone.READY) {
             push(new TrophyTask(action.acting));
+        }
+        // "if this Laibon burns a minion, equipment, or location in play" (Aye): the minion whose effect burned it
+        int by = combatant ? combat.opponent(iid) : burnBy >= 0 ? burnBy : burner;
+        if (topLevel && wasInPlay && by >= 0 && by != iid) {
+            raise("card_burned", -1, iid, Map.of("card", new Eval.CardRef(iid), "burner", new Eval.CardRef(by),
+                    "was_ready", wasReady && isMinion(iid)));
         }
         if (minionInPlay) { // Tension in the Ranks: "each time a ready minion is burned"
             raise("minion_burned", -1, iid, Map.of("minion", new Eval.CardRef(iid), "was_ready", wasReady,

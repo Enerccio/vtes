@@ -13,9 +13,11 @@ card 100878 "Hall of Hades' Court" {
     requires this.capacity >= 5
     effect { votes(this, +2) }
   }
+  // "Only usable during the polling step of a political action"
   mode [tem] {
     when as_played if played.card_type == Reaction and played.played_by.is_vampire
       and played.played_by.younger_than(this) and not played.played_by.has([tem]) and in_action() and action.kind == political
+      and referendum_under_way()
     effect { cancel(played, cost_paid: false) }
   }
   mode [TEM] {

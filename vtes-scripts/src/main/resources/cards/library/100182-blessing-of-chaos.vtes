@@ -28,5 +28,12 @@ card 100182 "Blessing of Chaos" {
     cannot_play_discipline_cards(action.acting, discipline: [dom], card_type: Action_Modifier)
     cannot_play_discipline_cards(action.acting, discipline: [pre], card_type: Action_Modifier)
   }
+  // [DEM] "minions cannot perform actions requiring any of those Disciplines directed at this vampire"
+  static if self.counters_of("superior") >= 1 {
+    untargetable(bearer, requiring: [dem])
+    untargetable(bearer, requiring: [chi])
+    untargetable(bearer, requiring: [dom])
+    untargetable(bearer, requiring: [pre])
+  }
   ruling "LSJ 20080818": "'If this vampire attempts to block .."
 }

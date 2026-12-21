@@ -586,6 +586,7 @@ final class CombatTask extends Task {
                 c.normal = new int[2];
                 c.aggravated = new int[2];
                 c.fromStrike = new boolean[2];
+                c.neverAggravated = new boolean[2];
                 c.weapon = new int[]{-1, -1};
                 c.stolen = new int[2];
                 c.struckWith = new ArrayList<>();
@@ -926,10 +927,15 @@ final class CombatTask extends Task {
                     int dealt = c.normal[side] + c.aggravated[side];
                     // "if all of the damage done by this strike is prevented by cards that require Fortitude, burn this
                     // weapon after strike resolution" (Poker)
-                    int foe = c.weapon[1 - side];
+                    int foe = c.weapon[side]; // the weapon whose damage this side took
                     if (foe >= 0 && g.program(foe).tags().contains("fortitude_burns") && c.dealtBefore[side] > 0 && byStrike == 0
                             && c.forPrevented[side] > 0 && c.otherPrevented[side] == 0 && g.inPlayNow(foe)) {
                         g.log(g.name(foe) + "'s damage was all prevented by Fortitude: it is burned");
+                        g.burn(foe);
+                    } else if (foe >= 0 && g.program(foe).tags().contains("burns_if_prevented")
+                            && c.forPrevented[side] + c.otherPrevented[side] > 0 && g.inPlayNow(foe)) {
+                        // "burn this weapon if any damage from it is prevented" (Dagger); not when out of play (LSJ 20100211-2)
+                        g.log("damage from " + g.name(foe) + " was prevented: it is burned");
                         g.burn(foe);
                     }
                     c.roundTaken[side] += dealt;
@@ -1206,6 +1212,7 @@ final class CombatTask extends Task {
                         if (e.minion() == mm && Boolean.TRUE.equals(e.value()) && !(e.by() != null && c.limitedAdditional[sd])) {
                             c.optionalAdditionalUsed[sd] = true;
                             c.additional[sd] += e.amount();
+                            c.handOnly[sd] |= "hand".equals(e.cardName());
                             if (e.by() != null) {
                                 c.limitedAdditional[sd] = true;
                             }
@@ -2476,6 +2483,11 @@ final class CombatTask extends Task {
         return inv.args().size() > 1 && inv.args().get(1) instanceof Ir.Const k && Boolean.TRUE.equals(k.value());
     }
 
+    /** "Combat ends immediately after this strike resolves, unless it is dodged" (Autonomic Mastery [DOM]). */
+    static boolean unlessDodged(Ir.Invoke inv) {
+        return inv.args().size() > 3 && inv.args().get(3) instanceof Ir.Const k && Boolean.TRUE.equals(k.value());
+    }
+
     /** The side's strike has first strike: from its card, or every strike of the minion (Muddled Vampire Hunter). */
     private boolean firstStrike(Game g, int side) {
         String desc = strike(side);
@@ -2648,7 +2660,8 @@ final class CombatTask extends Task {
         // "this vampire's strikes cannot be dodged this round" (Shadow Feint [CEL][OBF])
         if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable") && !undodgeable(g, side)
                 && c.strikeAt[side] < 0) { // a strike at a retainer is not at the dodging minion
-            if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").stream().anyMatch(CombatTask::afterResolution)) {
+            if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").stream()
+                    .anyMatch(inv -> afterResolution(inv) && !unlessDodged(inv))) {
                 c.endAfterResolution = true;
             }
             g.log(g.name(minion(1 - side)) + " dodges " + g.name(m) + "'s strike");
@@ -2814,19 +2827,25 @@ final class CombatTask extends Task {
         if (Statics.has(g, "immune_to_normal_damage", m)) {
             normal = 0; // Ponticulus: "immune to non-aggravated damage"; again below, after aggravated damage treated as normal
         }
+        // the strike's damage that stays normal whatever would make it aggravated (Psychic Assault): environmental damage
+        // of the same resolution aside
+        int kept = g.combat != null && g.combat.side(m) >= 0 && g.combat.neverAggravated[g.combat.side(m)]
+                ? Math.max(0, normal - g.combat.environmental[g.combat.side(m)]) : 0;
+        normal -= kept;
         if (g.combat != null && normal > 0 && g.isVampire(m) && Statics.has(g, "aggravated_combat_damage", -1)) {
             // "all damage inflicted on vampires during the resulting combat is aggravated" (Dawn Operation)
             aggravated += normal;
             normal = 0;
         }
         if (g.combat != null && normal > 0 && g.isVampire(m) && Statics.has(g, "aggravated_combat_damage", m)
-                && g.combat.side(m) >= 0) {
+                && g.combat.side(m) >= 0 && kept == 0) {
             // "damage inflicted on Selena by a werewolf is aggravated": the opponent's, not environmental damage (Tunnel
             // Runner's for stealing from him, RTR 19970630)
             int inflicted = Math.max(0, normal - g.combat.environmental[g.combat.side(m)]);
             aggravated += inflicted;
             normal -= inflicted;
         }
+        normal += kept;
         if (aggravated > 0 && Statics.has(g, "aggravated_as_normal", m)) {
             // "treats aggravated damage as normal damage for the remainder of this round" (Skin of Night)
             normal += aggravated;
@@ -2938,6 +2957,7 @@ final class CombatTask extends Task {
         if (g.action != null) {
             g.action.useDisciplines(m, g.program(card), Integer.parseInt(desc.split(":")[2])); // cancelled or not
         }
+        g.combat.playedNames.add(g.program(card).name());
         if (!g.isVampire(m) && desc.startsWith("card:")) {
             g.card(m).asVampireCombat = c.id; // an ally's card played as a vampire, once each combat (Ghouled)
             if (!g.program(card).traits().disciplines().isEmpty()) {
@@ -3152,6 +3172,7 @@ final class CombatTask extends Task {
                             if (e.minion() == m) {
                                 c.optionalAdditionalUsed[turn] = true;
                                 c.additional[turn] += e.amount();
+                                c.handOnly[turn] |= "hand".equals(e.cardName()); // "can only be hand strikes" (Fractura)
                                 if (e.by() != null) {
                                     c.limitedAdditional[turn] = true; // its source counts against the limit (p. 31)
                                 }

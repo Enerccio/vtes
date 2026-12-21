@@ -20,6 +20,11 @@ card 100270 "Burning Touch" {
       on blocked {
         burn_blood(blocker, 1)
       }
+      // "Any minion currently attempting to block may now choose not to block."
+      if action.attempting {
+        let b = action.blocker
+        may by b.controller { block_fails() }
+      }
     }
   }
   mode [VAL] [ACTION MODIFIER] {

@@ -24,7 +24,9 @@ card 100538 "Devil-Channel: Feet" {
       effect {
         dodge()
         grant_optional_press(this, 1)
-        if this.count_named_on("Aye", unlocked: true) >= 1 { together { lock_named_on(this, "Aye", 1); unlock(this) } }
+        if this.locked and this.count_named_on("Aye", unlocked: true) >= 1 {
+          may { together { lock_named_on(this, "Aye", 1); unlock(this) } }
+        }
       }
     }
   }

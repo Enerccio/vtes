@@ -94,6 +94,7 @@ final class Eval {
                 case "in_combat" -> g.combat != null;
                 // until the action is over: its after-resolution effects and its blood hunt are part of it (ANK 20171124)
                 case "in_action" -> g.action != null;
+                case "in_directed_action" -> g.action != null && g.action.directed();
                 case "edge_uncontrolled" -> g.edge == -1;
                 case "contested" -> new Choices.ZoneRef(-1, Zone.CONTESTED);
                 case "hand" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.HAND);
@@ -463,6 +464,8 @@ final class Eval {
                 case "used_discard_action" -> g.turnPlayer == m.seat() && g.discardActionUsed;
                 case "victory_points" -> g.player(m.seat()).vp.whole();
                 case "ready_minions" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isMinion).count();
+                case "ready_unlocked_minions" -> (int) g.player(m.seat()).zone(Zone.READY).stream()
+                        .filter(x -> g.isMinion(x) && !g.card(x).locked).count();
                 // "if you control a locked minion" (Elen Kamjian): in the ready region or torpor
                 case "locked_minions" -> (int) java.util.stream.Stream.of(Zone.READY, Zone.TORPOR)
                         .flatMap(z -> g.player(m.seat()).zone(z).stream()).filter(x -> g.isMinion(x) && g.card(x).locked).count();
@@ -619,6 +622,17 @@ final class Eval {
                 }
                 case "ousted" -> g.player(m.seat()).ousted;
                 case "played_master_from_hand" -> g.player(m.seat()).masterFromHandTurn == g.turnNumber;
+                case "contests_with" -> {
+                    int other = ((Meth) expr(g, args.getFirst(), env)).seat();
+                    boolean vampire = args.size() > 1 && args.get(1) != null && bool(g, args.get(1), env);
+                    boolean found = false;
+                    for (int x : g.player(m.seat()).zone(Zone.CONTESTED)) {
+                        for (int y : g.player(other).zone(Zone.CONTESTED)) {
+                            found |= other != m.seat() && g.name(x).equals(g.name(y)) && (!vampire || g.isVampire(x));
+                        }
+                    }
+                    yield found;
+                }
                 case "marked_by_named" -> {
                     String named = String.valueOf(expr(g, args.getFirst(), env));
                     boolean found = false;
@@ -699,6 +713,10 @@ final class Eval {
                         yield sd < 0 ? 0 : name.equals("damage_dealt_by") ? c.roundDealtTo[1 - sd] : c.roundAggTo[1 - sd];
                     }
                     // the combatant played a card requiring the Discipline in the current action (Ossian: whatever the action)
+                    case "played_named" -> {
+                        String named = String.valueOf(expr(g, args.getFirst(), env));
+                        yield (int) c.playedNames.stream().filter(named::equals).count();
+                    }
                     case "used_discipline" -> g.action != null && g.action.disciplines.contains(
                             ((CardRef) expr(g, args.getFirst(), env)).iid() + ":" + ((DisciplineLevel) expr(g, args.get(1), env)).discipline().name());
                     // the blood the minion burned this round to mend damage or prevent destruction (Ossian)
@@ -872,6 +890,21 @@ final class Eval {
                 List<CardType> types = g.program(iid).traits().types();
                 yield types.getFirst();
             }
+            case "enslaved_to" -> {
+                String clan = String.valueOf(expr(g, args.getFirst(), env)).replace('_', ' ');
+                String text = g.program(iid).traits().text();
+                yield !g.card(iid).freed && text != null && java.util.regex.Pattern.compile("(?i)(^|[\\s:.])"
+                        + java.util.regex.Pattern.quote(clan) + " slave\\b").matcher(text).find();
+            }
+            case "marked_by_named" -> {
+                String named = String.valueOf(expr(g, args.getFirst(), env));
+                boolean found = false;
+                for (int other : Abilities.inPlay(g)) {
+                    found |= other != iid && g.name(other).equals(named) && g.card(other).marked == iid;
+                }
+                yield found;
+            }
+            case "used_shared_this_turn" -> g.uses.contains(Abilities.sharedTurnKey(g, iid, String.valueOf(expr(g, args.getFirst(), env))));
             case "has_tag" -> {
                 String t = String.valueOf(expr(g, args.getFirst(), env));
                 Ir.CardProgram p = g.program(iid);
@@ -972,6 +1005,15 @@ final class Eval {
             case "red_list" -> Objects.requireNonNullElse(asIfTrait(g, iid, "red_list", env), g.redList(iid));
             case "has_retainer" -> c.attached.stream().anyMatch(e -> CardRegistry.is(g.program(e), CardType.RETAINER));
             case "in_play" -> g.inPlayNow(iid);
+            case "attached" -> g.card(iid).zone == Zone.ON_CARD;
+            case "recruited" -> g.card(iid).recruitedBy >= 0 && g.inPlayNow(g.card(iid).recruitedBy);
+            case "recruited_by" -> {
+                int r = g.card(iid).recruitedBy;
+                if (r < 0) {
+                    throw new Unbound("an ally no minion recruited");
+                }
+                yield new CardRef(r);
+            }
             case "copies_in_play" -> {
                 // every copy by name in play, whoever controls it, this one included
                 int count = 0;
@@ -1499,6 +1541,7 @@ final class Eval {
             }
             case "auto_pass" -> r.autoPass;
             // "chosen by the acting Methuselah in the terms of a referendum" (Yoruba Shrine)
+            case "chose" -> r.chosenCards.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
             case "chose_minion_of" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
                 String clan = args.size() > 1 && args.get(1) != null ? String.valueOf(expr(g, args.get(1), env)) : null;
@@ -1637,6 +1680,7 @@ final class Eval {
             // the action card requires the sect (CrimethInc.: "an action requiring an Anarch"), or the card in play that
             // gives the action does (G00138); a basic action requires none
             case "requires_sect" -> a.card >= 0 && (boolean) card(g, a.card, "requires_sect", args, env);
+            case "made_anarch" -> a.madeAnarch.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
             case "card_requires" -> a.card >= 0 && (boolean) card(g, a.card, "requires_discipline", args, env);
             // "an action to enter combat with another minion" (Lithrac): the action card's effect, or an action of the
             // card in play giving it, enters combat
@@ -1730,7 +1774,8 @@ final class Eval {
                 int except = args.size() > 1 && args.get(1) != null ? ((CardRef) expr(g, args.get(1), env)).iid() : -1;
                 String sect = args.size() > 2 && args.get(2) != null ? String.valueOf(expr(g, args.get(2), env)) : null;
                 String clan = args.size() > 3 && args.get(3) != null ? String.valueOf(expr(g, args.get(3), env)) : null;
-                yield a.targetsMinionOf(g, seat, except, sect, clan);
+                boolean ally = args.size() > 4 && args.get(4) != null && bool(g, args.get(4), env);
+                yield a.targetsMinionOf(g, seat, except, sect, clan, ally);
             }
             // "a card on this minion" (Bind the Night-Walker)
             case "targets_card_on" -> {

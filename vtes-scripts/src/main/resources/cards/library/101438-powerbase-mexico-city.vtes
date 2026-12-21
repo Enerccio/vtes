@@ -21,7 +21,8 @@ Put 5 blood on this card when it is played. During each of your unlock phases, m
   }
   ability "take" {
     act other directed
-    requires this.is_vampire and this.sect == Sabbat
+    // "controlled by another Methuselah"
+    requires this.is_vampire and this.sect == Sabbat and this.controller != self.controller
     effect {
       gain_pool(this.controller, self.counters)
       remove_counters(self, self.counters)

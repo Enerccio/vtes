@@ -63,11 +63,11 @@ final class Statics {
             "cannot_play_strike_cards", "cannot_strike", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "no_cards_requiring_title", "life_from_bearer", "cannot_block_older", "cannot_cancel_frenzy", "life_steal_backlash", "damage_cap", "stored_names_as_superior", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
-            "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
+            "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "discipline_level", "bleed_bonus_vs", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace",
             "cannot_block_minion", "unlock_blood_cost", "bleed_burn_cap", "loses_abilities", "burned_over_combat_damage", "torpor_over_combat_damage", "title_contest_cost",
-            "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "loses_title_benefit", "breaking_oath", "linked_discipline", "master_cost", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "chosen_disciplines_superior", "forces_withdrawal", "play_as_title", "play_as_clan", "play_as_sect", "cannot_take_undirected_actions", "must_diablerise", "only_diablerie", "blocks_as_ally", "steals_burning_allies", "cannot_play_tagged", "recruit_as_if", "as_any_clan_and_sect", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "aim_from_library", "master_discipline_superior",
+            "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "loses_title_benefit", "breaking_oath", "linked_discipline", "master_cost", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "chosen_disciplines_superior", "disciplines_of", "prevention_bonus", "press_cost", "forces_withdrawal", "play_as_title", "play_as_clan", "play_as_sect", "cannot_take_undirected_actions", "must_diablerise", "only_diablerie", "blocks_as_ally", "steals_burning_allies", "cannot_play_tagged", "recruit_as_if", "as_any_clan_and_sect", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "aim_from_library", "master_discipline_superior",
             "burned_instead_of_contest", "directed_action_cost", "strike_tax", "expiate", "title_yields_contest", "unmet_power", "requirement_cost", "drain_at_strike_resolution",
             "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood", "no_action_modifiers",
             "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "face_down", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",
@@ -355,7 +355,7 @@ final class Statics {
                             a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "strike"
                                     : a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "maneuver_press" : null)
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
-                    case "discipline", "master_discipline" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
+                    case "discipline", "master_discipline", "discipline_level" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(Eval.expr(g, a.get(1), env)));
                     case "cannot_have_tagged" -> out.add(new Effect("cannot_have_tagged", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(String.valueOf(Eval.expr(g, a.get(1), env))));
@@ -389,7 +389,7 @@ final class Statics {
                             null, Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
                     // limited rides in "by"
                     case "optional_additional_strike" -> out.add(new Effect("optional_additional_strike", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            Prims.intArg(g, a.get(1), env), a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "hand" : null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "limited" : null));
                     // the same strikes, taken without a choice as each round's strikes are done (G00134)
                     case "additional_strike_each_round" -> out.add(new Effect("optional_additional_strike", Prims.cardArg(g, a.get(0), env),
@@ -420,7 +420,7 @@ final class Statics {
                                     : a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "type:MASTER" : null, -1, -1));
                     case "optional_press_each_round" -> out.add(new Effect("optional_press_each_round", Prims.cardArg(g, a.get(0), env),
                             a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
-                    case "torpor_on_hand_damage", "damage_on_strike" -> out.add(new Effect(inv.primitive().name(),
+                    case "torpor_on_hand_damage", "damage_on_strike", "press_cost" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "random_discard_each_round", "sets_range", "unusable_equipment", "cancel_maneuvers", "may_decline_strike" ->
                             out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
@@ -622,6 +622,9 @@ final class Statics {
                             0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     // the capacity rides in target
                     // "titled vampires get +1 bleed against you" (Freddy Gage): titled rides in cardName
+                    // the stealth rides in target
+                    case "bleed_bonus_vs" -> out.add(new Effect("bleed_bonus_vs", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(2), env), null, Prims.seatArg(g, a.get(1), env), Prims.intArg(g, a.get(3), env)));
                     case "bleed_against" -> out.add(new Effect("bleed_against", -1, Prims.intArg(g, a.get(2), env),
                             a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "titled" : null,
                             Prims.seatArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env))
@@ -748,6 +751,10 @@ final class Statics {
                     case "play_as_clan", "play_as_sect" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1, null, null, -1, String.valueOf(Eval.expr(g, a.get(1), env))));
                     case "forces_withdrawal" -> out.add(new Effect("forces_withdrawal", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
+                    case "prevention_bonus" -> out.add(new Effect("prevention_bonus", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "disciplines_of" -> out.add(new Effect("disciplines_of", Prims.cardArg(g, a.get(0), env),
+                            0, null, -1, Prims.cardArg(g, a.get(1), env)));
                     case "chosen_disciplines_superior" -> out.add(new Effect("chosen_disciplines_superior", Prims.cardArg(g, a.get(0), env),
                             0, null, -1, Prims.cardArg(g, a.get(1), env)));
                     case "contest_paid_by" -> out.add(new Effect("contest_paid_by", -1, 0, null, Prims.seatArg(g, a.get(1), env),
@@ -777,7 +784,9 @@ final class Statics {
                     // the holder's stored cards' names: copies of them are played with their Disciplines superior (Inceptor)
                     case "stored_names_as_superior" -> out.add(new Effect("stored_names_as_superior", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, Prims.cardArg(g, a.get(1), env)));
-                    case "cannot_use_weapons", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor",
+                    case "no_replacement_while_acting" -> out.add(new Effect("no_replacement_while_acting", Prims.cardArg(g, a.get(0), env),
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
+                    case "cannot_use_weapons", "burn_instead_of_torpor", "held_in_torpor",
                          "gun_additional_strike" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     // basic: only the basic bleed meets it (Elen Kamjian, ANK 20211009-2)

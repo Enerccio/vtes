@@ -12,10 +12,10 @@ card 100624 "Eldritch Glimmer" {
       range ranged
       // "can burn X blood to get +X (ranged) damage"
       effect {
-        either { damage(opponent, 2) }
-        or { burn_blood(this, 1); damage(opponent, 3) }
-        or { burn_blood(this, 2); damage(opponent, 4) }
-        or { burn_blood(this, 3); damage(opponent, 5) }
+        choose x: int where x >= 0 and x <= this.blood {
+          if x >= 1 { burn_blood(this, x) }
+          damage(opponent, 2 + x)
+        }
       }
     }
   }
@@ -25,10 +25,10 @@ card 100624 "Eldritch Glimmer" {
       range ranged
       // "can burn X blood to get +X (ranged) damage"
       effect {
-        either { damage(opponent, 4) }
-        or { burn_blood(this, 1); damage(opponent, 5) }
-        or { burn_blood(this, 2); damage(opponent, 6) }
-        or { burn_blood(this, 3); damage(opponent, 7) }
+        choose x: int where x >= 0 and x <= this.blood {
+          if x >= 1 { burn_blood(this, x) }
+          damage(opponent, 4 + x)
+        }
       }
     }
   }

@@ -8,13 +8,13 @@ card 101508 "Psychic Assault" {
   mode [aus] {
     strike {
       range ranged
-      effect { damage(opponent, 1, unpreventable: this.black_hand) }
+      effect { damage(opponent, 1, unpreventable: this.black_hand, never_aggravated: true) }
     }
   }
   mode [AUS] {
     strike {
       range ranged
-      effect { damage(opponent, 2, unpreventable: this.black_hand) }
+      effect { damage(opponent, 2, unpreventable: this.black_hand, never_aggravated: true) }
     }
   }
 }

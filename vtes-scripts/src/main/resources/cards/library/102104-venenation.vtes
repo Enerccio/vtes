@@ -24,6 +24,8 @@ card 102104 "Venenation" {
     }
   }
   mode [SER] {
+    // "this card costs 1 fewer blood"
+    tags one_blood_less
     effect {
       let b = action.blocker
       add_counters(b, 1, kind: "corruption", owner: you)

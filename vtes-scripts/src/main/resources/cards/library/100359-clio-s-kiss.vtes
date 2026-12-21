@@ -8,10 +8,8 @@ card 100359 "Clio's Kiss" {
 [tem] Exchange a card from your hand for a non-unique non-master library card in your ash heap.
 [TEM] (D) Choose a Methuselah who is contesting a vampire with you. That Methuselah yields their copy. If no other Methuselah is contesting the vampire, turn the vampire face up (unlocked)."""
   }
-  // "a Methuselah who is contesting a card with you": any other Methuselah while a card is contested
   mode [dom] {
-    act other directed at m: methuselah where m != you { stealth(+1) }
-    requires count(contested()) >= 1
+    act other directed at m: methuselah where m != you and m.contests_with(you) { stealth(+1) }
     effect { burn_pool(m, 1) }
   }
   mode [tem] {
@@ -26,8 +24,14 @@ card 100359 "Clio's Kiss" {
     }
   }
   mode [TEM] {
-    act other directed at m: methuselah where m != you { stealth(+1) }
-    requires count(contested()) >= 1
-    effect { choose c: card in contested() where c.controller == m and c.minion_card { burn(c) } }
+    act other directed at m: methuselah where m != you and m.contests_with(you, vampire: true) { stealth(+1) }
+    // "That Methuselah yields their copy. If no other Methuselah is contesting the vampire, turn the vampire face up"
+    effect {
+      choose c: card in contested() where c.controller == m and not c.library_card {
+        let n = c.name
+        burn(c)
+        win_contest(you, n)
+      }
+    }
   }
 }

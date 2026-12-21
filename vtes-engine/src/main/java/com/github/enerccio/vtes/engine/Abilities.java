@@ -678,6 +678,11 @@ final class Abilities {
         return scope + ":" + subject + ":" + what;
     }
 
+    /** The key of "limit 1 per turn per minion shared <tag>" for that minion (Poacher's Hunting Ground). */
+    static String sharedTurnKey(Game g, int minion, String tag) {
+        return "turn:" + g.turnNumber + ":minion:" + minion + ":tag:" + tag;
+    }
+
     /** The minion a "per minion" limit counts: the one using it, else the minion it targets. */
     private static int minionOf(Game g, Map<String, Object> env) {
         if (env.get("this") instanceof Eval.CardRef c) {

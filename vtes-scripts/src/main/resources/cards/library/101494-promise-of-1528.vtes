@@ -7,8 +7,16 @@ End the action. (Do not lock this vampire if they are blocking.)"""
   }
   tags usable_locked
   requires this.clan == Giovanni
-  // the action's directed target, or its blocker as the combat would begin; not yet: the polling step of a political
-  // action that names it
-  when during_action if action.acting.is_vampire and action.acting.sect == Camarilla and action.targets_minion(this)
-  effect { end_action() }
+  // the target of a Camarilla vampire's directed action
+  mode "target" {
+    when during_action if action.acting.is_vampire and action.acting.sect == Camarilla and action.targets_minion(this)
+    effect { end_action() }
+  }
+  // "during the polling step of a political action called by a Camarilla vampire in the terms of which this Giovanni is
+  // chosen"
+  mode "polling" {
+    when polling if referendum.political and action.acting.is_vampire and action.acting.sect == Camarilla
+      and referendum.chose(this)
+    effect { end_action() }
+  }
 }

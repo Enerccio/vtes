@@ -9,13 +9,14 @@ Lock a ready Independent or Anarch Assamite you control to put this card on a yo
   requires you.ready_vampires(clan: Assamite) >= 1
   cost {
     choose a: vampire where a.ready and not a.locked and a.controller == you and a.clan == Assamite
-      and (a.sect == Independent or a.sect == Anarch) { lock(a) }
+      and (a.sect == Independent or a.sect == Anarch) and v.younger_than(a) { lock(a) }
   }
+  // "on a younger vampire": younger than the Assamite locked
   target v: vampire where v.ready and v.may_hold(self)
   effect { put_on(self, v) }
   ability "enter combat" {
     act other directed at p: methuselah where p == bearer.controller and p != you { stealth(+1) }
-    requires this.clan == Assamite and (this.sect == Independent or this.sect == Anarch) and this.younger_than(bearer) == false
+    requires this.clan == Assamite and (this.sect == Independent or this.sect == Anarch)
     effect { enter_combat(this, bearer) }
   }
 }

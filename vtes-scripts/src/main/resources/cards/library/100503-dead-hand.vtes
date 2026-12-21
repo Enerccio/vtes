@@ -6,7 +6,7 @@ card 100503 "Dead Hand" {
 [NEC] As above, and the damage from this strike cannot be prevented by cards requiring Fortitude [for]."""
   }
   mode [nec] {
-    strike "hand strike" { effect { damage(opponent, this.strength + 1) } }
+    strike "hand strike" { effect { hand_strike(bonus: 1) } }
   }
   mode [NEC] {
     strike "hand strike" { effect { hand_strike(bonus: 1, unpreventable_by: [for]) } }

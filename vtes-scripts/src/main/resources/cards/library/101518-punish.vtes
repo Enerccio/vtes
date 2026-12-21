@@ -12,7 +12,11 @@ card 101518 "Punish" {
   }
   mode [COMBAT] {
     strike {
-      effect { put_on(self, opponent) }
+      // "as a hand strike (at strength damage)"
+      effect {
+        hand_strike()
+        put_on(self, opponent)
+      }
     }
   }
   tags still_controlled

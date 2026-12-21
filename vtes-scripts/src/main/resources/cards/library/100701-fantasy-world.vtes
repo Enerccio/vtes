@@ -6,7 +6,7 @@ card 100701 "Fantasy World" {
     text: """[chi] (D) Put this card on a ready minion and lock them. The attached minion cannot play cards or cast votes or ballots and does not unlock as normal. During their unlock phase, they can burn 1 life or 1 blood to burn this card. Burn this card if they enter combat.
 [CHI] As above, and this is a +1 stealth action."""
   }
-  target m: minion where m.ready
+  target m: minion where m.ready and m.controller != you
   mode [chi] {
     act other directed
     effect {

@@ -5,6 +5,7 @@ card 101398 "Phased Motion Detector" {
 During an action, if a vampire plays an action modifier card requiring Chimerstry [chi], Obfuscate [obf] or Obtenebration [obt], the bearer gets +1 intercept, even if intercept is not yet needed. A minion can have only one Phased Motion Detector."""
   }
   tags electronic
+  holding_limit 1
   static during during_action if action.modifier_requiring([chi]) or action.modifier_requiring([obf])
       or action.modifier_requiring([obt]) {
     intercept(bearer, +1, even_if_not_needed: true)

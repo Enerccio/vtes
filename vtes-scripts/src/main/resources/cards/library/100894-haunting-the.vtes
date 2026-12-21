@@ -17,8 +17,9 @@ card 100894 "Haunting, The" {
     effect { put_on(self, m) }
   }
   on unlock_phase(bearer.controller) { burn_blood(bearer, 1) }
+  // "Minions can burn this card as an action": undirected, any minion
   ability "burn" {
-    act other directed at m: methuselah where m == bearer.controller
+    act other undirected
     effect { burn(self) }
   }
 }

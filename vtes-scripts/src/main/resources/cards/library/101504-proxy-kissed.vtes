@@ -11,5 +11,6 @@ Put this card on that Giovanni and add 1 blood to them. This Giovanni gets +1 le
     put_on(self, vampire)
     add_blood(vampire, 1)
   }
-  static { discipline(bearer, [pot]); discipline(bearer, [for]); capacity(bearer, +1) }
+  // "+1 level of Potence, +1 level of Fortitude, and +1 capacity": a level on top of what the Giovanni has
+  static { discipline_level(bearer, [pot]); discipline_level(bearer, [for]); capacity(bearer, +1) }
 }

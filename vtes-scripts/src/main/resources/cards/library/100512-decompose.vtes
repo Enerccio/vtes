@@ -21,8 +21,8 @@ card 100512 "Decompose" {
   }
   static during during_action if action.acting == bearer and action.kind != hunt { stealth(bearer, -1) }
   static { no_additional_strikes(bearer) }
-  // "presses cost ... 1 additional blood or life": presses to continue only, not yet those to end combat
-  static if self.counters_of("superior") >= 1 { press_to_continue_cost(bearer, 1) }
+  // "presses cost the attached minion 1 additional blood or life to use"
+  static if self.counters_of("superior") >= 1 { press_cost(bearer, 1) }
   ability "burn" {
     when unlock_phase(bearer.controller)
     by bearer.controller

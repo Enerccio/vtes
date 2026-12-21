@@ -7,11 +7,18 @@ card 100335 "Charnas the Imp" {
 Put Charnas on a minion (this is a +1 stealth (D) action if the target minion is controlled by another Methuselah). Charnas inflicts 1 damage on the employer during their unlock phase. Charnas is immune to damage from the employer. If the employer is about to be burned, their controller can put Charnas on another minion."""
   }
   tags unique
-  // "Put Charnas on a minion": employed by the acting minion as any retainer, or on another Methuselah's minion as a
-  // +1 stealth (D) action, still an employ action (ANK 20230408, LSJ 20050313). Not yet: on another minion of your own.
-  act employ directed at p: methuselah where p != you { stealth(+1) }
-  target t: minion where t.ready and t.controller == p
-  effect { put_on(self, t); set_counters(self, 1) }
+  // "Put Charnas on a minion": on one of your minions as an employ action, or on another Methuselah's minion as a
+  // +1 stealth (D) action, still an employ action (ANK 20230408, LSJ 20050313)
+  mode "yours" {
+    act employ undirected
+    target t: minion where t.ready and t.controller == you
+    effect { put_on(self, t); set_counters(self, 1) }
+  }
+  mode "another's" {
+    act employ directed at p: methuselah where p != you { stealth(+1) }
+    target t: minion where t.ready and t.controller == p
+    effect { put_on(self, t); set_counters(self, 1) }
+  }
   static { immune_to_damage_from(self, bearer) }
   on unlock_phase(bearer.controller) { damage(bearer, 1) }
   on bearer_burned {

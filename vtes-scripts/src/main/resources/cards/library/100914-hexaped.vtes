@@ -12,6 +12,12 @@ Hexaped may give a link counter to any Methuselah as a +1 stealth (D) action. Re
     effect {
       add_counters(self, 1, kind: "link")
       mark_player(self, m)
+      // "The Tremere antitribu who recruited it gets +1 bleed and +1 stealth when bleeding the Methuselah with that link
+      // counter": for the rest of the game, Hexaped removed
+      if self.recruited and self.recruited_by.clan == Tremere_antitribu {
+        let r = self.recruited_by
+        lasting game { bleed_bonus_vs(r, m, 1, 1) }
+      }
       remove_from_game(self)
     }
   }

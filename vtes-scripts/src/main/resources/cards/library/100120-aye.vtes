@@ -24,5 +24,8 @@ Put this card on a Laibon. This Laibon may lock this card to cancel a Frenzy car
     }
     effect { wake(bearer) }
   }
+  on card_burned if burner == bearer and bearer.sect == Laibon and self.first_named_on_bearer
+      and (card.card_type == Vampire or card.card_type == Ally or card.card_type == Imbued
+        or card.card_type == Equipment or card.has_tag(#location)) { burn(self) }
   on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye") + bearer.count_named_on("Orun") > bearer.capacity { burn(self) }
 }

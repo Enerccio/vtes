@@ -8,6 +8,8 @@ card 100859 "Groaning Corpse" {
 [THN] As above, but for 2 environmental damage. A vampire can play only one Groaning Corpse at superior each combat."""
   }
   when before_range
+  // "X is the number of Groaning Corpses already played this combat"
+  requires X == combat.played_named("Groaning Corpse")
   mode [thn] {
     effect { lasting combat { damage_at_strike_resolution(opponent, 1, close_only: true) } }
   }

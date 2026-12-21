@@ -22,7 +22,7 @@ card 100117 "Autonomic Mastery" {
       range close
       effect {
         hand_strike(bonus: -99)
-        end_combat(after_resolution: true)
+        end_combat(after_resolution: true, unless_dodged: true)
       }
     }
   }

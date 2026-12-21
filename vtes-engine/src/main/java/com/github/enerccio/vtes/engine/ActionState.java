@@ -32,6 +32,8 @@ public final class ActionState {
     java.util.List<Integer> blocks = java.util.List.of();
     /** Minions this directed action burned outside combat, with their controller then: {minion, seat}. */
     java.util.List<int[]> burned = java.util.List.of();
+    /** Vampires this action made Anarch (CrimethInc.). */
+    Set<Integer> madeAnarch = new HashSet<>();
     /** After its combat, the blocked action continues as if unblocked (Form of Mist [PRO]). */
     boolean continueUnblocked;
     /** The action is one of "the next X actions" given +1 stealth (Veil the Legions [OBF]). */
@@ -165,6 +167,7 @@ public final class ActionState {
         a.blocksDeclined = blocksDeclined;
         a.bleedReduceCost = bleedReduceCost;
         a.corruptionBurned = new HashSet<>(corruptionBurned);
+        a.madeAnarch = new HashSet<>(madeAnarch);
         a.veiled = veiled;
         a.resolved = resolved;
         a.bleedSuccessful = bleedSuccessful;
@@ -297,8 +300,14 @@ public final class ActionState {
 
     /** The same, of that clan only (Yoruba Shrine: "a ready Assamite you control"). */
     boolean targetsMinionOf(Game g, int seat, int except, String sect, String clan) {
+        return targetsMinionOf(g, seat, except, sect, clan, false);
+    }
+
+    /** The same, an ally only (Ahrimane Protectorate). */
+    boolean targetsMinionOf(Game g, int seat, int except, String sect, String clan, boolean ally) {
         for (Aim x : aims) {
             if (x.card() >= 0 && x.card() != except && g.isMinion(x.card()) && g.controller(x.card()) == seat
+                    && (!ally || !g.isVampire(x.card()) && CardRegistry.is(g.program(x.card()), com.github.enerccio.vtes.cards.CardType.ALLY))
                     && (sect == null || g.isVampire(x.card()) && sect.equals(g.sect(x.card())))
                     && (clan == null || g.clans(x.card()).contains(clan))) {
                 return true;

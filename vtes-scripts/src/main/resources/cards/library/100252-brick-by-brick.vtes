@@ -23,6 +23,6 @@ card 100252 "Brick by Brick" {
   }
   mode [VIS] {
     when before_range
-    effect { lasting first_round { sets_range(this) } }
+    effect { lasting round { sets_range(this) } }
   }
 }

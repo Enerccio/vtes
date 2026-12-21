@@ -81,6 +81,8 @@ public final class CardInstance {
     int nextStealthOn = -1;
     /** The turn an ally was recruited: it cannot act that turn (Rulebook p. 22). */
     int recruitedTurn = -1;
+    /** The minion whose recruit action put this ally in play (Hexaped), -1 if none. */
+    int recruitedBy = -1;
     /** The turn number of the last unlock phase in which a conviction card was played on this imbued. */
     int convictionTurn = -1;
     /** A sect set by an effect (Anarch Convert), null for the printed one. */
@@ -289,6 +291,7 @@ public final class CardInstance {
         c.nextStealthAfter = nextStealthAfter;
         c.nextStealthOn = nextStealthOn;
         c.recruitedTurn = recruitedTurn;
+        c.recruitedBy = recruitedBy;
         c.sect = sect;
         c.path = path;
         c.huntedTurn = huntedTurn;

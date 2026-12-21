@@ -9,12 +9,14 @@ card 100973 "Indomitability" {
     when damage_prevention if damage.target == this
     effect { prevent(damage, 1) }
   }
-  mode [FOR] {
+  mode [FOR] "press" {
+    effect { press() }
+  }
+  mode [FOR] "prevent" {
     when damage_prevention if damage.target == this
     effect {
       prevent(damage, 1)
       grant_optional_press(this, 1)
     }
   }
-  // Not yet: "Press" alone, the other half of [FOR] (a mode has one timing, and the press step binds no damage)
 }

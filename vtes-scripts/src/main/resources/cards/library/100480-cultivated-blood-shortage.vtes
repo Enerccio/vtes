@@ -6,7 +6,7 @@ Put this card in play. Each Ventrue burns 1 blood during his or her controller's
   }
   effect { put_in_play(self) }
   on unlock_phase(any: true) {
-    for each v: vampire where v.controller == turn_player and v.ready and v.clan == Ventrue {
+    for each v: vampire where v.controller == turn_player and (v.ready or v.in_torpor) and v.clan == Ventrue {
       if v.blood >= 1 { burn_blood(v, 1) } else { lock(v) }
     }
   }

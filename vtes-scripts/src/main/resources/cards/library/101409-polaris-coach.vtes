@@ -6,6 +6,9 @@ card 101409 "Polaris Coach" {
 During your unlock phase, move 1 blood from this vampire to the Polaris Coach or burn the Polaris Coach. While this vampire is acting, he or she may burn one counter from the Polaris Coach to get +1 stealth for the current action. During undirected actions and actions that are not directed at this vampire, he or she cannot block or play reaction cards. A minion may have only one haven and only one vehicle."""
   }
   tags vehicle, haven
+  // "A minion may have only one haven and only one vehicle"
+  holding_limit 1 tag haven
+  holding_limit 1 tag vehicle
   on unlock_phase(you) {
     either {
       move_blood_to_card(bearer, self, 1)

@@ -10,7 +10,8 @@ card 100893 "Haunt" {
   // "Put this card on a location you control": in play, marking the location (a card can't hold another card yet)
   mode [nec] {
     act other undirected { stealth(+1) }
-    target l: card where l.in_play and l.has_tag(#location) and l.controller == you
+    // "A location can have only one Haunt"
+    target l: card where l.in_play and l.has_tag(#location) and l.controller == you and not l.marked_by_named("Haunt")
     effect {
       put_in_play(self)
       mark(self, l)

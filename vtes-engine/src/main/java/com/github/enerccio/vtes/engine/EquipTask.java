@@ -99,8 +99,10 @@ final class EquipTask extends Task {
         }
         // equipment with Discipline modes, equipped by an effect (Magic of the Smith): the vampire uses it at its own
         // level, the highest mode it meets, as when equipping normally (G00132, LSJ 20080803)
+        // put on with its requirements ignored (Alastor, Bauble): the inferior version (G00110), and no "when equipped"
+        // effect (LSJ 20090415)
         int mi = 0;
-        for (int i = program.modes().size() - 1; i > 0; i--) {
+        for (int i = program.modes().size() - 1; i > 0 && !put; i--) {
             if (CardPlays.meetsRequirements(g, seat, program, program.modes().get(i), minion)) {
                 mi = i;
                 break;

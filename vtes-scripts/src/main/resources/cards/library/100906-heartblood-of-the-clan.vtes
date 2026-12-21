@@ -9,7 +9,7 @@ Any Assamite can add 1 blood to this card as an action. During your influence ph
   tags unique, location
   effect { put_in_play(self) }
   ability "add blood" {
-    act other directed
+    act other undirected
     requires this.clan == Assamite
     effect { add_counters(self, 1) }
   }
@@ -17,6 +17,12 @@ Any Assamite can add 1 blood to this card as an action. During your influence ph
     when influence_phase(you) if self.counters >= 1
     limit 1 per turn
     target t: card in uncontrolled(you) where vampire(t).clan == Assamite
-    effect { move_counters(self, t) }
+    // "any amount of blood"
+    effect {
+      choose x: int where x >= 1 and x <= self.counters {
+        remove_counters(self, x)
+        add_counters(t, x)
+      }
+    }
   }
 }

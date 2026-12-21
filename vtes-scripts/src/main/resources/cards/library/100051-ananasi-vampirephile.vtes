@@ -13,7 +13,8 @@ Ananasi gets an optional maneuver each combat. Once each combat, she can burn a 
     cost { burn_blood(self, 1) }
     effect {
       press()
-      close_range_next_round()
+      // "set the range in the next round of that combat": she chooses it
+      either { set_next_range(close_range) } or { set_next_range(long_range) }
     }
   }
   ability "gain a life" {

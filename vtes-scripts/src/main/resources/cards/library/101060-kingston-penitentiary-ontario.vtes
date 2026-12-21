@@ -18,6 +18,7 @@ During your unlock phase, you may move 1 blood from the blood bank to a ready va
     when unlock_phase(any: true) if whose_turn() != you
     by anyone()
     limit 1 per turn
+    limit 1 per turn per minion shared hunting_ground
     cost {
       burn_pool(user, 1)
       lock(self)

@@ -667,14 +667,15 @@ class HeirsToTheBloodRulingsTest {
         LibraryRulingsTest.aggravatedBonus("Samantha", "Loving Agony", "Anna: strike with Loving Agony [ani]");
     }
 
-    /** Potio Martyrium needs only one of its clans: a Tremere antitribu plays it (ANK 20190203). */
+    /** Potio Martyrium needs only one of its clans: a Tremere antitribu plays it on its own clan's slave (ANK 20190203). */
     @Test
     void potioMartyriumByATremereAntitribu() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Alejandro Aguirre", 4);
-        int g = s.ready("Anna", "Grotesque", 2);
+        s.ready("Anna", "Grotesque", 2); // a Tremere slave: not enslaved to the Tremere antitribu
+        int g = s.ready("Anna", "Tupdog", 2);
         int p = s.card("Anna", "Potio Martyrium", Zone.HAND);
-        s.turn("Anna", Phase.MINION).run("Anna: Alejandro Aguirre plays Potio Martyrium", "Anna: Grotesque");
+        s.turn("Anna", Phase.MINION).run("Anna: Alejandro Aguirre plays Potio Martyrium", "Anna: Tupdog");
         assertEquals(g, s.c(p).host, log(s));
     }
 

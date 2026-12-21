@@ -16,8 +16,10 @@ card 100679 "Eye of Unforgiving Heaven" {
         for each r: card where r.card_type == Retainer and r.of_kind("demon") and combat.involves(r.bearer) {
           damage_retainer(r, 2, aggravated: true)
         }
+        // "burned during the resolution of this strike": in this round
         let p = you
-        on combat_ends if combat.burned(me) { gain_pool(p, 2) }
+        let r = combat.round
+        on combat_ends if combat.burned(me) and combat.round == r { gain_pool(p, 2) }
       }
     }
   }
@@ -33,8 +35,10 @@ card 100679 "Eye of Unforgiving Heaven" {
         for each r: card where r.card_type == Retainer and r.of_kind("demon") and combat.involves(r.bearer) {
           damage_retainer(r, 2, aggravated: true)
         }
+        // "burned during the resolution of this strike": in this round
         let p = you
-        on combat_ends if combat.burned(me) { gain_pool(p, 2) }
+        let r = combat.round
+        on combat_ends if combat.burned(me) and combat.round == r { gain_pool(p, 2) }
       }
     }
   }

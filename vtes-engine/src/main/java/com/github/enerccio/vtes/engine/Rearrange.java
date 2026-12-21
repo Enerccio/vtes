@@ -101,10 +101,17 @@ final class Rearrange extends Task {
         if (mode == null || mode.holdingLimit() == null) {
             return true;
         }
-        String tag = mode.holdingLimit().tag();
-        if (tag != null) {
-            // "a minion may have only 1 vehicle": cards with the tag, whatever their name (Hawg, Helicopter)
-            copies = g.card(minion).attached.stream().filter(x -> x != card && g.program(x).tags().contains(tag)).count();
+        String tags = mode.holdingLimit().tag();
+        if (tags != null) {
+            // "a minion may have only 1 vehicle": cards with the tag, whatever their name (Hawg, Helicopter); each of
+            // several tags (Polaris Coach: "only one haven and only one vehicle")
+            for (String tag : tags.split(",")) {
+                if (g.card(minion).attached.stream().filter(x -> x != card && g.program(x).tags().contains(tag)).count()
+                        >= mode.holdingLimit().count()) {
+                    return false;
+                }
+            }
+            return true;
         }
         return copies < mode.holdingLimit().count();
     }
@@ -293,16 +300,23 @@ final class Rearrange extends Task {
     static final class ChangeVotes extends Task {
         private final int seat;
         private final int vampire;
+        /** Only votes and ballots already cast (Distant Friend [dom][pre]). */
+        private final boolean castOnly;
         private boolean done;
 
-        ChangeVotes(int seat, int vampire) {
+        ChangeVotes(int seat, int vampire, boolean castOnly) {
             this.seat = seat;
             this.vampire = vampire;
+            this.castOnly = castOnly;
         }
 
         @Override
         protected Step step(Game g) {
             if (done || g.referendum == null) {
+                return DONE;
+            }
+            if (castOnly && !g.referendum.cast.containsKey("minion:" + vampire)) {
+                g.log(g.name(vampire) + " has cast no votes to change");
                 return DONE;
             }
             return ask(new Question(seat, "effect.coerce", g.name(vampire) + ": its votes and ballots",

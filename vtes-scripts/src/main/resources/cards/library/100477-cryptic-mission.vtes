@@ -8,14 +8,17 @@ card 100477 "Cryptic Mission" {
   }
   mode [tha] {
     act other directed at m: methuselah where m != you { stealth(+1) }
-    target t: minion where t.controller == m and (t.is_vampire or t.is_ally)
-    effect { if t.is_vampire { burn_blood(t, 1) } else { damage(t, 1, unpreventable: true) } }
+    // "Burn 1 blood on a vampire, or do 1 unpreventable damage to any ally or retainer"
+    target t: card where t.in_play and (t.card_type == Vampire or t.card_type == Ally) and t.controller == m
+      or t.card_type == Retainer and t.in_play and t.bearer.controller == m
+    effect { if t.card_type == Vampire { burn_blood(minion(t), 1) } else { damage(minion(t), 1, unpreventable: true) } }
   }
   mode [THA] {
     act other directed at m: methuselah where m != you { stealth(+1) }
-    target t: minion where t.controller == m and (t.is_vampire or t.is_ally)
+    target t: card where t.in_play and (t.card_type == Vampire or t.card_type == Ally) and t.controller == m
+      or t.card_type == Retainer and t.in_play and t.bearer.controller == m
     effect {
-      if t.is_vampire { burn_blood(t, 1) } else { damage(t, 1, unpreventable: true) }
+      if t.card_type == Vampire { burn_blood(minion(t), 1) } else { damage(minion(t), 1, unpreventable: true) }
       gain_blood(this, 1)
     }
   }

@@ -105,12 +105,18 @@ final class CardPlays {
         return out;
     }
 
-    static String label(Game g, Play p) {
-        Ir.ModeProgram mode = g.program(p.card).modes().get(p.mode);
+    /** A mode's markers as labels show them: its Disciplines, then its name in quotes (Charnas the Imp "another's"). */
+    static String selector(Ir.ModeProgram mode) {
         String sel = String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
         if (mode.selector().label() != null) {
             sel = (sel.isEmpty() ? "" : sel + " ") + "\"" + mode.selector().label() + "\"";
         }
+        return sel;
+    }
+
+    static String label(Game g, Play p) {
+        Ir.ModeProgram mode = g.program(p.card).modes().get(p.mode);
+        String sel = selector(mode);
         return "play " + g.name(p.card) + (sel.isEmpty() ? "" : " " + sel) + (p.minion < 0 ? "" : " with " + g.name(p.minion))
                 + (p.x >= 0 ? " (X = " + p.x + ")" : "")
                 + (g.inscriptionBearer(p.card) >= 0 ? " from " + g.name(g.card(p.card).host) : "");
@@ -916,7 +922,7 @@ final class CardPlays {
         if (program.tags().contains("unique") && g.controlsCopy(seat, c)) {
             return null;
         }
-        String sel = mode == null ? "" : String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
+        String sel = mode == null ? "" : selector(mode);
         return new ActionPlay(c, i, m, "employ", -1, g.name(m) + " employs " + program.name() + (sel.isEmpty() ? "" : " " + sel));
     }
 
@@ -1173,7 +1179,7 @@ final class CardPlays {
             target = play.act().at() == null ? g.prey(seat) : -1;
         }
         // directed with no Methuselah named: at the controller of the card it targets, chosen as it is played (ActionTask)
-        String sel = String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
+        String sel = selector(mode);
         return new ActionPlay(c, i, m, kind, target, g.name(m) + " plays " + program.name() + (sel.isEmpty() ? "" : " " + sel));
     }
 
@@ -1210,7 +1216,7 @@ final class CardPlays {
     /** Limit scopes the kernel counts. */
     static final Set<String> SCOPES = Set.of("turn", "action", "combat", "round", "game", "unlock_cycle", "referendum");
     /** Release points of "do not replace until" the kernel raises. */
-    static final Set<String> RELEASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
+    static final Set<String> RELEASES = Set.of("card_resolved", "unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
             "leaves_play", "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "action_resolved", "minion_phase_ends",
             "methuselah_ousted", "titled_to_torpor", "becomes_liaison", "turn_ends");
 
@@ -1332,7 +1338,7 @@ final class CardPlays {
         int byAnyBasic = 0;
         for (DisciplineLevel d : req) {
             if (g.has(minion, d) || asVampire(g, minion, d) || asSuperior(g, program, minion, d) || chosenSuperior(g, minion, d)
-                    || inscribed(g, program, minion, d) || echoed(g, program, minion, d)) {
+                    || inscribed(g, program, minion, d) || echoed(g, program, minion, d) || borrowed(g, minion, d)) {
                 continue;
             }
             if (!anyBasic(g, minion, d)) {
@@ -1536,6 +1542,19 @@ final class CardPlays {
             }
             if (e.value() == null || e.value() instanceof DisciplineLevel l
                     && req.stream().anyMatch(d -> d.discipline() == l.discipline())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * "May play cards as if he or she possessed all of the chosen Blood Brothers' Disciplines" (Gestalt [SAN]): only to
+     * play cards, the vampire not having them (G00085, LSJ 19980303).
+     */
+    static boolean borrowed(Game g, int minion, DisciplineLevel d) {
+        for (Statics.Effect e : Statics.of(g, "disciplines_of")) {
+            if (e.minion() == minion && e.target() >= 0 && e.target() != minion && g.isMinion(e.target()) && g.has(e.target(), d)) {
                 return true;
             }
         }

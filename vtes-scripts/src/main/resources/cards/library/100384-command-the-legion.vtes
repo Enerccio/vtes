@@ -15,11 +15,24 @@ card 100384 "Command the Legion" {
       }
     }
   }
+  // "one of the minions may be the same age or older": that one first, the others allies or younger vampires
   mode [DOM] {
     effect {
-      for each c: card in select(ready_regions(), X - 1, exact: true) where minion(c).ready
-          and (minion(c).is_ally or minion(c).is_vampire) {
-        lock(minion(c))
+      either {
+        if X >= 2 {
+          choose o: vampire where o.ready and o != this and not o.younger_than(this) {
+            lock(o)
+            for each c: card in select(ready_regions(), X - 2, exact: true) where minion(c).ready and minion(c) != o
+                and (minion(c).is_ally or minion(c).is_vampire and minion(c).younger_than(this)) {
+              lock(minion(c))
+            }
+          }
+        }
+      } or {
+        for each c: card in select(ready_regions(), X - 1, exact: true) where minion(c).ready
+            and (minion(c).is_ally or minion(c).is_vampire and minion(c).younger_than(this)) {
+          lock(minion(c))
+        }
       }
     }
   }

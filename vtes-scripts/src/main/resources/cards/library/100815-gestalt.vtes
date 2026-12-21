@@ -7,13 +7,15 @@ card 100815 "Gestalt" {
 [SAN] +X intercept, and this vampire may play cards as if he or she possessed all of the chosen Blood Brothers' Disciplines for the remainder of the action."""
   }
   requires this.clan == Blood_Brother
-  // "Choose X ready Blood Brothers ... each chosen vampire must burn a blood": every ready Blood Brother of the circle
-  // with blood burns 1, X counting them
+  // "Choose X ready Blood Brothers ... each chosen vampire must burn a blood": each ready Blood Brother of the circle
+  // with blood may be chosen, burning 1, X counting them
   mode [san] {
     effect {
       for each b: vampire where b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
-        burn_blood(b, 1)
-        add_counters(this, 1, kind: "gestalt")
+        may {
+          burn_blood(b, 1)
+          add_counters(this, 1, kind: "gestalt")
+        }
       }
       let x = this.counters_of("gestalt")
       remove_counters(this, x, kind: "gestalt")
@@ -22,9 +24,14 @@ card 100815 "Gestalt" {
   }
   mode [SAN] {
     effect {
+      // "may play cards as if he or she possessed all of the chosen Blood Brothers' Disciplines for the remainder of the action"
+      let me = this
       for each b: vampire where b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
-        burn_blood(b, 1)
-        add_counters(this, 1, kind: "gestalt")
+        may {
+          burn_blood(b, 1)
+          add_counters(this, 1, kind: "gestalt")
+          lasting action { disciplines_of(me, b) }
+        }
       }
       let x = this.counters_of("gestalt")
       remove_counters(this, x, kind: "gestalt")

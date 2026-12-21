@@ -9,7 +9,7 @@ card 100509 "Death Pact" {
   }
   // "This card then represents a wraith retainer with N life": its life on the card's counters
   mode [nec] {
-    act other directed at m: methuselah { stealth(+1) }
+    act other directed at m: methuselah where m != you { stealth(+1) }
     target v: vampire where v.ready and v.controller == m
     effect {
       put_on(self, v)
@@ -18,7 +18,7 @@ card 100509 "Death Pact" {
     }
   }
   mode [NEC] {
-    act other directed at m: methuselah { stealth(+1) }
+    act other directed at m: methuselah where m != you { stealth(+1) }
     target v: vampire where v.ready and v.controller == m
     effect {
       put_on(self, v)
@@ -30,8 +30,9 @@ card 100509 "Death Pact" {
   on bearer_burned {
     if self.marked.ready { put_on(self, self.marked) } else { burn(self) }
   }
+  // a retainer once it is on the vampire who brought it into play
   ability "aggravated as normal" {
-    when damage_prevention if damage.target == bearer and damage.aggravated > 0
+    when damage_prevention if damage.target == bearer and bearer == self.marked and damage.aggravated > 0
     limit 1 per combat
     effect { treat_as_normal(damage, 1) }
   }

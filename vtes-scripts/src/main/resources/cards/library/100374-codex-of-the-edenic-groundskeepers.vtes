@@ -9,7 +9,7 @@ The bearer gets -2 stealth during bleed actions. This vampire can bleed as a (D)
   static during during_action if action.acting == bearer and action.kind == bleed { stealth(bearer, -2) }
   ability "bleed" {
     act bleed directed {
-      if action.target.ready_minions == 0 { bleed(+3) }
+      if action.target.ready_unlocked_minions == 0 { bleed(+3) }
     }
     requires this == bearer
     cost { burn_blood(bearer, 1) }

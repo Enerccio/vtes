@@ -7,11 +7,24 @@ card 100659 "Eruption of Vitae" {
 [qui] Strike: 2R aggravated damage.
 [QUI] As above, and this vampire can burn X blood and randomly discard X cards to inflict X additional non-aggravated damage this strike."""
   }
-  // [QUI]'s "burn X blood and randomly discard X cards to inflict X additional non-aggravated damage" is not built
   mode [qui] {
     strike { range ranged requires combat.range == long_range and combat.round >= 2 effect { damage(opponent, 2, aggravated: true) } }
   }
   mode [QUI] {
-    strike { range ranged requires combat.range == long_range and combat.round >= 2 effect { damage(opponent, 2, aggravated: true) } }
+    strike {
+      range ranged
+      requires combat.range == long_range and combat.round >= 2
+      effect {
+        damage(opponent, 2, aggravated: true)
+        // "burn X blood and randomly discard X cards to inflict X additional non-aggravated damage this strike"
+        choose x: int where x >= 0 and x <= this.blood and x <= count(hand(you)) {
+          if x >= 1 {
+            burn_blood(this, x)
+            discard_random(hand(you), x)
+            damage(opponent, x)
+          }
+        }
+      }
+    }
   }
 }

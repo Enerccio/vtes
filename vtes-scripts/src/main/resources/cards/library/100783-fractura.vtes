@@ -9,15 +9,16 @@ card 100783 "Fractura" {
   }
   tags limited
   mode [cel] {
+    requires X == 0
     strike { effect { dodge() } }
   }
   mode [str] {
-    // "those additional strikes can only be hand strikes": not yet kept to hand strikes
-    effect { lasting combat { optional_additional_strike(this, X, limited: true) } }
+    // "those additional strikes can only be hand strikes"
+    effect { lasting combat { optional_additional_strike(this, X, limited: true, hand_only: true) } }
   }
   mode [STR] {
     effect {
-      lasting combat { optional_additional_strike(this, X, limited: true) }
+      lasting combat { optional_additional_strike(this, X, limited: true, hand_only: true) }
       lasting combat { strength(this, +1) }
     }
   }

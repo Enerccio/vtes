@@ -352,7 +352,17 @@ public final class Compiler {
             }
         }
 
-        Ast.HoldingLimit hl = single(members, Ast.HoldingLimit.class, "holding_limit");
+        // several holding limits by tag, each kept ("only one haven and only one vehicle": Polaris Coach), as one limit
+        // whose tag lists them
+        List<Ast.HoldingLimit> hls = members.stream().filter(Ast.HoldingLimit.class::isInstance).map(Ast.HoldingLimit.class::cast).toList();
+        Ast.HoldingLimit hl = hls.isEmpty() ? null : hls.getFirst();
+        if (hls.size() > 1) {
+            if (hls.stream().anyMatch(h -> h.tag() == null || h.count() != hls.getFirst().count())) {
+                error(hls.get(1).pos(), "holding_limit given twice");
+            } else {
+                hl = new Ast.HoldingLimit(hl.pos(), hl.count(), String.join(",", hls.stream().map(Ast.HoldingLimit::tag).toList()));
+            }
+        }
         Ast.Range range = single(members, Ast.Range.class, "range");
         if (range != null && !Catalog.RANGES.contains(range.range())) {
             error(range.pos(), "range must be one of " + Catalog.RANGES);

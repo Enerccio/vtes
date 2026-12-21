@@ -21,6 +21,10 @@ Or play when a monster controlled by your predator or prey plays an action card.
     effect {
       lock(this)
       cancel(played, cost_paid: false)
+      // "That monster cannot play the same action card again this turn"
+      let mo = played.played_by
+      let n = played.name
+      lasting turn { cannot_play_named(mo, n) }
     }
   }
 }

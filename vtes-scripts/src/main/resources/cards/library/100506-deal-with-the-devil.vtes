@@ -4,6 +4,8 @@ card 100506 "Deal with the Devil" {
     text: """Master.
 Discard your hand and draw a new one. Do not replace this card until after you discard your hand."""
   }
+  // "Do not replace this card until after you discard your hand": the new hand counts the replacement still owed
+  replace until card_resolved
   effect {
     for each c: card in hand(you) { move_to_ash_heap(c) }
     draw_up(you)

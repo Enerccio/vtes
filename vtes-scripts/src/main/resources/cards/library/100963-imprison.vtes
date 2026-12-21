@@ -7,12 +7,15 @@ card 100963 "Imprison" {
 For the remainder of combat, the opposing monster cannot maneuver or press to continue, and strikes other than strikes to end combat cost the opposing monster an additional blood or life."""
   }
   when before_range
+  // "the opposing monster": a vampire, or an ally or retainer neither mortal nor animal (Rulebook glossary)
   effect {
-    lasting combat {
-      cannot_maneuver_to_long(opponent)
-      cannot_maneuver_to_close(opponent)
-      cannot_press_to_continue(opponent)
-      strike_tax(opponent, 1)
+    if opponent.monster {
+      lasting combat {
+        cannot_maneuver_to_long(opponent)
+        cannot_maneuver_to_close(opponent)
+        cannot_press_to_continue(opponent)
+        strike_tax(opponent, 1)
+      }
     }
   }
 }

@@ -20,6 +20,14 @@ Put this card in play. During your unlock phase, a Salubri antitribu you control
       and vampire.combat_opponent.controller == you {
     add_counters(vampire.combat_opponent, 1, kind: "samiel")
   }
+  on goes_to_torpor if in_directed_action() and not in_combat() and acting_minion().is_vampire
+      and acting_minion().clan == Salubri_antitribu and acting_minion().controller == you and acting_minion() != vampire {
+    add_counters(acting_minion(), 1, kind: "samiel")
+  }
+  on card_burned if was_ready and card.card_type == Vampire and burner.is_vampire and burner.clan == Salubri_antitribu
+      and burner.controller == you and (in_combat() or in_directed_action() and acting_minion() == burner) {
+    add_counters(burner, 1, kind: "samiel")
+  }
   on minion_phase_ends(any: true) {
     for each v: vampire where v.controller == you and v.counters_of("samiel") >= 1 {
       may { unlock(v) }

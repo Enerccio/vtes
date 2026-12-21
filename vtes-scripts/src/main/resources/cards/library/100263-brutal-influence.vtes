@@ -25,10 +25,14 @@ card 100263 "Brutal Influence" {
   mode [POT] {
     act other undirected { stealth(+1) }
     target v: vampire where v.in_uncontrolled and v.controller == you and v.sect == Laibon and v.younger_than(this)
+    // "Lock X Orun on this vampire to move X blood": X chosen
     effect {
-      let x = this.count_named_on("Orun", unlocked: true)
-      lock_named_on(this, "Orun", x)
-      add_blood(v, x)
+      choose x: int where x >= 0 and x <= this.count_named_on("Orun", unlocked: true) {
+        if x >= 1 {
+          lock_named_on(this, "Orun", x)
+          add_blood(v, x)
+        }
+      }
     }
   }
   ruling "ANK 20221208": "'when the action is announced .."

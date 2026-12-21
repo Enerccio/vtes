@@ -8,7 +8,7 @@ Lock to give a vampire you control +1 intercept for the current action. If Club 
   tags unique, location
   effect { put_in_play(self) }
   ability "intercept" {
-    when during_action if action.directed
+    when during_action
     cost { lock(self) }
     target v: vampire where v.controller == you and v.ready
     effect { intercept(v, +1) }

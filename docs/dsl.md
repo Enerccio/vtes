@@ -700,6 +700,29 @@ the lack of one: Vidal Jarbeaux), the tag
   ANK 20191219); the tag `split_the_veil` for Split the Veil's shared limit; `bleed_intercept` (Elder Intervention, Pack Tactics) and
   `thin_air` (Into Thin Air, Lost in Crowds) for cards a minion cannot both play in one action. `either_ability` shares one limit between a card's abilities when the text offers one or the other (Gualtiero Ghiberti: "once each turn ... +1 stealth ... or increase the damage"). An ally card's `disciplines` may name
   alternatives (`[obl], [tha]`: Freakish Conglomeration), its requirement, never Disciplines the ally has.
+- Card audit: the event `card_burned` (binds `card`, `burner`, `was_ready`: the minion that burned a card in play, its
+  opponent in combat or the minion whose card or ability burned it: Aye, Code of Samiel) and `in_directed_action()`;
+  `disciplines_of(m, other)` (Gestalt [SAN]: plays cards as if it had the other vampire's Disciplines, without having
+  them); `change_votes(v, cast_only: true)` (Distant Friend [dom][pre]: only votes already cast); the tag
+  `burns_if_prevented` (Dagger); `end_combat(after_resolution: true, unless_dodged: true)` (Autonomic Mastery [DOM]);
+  `action.targets_minion_of(p, ally: true)` (Ahrimane Protectorate); `prevention_bonus(equipment, n)` (Blood Tempering);
+  `p.ready_unlocked_minions` (Codex of the Edenic Groundskeepers); `action.made_anarch(v)` (CrimethInc.); `damage` on a
+  retainer outside combat (Cryptic Mission); `optional_additional_strike(..., hand_only: true)` (Fractura [str]);
+  `press_cost(m, n)` (Decompose [THN]: the minion's own presses, both kinds); `replace until card_resolved` (Deal with
+  the Devil: replaced once the card's effect is done); `card.attached` (Frozen Object [TEM] in play on its own); an
+  ability of a card tagged `limited` gives a limited bleed (Donate). A mode with no marker may stand for a card's two
+  forms of an action ("this is a +1 stealth (D) action if the target minion is controlled by another Methuselah":
+  Charnas the Imp, Bloodstone), its name shown in quotes in the offered option.
+  `m.used_shared_this_turn(#tag)` and `use_shared_this_turn(m, #tag)` (Poacher's Hunting Ground: the per-minion shared
+  limit inside a loop); `card.marked_by_named("Haunt")` (a location can have only one Haunt); `discipline_level(v, [pot])`
+  (Proxy Kissed: one more level, not a Master: Discipline card); `combat.played_named("Groaning Corpse")`; the mode tag
+  `one_blood_less` for "as above, but this card costs 1 fewer blood" (Hay Ride, Venenation); several `holding_limit 1
+  tag <t>` lines, each kept (Polaris Coach: one haven and one vehicle); `p.contests_with(you, vampire: true)` and
+  `win_contest(p, name)` (Clio's Kiss); `m.recruited`, `m.recruited_by` and `bleed_bonus_vs(m, p, bleed, stealth)`
+  (Hexaped); `damage(..., never_aggravated: true)` (Psychic Assault); the event `card_moved` (Journal of Hrorsh);
+  `no_replacement_while_acting(m, until_discard_phase:)` (Minor Curse, Skidmark); `referendum.chose(card)` (Promise of
+  1528); `m.enslaved_to(clan)` (Potio Martyrium). Equipment put on with its requirements ignored (Alastor, Bauble)
+  comes in at its inferior version (G00110), with no "when equipped" effect (LSJ 20090415).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

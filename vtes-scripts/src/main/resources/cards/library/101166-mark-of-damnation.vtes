@@ -18,7 +18,7 @@ card 101166 "Mark of Damnation" {
     effect { put_on(self, v) }
     static during combat if combat.involves(bearer) { strength(combat.opponent_of(bearer), +2) }
   }
-  on combat_begins if combat.involves(bearer) { grant_optional_press(combat.opponent_of(bearer), 1) }
+  on combat_begins if combat.involves(bearer) { grant_optional_press(combat.opponent_of(bearer), 1, continue_only: true) }
   ability "burn" {
     act other undirected
     requires this == bearer

@@ -6,6 +6,8 @@ card 100575 "Donate" {
 [REACTION] [1 CONVICTION] Burn this card to give another mortal you control +1 intercept.
 [COMBAT] [1 CONVICTION] Only usable by a ready imbued other than a mortal combatant you control. Burn this card to give that combatant +1 strength for the remainder of the action."""
   }
+  // "+1 bleed ({limited})"
+  tags limited
   ability "bleed" {
     when during_action if action.kind == bleed and action.acting.mortal and action.acting.controller == you
       and action.acting != bearer

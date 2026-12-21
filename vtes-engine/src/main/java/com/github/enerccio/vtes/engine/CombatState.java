@@ -49,6 +49,8 @@ public final class CombatState {
     int[] aggravated = new int[2];
     /** Provenance of the pending damage: inflicted as a strike, and with which weapon (-1 none). */
     boolean[] fromStrike = new boolean[2];
+    /** The side's damage from the strike this round stays normal whatever would make it aggravated (Psychic Assault). */
+    boolean[] neverAggravated = new boolean[2];
     int[] weapon = {-1, -1};
     /**
      * Blood or life stolen by the strikes resolving together, net by side, moved once they have all resolved, so two
@@ -78,6 +80,8 @@ public final class CombatState {
     boolean[] gunAdditionalUsed = new boolean[2];
     /** An optional additional strike from a card in play was taken this round, by side (Black Metamorphosis: 1 each round). */
     boolean[] optionalAdditionalUsed = new boolean[2];
+    /** The names of the cards played in this combat, one entry for each (Groaning Corpse: "already played this combat"). */
+    List<String> playedNames = new ArrayList<>();
     /** Strike cards played this round, to the ash heap once the round is over. */
     List<Integer> strikeCards = new ArrayList<>();
     /** The damage each side's strikes inflicted this round after prevention (Disarm), and the blood each side lost to damage (Taste of Vitae). */
@@ -220,6 +224,7 @@ public final class CombatState {
     CombatState copy() {
         CombatState c = new CombatState(id, minions[0], minions[1]);
         c.round = round;
+        c.playedNames = new ArrayList<>(playedNames);
         c.natural = natural;
         c.step = step;
         c.damageAtRoundEnd = damageAtRoundEnd;
@@ -253,6 +258,7 @@ public final class CombatState {
         c.normal = normal.clone();
         c.aggravated = aggravated.clone();
         c.fromStrike = fromStrike.clone();
+        c.neverAggravated = neverAggravated.clone();
         c.weapon = weapon.clone();
         c.stolen = stolen == null ? null : stolen.clone();
         c.preventing = preventing;

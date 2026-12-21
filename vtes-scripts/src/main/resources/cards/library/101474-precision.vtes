@@ -6,7 +6,8 @@ card 101474 "Precision" {
 [cel] (D) Choose a card by name. Your prey must discard a copy of that card, if possible.
 [CEL] As above, and if your prey discards a copy, this vampire may burn 1 blood to burn 1 of your prey's pool."""
   }
-  act other directed { stealth(+1) }
+  // "(D) ... Your prey must discard": directed at the prey; the name is one of a card seen in play or an ash heap
+  act other directed at m: methuselah where m == you.prey { stealth(+1) }
   target n: card where n.in_play or n.in_ash_heap
   mode [cel] {
     effect { choose c: card in hand(you.prey) where c.name == n.name by you.prey { discard(c) } }

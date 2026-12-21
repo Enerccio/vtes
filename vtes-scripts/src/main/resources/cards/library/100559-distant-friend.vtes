@@ -27,8 +27,17 @@ card 100559 "Distant Friend" {
       on turn_ends { if a.ready { unlock(a) } }
     }
   }
+  // the votes and ballots it has cast; [DOM][PRE] "you can force the chosen vampire to cast his or her votes and ballots"
   ability "change votes" {
     when polling
+    requires self.counters_of("superior") == 0
+    limit 1 per referendum
+    cost { burn(self) }
+    effect { change_votes(self.marked, cast_only: true) }
+  }
+  ability "force votes" {
+    when polling
+    requires self.counters_of("superior") >= 1
     limit 1 per referendum
     cost { burn(self) }
     effect { change_votes(self.marked) }

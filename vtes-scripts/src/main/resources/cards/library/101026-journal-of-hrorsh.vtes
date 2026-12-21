@@ -9,6 +9,7 @@ Add 1 counter to this card after this Salubri performs a successful action. Burn
   tags unique
   // equipping it is no such action (LSJ 20100207-2)
   on action_resolved if action.acting == bearer and action.successful and bearer.clan == Salubri and action.card != self { add_counters(self, 1) }
+  on card_moved if card == self { remove_counters(self, self.counters) }
   ability "pool" {
     when any_time if not in_action() and bearer.ready and bearer.clan == Salubri
     by bearer.controller

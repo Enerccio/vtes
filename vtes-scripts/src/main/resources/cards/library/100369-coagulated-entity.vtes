@@ -6,14 +6,15 @@ card 100369 "Coagulated Entity" {
 [san] (D) Enter combat with a ready minion controlled by another Methuselah. This acting vampire has +X strength and +X capacity {during this action (if this action if successful)}. Before the combat begins, each chosen vampire must move 1 blood to the acting vampire or this action is canceled.
 [SAN] As [san] above, and this vampire may prevent up to X damage {during that} combat."""
   }
-  // "Choose X other ready Blood Brothers ... each must move 1 blood to the acting vampire": every ready Blood Brother
-  // of the circle with blood moves 1, and X is how many did
+  // "Choose X other ready Blood Brothers ... each chosen vampire must move 1 blood to the acting vampire or this action is
+  // canceled": the Methuselah chooses among those with blood to move (one without would cancel the action), X how many
   requires this.clan == Blood_Brother
   act other directed
   target t: minion where t.ready and t.controller != you
   mode [san] {
     effect {
-      for each b: vampire where b != this and b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
+      for each b: minion in select(ready_region(you), 99) where b.is_vampire and b != this and b.same_circle(this)
+          and b.blood >= 1 {
         move_blood(b, this, 1)
         add_counters(this, 1, kind: "coagulated")
       }
@@ -25,7 +26,8 @@ card 100369 "Coagulated Entity" {
   }
   mode [SAN] {
     effect {
-      for each b: vampire where b != this and b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
+      for each b: minion in select(ready_region(you), 99) where b.is_vampire and b != this and b.same_circle(this)
+          and b.blood >= 1 {
         move_blood(b, this, 1)
         add_counters(this, 1, kind: "coagulated")
       }

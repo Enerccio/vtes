@@ -7,11 +7,9 @@ If this referendum passes, put this card on the acting vampire to represent the 
   tags title
   requires this.sect == Sabbat
   passes {
-    if ready_named("Lucita") and named_in_play("Lucita") {
-      choose l: vampire where l.ready and l.sect == Sabbat and l.name == "Lucita" { put_on(self, l) }
-    } else {
-      put_on(self, action.acting)
-    }
+    // "If Lucita is in play and is Sabbat": ready or in torpor
+    for each l: vampire where (l.ready or l.in_torpor) and l.sect == Sabbat and l.name == "Lucita" { put_on(self, l) }
+    if not self.in_play { put_on(self, action.acting) }
   }
   static { title(bearer, archbishop, city: "Aragon") }
 }

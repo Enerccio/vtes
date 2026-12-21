@@ -9,7 +9,13 @@ Strike: strength+1 damage, only usable once each round. Once each combat, if thi
     limit 1 per round
     effect {
       damage(opponent, this.strength + 1)
-      if combat.range == close_range { grant_optional_press(this, 1, continue_only: true) }
+      // "Once each combat, if ... used to strike at close range and the opponent doesn't dodge the strike" (a dodged
+      // strike's effect does nothing): a "hooked" counter marks the combat's press
+      if combat.range == close_range and self.counters_of("hooked") == 0 {
+        add_counters(self, 1, kind: "hooked")
+        grant_optional_press(this, 1, continue_only: true)
+      }
     }
   }
+  on combat_ends if self.counters_of("hooked") >= 1 { remove_counters(self, 1, kind: "hooked") }
 }

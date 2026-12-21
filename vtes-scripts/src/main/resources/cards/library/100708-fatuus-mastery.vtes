@@ -20,8 +20,12 @@ card 100708 "Fatuus Mastery" {
   ability "pay" {
     when paying_cost if played.played_by == bearer and played.requires_discipline([chi]) and played.blood_cost >= 1
       and self.counters >= 1
-    limit 1 per action
-    cost { remove_counters(self, 1) }
-    effect { reduce_cost(played, 1) }
+    // "pay some or all of the blood cost"
+    effect {
+      choose x: int where x >= 1 and x <= self.counters and x <= played.blood_cost {
+        remove_counters(self, x)
+        reduce_cost(played, x)
+      }
+    }
   }
 }

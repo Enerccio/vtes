@@ -6,7 +6,9 @@ card 101369 "Path of Tears, The" {
     text: """Out-of-turn. Path. Only usable after you move a Salubri from your uncontrolled region to your ready region during your influence phase.
 Put this card on that Salubri. If you burned 3 or more pool for the scarce penalty for this vampire, you gain 3 pool. Cards requiring Obeah [obe] cost this Salubri {-1} blood. Minions can burn this card as a (D) action. A vampire can have only one path."""
   }
-  tags out_of_turn, any_turn
+  tags out_of_turn, any_turn, path
+  // "A vampire can have only one path"
+  holding_limit 1 tag path
   when influenced if vampire.clan == Salubri
   effect {
     put_on(self, vampire)

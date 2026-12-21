@@ -23,13 +23,16 @@ card 100795 "Frozen Object" {
     act other undirected { stealth(+1) }
     effect { put_in_play(self) }
   }
+  // [tem]: on its vampire
   ability "damage" {
     when blocked_before_resolution if action.directed and action.blocker == bearer
     by bearer.controller
     cost { burn(self) }
     effect { damage(action.acting, 2, unpreventable: true, environmental: true) }
   }
-  on action_resolved if self.in_play and action.kind == bleed and action.target == you and action.bleed_successful {
+  // [TEM]: in play on its own
+  on action_resolved if self.in_play and not self.attached and action.kind == bleed and action.target == you
+      and action.bleed_successful {
     may {
       let a = action.acting
       burn(self)

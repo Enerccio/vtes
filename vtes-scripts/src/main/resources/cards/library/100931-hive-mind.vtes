@@ -18,7 +18,7 @@ card 100931 "Hive Mind" {
   }
   mode [SAN] {
     act other undirected { stealth(+1) }
-    target b: vampire in uncontrolled(you) where b.clan == Blood_Brother
+    target b: vampire in uncontrolled(you) where b.clan == Blood_Brother and b.same_circle(this)
     effect { add_blood(b, 3) }
   }
 }

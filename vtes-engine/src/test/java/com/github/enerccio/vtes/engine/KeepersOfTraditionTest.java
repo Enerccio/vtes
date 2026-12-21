@@ -297,7 +297,7 @@ class KeepersOfTraditionTest {
         s.hand("Anna", "Oath, The");
         s.turn("Bob", Phase.MINION).run("Bob: Reiner Stoschka bleeds Anna", "Anna: Johannes Castelein blocks",
                 "Bob: Theft of Vitae [tha]", "Anna: play Oath, The");
-        assertEquals(1, (int) s.c(r).kinds.getOrDefault("oath", 0), log(s));
+        assertEquals(1, (int) s.c(r).kinds.getOrDefault("oath@" + s.seat("Anna"), 0), log(s));
         assertEquals(h, s.c(ArikaTurboTest.find(s, "Oath, The")).host(), log(s));
     }
 }

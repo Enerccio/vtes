@@ -4,9 +4,19 @@ card 100223 "Bloodstone" {
     text: """Equipment.
 Put this equipment on any minion (this is a +1 stealth (D) action if the minion is controlled by another Methuselah). This acting vampire gets +2 intercept when attempting to block the bearer of this equipment."""
   }
-  // "Put this equipment on any minion (this is a +1 stealth (D) action if the minion is controlled by another Methuselah)"
-  act equip directed at m: methuselah where m != you { stealth(+1) }
-  target t: minion where t.ready and t.controller == m
-  effect { put_on(self, t) }
-  static during during_action if action.acting == bearer and action.attempting { intercept(action.blocker, +2) }
+  // "Put this equipment on any minion (this is a +1 stealth (D) action if the minion is controlled by another Methuselah)";
+  // "this acting vampire": the one who put it there, marked
+  mode "yours" {
+    act equip undirected
+    target t: minion where t.ready and t.controller == you
+    effect { put_on(self, t); mark(self, this) }
+  }
+  mode "another's" {
+    act equip directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.ready and t.controller == m
+    effect { put_on(self, t); mark(self, this) }
+  }
+  static during during_action if action.acting == bearer and action.attempting and action.blocker == self.marked {
+    intercept(action.blocker, +2)
+  }
 }

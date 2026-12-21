@@ -3582,7 +3582,7 @@ class LibraryRulingsTest {
         s.on("Bob", "Abbot", cao); // +1 intercept against actions directed at Bob
         int charnas = s.card("Anna", "Charnas the Imp", Zone.HAND);
         s.hand("Bob", "Set's Call");
-        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Charnas the Imp", "Anna: Bob", "Anna: Cao Nguyen",
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Charnas the Imp \"another's\"", "Anna: Bob", "Anna: Cao Nguyen",
                 "Bob: Cao Nguyen blocks", "Bob: play Set's Call [ser]");
         assertTrue(log(s).contains("Set's Call"), log(s) + asked(s));
         assertEquals(cao, s.c(charnas).host(), log(s));

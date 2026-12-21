@@ -31,10 +31,11 @@ card 101244 "Morphean Blow" {
       effect {
         let o = opponent
         on combat_ends { put_on(self, o) }
+        // "if this vampire was blocked while performing a non-bleed action, the action continues as if unblocked"
+        if combat.acting == this and combat.from_block_by(o) and not combat.from_action(bleed) {
+          continue_as_unblocked(this, 0)
+        }
         end_combat()
-        // "if this vampire was blocked while performing a non-bleed action, the action continues as if unblocked":
-        // not yet
-
       }
     }
   }
