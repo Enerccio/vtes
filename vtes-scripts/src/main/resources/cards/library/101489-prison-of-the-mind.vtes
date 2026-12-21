@@ -8,7 +8,7 @@ card 101489 "Prison of the Mind" {
   }
   mode [dem] {
     act other directed { stealth(+1) }
-    target r: minion where r.ready and (r.is_ally or r.card_type == Retainer)
+    target r: card where r.in_play and (r.card_type == Ally or r.card_type == Retainer)
     effect { burn(r) }
   }
   mode [DEM] {

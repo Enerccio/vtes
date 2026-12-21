@@ -13,7 +13,7 @@ card 200652 "Jack" {
   static { strength(self, +1) }
   ability "location" {
     when paying_cost if played.card_type == Master and played.has_tag(#location) and played.controller == you
-      and self.ready and not self.locked
+      and self.in_play and not self.locked
     limit 1 per action
     cost { lock(self) }
     effect { reduce_cost(played, 1) }

@@ -7,7 +7,8 @@ card 102372 "Cãoera" {
 This ally can steal 1 blood or life from a minion controlled by another Methuselah as a +1 stealth (D) action. This ally gets +1 bleed for each life above 2 it has. This ally gets 1 optional maneuver each combat."""
   }
   tags unique
-  static { bleed(self, self.blood - 2) }
+  // "+1 bleed for each life above 2"
+  static if self.blood > 2 { bleed(self, self.blood - 2) }
   on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
   ability "steal" {
     act other directed at m: methuselah where m != you { stealth(+1) }

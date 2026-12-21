@@ -11,6 +11,7 @@ card 200381 "Dr. Morrow, The Skindoctor" {
   tags black_hand
   ability "graft counter" {
     act other directed at m: methuselah where m != you
+    requires this == self
     target a: minion where a.is_ally and a.controller == m
     effect { add_counters(a, 1, kind: "graft") }
   }

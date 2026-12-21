@@ -16,6 +16,8 @@ Put this card in play. During your unlock phase, you may lock this card and disc
           discard(a)
           discard(b)
           gain_pool(you, 1)
+          // "(draw afterward)": the two discarded cards replaced
+          draw(you, 2)
         }
       }
     }

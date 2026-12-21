@@ -10,6 +10,7 @@ card 200454 "Fairuza" {
   }
   ability "burn 1 blood or life" {
     act other directed at m: methuselah where m == you.prey
+    requires this == self
     target v: minion where v.ready and v.controller == m
     effect { burn_blood(v, 1) }
   }

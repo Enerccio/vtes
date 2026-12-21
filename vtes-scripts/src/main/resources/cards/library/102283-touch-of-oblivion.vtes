@@ -22,7 +22,8 @@ card 102283 "Touch of Oblivion" {
     }
   }
   static { does_not_unlock(bearer) }
-  on unlock_phase(bearer.controller) {
+  // "instead of unlocking": only a locked minion
+  on unlock_phase(bearer.controller) if bearer.locked {
     remove_counters(self, 1, kind: "touch")
     if self.counters_of("touch") <= 0 { burn(self) }
   }

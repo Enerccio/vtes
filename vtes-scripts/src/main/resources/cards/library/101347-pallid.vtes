@@ -10,7 +10,7 @@ Put this card on a Laibon with no Aye and no Pallid. This vampire gets -1 stealt
   }
   mode "intercept" {
     tags out_of_turn
-    when during_action if action.acting.is_vampire and (action.acting.count_named_on("Aye") == 0 or action.acting.of_kind("zombie"))
+    when during_action if action.acting.is_vampire and action.acting.count_named_on("Aye") == 0 or action.acting.of_kind("zombie")
     target v: vampire where v.ready and v.controller == you
     effect { intercept(v, +1) }
   }

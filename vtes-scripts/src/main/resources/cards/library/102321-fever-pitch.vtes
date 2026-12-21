@@ -13,13 +13,13 @@ card 102321 "Fever Pitch" {
   mode [FOR] {
     effect {
       bleed(+1)
-      on action_resolved if action.bleed_successful and this.copies_on(self) == 0 { put_on(self, this) }
+      on action_resolved if action.bleed_successful and this.copies_on(self) == 0 { may { put_on(self, this) } }
     }
   }
   mode [PRE] {
     effect {
       bleed(+1)
-      on action_resolved if action.bleed_successful and this.copies_on(self) == 0 { put_on(self, this) }
+      on action_resolved if action.bleed_successful and this.copies_on(self) == 0 { may { put_on(self, this) } }
     }
   }
   ability "fail" {

@@ -19,7 +19,7 @@ Put this card in play with 1 counter. Hecata you control can add 1 counter to th
   ability "banish" {
     when unlock_phase(you)
     limit 1 per turn
-    target v: vampire where v.ready and (v.controller == you.prey or v.controller == you.predator)
+    target v: vampire where v.in_play and (v.controller == you.prey or v.controller == you.predator)
       and v.capacity < self.counters_of("pit")
     effect {
       burn(self)

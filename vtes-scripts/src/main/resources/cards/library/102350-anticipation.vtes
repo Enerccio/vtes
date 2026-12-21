@@ -8,7 +8,7 @@ card 102350 "Anticipation" {
   }
   mode [aus] {
     strike {
-      effect { hand_strike(bonus: 2) }
+      effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 2, melee: true) } }
     }
   }
   mode [AUS] {

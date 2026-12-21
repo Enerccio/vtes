@@ -8,12 +8,12 @@ card 101593 "Release of the Shackled Soul" {
   }
   mode [nec] {
     act other directed at m: methuselah where m == you.prey
-    target t: minion where t.controller == m and (t.is_ally or t.card_type == Retainer)
+    target t: card where t.in_play and t.controller == m and (t.card_type == Ally or t.card_type == Retainer)
     effect { burn(t) }
   }
   mode [NEC] {
     act other directed at m: methuselah where m == you.prey { stealth(+1) }
-    target t: minion where t.controller == m and (t.is_ally or t.card_type == Retainer)
+    target t: card where t.in_play and t.controller == m and (t.card_type == Ally or t.card_type == Retainer)
     effect { burn(t) }
   }
 }

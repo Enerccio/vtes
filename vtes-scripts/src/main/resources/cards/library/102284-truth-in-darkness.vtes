@@ -14,7 +14,10 @@ card 102284 "Truth in Darkness" {
     effect {
       intercept(+1)
       let b = this
-      on blocked if action.blocker == b { may { burn_blood(b, 1); unlock(b) } }
+      // "after block resolution": once the combat of the block ends
+      on blocked if action.blocker == b {
+        on combat_ends if b.ready and b.locked and b.blood >= 1 { may { burn_blood(b, 1); unlock(b) } }
+      }
     }
   }
 }

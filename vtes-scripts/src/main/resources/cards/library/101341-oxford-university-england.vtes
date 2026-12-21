@@ -12,9 +12,9 @@ You can lock this card and burn X pool during the polling step of a political ac
     // X from 1 to 4 (an ability has no cost of X; more than 8 votes from it is never needed at five seats)
     effect {
       either { burn_pool(you, 1); gain_votes(you, 2) }
-      or { burn_pool(you, 2); gain_votes(you, 4) }
-      or { burn_pool(you, 3); gain_votes(you, 6) }
-      or { burn_pool(you, 4); gain_votes(you, 8) }
+      or { if you.pool >= 2 { burn_pool(you, 2); gain_votes(you, 4) } }
+      or { if you.pool >= 3 { burn_pool(you, 3); gain_votes(you, 6) } }
+      or { if you.pool >= 4 { burn_pool(you, 4); gain_votes(you, 8) } }
     }
   }
 }

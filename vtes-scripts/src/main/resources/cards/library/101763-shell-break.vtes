@@ -21,6 +21,8 @@ card 101763 "Shell Break" {
   }
   // the card become a wraith retainer: its employer gets +1 bleed and +1 intercept; immune to non-aggravated damage
   static if self.counters_of("wraith") >= 1 {
+    starting_life(self, 2)
+    immune_to_normal_damage(minion(self))
     bleed(bearer, +1)
     intercept(bearer, +1)
   }

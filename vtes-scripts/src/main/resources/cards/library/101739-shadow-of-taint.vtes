@@ -9,13 +9,13 @@ card 101739 "Shadow of Taint" {
   mode [dom] {
     act other directed
     target c: card where c.in_play and c.bearer.is_ally and c.bearer.controller == you and c.played_by_player != you
-    effect { choose a: minion where a.is_ally and a.controller == you and a != c.bearer and a.may_hold(c) { put_on(c, a) } }
+    effect { choose a: minion where a.is_ally and a.ready and a.controller == you and a != c.bearer and a.may_hold(c) { put_on(c, a) } }
   }
   mode [val] {
     act other directed
     target c: card where c.in_play and c.bearer.controller == you and c.played_by_player != you
     effect {
-      choose a: minion where a != c.bearer and a.may_hold(c)
+      choose a: minion where a.ready and a != c.bearer and a.may_hold(c)
           and not (a.is_vampire and c.bearer.is_vampire and c.bearer.younger_than(a)) { put_on(c, a) }
     }
   }
@@ -23,7 +23,7 @@ card 101739 "Shadow of Taint" {
     act other directed { stealth(+1) }
     target c: card where c.in_play and c.bearer.controller == you and c.played_by_player != you
     effect {
-      choose a: minion where a != c.bearer and a.may_hold(c)
+      choose a: minion where a.ready and a != c.bearer and a.may_hold(c)
           and not (a.is_vampire and c.bearer.is_vampire and c.bearer.younger_than(a)) { put_on(c, a) }
     }
   }

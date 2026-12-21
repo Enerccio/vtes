@@ -7,7 +7,7 @@ card 102051 "Twisting the Knife" {
 [POT] As above, with an optional press."""
   }
   when strike_damage if combat.inflicting(this) >= 3 and (combat.strike_of(this).hand or combat.strike_of(this).melee)
-  limit 1 per round
+  limit 1 per round per minion
   mode [pot] { effect { damage(opponent, 1) } }
   mode [POT] {
     effect {

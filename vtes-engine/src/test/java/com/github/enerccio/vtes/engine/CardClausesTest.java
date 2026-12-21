@@ -258,4 +258,105 @@ class CardClausesTest {
         s.turn("Bob", Phase.MINION).run("Bob: Political Ally burn");
         assertEquals(1, s.c(ally).counters, log(s) + asked(s));
     }
+
+    /** Propaganda: "Titled vampires cannot block this action": a titled vampire is offered no block, an untitled one is. */
+    @Test
+    void propagandaKeepsTitledBlockersOut() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.ready("Bob", "Ayelech", 3);
+        s.ready("Bob", "Brazil", 2);
+        s.hand("Anna", "Propaganda");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens plays Propaganda [pre]");
+        assertTrue(AnarchsRulingsTest.offered(s, "Bob", "Brazil blocks"), asked(s));
+        assertFalse(AnarchsRulingsTest.offered(s, "Bob", "Ayelech blocks"), asked(s));
+    }
+
+    /** Sanguine Instruction: a Discipline the acting vampire has at superior, not one the other has at superior. */
+    @Test
+    void sanguineInstructionOffersItsDisciplines() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.ready("Anna", "Felicia Mostrom", 5);
+        s.hand("Anna", "Sanguine Instruction");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Sanguine Instruction", "Anna: Felicia Mostrom");
+        java.util.List<String> labels = s.labels();
+        assertEquals(java.util.List.of("PRESENCE"), labels, "not Celerity, Felicia's superior; not Auspex, Tamoszius's inferior");
+    }
+
+    /** Repulsion [pre]: the optional maneuver is only usable to get to long range. */
+    @Test
+    void repulsionManeuversOnlyToLongRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lindsay Yates", 5);
+        s.ready("Bob", "Tamoszius", 5);
+        s.hand("Anna", "Repulsion");
+        s.turn("Anna", Phase.MINION).run("Anna: Lindsay Yates bleeds Bob", "Anna: Repulsion [pre]", "Bob: Tamoszius blocks",
+                "Anna: use an optional maneuver");
+        assertTrue(log(s).contains("maneuvers to long range"), log(s) + asked(s));
+    }
+
+    /** Saulot's Avenging Fist: entering combat with a Tremere is a +1 stealth action, with another clan it is not. */
+    @Test
+    void avengingFistStealthOnlyAgainstTremere() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Aniel", 6);
+        s.on("Anna", "Saulot's Avenging Fist", a);
+        s.ready("Bob", "Aidan Lyle", 7);
+        s.ready("Bob", "Brazil", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Aniel others Saulot's Avenging Fist", "Anna: Bob", "Anna: Aidan Lyle",
+                "Bob: Brazil blocks");
+        assertTrue(log(s).contains("combat: Aniel and Aidan Lyle"), "+1 stealth, Brazil's block fails: " + log(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        int b = t.ready("Anna", "Aniel", 6);
+        t.on("Anna", "Saulot's Avenging Fist", b);
+        t.ready("Bob", "Aidan Lyle", 7);
+        t.ready("Bob", "Brazil", 2);
+        t.turn("Anna", Phase.MINION).run("Anna: Aniel others Saulot's Avenging Fist", "Anna: Bob", "Anna: Brazil",
+                "Bob: Aidan Lyle blocks");
+        assertTrue(log(t).contains("blocked by Aidan Lyle"), log(t));
+    }
+
+    /** Veles' Hunt: once one fails, no minion can play another this game, not even one that came into play later. */
+    @Test
+    void velesHuntFailingBansTheCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "André the Manipulator", 6);
+        s.ready("Anna", "Angus the Unruled", 10);
+        s.ready("Bob", "Brazil", 2);
+        s.hand("Anna", "Veles' Hunt", "Veles' Hunt");
+        s.turn("Anna", Phase.MINION).run("Anna: André the Manipulator plays Veles' Hunt", "Bob: no block",
+                "Anna: Brazil", "Anna: done voting");
+        assertTrue(log(s).contains("the referendum fails"), log(s));
+        assertTrue(s.labels().contains("Angus the Unruled hunts"), s.labels().toString());
+        assertTrue(s.labels().stream().noneMatch(l -> l.contains("Veles")), s.labels().toString());
+    }
+
+    /** Angel's Gift: the optional maneuver is only usable to get to close range, so not at close range. */
+    @Test
+    void angelsGiftManeuverOnlyToClose() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Aniel", 6);
+        s.ready("Bob", "Tamoszius", 5);
+        s.hand("Anna", "Angel's Gift");
+        s.turn("Anna", Phase.MINION).run("Anna: Aniel bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: play Angel's Gift with Aniel");
+        assertTrue(s.asked.stream().noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("optional maneuver"))),
+                "at close range: " + asked(s));
+        assertTrue(log(s).contains("range: close"), log(s));
+    }
+
+    /** Talith: its "burn weapon with first strike" strike resolves first, so the opposing weapon is gone before it strikes. */
+    @Test
+    void talithBurnsTheWeaponFirst() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int r = s.ready("Anna", "Alexis Sorokin", 5);
+        s.on("Anna", "Talith", r);
+        int bob = s.ready("Bob", "Brandon Grime", 4);
+        int saw = s.on("Bob", "Chainsaw", bob);
+        s.turn("Anna", Phase.MINION).run("Anna: Alexis Sorokin bleeds Bob", "Bob: Brandon Grime blocks",
+                "Anna: Talith: burn weapon with first strike", "Bob: Chainsaw: 3 damage", "Anna: Chainsaw");
+        assertEquals(Zone.ASH_HEAP, s.c(saw).zone(), log(s));
+        assertEquals(5, s.c(r).counters, "the Chainsaw burned before its strike: " + log(s));
+    }
 }

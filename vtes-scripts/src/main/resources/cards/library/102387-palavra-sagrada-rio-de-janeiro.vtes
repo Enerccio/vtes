@@ -10,8 +10,9 @@ During an action, you can lock a ready Caitiff you control to give another vampi
   effect { put_in_play(self) }
   ability "help" {
     when during_action
-    cost { choose c: vampire where c.controller == you and c.ready and not c.locked and c.clan == Caitiff { lock(c) } }
+    // "another vampire"
     target v: vampire where v.controller == you and v.ready
+    cost { choose c: vampire where c.controller == you and c.ready and not c.locked and c.clan == Caitiff and c != v { lock(c) } }
     effect { either { stealth(v, +1) } or { intercept(v, +1) } }
   }
 }

@@ -9,8 +9,9 @@ card 101761 "Shattering Crescendo" {
   }
   mode [pro] {
     act other directed at m: methuselah where m != you
-    target t: minion where t.is_ally and t.controller == m
-    effect { damage(t, 1, unpreventable: true) }
+    // "an ally or retainer"
+    target t: card where t.in_play and t.controller == m and (t.card_type == Ally or t.card_type == Retainer)
+    effect { if t.card_type == Retainer { damage_retainer(t, 1) } else { damage(minion(t), 1, unpreventable: true) } }
   }
   mode [mel] {
     // the second copy must be in hand (LSJ 20100208-2)

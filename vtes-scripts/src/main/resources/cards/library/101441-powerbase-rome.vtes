@@ -15,7 +15,7 @@ You can use a master phase action to add 1 counter to this card. Any Giovanni yo
     requires this.clan == Giovanni and this.controller == you and this.blood >= 1
     effect {
       either { burn_blood(this, 1); add_counters(self, 1) }
-      or { burn_blood(this, 2); add_counters(self, 2) }
+      or { if this.blood >= 2 { burn_blood(this, 2); add_counters(self, 2) } }
     }
   }
   // "burn X counters": one ability for each X from 1 to 4 (an ability has no cost of X)

@@ -8,7 +8,7 @@ card 100990 "Inside Dirt" {
   act other directed at m: methuselah where m != you
   effect {
     either {
-      choose v: vampire where v.ready and v.controller == m {
+      choose v: vampire where (v.ready or v.in_torpor) and v.controller == m {
         burn_edge(you)
         burn_blood(v, 3)
       }

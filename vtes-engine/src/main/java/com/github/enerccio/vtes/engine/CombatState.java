@@ -34,6 +34,10 @@ public final class CombatState {
     boolean[] forcedPress = new boolean[2];
     /** Optional maneuvers for the whole combat (Spirit's Touch: "during the resulting combat"), by side. */
     int[] optionalManeuvers = new int[2];
+    /** How many of the optional maneuvers are only usable to get to long range (Repulsion [pre]). */
+    int[] longOnlyManeuvers = new int[2];
+    /** How many of this round's maneuvers are only usable to get to close range (Angel's Gift). */
+    int[] closeOnlyManeuvers = new int[2];
     /** The strike a side committed to by using a maneuver that comes with it (pp. 29-30), null if none. */
     String[] committed = new String[2];
     /** The first lasting effect id made after each side committed to its strike (ENGINE-CONV-012). */
@@ -238,6 +242,8 @@ public final class CombatState {
         c.optionalEndOnly = optionalEndOnly.clone();
         c.forcedPress = forcedPress.clone();
         c.optionalManeuvers = optionalManeuvers.clone();
+        c.longOnlyManeuvers = longOnlyManeuvers.clone();
+        c.closeOnlyManeuvers = closeOnlyManeuvers.clone();
         c.handInflicted = handInflicted.clone();
         c.roundManeuvers = roundManeuvers.clone();
         c.nextRoundManeuvers = nextRoundManeuvers.clone();
@@ -392,6 +398,7 @@ public final class CombatState {
         inflicted = new int[2];
         handInflicted = new int[2];
         roundManeuvers = nextRoundManeuvers;
+        closeOnlyManeuvers = new int[2];
         nextRoundManeuvers = new int[2];
         lastRoundTaken = roundTaken;
         roundTaken = new int[2];

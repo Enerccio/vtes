@@ -19,7 +19,7 @@ During your master phase, you can move 1 counter from your pool to this card. Lo
     when influence_phase(you)
     limit 1 per turn
     cost { lock(self) }
-    target v: vampire where v.ready and v.controller == you.prey and v.capacity < self.counters
+    target v: vampire where (v.ready or v.in_torpor) and v.controller == you.prey and v.capacity < self.counters
     effect {
       remove_counters(self, v.capacity + 1)
       take_control(v, you)

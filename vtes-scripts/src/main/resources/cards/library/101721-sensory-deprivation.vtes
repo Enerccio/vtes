@@ -24,7 +24,7 @@ card 101721 "Sensory Deprivation" {
   mode [CHI] {
     act other directed at m: methuselah where m != you
     target x: card where x.controller == m
-      and (x.in_play and (x.card_type == Retainer or x.card_type == Ally) or x.card_type == Vampire and minion(x).ready)
+      and (x.in_play and (x.card_type == Retainer or x.card_type == Ally) or x.card_type == Vampire and minion(x).in_play)
     effect {
       if x.card_type == Retainer {
         burn(x)

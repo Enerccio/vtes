@@ -9,7 +9,8 @@ This vampire equips or employs an equipment or retainer from your hand. The cost
   requires this.is_vampire and this.ready
   effect {
     choose e: card in hand(you) where e.card_type == Equipment or e.card_type == Retainer {
-      equip(this, e, cost_change: -1)
+      // "reduced by 1 pool or by up to 2 blood"
+      if e.pool_cost >= 1 { equip(this, e, cost_change: -1) } else { equip(this, e, cost_change: -2) }
     }
   }
 }

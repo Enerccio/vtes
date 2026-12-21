@@ -7,19 +7,23 @@ card 101755 "Shared Nightmare" {
 [CHI] As above, but choose three allies or younger vampires."""
   }
   act other undirected
+  // "Choose one or two" ([chi]), "three" ([CHI])
   mode [chi] {
-    target a: minion where (a.is_ally or a.is_vampire and a.younger_than(this)) and (a.controller == you.predator or a.controller == you.prey)
-    target b: minion where (b.is_ally or b.is_vampire and b.younger_than(this)) and (b.controller == you.predator or b.controller == you.prey) and b != a
     effect {
-      lasting turn { cannot_block(a); cannot_vote(a); cannot_block(b); cannot_vote(b) }
+      for each c: card in select(ready_regions(), 2) where minion(c).ready and (minion(c).is_ally or minion(c).is_vampire and minion(c).younger_than(this))
+          and (minion(c).controller == you.predator or minion(c).controller == you.prey) {
+        let m = minion(c)
+        lasting turn { cannot_block(m); cannot_vote(m) }
+      }
     }
   }
   mode [CHI] {
-    target a: minion where (a.is_ally or a.is_vampire and a.younger_than(this)) and (a.controller == you.predator or a.controller == you.prey)
-    target b: minion where (b.is_ally or b.is_vampire and b.younger_than(this)) and (b.controller == you.predator or b.controller == you.prey) and b != a
-    target c: minion where (c.is_ally or c.is_vampire and c.younger_than(this)) and (c.controller == you.predator or c.controller == you.prey) and c != a and c != b
     effect {
-      lasting turn { cannot_block(a); cannot_vote(a); cannot_block(b); cannot_vote(b); cannot_block(c); cannot_vote(c) }
+      for each c: card in select(ready_regions(), 3, exact: true) where minion(c).ready and (minion(c).is_ally or minion(c).is_vampire and minion(c).younger_than(this))
+          and (minion(c).controller == you.predator or minion(c).controller == you.prey) {
+        let m = minion(c)
+        lasting turn { cannot_block(m); cannot_vote(m) }
+      }
     }
   }
 }

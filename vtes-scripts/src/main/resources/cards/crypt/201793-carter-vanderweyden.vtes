@@ -10,6 +10,6 @@ card 201793 "Carter Vanderweyden" {
     text: """Camarilla primogen: During referendums he calls, Carter gets +1 vote for each other primogen you control."""
   }
   static during during_action if action.acting == self and action.kind == political {
-    standing_votes(self, you.ready_vampires(title: primogen) - 1)
+    standing_votes(self, you.ready_vampires(title: primogen, torpor: true) - 1)
   }
 }

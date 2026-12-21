@@ -12,13 +12,14 @@ Put this card in play with 1 counter for each Follower of Set and mummy you cont
   }
   ability "bleed" {
     when during_action if self.counters >= 1 and action.acting.controller == you and action.acting.of_kind("mummy")
-    limit 1 per action
+    // "During an action ... +1 bleed or +1 strength": one use each action, either ability
+    limit 1 per action shared two_lands
     cost { remove_counters(self, 1) }
     effect { bleed(action.acting, +1) }
   }
   ability "strength" {
-    when combat if self.counters >= 1 and combat.minion_of(you).of_kind("mummy")
-    limit 1 per round
+    when combat if self.counters >= 1 and in_action() and combat.minion_of(you).of_kind("mummy")
+    limit 1 per action shared two_lands
     cost { remove_counters(self, 1) }
     effect { lasting combat { strength(combat.minion_of(you), +1) } }
   }

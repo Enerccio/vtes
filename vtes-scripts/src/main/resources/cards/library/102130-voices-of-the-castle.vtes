@@ -12,7 +12,7 @@ card 102130 "Voices of the Castle" {
   }
   mode [vis] {
     effect {
-      either { intercept(+1) } or { choose v: vampire where v.ready and v != this and this.has_tag(#slave) and v.controller == you { intercept(v, +1) } }
+      either { intercept(+1) } or { choose v: vampire where v.ready and v != this and this.enslaved_to(v.clan) { intercept(v, +1) } }
     }
   }
   mode [VIS] {

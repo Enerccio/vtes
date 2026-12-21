@@ -32,15 +32,16 @@ final class EffectTask extends Task {
 
     /** Allocating points one at a time ({@code allocate}): what is given so far, by seat. */
     private record Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude,
-                            List<Integer> within, boolean toCards, Map<Integer, Integer> cardPoints, boolean toVampires)
+                            List<Integer> within, boolean toCards, Map<Integer, Integer> cardPoints, boolean toVampires,
+                            boolean toMinions)
             implements Work {
         Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude, List<Integer> within) {
-            this(name, points, left, minRecipients, exclude, within, false, Map.of(), false);
+            this(name, points, left, minRecipients, exclude, within, false, Map.of(), false, false);
         }
 
         Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude, List<Integer> within,
                  boolean toCards, Map<Integer, Integer> cardPoints) {
-            this(name, points, left, minRecipients, exclude, within, toCards, cardPoints, false);
+            this(name, points, left, minRecipients, exclude, within, toCards, cardPoints, false, false);
         }
     }
 
@@ -209,8 +210,10 @@ final class EffectTask extends Task {
                         a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1, null,
                         // "among one or more Methuselahs, locations, and equipment" (Revolutionary Council)
                         a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env), Map.of(),
-                        // "among one or more ready vampires" (Dmitra Ilyanova)
-                        a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env))));
+                        // "among one or more ready vampires" (Dmitra Ilyanova); "among one or more minions" (Will-o'-the-Wisp)
+                        a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env)
+                                || a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env),
+                        a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env))));
             }
             case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("pick_methuselahs") -> {
                 List<Integer> none = new ArrayList<>();
@@ -294,6 +297,8 @@ final class EffectTask extends Task {
             // "unlock this vampire during the next discard phase", "at the end of the turn" (Engling Fury, Muricia's Call):
             // a trigger of the turn, not of the action (Game.TURN_TRIGGERS)
             // made outside an action (a master card: Danse Macabre's "once this turn, when ..."): a trigger of the turn too
+            case Ir.On o when Game.UNTIL_FIRED_TRIGGERS.contains(o.timing().timing().name()) -> g.triggers.add(new Game.Trigger(
+                    o.timing().timing().name(), o.condition(), o.body(), env, seat, source, Game.UNTIL_FIRED));
             case Ir.On o when Game.TURN_TRIGGERS.contains(o.timing().timing().name()) || g.action == null -> g.triggers.add(new Game.Trigger(
                     o.timing().timing().name(), o.condition(), o.body(), env, seat, source, -1 - g.turnNumber));
             case Ir.On o -> g.triggers.add(new Game.Trigger(o.timing().timing().name(), o.condition(), o.body(), env, seat,
@@ -429,7 +434,7 @@ final class EffectTask extends Task {
         if (a.toVampires()) {
             for (PlayerState ps : g.players) {
                 for (int v : ps.zone(Zone.READY)) {
-                    if (g.isVampire(v) && (!forceNew || !a.cardPoints().containsKey(v))) {
+                    if ((a.toMinions() ? g.isMinion(v) : g.isVampire(v)) && (!forceNew || !a.cardPoints().containsKey(v))) {
                         options.add(Question.Option.of("allotcard:" + v, "1 point to " + g.name(v)));
                     }
                 }
@@ -516,7 +521,7 @@ final class EffectTask extends Task {
             }
             prepend(List.of(a.left() > 1
                     ? new Allocate(a.name(), List.copyOf(points), a.left() - 1, a.minRecipients(), a.exclude(), a.within(),
-                    a.toCards(), Map.copyOf(cards), a.toVampires())
+                    a.toCards(), Map.copyOf(cards), a.toVampires(), a.toMinions())
                     : new Bind(a.name(), new Eval.Alloc(List.copyOf(points), Map.copyOf(cards)))));
             return;
         }

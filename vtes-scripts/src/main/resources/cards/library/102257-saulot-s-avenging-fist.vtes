@@ -11,9 +11,10 @@ Put this card on a Salubri you control. This Salubri gets +1 strength. This Salu
   effect { put_on(self, v) }
   static { strength(bearer, +1) }
   ability "enter combat" {
-    act other directed
+    // "if that vampire is Tremere, this is a +1 stealth action"
+    act other directed at m: methuselah where m != you { if action.targets_clan(Tremere) { stealth(+1) } }
     requires this == bearer
-    target t: vampire where t.ready and t.controller != you and t.clan != Salubri
+    target t: vampire where t.ready and t.controller == m and t.clan != Salubri
     effect { enter_combat(this, t) }
   }
 }

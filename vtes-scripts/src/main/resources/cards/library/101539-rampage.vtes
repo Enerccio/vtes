@@ -6,7 +6,7 @@ card 101539 "Rampage" {
   }
   mode [pot] {
     act burn directed at m: methuselah { if m == you { stealth(+1) } }
-    target l: card where l.has_tag(#location) and l.controller == m
+    target l: card where l.in_play and l.has_tag(#location) and l.controller == m
     effect { burn(l) }
   }
 }

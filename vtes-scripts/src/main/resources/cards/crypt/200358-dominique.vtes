@@ -18,7 +18,7 @@ card 200358 "Dominique" {
     limit 1 per turn
     effect {
       choose l: card where l.in_play and l.controller == you and l.has_tag(#location) {
-        let x = l.pool_cost
+        let x = l.pool_cost + l.blood_cost
         burn(l)
         gain_pool(you, x)
       }

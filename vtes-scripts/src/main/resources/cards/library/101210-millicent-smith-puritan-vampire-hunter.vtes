@@ -6,7 +6,8 @@ Put this card in play. If any of your vampires are blocked, burn Millicent and y
   }
   tags unique
   effect { put_in_play(self) }
-  on blocked if action.acting.controller == you {
+  // "If any of your vampires are blocked"
+  on blocked if action.acting.controller == you and action.acting.is_vampire {
     together {
       burn(self)
       burn(action.acting)

@@ -12,19 +12,23 @@ card 102062 "Under My Skin" {
     effect {
       stealth(+1)
       put_on(self, this)
+      add_counters(self, 1, kind: "fresh")
     }
   }
   mode [THN] {
     effect {
       stealth(+2)
       put_on(self, this)
+      add_counters(self, 1, kind: "fresh")
     }
   }
+  // "During any action after this one"
   ability "stealth" {
-    when during_action if action.acting == bearer
+    when during_action if action.acting == bearer and self.counters_of("fresh") == 0
     by bearer.controller
     limit 1 per action
     cost { burn(self) }
     effect { stealth(+1) }
   }
+  on action_taken if action.acting == bearer and self.counters_of("fresh") >= 1 { remove_counters(self, 1, kind: "fresh") }
 }

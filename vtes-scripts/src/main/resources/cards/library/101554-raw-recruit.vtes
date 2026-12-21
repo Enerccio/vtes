@@ -21,7 +21,7 @@ card 101554 "Raw Recruit" {
   ability "turn" {
     act other undirected { stealth(+1) }
     // an action to put a vampire into play: not by a sterile vampire (LSJ 20011212)
-    requires this.controller == you and this.is_vampire and this.clan != Gargoyle and not self.became_vampire
+    requires this.controller == you and this.is_vampire and self.marked.enslaved_to(this.clan) and not self.became_vampire
         and not this.sterile
     effect {
       for each c: card in stored(self) {

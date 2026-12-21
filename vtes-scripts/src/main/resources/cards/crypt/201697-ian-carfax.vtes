@@ -15,5 +15,5 @@ card 201697 "Ian Carfax" {
       and self.counters_of("unlocked") == 0 {
     may { unlock(self); set_counters(self, 1, kind: "unlocked") }
   }
-  on turn_ends { set_counters(self, 0, kind: "unlocked") }
+  on turn_ends(any: true) { set_counters(self, 0, kind: "unlocked") }
 }

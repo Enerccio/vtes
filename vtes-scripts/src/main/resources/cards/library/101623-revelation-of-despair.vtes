@@ -15,7 +15,7 @@ card 101623 "Revelation of Despair" {
   mode [SER] {
     effect {
       add_counters(action.acting, 1, kind: "corruption", owner: you)
-      if action.acting.counters_of("corruption", owner: you) >= action.acting.capacity {
+      if action.acting.counters_of("corruption", owner: you) >= action.acting.capacity_or_cost {
         may {
           remove_counters(action.acting, action.acting.counters_of("corruption", owner: you), kind: "corruption", owner: you)
           take_control(action.acting, you)

@@ -12,13 +12,23 @@ card 100905 "Heart's Desire" {
   mode [aus][chi] {
     effect {
       bleed(+1)
-      if action.attempting and (action.blocker.is_ally or action.blocker.is_vampire and action.blocker.younger_than(this)) { block_fails() }
+      // "that attempt fails and the blocking minion cannot attempt to block this action again"
+      if action.attempting and (action.blocker.is_ally or action.blocker.is_vampire and action.blocker.younger_than(this)) {
+        let b = action.blocker
+        block_fails()
+        lasting action { cannot_block(b) }
+      }
     }
   }
   mode [AUS][CHI] {
     effect {
       bleed(+2)
-      if action.attempting and (action.blocker.is_ally or action.blocker.is_vampire and action.blocker.younger_than(this)) { block_fails() }
+      // "that attempt fails and the blocking minion cannot attempt to block this action again"
+      if action.attempting and (action.blocker.is_ally or action.blocker.is_vampire and action.blocker.younger_than(this)) {
+        let b = action.blocker
+        block_fails()
+        lasting action { cannot_block(b) }
+      }
     }
   }
 }

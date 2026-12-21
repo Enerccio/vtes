@@ -9,6 +9,7 @@ card 201681 "Phaibun" {
     text: """Anarch: Once each combat, Phaibun can discard a card at random to strike: dodge."""
   }
   strike "dodge" {
+    requires count(hand(you)) >= 1
     limit 1 per combat
     // the random discard is part of using it
     effect {

@@ -9,8 +9,9 @@ Put the Swarm on any ready minion (employing the Swarm is a +1 stealth (D) actio
   holding_limit 1
   // "employing the Swarm is a +1 stealth (D) action if that minion is controlled by another Methuselah"; blocked, it goes
   // on the acting minion, no cost paid
-  act employ directed at p: methuselah where p != you {
-    stealth(+1)
+  // on your own minion the action is undirected (G00036)
+  act employ directed at p: methuselah {
+    if p != you { stealth(+1) }
     on blocked { put_on(self, action.acting) }
   }
   target t: minion where t.ready and t.controller == p

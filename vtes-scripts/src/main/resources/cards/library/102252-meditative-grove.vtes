@@ -9,6 +9,7 @@ During your unlock phase, a ready Salubri you control can gain 1 blood. You can 
   tags unique, location, hunting_ground
   ability "blood" {
     when unlock_phase(you)
+    limit 1 per turn
     limit 1 per turn per minion shared hunting_ground
     target v: vampire where v.controller == you and v.ready and v.clan == Salubri
     effect { gain_blood(v, 1) }

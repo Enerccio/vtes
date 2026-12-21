@@ -10,5 +10,5 @@ card 201540 "Catalina Vega" {
     group: 6
     text: """Camarilla Prince of Buenos Aires: +1 bleed."""
   }
-  static { bleed(this, +1) }
+  static { bleed(self, +1) }
 }

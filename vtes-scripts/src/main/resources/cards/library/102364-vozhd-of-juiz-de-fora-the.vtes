@@ -24,7 +24,8 @@ After this ally enters play, burn an ally or retainer you control. This ally can
   ability "steal" {
     when unlock_phase(you) if self.blood < self.starting_life
     limit 1 per turn
-    target v: vampire where v.controller == you and v.ready and v.clan == Tzimisce and v.blood >= 1
-    effect { move_blood(v, self, 1) }
+    // "any amount of blood (becoming life) from a Tzimisce you control, not to exceed its starting life"
+    target v: vampire where v.controller == you and v.in_play and v.clan == Tzimisce and v.blood >= 1
+    effect { choose n: int where n >= 1 and n <= v.blood and n <= self.starting_life - self.blood { move_blood(v, self, n) } }
   }
 }

@@ -4,7 +4,8 @@ card 101607 "Research" {
     text: """Master.
 Search your library for three cards (shuffle afterward) and place them face down in your research area. You may look at the cards in your research area at any time. A Methuselah may play only one Research in a game."""
   }
-  limit 1 per game per name
+  // "A Methuselah may play only one Research in a game"
+  limit 1 per game per player
   effect {
     put_in_play(self)
     for each c: card in select(library(you), 3, exact: true) { store(c, self) }

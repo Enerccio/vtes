@@ -20,14 +20,14 @@ card 102135 "Vulture's Buffet" {
     effect {
       remove_from_game(m)
       gain_blood(this, 2)
-      unlock(this)
+      if action.hunt_successful { unlock(this) }
     }
   }
   mode [SPI] {
     effect {
       remove_from_game(m)
       gain_blood(this, 2)
-      unlock(this)
+      if action.hunt_successful { unlock(this) }
       gain_pool(you, 1)
     }
   }

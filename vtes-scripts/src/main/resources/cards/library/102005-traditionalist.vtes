@@ -7,5 +7,10 @@ Put this card on a vampire you control. Once per turn, when this vampire casts h
   tags archetype, trifle
   target v: vampire where v.controller == you and v.ready and not v.has_tagged(#archetype)
   effect { put_on(self, v) }
-  on referendum_resolved if not referendum.passed and referendum.cast_against(bearer) { gain_blood(bearer, 1) }
+  // "Once per turn"
+  on referendum_resolved if not referendum.passed and referendum.cast_against(bearer) and self.counters_of("used") == 0 {
+    gain_blood(bearer, 1)
+    add_counters(self, 1, kind: "used")
+  }
+  on turn_ends(any: true) if self.counters_of("used") >= 1 { remove_counters(self, self.counters_of("used"), kind: "used") }
 }

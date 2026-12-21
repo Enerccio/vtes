@@ -8,11 +8,12 @@ For each vote by which the referendum passed, distribute 1 blood from the blood 
   when after_resolution if action.kind == political and action.acting.clan == Lasombra
   requires referendum.passed
   effect {
+    // "For each vote by which the referendum passed, distribute 1 blood ... among the ready Lasombra you control and
+    // your pool": at most 1 to each vampire, 1 pool (2 if the acting Lasombra is titled)
     let n = referendum.margin
-    let p = 0
-    for each v: vampire where v.ready and v.controller == you and v.clan == Lasombra and n >= 1 {
-      may { gain_blood(v, 1) }
+    choose p: int where p >= 0 and p <= n and (p <= 1 or p <= 2 and action.acting.titled) {
+      gain_pool(you, p)
+      for each c: card in select(ready_region(you), n - p) where minion(c).clan == Lasombra { gain_blood(minion(c), 1) }
     }
-    if action.acting.titled { gain_pool(you, 2) } else { gain_pool(you, 1) }
   }
 }

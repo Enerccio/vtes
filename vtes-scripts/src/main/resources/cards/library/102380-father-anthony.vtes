@@ -10,12 +10,12 @@ While Father Anthony is in combat with a vampire, cards requiring 1 or more Disc
     blood_cost_change(combat.opponent_of(self), +1, any_discipline: true)
   }
   strike "dodge" {
-    limit 1 per combat
+    limit 1 per combat shared father_anthony
     effect { dodge() }
   }
   // "stun": locked, and no unlock in the next unlock phase (ENGINE-CONV-036)
   strike "stun" {
-    limit 1 per combat
+    limit 1 per combat shared father_anthony
     effect {
       let o = opponent
       on combat_ends {

@@ -60,7 +60,7 @@ final class Statics {
             "cannot_play_action_cards", "cannot_play_reactions", "cannot_react_to", "tag_pool_cost", "tag_blood_cost", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "become_anarch_cost", "play_from_ash_heaps", "sect_requirement_cost", "clan_requirement_cost", "blood_hunt_votes_on", "damage_taken_bonus", "edge_votes", "card_votes", "combat_acting_swapped", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
-            "cannot_play_strike_cards", "cannot_strike", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "no_cards_requiring_title", "life_from_bearer", "cannot_block_older", "cannot_cancel_frenzy", "life_steal_backlash", "damage_cap", "stored_names_as_superior", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
+            "no_more_named", "cannot_play_strike_cards", "cannot_strike", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "no_cards_requiring_title", "life_from_bearer", "cannot_block_older", "cannot_cancel_frenzy", "life_steal_backlash", "damage_cap", "stored_names_as_superior", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
             "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "discipline_level", "bleed_bonus_vs", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
@@ -145,13 +145,15 @@ final class Statics {
         }
         // "retainers employed by minions opposing Stanislava in combat lose their abilities": theirs are dropped
         java.util.Set<Integer> silenced = new java.util.HashSet<>();
+        java.util.Set<Integer> animalsSilenced = new java.util.HashSet<>(); // animal retainers only (Midget)
         for (Effect e : out) {
             if (e.primitive().equals("retainers_lose_abilities")) {
-                silenced.add(e.minion());
+                (e.amount() == 1 ? animalsSilenced : silenced).add(e.minion());
             }
         }
-        if (!silenced.isEmpty()) {
-            out.removeIf(e -> e.source() >= 0 && retainerOf(g, e.source(), silenced));
+        if (!silenced.isEmpty() || !animalsSilenced.isEmpty()) {
+            out.removeIf(e -> e.source() >= 0 && (retainerOf(g, e.source(), silenced)
+                    || retainerOf(g, e.source(), animalsSilenced) && Eval.ofKind(g, e.source(), "animal")));
         }
         // "may cancel the effects of one of your prey's hunting grounds" (Klaus van der Veken)
         java.util.Set<Integer> cancelled = new java.util.HashSet<>();
@@ -395,7 +397,9 @@ final class Statics {
                     case "additional_strike_each_round" -> out.add(new Effect("optional_additional_strike", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "limited" : null).with(Boolean.TRUE));
-                    case "starting_life", "retainers_lose_abilities" -> out.add(new Effect(inv.primitive().name(),
+                    case "retainers_lose_abilities" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
+                    case "starting_life" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 0,
                             null, -1, -1));
                     case "circle" -> out.add(new Effect("circle", Prims.cardArg(g, a.get(0), env), 0,
@@ -443,7 +447,7 @@ final class Statics {
                             null, -1, -1));
                     case "last_stand" -> out.add(new Effect("last_stand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "kind_starting_life" -> out.add(new Effect("kind_starting_life", -1, Prims.intArg(g, a.get(1), env), null,
-                            -1, -1).with(Eval.expr(g, a.get(0), env)));
+                            a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1, -1).with(Eval.expr(g, a.get(0), env)));
                     case "vampire_action_cost" -> out.add(new Effect("vampire_action_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "discard_action_replaced_at_unlock" -> out.add(new Effect("discard_action_replaced_at_unlock", -1, 0, null, -1, -1));
@@ -706,6 +710,7 @@ final class Statics {
                             Prims.seatArg(g, a.get(1), env), -1));
                     case "no_cards_requiring_title" -> out.add(new Effect("no_cards_requiring_title", Prims.cardArg(g, a.get(0), env), 0,
                             a.size() > 1 && a.get(1) != null ? String.valueOf(Eval.expr(g, a.get(1), env)) : null, -1, -1));
+                    case "no_more_named" -> out.add(new Effect("no_more_named", -1, 0, String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
                     case "cannot_play_named" -> out.add(new Effect("cannot_play_named", Prims.cardArg(g, a.get(0), env), 0,
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "spent_blood_to_card" -> out.add(new Effect("spent_blood_to_card", Prims.cardArg(g, a.get(0), env), 0, null, -1,
@@ -739,9 +744,11 @@ final class Statics {
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "traits"
                                     : a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "titles" : null));
                     // named rides in cardName, from_ash_heap in by (Imperator)
-                    case "play_as_title" -> out.add(new Effect("play_as_title", Prims.cardArg(g, a.get(0), env), 0,
+                    case "play_as_title" -> out.add(new Effect("play_as_title", Prims.cardArg(g, a.get(0), env),
+                            a.size() > 5 && a.get(5) != null ? Prims.intArg(g, a.get(5), env) : 0,
                             a.size() > 3 && a.get(3) != null ? String.valueOf(Eval.expr(g, a.get(3), env)) : null, -1,
-                            a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1, null,
+                            a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1,
+                            a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env) ? "action_only" : null,
                             a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "ash" : null, -1,
                             String.valueOf(Eval.expr(g, a.get(1), env))));
                     case "recruit_as_if" -> out.add(new Effect("recruit_as_if", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
@@ -891,7 +898,8 @@ final class Statics {
         if (has(g, "unusable_equipment", card)) {
             return true; // equipment that cannot be used yet (Gift of Bellona, Lucian's stolen equipment): no abilities
         }
-        return c.zone == Zone.ON_CARD && has(g, "retainers_lose_abilities", c.host) && retainerOf(g, card, java.util.Set.of(c.host));
+        return c.zone == Zone.ON_CARD && retainerOf(g, card, java.util.Set.of(c.host)) && of(g, "retainers_lose_abilities").stream()
+                .anyMatch(e -> e.minion() == c.host && (e.amount() == 0 || Eval.ofKind(g, card, "animal")));
     }
 
     /** Whether a static of that primitive applies to the minion (sterile, must_hunt, cannot_hunt, untargetable...). */
@@ -1004,6 +1012,7 @@ final class Statics {
                 && (e.by() == null || (e.by().equals("vampires") ? vampire : e.by().equals("allies") ? g.isAlly(blocker)
                 : e.by().equals("infernal") ? g.isMinion(blocker) && g.infernal(blocker)
                 : e.by().equals("untitled") ? g.isMinion(blocker) && g.title(blocker) == null
+                : e.by().equals("titled_vampires") ? g.isVampire(blocker) && g.title(blocker) != null
                 : e.by().equals("non_mortal_allies") ? g.isAlly(blocker) && !Eval.mortal(g, blocker)
                 : e.by().equals("non_zombie_allies") ? g.isAlly(blocker) && !Eval.ofKind(g, blocker, "zombie")
                 : e.by().equals("monsters") ? g.isMinion(blocker) && Eval.monster(g, blocker)

@@ -1449,7 +1449,7 @@ class LegaciesOfBloodRulingsTest {
     void nergalMustUseTheReduction() {
         Scenario s = Scenario.table("Anna", "Bob");
         int n = s.ready("Anna", "Nergal", 1);
-        s.ready("Bob", "Ayelech", 3);
+        s.ready("Bob", "Brazil", 2);
         s.hand("Anna", "Propaganda");
         int pool = s.pool("Bob");
         s.turn("Anna", Phase.MINION).run("Anna: Nergal plays Propaganda [pre]", "Anna: 1 blood less", "Bob: no block");
@@ -1464,7 +1464,7 @@ class LegaciesOfBloodRulingsTest {
     void nergalAfterLosingBlood() {
         Scenario s = Scenario.table("Anna", "Bob");
         int n = s.ready("Anna", "Nergal", 2);
-        s.ready("Bob", "Ayelech", 3);
+        s.ready("Bob", "Brazil", 2);
         s.hand("Anna", "Propaganda");
         s.turn("Anna", Phase.MINION).until("Anna: Nergal plays Propaganda [pre]");
         s.g.next(); // announced with 2 blood: no reduction needed then
@@ -1479,7 +1479,7 @@ class LegaciesOfBloodRulingsTest {
     void nergalCannotPayEvenReduced() {
         Scenario s = Scenario.table("Anna", "Bob");
         int n = s.ready("Anna", "Nergal", 2);
-        s.ready("Bob", "Ayelech", 3);
+        s.ready("Bob", "Brazil", 2);
         s.hand("Anna", "Propaganda");
         s.turn("Anna", Phase.MINION).until("Anna: Nergal plays Propaganda [pre]");
         s.g.next();

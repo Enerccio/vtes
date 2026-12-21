@@ -722,7 +722,19 @@ the lack of one: Vidal Jarbeaux), the tag
   (Hexaped); `damage(..., never_aggravated: true)` (Psychic Assault); the event `card_moved` (Journal of Hrorsh);
   `no_replacement_while_acting(m, until_discard_phase:)` (Minor Curse, Skidmark); `referendum.chose(card)` (Promise of
   1528); `m.enslaved_to(clan)` (Potio Martyrium). Equipment put on with its requirements ignored (Alastor, Bauble)
-  comes in at its inferior version (G00110), with no "when equipped" effect (LSJ 20090415).
+  comes in at its inferior version (G00110), with no "when equipped" effect (LSJ 20090415). `replace until methuselah_ousted(you.prey)`
+  (The Rising: that Methuselah's ousting only); `grant_optional_maneuver(..., long_only: true)` (Repulsion [pre]);
+  `choose_discipline(card, superior_of: m, not_superior_on: v)` (Sanguine Instruction); `ready_vampires(..., torpor:
+  true)` (Marijava Thuggee); `cannot_be_blocked(m, by: titled_vampires)` (Propaganda); `count(zone, crypt_only: true)`
+  counts vampires, not imbued (Mark of the Damned). `grant_optional_maneuver(..., close_only: true)` (Angel's Gift: this round, only to
+  get to close range); `action.targets_clan(clan)` (Saulot's Avenging Fist); `allocate(n, minions: true)` (Will-o'-the-Wisp);
+  `no_more_named(name)`, in a `lasting game`, keeps every minion from playing cards of that name (Veles' Hunt). An action
+  card's own triggers after its resolution go in its effect or terms (`on referendum_resolved` there): a top-level `on` is
+  only for a card in play. `on turn_begins` made by an effect waits past its turn until it fires once
+  (Summon Spirit Beast [SPI]: "after the end of your next minion phase"). A strike labelled "... with first strike" has
+  first strike (Talith); a weapon destroyed by a first strike loses its strike (Rulebook p. 34).
+  `play_as_title(m, title, blood: n, action_only: true)` (Matteus: "burn 1 additional blood to play an action card that
+  requires an archbishop or cardinal").
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

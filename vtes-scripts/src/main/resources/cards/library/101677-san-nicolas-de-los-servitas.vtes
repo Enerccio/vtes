@@ -11,5 +11,6 @@ Actions directed at this Lasombra cost 1 additional pool. If this location is bu
     directed_action_cost(bearer, 1)
     burned_instead_of_contest(self)
   }
-  on leaves_play(card: self) { damage(bearer, 2, unpreventable: true, environmental: true) }
+  // "If this location is burned": not contested or removed
+  on leaves_play(card: self) if self.in_ash_heap { damage(bearer, 2, unpreventable: true, environmental: true) }
 }

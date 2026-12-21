@@ -10,7 +10,8 @@ card 102138 "Walk of Caine" {
   mode [san] {
     when action_announced if action.acting == this and action.kind == bleed
     effect {
-      for each b: vampire where b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
+      // "Choose X ready Blood Brothers ... including this Blood Brother"
+      for each b: vampire in select(ready_region(you), 99) where b.clan == Blood_Brother and b.same_circle(this) and b.blood >= 1 {
         burn_blood(b, 1)
         bleed(+1)
       }
@@ -19,7 +20,8 @@ card 102138 "Walk of Caine" {
   mode [SAN] {
     when during_action if action.acting == this and action.kind == bleed
     effect {
-      for each b: vampire where b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
+      // "Choose X ready Blood Brothers ... including this Blood Brother"
+      for each b: vampire in select(ready_region(you), 99) where b.clan == Blood_Brother and b.same_circle(this) and b.blood >= 1 {
         burn_blood(b, 1)
         bleed(+1)
       }

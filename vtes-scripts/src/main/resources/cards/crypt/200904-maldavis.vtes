@@ -10,6 +10,7 @@ card 200904 "Maldavis" {
     text: """Anarch: Primogen get +1 vote in referendums called by Maldavis.
 [MERGED] Baron of Chicago."""
   }
-  // "Primogen get +1 vote in referendums called by Maldavis"; the [MERGED] Baron of Chicago is not built (merging)
+  // "Primogen get +1 vote in referendums called by Maldavis"
   static during polling if referendum.caller == self { title_votes(primogen, +1) }
+  static if self.merged { title(self, baron, city: "Chicago") }
 }

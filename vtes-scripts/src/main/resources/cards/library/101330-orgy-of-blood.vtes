@@ -9,7 +9,7 @@ Each vampire you control gains X blood, where X is the cost to recruit the ally.
   when would_burn if vampire.is_ally and combat.involves(this) and vampire == combat.opponent_of(this)
   effect {
     let x = vampire.pool_cost
-    for each v: vampire where v.ready and v.controller == you { gain_blood(v, x) }
+    for each v: vampire where (v.ready or v.in_torpor) and v.controller == you { gain_blood(v, x) }
   }
   ruling "LSJ 20100721": "'Only usable if the opposing ally is being burned': as it would be burned, by a vampire going to torpor or about to be burned too"
 }

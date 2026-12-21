@@ -11,9 +11,11 @@ This Nagaraja gets +1 hunt. This Nagaraja can inflict 1 unpreventable damage on 
   ability "feed" {
     act other directed at m: methuselah where m != you
     requires this == bearer and this.clan == Nagaraja
-    target t: minion where t.is_ally and t.mortal and t.controller == m
+    // "a mortal (ally or retainer)"
+    target t: card where t.in_play and t.controller == m and (t.card_type == Ally or t.card_type == Retainer)
+      and minion(t).mortal
     effect {
-      damage(t, 1, unpreventable: true)
+      if t.card_type == Retainer { damage_retainer(t, 1) } else { damage(minion(t), 1, unpreventable: true) }
       gain_blood(this, 2)
     }
   }

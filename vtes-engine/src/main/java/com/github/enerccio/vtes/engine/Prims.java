@@ -37,7 +37,7 @@ final class Prims {
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("must_strike_with", "ballots", "damage_taken_bonus", "edge_votes", "card_votes", "reactions_not_replaced", "gains_black_hand", "retainers_lose_abilities", "bleed_burn_cap", "block_any_seat", "no_equipment_intercept", "no_votes_for_blood_hunt", "acting_reaction_cost", "play_as_vampire", "strike_tax", "expiate", "cannot_gain_blood", "cannot_use_weapons", "cannot_be_blocked_by_capacity", "press_step_burn", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "sterile", "cannot_take_directed_actions", "burn_instead_of_torpor", "gun_additional_strike", "must_bleed", "weapon_damage_by_range", "untargetable_without", "title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "cannot_react_to", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "immune_to_aggravated_damage", "cannot_play_tagged", "steals_burning_allies", "cannot_use_combat_ends", "no_blood_hunt", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "gains_infernal", "becomes_red_list", "not_red_list", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons", "cannot_use_ranged_strikes",
-            "cannot_use_equipment", "cannot_vote", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "cannot_cancel_frenzy", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "face_down", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "no_block_lock",
+            "cannot_use_equipment", "no_more_named", "cannot_vote", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "cannot_cancel_frenzy", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "face_down", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "no_block_lock",
             "damage_at_strike_resolution", "retainer_damage", "cannot_play_strike_cards", "discipline", "discipline_level", "bleed_bonus_vs", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "cannot_enter_combat", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
@@ -51,7 +51,7 @@ final class Prims {
                 && !ACTION_MODIFIERS.contains(inv.primitive().name()) && LASTING_MODIFIERS.contains(inv.primitive().name());
     }
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
-    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolving", "action_resolved", "state_check", "combat_ends",
+    static final Set<String> TRIGGERS = Set.of("turn_begins", "blocked", "blocked_before_resolution", "action_resolving", "action_resolved", "state_check", "combat_ends",
             "successful_bleed", "referendum_resolved", "discard_phase", "turn_ends", "minion_phase_ends", "pool_lost", "press_step",
             "round_ends", "damage_inflicted", "block_failed");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
@@ -66,7 +66,7 @@ final class Prims {
             "contested", "pick_seating", "pick_yields", "empty_crypts", "whose_turn", "acting_minion",
             "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters", "count_named", "red_list_count", "others_tagged");
     /** Properties {@link Eval} evaluates, of any owner type. */
-    static final Set<String> PROPERTIES = Set.of("enslaved_to", "chose", "recruited", "recruited_by", "contests_with", "played_named", "used_shared_this_turn", "attached", "ready_unlocked_minions", "made_anarch", "follows", "path", "has_card_requiring_discipline", "printed_level", "targets_marked", "targets_tagged_of", "hunted_successfully_this_turn", "gained_blood_in_combat", "gained_blood_in_action", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by", 
+    static final Set<String> PROPERTIES = Set.of("targets_clan", "enslaved_to", "chose", "recruited", "recruited_by", "contests_with", "played_named", "used_shared_this_turn", "attached", "ready_unlocked_minions", "made_anarch", "follows", "path", "has_card_requiring_discipline", "printed_level", "targets_marked", "targets_tagged_of", "hunted_successfully_this_turn", "gained_blood_in_combat", "gained_blood_in_action", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by", 
             "ready_minions", "locked_minions", "ready_imbued", "imbued_in_play", "ready_clans", "hunted_since_turn_of", "vampires_with_counters", "has_named", "has_tagged",
             "succeeded_this_turn", "actions_this_turn", "combat_opponent", "previous_range", "minion_of", "declares_title", "requires_any_discipline", "puts_itself_in_play",
             "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "chosen_clan", "modifier_requiring", "requires_title", "others_control_kind", "damage_dealt_by", "aggravated_dealt_by", "used_discipline", "remove_named_everywhere", "red_list_count", "count_named", "remove_named", "first_round_strikes", "lacks_discipline_for",
@@ -1510,7 +1510,17 @@ final class Prims {
                 CombatState c = g.combat;
                 boolean nextRound = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
                 boolean thisRound = a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env);
-                if (c != null && c.side(m) >= 0 && thisRound) {
+                boolean longOnly = a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env);
+                boolean closeOnly = a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env);
+                if (closeOnly && c != null && c.side(m) >= 0) {
+                    c.roundManeuvers[c.side(m)] += n; // this round, only to get to close range (Angel's Gift)
+                    c.closeOnlyManeuvers[c.side(m)] += n;
+                } else if (longOnly && c != null && c.side(m) >= 0) {
+                    c.optionalManeuvers[c.side(m)] += n;
+                    c.longOnlyManeuvers[c.side(m)] += n;
+                } else if (longOnly && g.action != null) {
+                    g.pendingManeuvers.add(new int[]{m, n, g.action.id, 0, 1}); // only to get to long range
+                } else if (c != null && c.side(m) >= 0 && thisRound) {
                     // "1 optional maneuver during the first round of combat" (Antón de Concepción): this round only
                     c.roundManeuvers[c.side(m)] += n;
                 } else if (c != null && c.side(m) >= 0 && nextRound) {
@@ -2555,7 +2565,8 @@ final class Prims {
             case "seize" -> g.seize(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env));
             case "choose_discipline" -> g.push(new Rearrange.ChooseDiscipline(cardArg(g, a.get(0), env),
                     a.size() > 1 && a.get(1) != null ? intArg(g, a.get(1), env) : 1,
-                    a.size() > 2 && a.get(2) != null ? cardArg(g, a.get(2), env) : -1));
+                    a.size() > 2 && a.get(2) != null ? cardArg(g, a.get(2), env) : -1,
+                    a.size() > 3 && a.get(3) != null ? cardArg(g, a.get(3), env) : -1));
             case "guess_numbers" -> g.push(new NumbersTask(g, NumbersTask.Kind.PRANK, you, source, 0, intArg(g, a.get(0), env)));
             case "skip_turn" -> g.skipTurn = true;
             case "swap_seats" -> {

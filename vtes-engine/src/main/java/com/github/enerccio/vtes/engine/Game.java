@@ -262,7 +262,9 @@ public final class Game {
             }
             return switch (t) {
                 case "leaves_play", "card_resolved" -> card == subject;
-                case "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "methuselah_ousted", "titled_to_torpor",
+                // "until your prey is ousted" (The Rising): that Methuselah's ousting, any with none named (whose: -1)
+                case "methuselah_ousted" -> whose < 0 || whose == w;
+                case "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "titled_to_torpor",
                      "becomes_liaison", "turn_ends" -> true; // "until after the current turn" (Sonar)
                 // Blood Weakens: the end of that action (whose: the action id), or a hand emptied (w: -1)
                 case "end_of_action" -> w < 0 || whose == w;
@@ -316,10 +318,10 @@ public final class Game {
         if (TURN_TRIGGERS.contains(timing) || triggers.stream().anyMatch(t -> t.action() < 0 && t.timing().equals(timing))) {
             // the turn's delayed triggers, once each; those of an earlier turn are gone
             for (Trigger t : List.copyOf(triggers)) {
-                if (t.action() >= 0) {
+                if (t.action() >= 0 || t.action() == UNTIL_FIRED && !t.timing().equals(timing)) {
                     continue;
                 }
-                if (-1 - t.action() != turnNumber) {
+                if (t.action() != UNTIL_FIRED && -1 - t.action() != turnNumber) {
                     triggers.remove(t);
                 } else if (t.timing().equals(timing)) {
                     // once, when its condition holds (Chain of Command: when one of them bleeds successfully)
@@ -343,6 +345,13 @@ public final class Game {
     /** Delayed triggers that belong to the turn they were made in, not to an action. */
     static final java.util.Set<String> TURN_TRIGGERS = java.util.Set.of("discard_phase", "turn_ends", "minion_phase_ends",
             "pool_lost");
+    /**
+     * Delayed triggers that wait, past the turn they were made in, until they fire once (Summon Spirit Beast [SPI]: "after
+     * the end of your next minion phase", an {@code on turn_begins} that sets an {@code on minion_phase_ends} of that turn).
+     */
+    static final java.util.Set<String> UNTIL_FIRED_TRIGGERS = java.util.Set.of("turn_begins");
+    /** The action of a trigger that waits until it fires ({@link #UNTIL_FIRED_TRIGGERS}). */
+    static final int UNTIL_FIRED = Integer.MIN_VALUE;
 
     /**
      * A unique card that contests by its name as it enters play (Rulebook p. 17). A title card is not: its title is
@@ -3048,7 +3057,7 @@ public final class Game {
             return;
         }
         Ir.Expr arg = until.args().isEmpty() ? null : until.args().getFirst();
-        int whose = seat;
+        int whose = t.equals("methuselah_ousted") && arg == null ? -1 : seat;
         int on = card;
         if (t.equals("leaves_play")) {
             on = arg == null ? card : Prims.cardArg(this, arg, env);

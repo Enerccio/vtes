@@ -22,8 +22,9 @@ card 101603 "Renewed Vigor" {
   }
   mode [obe] "life" {
     act other directed { stealth(+1) }
-    target a: minion where (a.is_ally or a.of_kind("retainer")) and a.blood < a.starting_life
-    effect { gain_blood(a, a.starting_life - a.blood) }
+    target a: card where a.in_play and (a.card_type == Ally or a.card_type == Retainer)
+      and minion(a).blood < minion(a).starting_life
+    effect { add_counters(a, minion(a).starting_life - minion(a).blood) }
   }
   mode [OBE] {
     act other directed { stealth(+1) }

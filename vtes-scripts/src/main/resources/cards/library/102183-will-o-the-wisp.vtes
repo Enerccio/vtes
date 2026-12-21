@@ -8,9 +8,10 @@ card 102183 "Will-o'-the-Wisp" {
   }
   mode [chi] {
     when during_action if action.acting == this
-    // "allocate X+1 points among one or more minions": one point at a time
+    // "Allocate X+1 points among one or more minions. Each minion gets -1 intercept for each point allocated"
     effect {
-      for each c: card in select(ready_regions(), X + 1) where minion(c).ready { intercept(minion(c), -1) }
+      let points = allocate(X + 1, minions: true)
+      for each m: minion where m.ready and points.of_card(m) >= 1 { intercept(m, -points.of_card(m)) }
     }
   }
   mode [CHI] {

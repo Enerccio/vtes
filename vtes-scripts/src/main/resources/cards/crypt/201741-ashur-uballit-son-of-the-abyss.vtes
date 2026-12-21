@@ -11,6 +11,6 @@ card 201741 "Ashur-uballit, Son of the Abyss" {
     text: """Sabbat cardinal: While Ashur-uballit is ready, zombies (allies and retainers) you recruit or employ get +1 starting life. +1 bleed."""
   }
   static { bleed(self, +1) }
-  // every zombie that comes into play while she is ready, not only yours
-  static if self.ready { kind_starting_life("zombie", 1) }
+  // "zombies (allies and retainers) you recruit or employ"
+  static if self.ready { kind_starting_life("zombie", 1, player: you) }
 }

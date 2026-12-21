@@ -15,6 +15,6 @@ card 201243 "Sarrasine" {
   ability "corruption" {
     when unlock_phase(you) if self.merged and self.ready
     limit 1 per turn
-    effect { choose m: minion where m.ready and m.controller == you.prey { add_counters(m, 1, kind: "corruption", owner: you) } }
+    effect { choose m: minion where m.in_play and m.controller == you.prey { add_counters(m, 1, kind: "corruption", owner: you) } }
   }
 }

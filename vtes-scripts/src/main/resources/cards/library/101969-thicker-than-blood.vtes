@@ -7,7 +7,8 @@ card 101969 "Thicker than Blood" {
   }
   target b: vampire where b.ready and b.controller == you and b.clan == Blood_Brother
   effect {
-    choose u: vampire in uncontrolled(you) where u.clan == Blood_Brother and u.same_circle(b) {
+    choose u: vampire in uncontrolled(you) where u.clan == Blood_Brother and u.unique and u.same_circle(b)
+        and not named_in_play(u.name) {
       move_to_ready(u)
     }
   }

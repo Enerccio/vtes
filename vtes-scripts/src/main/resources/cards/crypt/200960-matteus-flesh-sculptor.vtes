@@ -1,4 +1,9 @@
 card 200960 "Matteus, Flesh Sculptor" {
+  // "may burn 1 additional blood to play an action card that requires an archbishop or cardinal"
+  static {
+    play_as_title(self, archbishop, blood: 1, action_only: true)
+    play_as_title(self, cardinal, blood: 1, action_only: true)
+  }
   traits {
     type: [VAMPIRE]
     clan: Toreador_antitribu

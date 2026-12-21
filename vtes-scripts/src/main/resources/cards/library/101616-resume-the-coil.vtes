@@ -11,8 +11,9 @@ card 101616 "Resume the Coil" {
     act other undirected { stealth(+1); torpor_block() }
     effect { move_to_ready(this) }
   }
+  // "Rescue a vampire from torpor": undirected if you control it, else directed at its controller (Rulebook p. 23)
   mode [NEC] {
-    act other undirected { stealth(+1) }
+    act other directed { stealth(+1) }
     target v: vampire where v.in_torpor and v != this
     effect { move_to_ready(v) }
   }

@@ -6,6 +6,7 @@ card 102213 "Creeping Sabotage" {
     text: """+1 stealth action.
 X is the number of copies of this card you control. Put this card in play. During your unlock phase, your prey burns 1 pool. Minions can burn this card as a (D) action."""
   }
+  requires X == you.copies_controlled(self)
   act other undirected { stealth(+1) }
   effect { put_in_play(self) }
   on unlock_phase(you) { burn_pool(you.prey, 1) }

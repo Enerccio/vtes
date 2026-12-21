@@ -11,7 +11,7 @@ During your discard phase, you can lock this location to move up to two combat c
     when discard_phase(you)
     cost { lock(self) }
     effect {
-      choose a: card in ash_heap(you) where a.card_type == Combat and a.requires_discipline([pot]) { move_to_library(a, bottom: true) }
+      may { choose a: card in ash_heap(you) where a.card_type == Combat and a.requires_discipline([pot]) { move_to_library(a, bottom: true) } }
       may { choose b: card in ash_heap(you) where b.card_type == Combat and b.requires_discipline([pot]) { move_to_library(b, bottom: true) } }
     }
   }

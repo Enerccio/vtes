@@ -9,7 +9,7 @@ Moise may strike for 2R damage. He may take a +1 stealth action to search your l
   tags unique
   requires you.ready_imbued > 0
   strike "2R damage" {
-    range long
+    range ranged
     effect { damage(opponent, 2) }
   }
   ability "search" {

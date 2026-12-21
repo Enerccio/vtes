@@ -11,6 +11,6 @@ card 200564 "Hanna Redmonds" {
   on combat_begins if combat.involves(self) and combat.opponent_of(self).is_vampire
       and self.younger_than(combat.opponent_of(self)) {
     let o = combat.opponent_of(self)
-    either by o.controller { grant_optional_maneuver(o, 1) } or { grant_optional_press(o, 1) }
+    either by o.controller { grant_optional_maneuver(o, 1, this_round: true) } or { grant_optional_press(o, 1) }
   }
 }

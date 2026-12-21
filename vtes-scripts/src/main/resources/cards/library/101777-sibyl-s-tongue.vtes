@@ -6,6 +6,7 @@ card 101777 "Sibyl's Tongue" {
     text: """+1 stealth action.
 X is the number of Sibyl's Tongues in your ash heap. Choose a card by name. Search your library for a copy of the chosen card, reveal it and move it to your hand (shuffle and discard down afterward)."""
   }
+  requires X == count(ash_heap(you), named: "Sibyl's Tongue")
   act other undirected { stealth(+1) }
   effect {
     choose c: card in library(you) {

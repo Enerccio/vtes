@@ -17,9 +17,10 @@ card 102352 "Contraband" {
     target w: card in hand(you) where w.card_type == Equipment and not w.unique
     // "can pay up to half the cost rounded down with their blood"
     effect {
-      either { equip(this, w) }
-      or { if w.pool_cost >= 2 and this.blood >= 1 { burn_blood(this, 1); equip(this, w, cost_change: -1) } }
-      or { if w.pool_cost >= 4 and this.blood >= 2 { burn_blood(this, 2); equip(this, w, cost_change: -2) } }
+      choose n: int where n >= 0 and n <= w.pool_cost / 2 and n <= this.blood {
+        burn_blood(this, n)
+        equip(this, w, cost_change: -n)
+      }
     }
   }
 }

@@ -10,5 +10,8 @@ card 200985 "Midget" {
   }
   tags infernal
   // "while Midget is acting or is in combat, animal retainers lose their abilities"
-  static during combat if combat.involves(self) { retainers_lose_abilities(combat.opponent_of(self)) }
+  static during combat if combat.involves(self) { retainers_lose_abilities(combat.opponent_of(self), animal_only: true) }
+  static during during_action if action.acting == self {
+    for each o: minion where o.in_play and o != self { retainers_lose_abilities(o, animal_only: true) }
+  }
 }

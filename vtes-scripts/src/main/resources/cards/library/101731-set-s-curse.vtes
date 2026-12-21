@@ -27,6 +27,7 @@ card 101731 "Set's Curse" {
   static if self.became_ally {
     cannot_play_action_cards(minion(self))
     cannot_have_equipment(minion(self))
+    cannot_employ(minion(self))
   }
   ruling "ANK 20190422": "a target that isn't burned (Ilomba): the card is not put in play"
 }

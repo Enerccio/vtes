@@ -20,4 +20,10 @@ Put this card in play. You get +1 hand size. During your unlock phase, a True Br
     terms { }
     passes { burn(self) }
   }
+  // "during that referendum, you get +1 vote"
+  ability "vote" {
+    when polling if referendum.card == self
+    limit 1 per action
+    effect { gain_votes(you, 1) }
+  }
 }

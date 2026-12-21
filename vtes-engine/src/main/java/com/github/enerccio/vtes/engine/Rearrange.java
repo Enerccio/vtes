@@ -38,7 +38,8 @@ final class Rearrange extends Task {
         int dot = text.indexOf('.');
         String first = (dot < 0 ? text : text.substring(0, dot)).toLowerCase(java.util.Locale.ROOT);
         for (Statics.Effect e : Statics.of(g, "kind_starting_life")) {
-            if (first.contains(String.valueOf(e.value()).toLowerCase(java.util.Locale.ROOT))) {
+            if (first.contains(String.valueOf(e.value()).toLowerCase(java.util.Locale.ROOT))
+                    && (e.player() < 0 || g.controller(card) == e.player())) {
                 base += e.amount();
             }
         }
@@ -422,9 +423,17 @@ final class Rearrange extends Task {
         }
 
         ChooseDiscipline(int card, int count, int superiorOf) {
+            this(card, count, superiorOf, -1);
+        }
+
+        /** Not a Discipline this minion has at the superior level (Sanguine Instruction), or -1. */
+        private final int notSuperiorOn;
+
+        ChooseDiscipline(int card, int count, int superiorOf, int notSuperiorOn) {
             this.card = card;
             this.count = count;
             this.superiorOf = superiorOf;
+            this.notSuperiorOn = notSuperiorOn;
         }
 
         @Override
@@ -436,7 +445,8 @@ final class Rearrange extends Task {
             for (com.github.enerccio.vtes.cards.Discipline d : com.github.enerccio.vtes.cards.Discipline.values()) {
                 if (d.kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE
                         && (chosen == 0 || !g.card(card).chosenDisciplines.contains(d.name()))
-                        && (superiorOf < 0 || g.has(superiorOf, new com.github.enerccio.vtes.cards.DisciplineLevel(d, true)))) {
+                        && (superiorOf < 0 || g.has(superiorOf, new com.github.enerccio.vtes.cards.DisciplineLevel(d, true)))
+                        && (notSuperiorOn < 0 || !g.has(notSuperiorOn, new com.github.enerccio.vtes.cards.DisciplineLevel(d, true)))) {
                     options.add(Question.Option.of("discipline:" + d.name(), d.toString()));
                 }
             }

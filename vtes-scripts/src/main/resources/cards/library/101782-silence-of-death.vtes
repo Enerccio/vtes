@@ -8,10 +8,10 @@ card 101782 "Silence of Death" {
 [QUI] As above, with an optional maneuver."""
   }
   when before_range
-  mode [qui] { effect { lasting round { first_strike(this) } } }
+  mode [qui] { effect { lasting round { first_strike(this, hand_melee: true) } } }
   mode [QUI] {
     effect {
-      lasting round { first_strike(this) }
+      lasting round { first_strike(this, hand_melee: true) }
       grant_optional_maneuver(this, 1)
     }
   }

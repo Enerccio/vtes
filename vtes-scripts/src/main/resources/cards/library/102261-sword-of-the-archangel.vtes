@@ -17,7 +17,12 @@ Strike: strength+1 aggravated damage. Once each combat, this Salubri can burn 1 
     cost { burn_blood(bearer, 1) }
     effect { cancel(played, cost_paid: false) }
   }
-  on combat_ends if combat.burned(combat.opponent_of(bearer)) and bearer.ready and bearer.locked {
-    may { unlock(bearer) }
+  // "Once each turn"
+  on combat_ends if combat.burned(combat.opponent_of(bearer)) and bearer.ready and bearer.locked and self.counters_of("used") == 0 {
+    may {
+      unlock(bearer)
+      add_counters(self, 1, kind: "used")
+    }
   }
+  on turn_ends(any: true) if self.counters_of("used") >= 1 { remove_counters(self, self.counters_of("used"), kind: "used") }
 }

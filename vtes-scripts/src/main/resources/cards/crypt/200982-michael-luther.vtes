@@ -9,7 +9,7 @@ card 200982 "Michael Luther" {
     text: """Camarilla: You may lock Michael during a referendum to change the votes and ballots of a Camarilla vampire to votes and ballots of your choice. When Michael enters combat, you may draw 1 card. Discard down to your hand size afterward."""
   }
   ability "change votes" {
-    when polling if self.ready
+    when polling if self.in_play
     limit 1 per referendum
     ruling "LSJ 20041207": "once each referendum, even if he unlocks"
     cost { lock(self) }

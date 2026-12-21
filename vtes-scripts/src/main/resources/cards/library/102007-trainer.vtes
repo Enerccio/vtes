@@ -16,5 +16,14 @@ card 102007 "Trainer" {
     act other undirected { stealth(+1) }
     effect { put_on(self, this) }
   }
-  static { opposing_discipline_cost(bearer, 1, [ani]) }
+  // "When this vampire is acting or in combat, cards that require Animalism cost other vampires an additional blood, and
+  // animal retainers employed by other minions lose their abilities"
+  static during during_action if action.acting == bearer {
+    opposing_discipline_cost(bearer, 1, [ani])
+    for each o: minion where o.in_play and o != bearer { retainers_lose_abilities(o, animal_only: true) }
+  }
+  static during combat if combat.involves(bearer) and combat.acting != bearer {
+    opposing_discipline_cost(bearer, 1, [ani])
+    retainers_lose_abilities(combat.opponent_of(bearer), animal_only: true)
+  }
 }

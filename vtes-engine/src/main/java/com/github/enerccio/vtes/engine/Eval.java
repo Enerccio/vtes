@@ -147,7 +147,8 @@ final class Eval {
                                 .filter(i -> g.name(i).equals(String.valueOf(expr(g, q.args().get(2), env)))).count()
                         : q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env)
                         ? (int) Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).stream()
-                                .filter(i -> g.program(i).traits().crypt()).count()
+                                .filter(i -> g.program(i).traits().crypt() && !CardRegistry.is(g.program(i),
+                                        com.github.enerccio.vtes.cards.CardType.IMBUED)).count()
                         : Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).size();
                 case "diablerist" -> {
                     if (g.wouldBurnBy < 0) {
@@ -506,8 +507,13 @@ final class Eval {
                     boolean infernal = args.size() > 10 && args.get(10) != null && bool(g, args.get(10), env);
                     // path: only Sabbat vampires following it (Privileged Position)
                     String path = args.size() > 11 && args.get(11) != null ? String.valueOf(expr(g, args.get(11), env)) : null;
+                    boolean torpor = args.size() > 12 && args.get(12) != null && bool(g, args.get(12), env);
+                    List<Integer> region = new java.util.ArrayList<>(g.player(m.seat()).zone(Zone.READY));
+                    if (torpor) {
+                        region.addAll(g.player(m.seat()).zone(Zone.TORPOR));
+                    }
                     int n = 0;
-                    for (int iid : g.player(m.seat()).zone(Zone.READY)) {
+                    for (int iid : region) {
                         if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan)) && (!bh || g.blackHand(iid)) && (!seraph || g.seraph(iid))
                                 && (sect == null || sect.equals(g.sect(iid)))
                                 && (title == null || title.equals(g.title(iid)))
@@ -1816,6 +1822,10 @@ final class Eval {
                         .noneMatch(v -> g.isVampire(v) && sect.equals(g.sect(v))));
             }
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
+            case "targets_clan" -> {
+                Object clan = expr(g, args.getFirst(), env);
+                yield a.aims.stream().anyMatch(x -> x.card() >= 0 && g.isVampire(x.card()) && g.clans(x.card()).contains(clan));
+            }
             case "block_decided" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
                 yield a.passed.contains(seat) || a.blocker >= 0 && g.controller(a.blocker) == seat;

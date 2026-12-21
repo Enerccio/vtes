@@ -9,11 +9,12 @@ During your master phase, you can lock this location to move 1 blood from a vamp
   effect { put_in_play(self) }
   ability "move" {
     when master_phase(you)
-    target v: vampire where v.controller == you and v.ready and v.has([obl])
+    // "from a vampire with Oblivion you control to your pool or from your pool to a ready vampire with Oblivion"
+    target v: vampire where v.controller == you and v.in_play and v.has([obl])
     cost { lock(self) }
     effect {
       either { if v.blood >= 1 { burn_blood(v, 1); gain_pool(you, 1) } }
-      or { if you.pool >= 1 { burn_pool(you, 1); gain_blood(v, 1) } }
+      or { if you.pool >= 1 and v.ready { burn_pool(you, 1); gain_blood(v, 1) } }
     }
   }
   ability "burn" {

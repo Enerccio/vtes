@@ -9,7 +9,7 @@ card 201767 "Osvaldo Kühnemann" {
     group: 6
     text: """Sabbat: Osvaldo gets +1 bleed against a Methuselah controlling a Toreador or Ventrue."""
   }
-  // the Methuselah bled controls a ready Toreador or Ventrue (one in torpor not read)
+  // the Methuselah bled controls a Toreador or Ventrue, ready or in torpor
   static during during_action if action.acting == self and action.kind == bleed
-      and action.target.ready_vampires(clan: Toreador) + action.target.ready_vampires(clan: Ventrue) >= 1 { bleed(self, +1) }
+      and action.target.ready_vampires(clan: Toreador, torpor: true) + action.target.ready_vampires(clan: Ventrue, torpor: true) >= 1 { bleed(self, +1) }
 }

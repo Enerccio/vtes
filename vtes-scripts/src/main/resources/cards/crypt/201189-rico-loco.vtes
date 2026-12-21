@@ -15,11 +15,11 @@ card 201189 "Rico Loco" {
     } or {
       choose b: card in ash_heap(you) where b.name == "Bomb" { equip(self, b, free: true) }
     } or {
-      damage(self, 1)
+      damage(self, 1, environmental: true)
     }
   }
   on unlock_phase(you) if self.ready and self.has_named("Bomb") {
     choose b: card where b.name == "Bomb" and b.bearer == self { burn(b) }
-    choose m: minion where m.ready and m.controller == you and m != self { damage(m, 2) }
+    choose m: minion where m.ready and m.controller == you and m != self { damage(m, 2, environmental: true) }
   }
 }

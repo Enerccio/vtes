@@ -9,22 +9,28 @@ Put this card in play in your uncontrolled region with 3 training counters. Duri
   requires this.clan == Assamite
   act other undirected { stealth(+1) }
   // "put this card in play in your uncontrolled region with 3 training counters": in play as a card of its own, not a
-  // minion, until it becomes a vampire. Not yet: "no more than two Web of Knives Recruit cards each unlock phase"
+  // minion, until it becomes a vampire
   effect {
     put_in_play(self)
     add_counters(self, 3, kind: "training")
   }
-  on unlock_phase(you) if not self.became_vampire and self.counters_of("training") >= 1 {
-    remove_counters(self, 1, kind: "training")
-    if self.counters_of("training") == 0 {
-      become_vampire(self, 3, Independent, clan: Assamite)
-      lasting game {
-        discipline(minion(self), [cel])
-        discipline(minion(self), [obf])
-        discipline(minion(self), [pot])
-        discipline(minion(self), [qui])
+  // "You can burn training counters from no more than two Web of Knives Recruit cards each unlock phase"
+  ability "train" {
+    when unlock_phase(you) if not self.became_vampire and self.counters_of("training") >= 1
+    limit 1 per turn
+    limit 2 per turn shared web_of_knives_recruit
+    effect {
+      remove_counters(self, 1, kind: "training")
+      if self.counters_of("training") == 0 {
+        become_vampire(self, 3, Independent, clan: Assamite)
+        lasting game {
+          discipline(minion(self), [cel])
+          discipline(minion(self), [obf])
+          discipline(minion(self), [pot])
+          discipline(minion(self), [qui])
+        }
+        add_blood(vampire(minion(self)), 3)
       }
-      add_blood(vampire(minion(self)), 3)
     }
   }
 }

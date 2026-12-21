@@ -7,8 +7,7 @@ A Methuselah cannot gain pool during their own turn unless they have the Edge or
   }
   tags gehenna
   requires gehenna_events() >= 2
-  // "until your prey is ousted": not yet kept to the prey, any oust releases it
-  replace until methuselah_ousted
+  replace until methuselah_ousted(you.prey)
   effect { put_in_play(self) }
   static { no_pool_gain_own_turn() }
 }

@@ -7,11 +7,14 @@ card 101979 "Three's a Crowd" {
     text: """Requires a ready unlocked Blood Brother of the same circle as another one you control in combat.
 Only usable before range is determined. The range this round is automatically close, and the Blood Brother in combat gets an optional press, only usable to continue combat."""
   }
-  // "Requires a ready unlocked Blood Brother of the same circle as another one you control in combat"
-  requires this.clan == Blood_Brother and you.ready_vampires(clan: Blood_Brother, unlocked: true) >= 1
+  // "Requires a ready unlocked Blood Brother of the same circle as another one you control in combat": played by that one,
+  // from outside the combat
+  tags bystander
+  requires this.clan == Blood_Brother and this.ready and not this.locked and not combat.involves(this)
+    and combat.minion_of(you).clan == Blood_Brother and combat.minion_of(you).same_circle(this)
   when before_range
   effect {
     set_range(close_range)
-    grant_optional_press(this, 1, continue_only: true)
+    grant_optional_press(combat.minion_of(you), 1, continue_only: true)
   }
 }

@@ -9,10 +9,10 @@ Put this card in play. A vampire you control may search your library for a maste
     act other undirected { stealth(+1) }
     requires this.is_vampire and this.controller == you
     // "costs X pool where X is the number of copies of that card on minions you control": paid as the card is
-    // chosen, as the action succeeds; the copies in play are counted, not yet only those on your minions
+    // chosen, as the action succeeds
     effect {
-      choose c: card in library(you) where c.has_tag(#archetype) and you.pool > c.copies_in_play + c.pool_cost {
-        burn_pool(you, c.copies_in_play)
+      choose c: card in library(you) where c.has_tag(#archetype) and you.pool > you.copies_controlled(c) + c.pool_cost {
+        burn_pool(you, you.copies_controlled(c))
         gain_blood(this, 1)
         burn_pool(you, c.pool_cost)
         put_on(c, this)

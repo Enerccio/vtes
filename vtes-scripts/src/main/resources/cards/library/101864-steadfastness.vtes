@@ -6,7 +6,7 @@ card 101864 "Steadfastness" {
 [FOR] Reduce a bleed against you by 1."""
   }
   mode [for] {
-    when during_action if action.directed and action.target == you
+    when during_action if action.directed_at(you) or action.targets_card_of(you)
     effect { intercept(+1) }
   }
   mode [FOR] {

@@ -18,7 +18,7 @@ card 200069 "Ambrogino Giovanni" {
     limit 1 per turn
     effect {
       for each c: card in select(ash_heap(you), 7) { remove_from_game(c) }
-      add_blood(self, 2)
+      gain_blood(self, 2)
     }
   }
 }

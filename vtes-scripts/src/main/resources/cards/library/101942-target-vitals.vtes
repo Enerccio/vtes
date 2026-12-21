@@ -5,9 +5,20 @@ card 101942 "Target Vitals" {
 If any damage from this strike is successfully inflicted on the opposing minion, they take +2 damage from this strike, and they cannot press this round. They can discard two combat cards to cancel this card as it is played."""
   }
   tags aim
-  limit 1 per round per name
+  limit 1 per round per minion shared aim
   when strike_chosen
-  effect { aim(this, 2) }
+  effect {
+    aim(this, 2)
+    // "they cannot press this round", if damage from this strike is inflicted
+    let o = opponent
+    let r = combat.round
+    on damage_inflicted if minion == o and combat.round == r {
+      lasting round {
+        cannot_press_to_continue(o)
+        cannot_end_by_press(o)
+      }
+    }
+  }
   // "They can discard two combat cards to cancel this card as it is played"
   tags discard_two_combat_to_cancel
 }

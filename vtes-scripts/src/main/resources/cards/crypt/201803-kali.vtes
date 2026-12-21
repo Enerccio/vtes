@@ -10,7 +10,7 @@ card 201803 "Kali" {
   }
   ability "reduce" {
     when paying_cost if (played.has_tag(#location) or played.card_type == Equipment) and played.controller == you
-      and self.ready and played.pool_cost >= 1
+      and self.ready and played.pool_cost >= 1 and count(hand(you)) >= 1
     limit 1 per turn
     effect {
       discard_random(hand(you), 1)

@@ -182,7 +182,10 @@ final class CombatTask extends Task {
                 for (int[] pm : g.pendingManeuvers) {
                     int side = g.combat.side(pm[0]);
                     if (pm[2] == id && side >= 0) {
-                        if (pm.length > 3) {
+                        if (pm.length > 4) {
+                            g.combat.optionalManeuvers[side] += pm[1]; // only to get to long range (Repulsion)
+                            g.combat.longOnlyManeuvers[side] += pm[1];
+                        } else if (pm.length > 3) {
                             g.combat.optionalPresses[side] += pm[1]; // an optional press (Fast Reaction [AUS])
                         } else {
                             g.combat.optionalManeuvers[side] += pm[1];
@@ -598,7 +601,11 @@ final class CombatTask extends Task {
                 // the weapon strike resolving with it
                 int last = nullifiesWeapons(g, 1) && !nullifiesWeapons(g, 0) ? 1 : 0;
                 for (int side : new int[]{1 - last, last}) {
-                    if (inGroup(g, side)) {
+                    if (inGroup(g, side) && weaponGone(g, side)) {
+                        // "striking with a weapon that is stolen or destroyed with first strike ... loses their strike
+                        // altogether" (Rulebook p. 34)
+                        g.log(g.name(minion(side)) + " loses the strike: the weapon is gone");
+                    } else if (inGroup(g, side)) {
                         resolveStrike(g, c, side);
                     }
                 }
@@ -1718,7 +1725,9 @@ final class CombatTask extends Task {
                 }
             }
         }
-        if (c.step.equals("maneuver") && c.lastManeuver != side && c.optionalManeuvers[side] + c.roundManeuvers[side] > 0
+        if (c.step.equals("maneuver") && c.lastManeuver != side
+                && c.optionalManeuvers[side] + c.roundManeuvers[side]
+                        - (c.longRange ? c.longOnlyManeuvers[side] : c.closeOnlyManeuvers[side]) > 0
                 && Prims.maneuverAllowed(g, side) && !Statics.has(g, "maneuvers_presses_only", minion(side))) {
             out.add(Question.Option.of("optional_maneuver", "use an optional maneuver"));
         }
@@ -2522,8 +2531,30 @@ final class CombatTask extends Task {
         if (p.tags().contains(tag)) {
             return true;
         }
+        // one strike of several labelled "... with first strike" (Talith: "strike: burn weapon with first strike")
+        if (tag.equals("first_strike") && (!desc.startsWith("card:") || desc.split(":").length > 3)) {
+            Ir.Strike st = strikeOf(g, desc);
+            if (st.label() != null && st.label().endsWith("with first strike")) {
+                return true;
+            }
+        }
         int mode = desc.startsWith("card:") ? Integer.parseInt(desc.split(":")[2]) : Math.min(g.card(src).mode, p.modes().size() - 1);
         return p.modes().get(mode).tags().contains(tag);
+    }
+
+    /** The side's strike is a strike of a card on the minion that is no longer on it (Rulebook p. 34). */
+    private boolean weaponGone(Game g, int side) {
+        String desc = strike(side);
+        if (desc == null || !desc.startsWith("on:")) {
+            return false;
+        }
+        int src = sourceCard(desc);
+        if (src == minion(side)) {
+            return false; // the minion's own strike (Moise Kasavubu)
+        }
+        CardInstance w = g.card(src);
+        // equipment only: a strike card held on the minion for its round (Improvised Tactics, Veiled Sight) is no weapon
+        return CardRegistry.is(g.program(src), CardType.EQUIPMENT) && (w.zone != Zone.ON_CARD || w.host != minion(side));
     }
 
     private boolean inGroup(Game g, int side) {
@@ -3145,7 +3176,13 @@ final class CombatTask extends Task {
                         pendingSeat = q.seat();
                         g.push(new AsPlayedTask(card, m, q.seat()));
                     } else if (id.equals("optional_maneuver")) {
-                        if (c.roundManeuvers[turn] > 0) {
+                        if (!c.longRange && c.longOnlyManeuvers[turn] > 0) {
+                            c.longOnlyManeuvers[turn]--; // to long range: a long-range-only one first (Repulsion)
+                            c.optionalManeuvers[turn]--;
+                        } else if (c.longRange && c.closeOnlyManeuvers[turn] > 0) {
+                            c.closeOnlyManeuvers[turn]--; // to close range: a close-range-only one first (Angel's Gift)
+                            c.roundManeuvers[turn]--;
+                        } else if (c.roundManeuvers[turn] - (c.longRange ? 0 : c.closeOnlyManeuvers[turn]) > 0) {
                             c.roundManeuvers[turn]--; // one for this round only goes first (Circle)
                         } else {
                             c.optionalManeuvers[turn]--;

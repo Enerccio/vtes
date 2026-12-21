@@ -5,8 +5,9 @@ card 101118 "Lock" {
     text: """This action is at +1 stealth if it is undirected.
 Put this card on any minion. Other Methuselahs' actions targeting this minion cost monsters an additional blood or life. If this minion is a monster, he or she burns a blood or life when he or she attempts an action or a block. This minion may burn this card as an action. A minion can have only one Lock."""
   }
-  act other undirected { stealth(+1) }
-  target m: minion where m.ready and m.count_named_on("Lock") == 0
+  // "This action is at +1 stealth if it is undirected": on your own minion; on another's, directed at its controller
+  act other directed at p: methuselah { if p == you { stealth(+1) } }
+  target m: minion where m.ready and m.controller == p and m.count_named_on("Lock") == 0
   effect { put_on(self, m) }
   static {
     directed_action_cost(bearer, 1, blood: true, or_life: true, monsters_only: true)

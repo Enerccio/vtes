@@ -8,9 +8,10 @@ Search your library (shuffle afterward) for up to three non-unique equipment car
   tags unique, location
   effect {
     put_in_play(self)
-    choose e: card in library(you) where e.card_type == Equipment and not e.unique { store(e, self) }
-    choose e: card in library(you) where e.card_type == Equipment and not e.unique { store(e, self) }
-    choose e: card in library(you) where e.card_type == Equipment and not e.unique { store(e, self) }
+    // "up to three non-unique equipment cards"
+    may { choose e: card in library(you) where e.card_type == Equipment and not e.unique { store(e, self) } }
+    may { choose e: card in library(you) where e.card_type == Equipment and not e.unique { store(e, self) } }
+    may { choose e: card in library(you) where e.card_type == Equipment and not e.unique { store(e, self) } }
     shuffle(library(you))
   }
   on replacing(you) if count(stored(self)) >= 1 {

@@ -29,7 +29,13 @@ card 101899 "Summon Spirit Beast" {
       for each r: card in select(ash_heap(you), X, exact: true) where r.card_type == Retainer and r.of_kind("animal") {
         put_ally_in_play(r, pay_cost: false, minion: v)
         mark(r, self)
-        add_counters(r, 1, kind: "summoned")
+      }
+      // "not burned until after the end of your next minion phase"
+      let s = self
+      on turn_begins if whose_turn() == you {
+        on minion_phase_ends {
+          for each r: card where r.in_play and r.marked_card == s { burn(r) }
+        }
       }
     }
   }

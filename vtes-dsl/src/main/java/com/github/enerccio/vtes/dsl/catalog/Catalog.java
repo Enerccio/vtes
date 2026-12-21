@@ -46,10 +46,10 @@ public final class Catalog {
             "burn", "other", "leave_torpor");
     public static final Set<String> DIRECTIONS = Set.of("directed", "undirected");
     /** Kinds of minion, as restrictions name them ("Vampires cannot block this minion"). */
-    public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal", "untitled", "non_mortal_allies", "monsters",
+    public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal", "untitled", "titled_vampires", "non_mortal_allies", "monsters",
             "small_monsters", "small_noninfernal", "non_zombie_allies");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("burns_if_prevented", "affects_opponent", "announced_lock", "split_the_veil", "bleed_intercept", "thin_air", "either_ability", "operation_antigen", "mithraic", "burns_leaving_ready", "bahari", "blockable_any_seat", "acts_off_turn", "hunt_burns_target", "hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "setite_discount", "dream_world_superior", "discard_one_combat_to_cancel", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "directed_clan_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "outlasts_oust", "ordered_by_acting", "fizzles_if_all_targets", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
+    public static final Set<String> TAGS = Set.of("two_lands", "father_anthony", "web_of_knives_recruit", "burns_if_prevented", "affects_opponent", "announced_lock", "split_the_veil", "bleed_intercept", "thin_air", "either_ability", "operation_antigen", "mithraic", "burns_leaving_ready", "bahari", "blockable_any_seat", "acts_off_turn", "hunt_burns_target", "hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "setite_discount", "dream_world_superior", "discard_one_combat_to_cancel", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "directed_clan_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "outlasts_oust", "ordered_by_acting", "fizzles_if_all_targets", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "path", "derivative", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "government", "trophy", "skin", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost", "announced_count", "kept_after_new_combat", "grant_once_each_turn",
             "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
@@ -437,8 +437,10 @@ public final class Catalog {
                 req("range", RANGE));
         effect("dodge", "Strike: dodge.");
         effect("grant_optional_maneuver", "The minion gets optional maneuvers for the current or resulting combat. next_round: "
-                + "only during the next round, if there is one (Circle).",
-                req("minion", MINION), req("count", INT), opt("next_round", BOOL), opt("this_round", BOOL));
+                + "only during the next round, if there is one (Circle). long_only: only usable to get to long range "
+                + "(Repulsion [pre]); close_only: only usable to get to close range, this round (Angel's Gift).",
+                req("minion", MINION), req("count", INT), opt("next_round", BOOL), opt("this_round", BOOL), opt("long_only", BOOL),
+                opt("close_only", BOOL));
         effect("mend_for", "Blood burned elsewhere mends that much of the damage at the mend step (Brother's Blood: \"burn his "
                 + "own blood to heal or prevent destruction from damage taken by a member of this circle\"): the damage is "
                 + "still inflicted, and the victim's own blood is used only for the rest.", req("damage", DAMAGE), req("amount", INT));
@@ -523,7 +525,7 @@ public final class Catalog {
                 req("minion", MINION), req("card", CARD));
         modifier("cannot_be_blocked", "The minion's actions cannot be blocked (except: actions of that kind can; "
                         + "by: only minions of that kind cannot block, others still can; small_monsters: vampires with capacity less than 7 "
-                        + "and monster allies who cost less than 4 pool, Project; non_zombie_allies: allies but zombies, Force of Personality [PRE]; small_noninfernal: non-infernal vampires with "
+                        + "and monster allies who cost less than 4 pool, Project; non_zombie_allies: allies but zombies, Force of Personality [PRE]; titled_vampires: Propaganda; small_noninfernal: non-infernal vampires with "
                         + "capacity less than 6, Notorious Brutality).",
                 req("minion", MINION), opt("except", ACTION_KIND), opt("by", MINION_KIND));
         modifier("treated_as_ally", "The vampire is a mortal ally for the scope (The Grandest Trick): its blood is its life, "
@@ -579,7 +581,8 @@ public final class Catalog {
         modifier("no_pool_gain_own_turn", "A Methuselah cannot gain pool during their own turn unless they have the Edge or at "
                 + "least 1 victory point; the pool goes to the blood bank instead (The Rising).");
         modifier("kind_starting_life", "Allies and retainers of the kind come into play with more life (Carmine Giovanni: "
-                + "\"Wraiths come into play with 1 additional life\").", req("kind", STRING), req("amount", INT));
+                + "\"Wraiths come into play with 1 additional life\"). player: only those that Methuselah controls (Ashur-uballit: "
+                + "\"zombies ... you recruit or employ\").", req("kind", STRING), req("amount", INT), opt("player", METHUSELAH));
         modifier("vampire_action_cost", "Action cards that put a vampire in play (become_vampire: The Embrace) cost the minion "
                 + "more or less blood (Azaneal: -1), never below 0.", req("minion", MINION), req("amount", INT));
         modifier("becomes_red_list", "The minion is Red List (Red List, Trumped-Up Charges), in a lasting game block or "
@@ -874,6 +877,8 @@ public final class Catalog {
                 req("minion", MINION), req("player", METHUSELAH));
         modifier("cannot_play_named", "The minion cannot play cards of that name (Preternatural Strength: Torn Signpost).",
                 req("minion", MINION), req("name", STRING));
+        modifier("no_more_named", "No minion can play cards of that name (Veles' Hunt: \"no more Veles' Hunts can be played this "
+                + "game\").", req("name", STRING));
         modifier("spent_blood_to_card", "Blood the minion spends to play cards requiring either Discipline goes onto the card "
                 + "instead of the blood bank (Retain the Quick Blood).", req("minion", MINION), req("card", CARD),
                 req("discipline", DISCIPLINE), opt("or", DISCIPLINE));
@@ -948,7 +953,8 @@ public final class Catalog {
         modifier("transfers", "The Methuselah gets more (or fewer) transfers in their influence phase (Information Highway).",
                 req("player", METHUSELAH), req("amount", INT));
         modifier("retainers_lose_abilities", "Retainers employed by the minion lose their abilities (Stanislava, against her "
-                + "opponents in combat).", req("minion", MINION));
+                + "opponents in combat). animal_only: only animal retainers (Midget, Trainer [ANI]).", req("minion", MINION),
+                opt("animal_only", BOOL));
         modifier("blood_cost_change", "Cards the minion plays cost more or less blood: only cards of card_type, and only "
                         + "cards requiring the discipline, if given (Una: combat cards requiring Fortitude, -1); strike: only strike cards (Antoinette DuChamp: \"strike cards that require Celerity\"); maneuver_press: only cards providing maneuvers or presses (Wave of Lethargy). An increase applies to a card costing nothing too. costing_blood: only cards that cost blood (Jenna Cross).",
                 req("minion", MINION), req("amount", INT), opt("card_type", CARD_TYPE), opt("discipline", DISCIPLINE),
@@ -1097,8 +1103,10 @@ public final class Catalog {
                 + "prince\"). Only that card's requirements see the title. With no card nothing is burned (Kemintiri [MERGED]: "
                 + "\"as if she met a justicar title\"). named: only cards of that name; from_ash_heap: they may be played from "
                 + "its controller's ash heap too (Imperator, Karsh: \"cards named Blood Hunt from your hand or ash heap as a "
-                + "prince\").", req("minion", MINION), req("title", TITLE),
-                opt("card", CARD), opt("named", STRING), opt("from_ash_heap", BOOL));
+                + "prince\"). blood: the minion burns that much blood more to do so, action_only: only for action cards "
+                + "(Matteus: \"may burn 1 additional blood to play an action card that requires an archbishop or cardinal\").",
+                req("minion", MINION), req("title", TITLE),
+                opt("card", CARD), opt("named", STRING), opt("from_ash_heap", BOOL), opt("blood", INT), opt("action_only", BOOL));
         modifier("cannot_take_undirected_actions", "The minion takes no undirected action but a hunt (Pariah).",
                 req("minion", MINION));
         modifier("must_diablerise", "While an older vampire it may diablerise is in torpor, the vampire's diablerie actions "
@@ -1458,8 +1466,9 @@ public final class Catalog {
                 + "is then unsuccessful: nothing is taken and no blood hunt is called (LSJ 19970224).");
         effect("choose_discipline", "The card's controller chooses a Discipline (Infernal Pact), read as card.chosen_discipline; "
                 + "with count, that many different ones (Call the Great Beast's three), read by chosen_disciplines_superior; "
-                + "superior_of: one that minion has at the superior level (Field Training).",
-                req("card", CARD), opt("count", INT), opt("superior_of", MINION));
+                + "superior_of: one that minion has at the superior level (Field Training); not_superior_on: not one that "
+                + "minion has at the superior level (Sanguine Instruction).",
+                req("card", CARD), opt("count", INT), opt("superior_of", MINION), opt("not_superior_on", MINION));
         effect("guess_numbers", "Each other Methuselah holds 1 to max counters in secret; you guess each number. Right: you "
                 + "take that much pool from them; wrong: they gain that much from the blood bank (Malkavian Prank).",
                 req("max", INT));
@@ -1524,9 +1533,10 @@ public final class Catalog {
                 + "hunt after it, instead of the victim going to torpor (Amaranth).", req("victim", MINION));
 
         // queries
-        query("allocate", ALLOCATION, "The player allocates points among Methuselahs (exclude: not to that one).",
+        query("allocate", ALLOCATION, "The player allocates points among Methuselahs (exclude: not to that one); vampires: among "
+                + "ready vampires instead (points.of_card); minions: among ready minions (Will-o'-the-Wisp).",
                 req("points", INT), opt("min_recipients", INT), opt("exclude", METHUSELAH), opt("locations_equipment", BOOL),
-                opt("vampires", BOOL));
+                opt("vampires", BOOL), opt("minions", BOOL));
         query("limit_allocation", ALLOCATION, "The allocation, if it totals at most max points; otherwise the player keeps "
                         + "max of its points, choosing them one at a time, each Methuselah getting no more than allocated "
                         + "(\"within the bounds of the terms\": Parity Shift against a target with less pool, LSJ 20010606). "
@@ -1561,7 +1571,7 @@ public final class Catalog {
                 opt("library_only", BOOL));
         query("named_in_play", BOOL, "A card of that name is in play, at any seat (The Mausoleum: \"if the card named "
                 + "Ventrue Headquarters is not in play\").", req("name", STRING));
-        query("count", INT, "How many cards a zone holds; crypt_only: only crypt cards (Mark of the Damned: \"the number of "
+        query("count", INT, "How many cards a zone holds; crypt_only: only vampire crypt cards, not imbued (Mark of the Damned: \"the number of "
                 + "vampires in his or her prey's ash heap\"); named: only cards of that name (Botched Move); requiring: only cards "
                 + "requiring that Discipline (Gift of Proteus).", req("zone", ZONE),
                 opt("crypt_only", BOOL), opt("named", STRING), opt("requiring", DISCIPLINE));
@@ -1791,10 +1801,10 @@ public final class Catalog {
                 + "Servitor: \"if you control no infernal vampires\").");
         pred(METHUSELAH, "ready_vampires", INT, "Ready vampires the Methuselah controls, of the clan, sect and title if given, "
                 + "unique ones only if unique is true (\"Requires a ready Anarch\"); titled: only titled ones (Vasantasena: "
-                + "\"controlling no ready titled vampire\"); younger_than: only vampires younger than that one (Stravinsky); black_hand, seraph: only those (Black Hand cards); min_capacity: only those of that capacity or more (Leadership Vacuum); infernal: only infernal ones (Xeper); path: only Sabbat vampires following that Path (Privileged Position).",
+                + "\"controlling no ready titled vampire\"); younger_than: only vampires younger than that one (Stravinsky); black_hand, seraph: only those (Black Hand cards); min_capacity: only those of that capacity or more (Leadership Vacuum); infernal: only infernal ones (Xeper); path: only Sabbat vampires following that Path (Privileged Position); torpor: those in torpor too (Marijava Thuggee: \"the number of Black Hand vampires you control\").",
                 opt("clan", CLAN), opt("sect", SECT), opt("title", TITLE), opt("unique", BOOL), opt("titled", BOOL),
                 opt("younger_than", MINION), opt("black_hand", BOOL), opt("seraph", BOOL), opt("min_capacity", INT),
-                opt("unlocked", BOOL), opt("infernal", BOOL), opt("path", STRING));
+                opt("unlocked", BOOL), opt("infernal", BOOL), opt("path", STRING), opt("torpor", BOOL));
         prop(METHUSELAH, "played_master_from_hand", BOOL, "The Methuselah played a master card from hand in their master "
                 + "phase this turn (Winchester Mansion).");
         pred(METHUSELAH, "contests_with", BOOL, "The Methuselah is contesting a card with the other: each has a contested "
@@ -1889,6 +1899,8 @@ public final class Catalog {
                 + "action the card marked with mark_targets; the controller of the card's bearer is not part of the marked set "
                 + "(Marked Path, LSJ 20100527).", req("card", CARD));
         pred(ACTION, "directed_at", BOOL, "Directed at the Methuselah or a card they control.", req("player", METHUSELAH));
+        pred(ACTION, "targets_clan", BOOL, "The action names a vampire of the clan among its targets (Saulot's Avenging Fist: "
+                + "\"if that vampire is Tremere, this is a +1 stealth action\").", req("clan", CLAN));
         pred(ACTION, "block_decided", BOOL, "The Methuselah has declined to block the action or has a block attempt under way or made "
                 + "(Netwar [aus]: the target declares first, LSJ 20100507).", req("player", METHUSELAH));
 
@@ -2288,8 +2300,9 @@ public final class Catalog {
                 Map.of("turn_player", METHUSELAH), opt("player", METHUSELAH), opt("any", BOOL));
         timing("edge_burned_for_vote", Timing.Kind.EVENT, "A Methuselah burns the Edge for a vote in a referendum (Melissa "
                 + "Barton).", Map.of("player", METHUSELAH));
-        timing("methuselah_ousted", Timing.Kind.EVENT, "A Methuselah has been ousted (Absimiliard's Army).",
-                Map.of("ousted", METHUSELAH));
+        timing("methuselah_ousted", Timing.Kind.EVENT, "A Methuselah has been ousted (Absimiliard's Army). player: in \"replace "
+                + "until\", only that Methuselah's ousting (The Rising: \"until your prey is ousted\").",
+                Map.of("ousted", METHUSELAH), opt("player", METHUSELAH));
         timing("titled_to_torpor", Timing.Kind.EVENT, "A titled vampire goes to torpor (The New Inquisition).",
                 Map.of("vampire", VAMPIRE));
         timing("becomes_anarch", Timing.Kind.EVENT, "A vampire becomes Anarch: by the action to become Anarch, or an "

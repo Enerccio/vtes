@@ -18,7 +18,7 @@ card 201299 "Smallpox Griet" {
   }
   on combat_ends if self.counters_of("pox_round") >= 1 { remove_counters(self, self.counters_of("pox_round"), kind: "pox_round") }
   on unlock_phase(any: true) {
-    for each m: minion where m.controller == turn_player and m.counters_of("pox") >= 1 { damage(m, 1) }
+    for each m: minion where m.controller == turn_player and m.counters_of("pox") >= 1 { damage(m, 1, environmental: true) }
   }
   on goes_to_torpor if vampire == self {
     for each m: minion where m.counters_of("pox") >= 1 { remove_counters(m, m.counters_of("pox"), kind: "pox") }

@@ -9,18 +9,21 @@ card 101794 "Skin of the Chameleon" {
   }
   mode [tha] {
     when action_announced if action.acting == this
-    effect { on blocked { grant_optional_maneuver(this, 1) } }
+    effect { // "an optional maneuver or press in the resulting combat"
+      on blocked { either { grant_optional_maneuver(this, 1) } or { grant_optional_press(this, 1) } } }
   }
   mode [vis] {
     effect {
       stealth(+1)
-      on blocked { grant_optional_maneuver(this, 1) }
+      // "an optional maneuver or press in the resulting combat"
+      on blocked { either { grant_optional_maneuver(this, 1) } or { grant_optional_press(this, 1) } }
     }
   }
   mode [VIS] {
     effect {
       stealth(+2)
-      on blocked { grant_optional_maneuver(this, 1) }
+      // "an optional maneuver or press in the resulting combat"
+      on blocked { either { grant_optional_maneuver(this, 1) } or { grant_optional_press(this, 1) } }
     }
   }
 }

@@ -9,7 +9,7 @@ card 200962 "Matthew Romans" {
     text: """Sabbat: During your unlock phase, Matthew can burn 1 blood to lock a younger non-Independent, non-Anarch vampire controlled by your prey."""
   }
   ability "lock" {
-    when unlock_phase(you) if self.ready
+    when unlock_phase(you) if self.in_play
     limit 1 per turn
     cost { burn_blood(self, 1) }
     target v: vampire where v.controller == you.prey and v.ready and not v.locked and v.younger_than(self)

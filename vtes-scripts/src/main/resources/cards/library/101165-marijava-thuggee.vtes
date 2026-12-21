@@ -15,7 +15,7 @@ The thuggee can play cards requiring basic Obfuscate [obf] as a vampire. He can 
     target t: vampire where t.ready and t.controller == m
     effect { damage(t, 1) }
   }
-  on unlock_phase(you) if self.first_copy and you.copies_controlled(self) > you.ready_vampires(black_hand: true) {
+  on unlock_phase(you) if self.first_copy and you.copies_controlled(self) > you.ready_vampires(black_hand: true, torpor: true) {
     for each t: minion where t.in_play and t.controller == you and t.name == "Marijava Thuggee" { lock(t) }
   }
 }

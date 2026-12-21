@@ -12,7 +12,6 @@ card 200661 "Jacob, The Glitch" {
   ability "force" {
     when master_phase(any: true) if turn_player == you.predator
     by you.predator
-    limit 1 per turn
     cost {
       spend_master_phase_action(you.predator)
       choose c: card in hand(you.predator) where c.card_type == Master { discard(c) }

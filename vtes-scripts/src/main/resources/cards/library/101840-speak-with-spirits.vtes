@@ -16,6 +16,16 @@ card 101840 "Speak with Spirits" {
     effect {
       unlock(this)
       attempt_block(this)
+      // "Once this action, this vampire can burn 1 blood to get +1 intercept"
+      let v = this
+      lasting action {
+        grant "intercept" {
+          when during_action
+          limit 1 per action
+          cost { burn_blood(v, 1) }
+          effect { intercept(v, +1) }
+        }
+      }
     }
   }
 }

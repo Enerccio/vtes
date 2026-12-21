@@ -10,6 +10,7 @@ During your unlock phase, a ready vampire you control who follows the Path of De
   effect { put_in_play(self) }
   ability "blood" {
     when unlock_phase(you)
+    limit 1 per turn
     limit 1 per turn per minion shared hunting_ground
     target v: minion where v.controller == you and v.ready
       and (v.is_vampire and v.follows("Death and the Soul")

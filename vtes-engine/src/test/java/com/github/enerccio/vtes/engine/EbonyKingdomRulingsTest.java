@@ -257,7 +257,7 @@ class EbonyKingdomRulingsTest {
         int bob = s.ready("Bob", "Brandon Grime", 4);
         s.on("Bob", "Chainsaw", bob);
         s.turn("Anna", Phase.MINION).run("Anna: Tunnel Runner bleeds Bob", "Bob: Brandon Grime blocks", "Bob: Chainsaw",
-                "Anna: use Jibade", "Anna: use Jibade");
+                "Anna: use Jibade", "Anna: 1", "Anna: use Jibade", "Anna: 1");
         assertEquals(3, s.c(jib).counters, log(s));
         assertEquals(Zone.READY, s.c(runner).zone(), log(s));
     }

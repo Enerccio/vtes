@@ -10,8 +10,8 @@ card 101809 "Smash and Grab" {
   requires this.sect == Anarch
   mode [ani] {
     act other directed { stealth(+1) }
-    target r: minion where (r.is_ally or r.card_type == Retainer) and r.controller != you
-    effect { burn_blood(r, 2) }
+    target r: card where r.in_play and (r.card_type == Ally or r.card_type == Retainer) and r.controller != you
+    effect { burn_blood(minion(r), 2) }
   }
   mode [dem] { act bleed directed { bleed(+1) } }
   mode [pot] {

@@ -24,7 +24,8 @@ card 102373 "Chave de Braço" {
     when any_time
     by bearer.controller
     effect {
-      either { burn_blood(bearer, 2) } or { burn_blood(bearer, 1) }
+      // "burn 2 blood or 1 life": blood for a vampire, life for an ally
+      if bearer.is_vampire { burn_blood(bearer, 2) } else { burn_blood(bearer, 1) }
       burn(self)
     }
   }

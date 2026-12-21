@@ -1485,7 +1485,8 @@ final class CardPlays {
     static boolean disciplineBanned(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         // "the attached minion cannot play cards" (Fantasy World); "cannot play cards named Torn Signpost"
         if (Statics.has(g, "cannot_play_cards", minion) || Statics.of(g, "cannot_play_named").stream()
-                .anyMatch(e -> e.minion() == minion && program.name().equals(e.cardName()))) {
+                .anyMatch(e -> e.minion() == minion && program.name().equals(e.cardName()))
+                || Statics.of(g, "no_more_named").stream().anyMatch(e -> program.name().equals(e.cardName()))) {
             return true;
         }
         // "this combat, this minion cannot cancel frenzy cards" (Taming the Beast)
@@ -2400,6 +2401,12 @@ final class CardPlays {
             if (e.minion() != minion || e.cardName() != null && !e.cardName().equals(cardName)) {
                 continue;
             }
+            // "burn 1 additional blood to play an action card" (Matteus): only an action card, with the blood to spare
+            if ("action_only".equals(e.except()) && !(env.get("self") instanceof Eval.CardRef ac && ac.iid() >= 0
+                    && CardRegistry.is(g.program(ac.iid()), com.github.enerccio.vtes.cards.CardType.ACTION))
+                    || e.amount() > 0 && g.card(minion).counters < e.amount()) {
+                continue;
+            }
             String saved = g.titleProbe;
             g.titleProbe = minion + ":" + e.value();
             try {
@@ -2460,6 +2467,13 @@ final class CardPlays {
                 + (e.target() >= 0 ? " (" + g.name(e.target()) + ")" : ""));
         if (e.target() >= 0) {
             g.burn(e.target());
+        }
+        if (e.amount() > 0) {
+            // "burn 1 additional blood" (Matteus)
+            CardInstance mc = g.card(p.minion);
+            int paid = Math.min(mc.counters, e.amount());
+            mc.counters -= paid;
+            g.log(g.name(p.minion) + " burns " + paid + " blood, " + mc.counters + " left");
         }
     }
 
