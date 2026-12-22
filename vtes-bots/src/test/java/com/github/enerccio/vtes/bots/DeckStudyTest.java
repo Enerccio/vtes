@@ -44,7 +44,7 @@ class DeckStudyTest {
 
     private static String strategy(String keyCards, String combos) {
         return "{'how_it_wins':'Bleeds of 8.','crypt':'Arika first.','turn_by_turn':'Dig, then loop.','key_cards':'" + keyCards
-                + "','defence':'Little.','table':'Fear Archon Investigation.','combos':[" + combos + "]}";
+                + "','missing_piece':'Dig with Distraction.','defence':'Little.','table':'Fear Archon Investigation.','combos':[" + combos + "]}";
     }
 
     @Test

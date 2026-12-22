@@ -183,7 +183,7 @@ improve that, and the lessons of its games.
 | `who_can_play(card)` | The vampires of the crypt who can play a card, and in which modes |
 | `draw_chances(cards, draws, crypt)` | The exact chance that cards come together; `"A \| B"` is either |
 | `deal_openings(count)` | Opening hands from the shuffled deck |
-| `submit_strategy(…)` | Hands it in, in parts: how it wins, crypt, turn by turn, key cards, combinations, defence, the table |
+| `submit_strategy(…)` | Hands it in, in parts: how it wins, crypt, turn by turn, key cards, combinations, what to do when a piece is missing, defence, the table |
 
 `submit_strategy` checks what can be checked, and what is wrong goes back to be corrected: a combination with a card the deck doesn't hold, or that none
 of the vampires named can play; cards from outside the deck; a text too long to be read at every decision (900 words); and, once, the cards with

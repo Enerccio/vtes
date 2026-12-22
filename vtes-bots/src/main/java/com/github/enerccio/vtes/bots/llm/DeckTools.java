@@ -69,6 +69,8 @@ public final class DeckTools implements Toolbox {
                 req("crypt", "string", "Whom to bring out first, second and third with a normal draw, whom to leave, how low the pool may go for it"),
                 req("turn_by_turn", "string", "A good first, middle and late game"),
                 req("key_cards", "string", "What to hold and for which moment, what to play at once, what to discard and when"),
+                req("missing_piece", "string", "For each piece the plan hangs on: what does its job when it doesn't come, how to dig for it and from which "
+                        + "turn, what the deck does meanwhile, and which pieces are never discarded"),
                 req("defence", "string", "How it survives its predator, and what it can't stop"),
                 req("table", "string", "What to offer and ask for in deals, which opposing cards or decks to fear"));
         ObjectNode combos = ((ObjectNode) t.schema().path("properties")).putObject("combos");
@@ -392,6 +394,7 @@ public final class DeckTools implements Toolbox {
 
     private static final List<String[]> PARTS = List.of(new String[]{"how_it_wins", "How it wins"}, new String[]{"crypt", "Crypt"},
             new String[]{"turn_by_turn", "Turn by turn"}, new String[]{"key_cards", "Key cards"}, new String[]{"combos", "Combinations"},
+            new String[]{"missing_piece", "When a piece is missing"},
             new String[]{"defence", "Defence"}, new String[]{"table", "The table"});
 
     private String submit(JsonNode in) {

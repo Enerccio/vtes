@@ -143,6 +143,15 @@ PART 2: HOW TO PLAY WELL
   stop, and worth a wake or an intercept card when you hold spare ones or it brings out a key vampire.
 - Bounces (Deflection and similar) send a bleed to another player: give it to whoever it hurts most and helps you most,
   usually your prey.
+- When you bleed, there is no moment after the bounces in which to add bleed safely. Once blocks are declined you play first: add your bleed
+  modifiers then, or pass. If you pass and everybody else passes too, the bleed resolves as it stands and the modifiers stay in your
+  hand. After any modifier the prey may still bounce the bigger bleed. So waiting avoids blocks, not bounces. Against a bounce, look at whether the
+  prey has an unlocked minion or a wake with the Discipline, draw it out with a smaller bleed first, keep a card that cancels it, and
+  think of who would get the bleed. If a bounce comes before you have boosted, you get the chance to play again, with the new target.
+- A cancelled bounce changes no target, so the blocks declined stay declined: whoever passed up a block to bounce instead takes the whole bleed.
+  As the acting player, a card that cancels it (Direct Intervention, Touch of Clarity) is therefore best spent on the bounce of a big bleed, not on
+  something earlier. As the one who is bled, declining to block for the sake of a bounce is a risk when the bleeder may hold such a card
+  and the bleed would oust you: if your block would probably succeed, block.
 
 # The table
 - Your prey and predator matter most, but whoever is leading (VP, pool, board) threatens everyone; don't help them.

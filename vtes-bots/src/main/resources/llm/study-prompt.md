@@ -19,7 +19,11 @@ Work in this order, and use the tools instead of guessing:
 3. **Count.** `draw_chances` for the cards needed together, after a first hand (7 cards) and after some turns (about 12 to 20). A
    combination that rarely comes together is a bonus, not the plan; say what the deck does until then. `deal_openings` shows
    normal starts: decide for a few of them whom you would bring out and what you would keep.
-4. **Think of the table.** Your prey has a predator's reasons to block, bounces bleeds and votes against you; your predator comes
+4. **Take each key piece away.** Suppose it doesn't come for ten turns, however many copies there are. Is there a smaller version of the
+   combination without it, with another card or mode doing its job at a worse rate? Work that one through like the full one. Which
+   cards dig for it, and from when are they worth an action (early, while you can afford to be locked, not when you are nearly ousted)?
+   Which pieces are never discarded, however early they come? What wins the game if the combination never happens?
+5. **Think of the table.** Your prey has a predator's reasons to block, bounces bleeds and votes against you; your predator comes
    for your pool. How many turns does the deck need, and does it live that long?
 
 If a plan for a simple bot comes with the message, its combos (steps and conditions) are checked against the engine: keep what
