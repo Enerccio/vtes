@@ -2889,7 +2889,7 @@ verifies at the end of a feature. [verification.md](../verification.md) at the r
 unverified commits, a table of verifications (date, the model id that verified, the reasoning level it ran at, the
 commits it checked, notes on how) and a table of who wrote each commit, each row written in that commit by its author (who
 alone knows it) and keyed by the commit's parent, since a commit cannot contain its own hash. A commit with no row (a
-person's, a forgotten row) is unverified, so a gap never passes for a verified commit. The verifier is `claude-opus-5-5` at `medium` reasoning, and it writes most
+person's, a forgotten row) is unverified, so a gap never passes for a verified commit. The verifier is `claude-opus-5-5` or any newer Opus, at `medium` reasoning or higher, and it writes most
 of the code: **a commit it writes is verified as it is written**, its "Written by" row saying so; only commits by other
 models wait on the Unverified list. A verification runs only when the user asks; it reads the code around each diff,
 fixes what it finds, and its own fix commits are verified with it. A verification row records that a model reviewed

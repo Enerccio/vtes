@@ -116,7 +116,7 @@ replacement, no rules for a card with rules, an action card that does nothing), 
 - When creating new files, add them to git (`git add`), except generated or downloaded assets. Commit or push only when
   the user asks.
 - **Who wrote and who verified:** `verification.md` logs who wrote each commit and who verified it (see `docs/design.md`
-  → Who wrote and who verified the code). The verifier is `claude-opus-5-5` at `medium` reasoning (named in
+  → Who wrote and who verified the code). The verifier is `claude-opus-5-5` or any newer Opus, at `medium` reasoning or higher (named in
   `verification.md`): **a commit it writes is verified as it is written** (auto-verified), its "Written by" row records
   that. A commit written by any other model (or by the verifier at a lower reasoning level) is unverified until a
   verification reviews it, and goes on the "Unverified" list in `verification.md` with its row; a commit with no row is unverified too.

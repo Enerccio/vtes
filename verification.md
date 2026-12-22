@@ -3,9 +3,9 @@
 A log of which model verified which commits. The rules are in `CLAUDE.md`, the reason is in `docs/design.md` → Who wrote
 and who verified the code.
 
-**Unverified:** child of `fb59ec34`, child of `43693b04`. Every other commit up to `11bee96` and the one after it is verified: written by the verifier, or reviewed in a row of Verifications. Any later commit with no row under Written by is unverified.
+**Unverified:** none. Every commit up to `11bee96` and the one after it is verified: written by the verifier, or reviewed in a row of Verifications. Any later commit with no row under Written by is unverified.
 
-**Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another. A
+**Verifier (top choice):** `claude-opus-5-5` or any newer Opus, at `medium` reasoning or higher (the user's decision, 2026-12-22: a newer version counts). Verify with it unless the user picks another. A
 commit it writes is verified as it is written (auto-verified).
 
 **Latest commit when the log started:** none (the repository had no commits yet).
@@ -414,5 +414,6 @@ wrote it. The rows before `4608828` were converted from the old one-commit-behin
 | `da1d3dd5` |  | `claude-opus-5-5` | yes (auto) |
 | `a36a293a` |  | `claude-opus-5-5` | yes (auto) |
 | `67ab0aab` |  | `claude-opus-5-5` | yes (auto) |
-| `43693b04` |  | `claude-opus-5-6` | no |
-| `fb59ec34` |  | `claude-opus-5-6` | no |
+| `43693b04` |  | `claude-opus-5-6` | yes (auto) |
+| `fb59ec34` |  | `claude-opus-5-6` | yes (auto) |
+| `bdbaad60` |  | `claude-opus-5-6` | yes (auto) |
