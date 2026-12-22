@@ -226,12 +226,24 @@ public final class PlayerTools {
     // ---- what they say ------------------------------------------------------------------------------------------
 
     public synchronized String question() {
-        return question.kind() + ": " + question.prompt() + "\n" + options();
+        String owed = question.kind().equals("referendum.polling") && view.owesVote()
+                ? "\n(You promised your votes for this referendum.)" : "";
+        return question.kind() + ": " + question.prompt() + owed + "\n" + options();
     }
 
     private String options() {
-        return question.options().stream().map(o -> "- " + o.id() + " = " + o.label() + (o.pass() ? " (pass)" : ""))
+        return question.options().stream().map(o -> "- " + o.id() + " = " + o.label() + (o.pass() ? " (pass)" : reach(o)))
                 .collect(Collectors.joining("\n"));
+    }
+
+    /** Whether a blocker's intercept is enough as things stand. */
+    private String reach(Question.Option o) {
+        if (!question.kind().equals("action.block") || !o.id().matches("block:\\d{1,6}")) {
+            return "";
+        }
+        int intercept = view.intercept(Integer.parseInt(o.id().substring(6)));
+        int stealth = view.stealth();
+        return " (intercept " + intercept + " against stealth " + stealth + (intercept >= stealth ? ": enough" : ": too little without more") + ")";
     }
 
     private String who(int seat) {
@@ -283,7 +295,9 @@ public final class PlayerTools {
         if (view.bargains()) {
             var promises = view.promises();
             if (!promises.isEmpty()) {
-                b.append("\n\nPromises made: ").append(promises.subList(Math.max(0, promises.size() - 6), promises.size()));
+                b.append("\n\nPromises made:");
+                promises.subList(Math.max(0, promises.size() - 6), promises.size())
+                        .forEach(p -> b.append("\n- ").append(view.promiseText(p)));
             }
         }
         return b.toString();

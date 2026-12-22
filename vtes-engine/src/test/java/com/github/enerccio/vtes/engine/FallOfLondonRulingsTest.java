@@ -54,7 +54,7 @@ class FallOfLondonRulingsTest {
         int hq = s.card("Anna", "Mobile HQ, Operation Antigen", Zone.IN_PLAY);
         s.ready("Anna", "Valerie Diaz, Antigen Commander", 3);
         s.ready("Bob", "Brandon Grime", 8);
-        s.turn("Anna", Phase.MINION).run("Anna: Valerie Diaz, Antigen Commander others Mobile HQ", "Anna: Bob", "Anna: Brandon Grime",
+        s.turn("Anna", Phase.MINION).run("Anna: Valerie Diaz, Antigen Commander uses Mobile HQ", "Anna: Bob", "Anna: Brandon Grime",
                 "Bob: Brandon Grime blocks");
         assertTrue(s.c(hq).locked, log(s));
     }

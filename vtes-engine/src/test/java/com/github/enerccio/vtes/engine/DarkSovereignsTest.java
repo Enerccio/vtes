@@ -472,7 +472,7 @@ class DarkSovereignsTest {
         Scenario t = Scenario.table("Anna", "Bob");
         int h2 = t.ready("Anna", "Hector Sosa", 4);
         int i2 = t.on("Anna", "Inveraray, Scotland", h2);
-        t.turn("Anna", Phase.MINION).run("Anna: Hector Sosa others Inveraray, Scotland");
+        t.turn("Anna", Phase.MINION).run("Anna: Hector Sosa uses Inveraray, Scotland");
         assertEquals(1, t.c(i2).counters, log(t));
         assertEquals(3, t.c(h2).counters, log(t));
     }
@@ -719,7 +719,7 @@ class DarkSovereignsTest {
         s.asked.clear();
         s.run();
         assertFalse(offered(s, "Anna", "François Villon plays Judgment: Death to the Brujah!"), "once each game: " + asked(s));
-        s.run("Anna: Gideon Fontaine others Judgment: Death to the Brujah!", "Anna: Bob", "Anna: Angel");
+        s.run("Anna: Gideon Fontaine uses Judgment: Death to the Brujah!", "Anna: Bob", "Anna: Angel");
         assertTrue(s.g.log().contains("combat: Gideon Fontaine and Angel"), log(s));
     }
 
@@ -780,7 +780,7 @@ class DarkSovereignsTest {
         int berlin = s.card("Anna", "Powerbase: Berlin", Zone.IN_PLAY);
         s.turn("Anna", Phase.MASTER).run("Anna: use Powerbase: Berlin");
         assertEquals(1, s.c(berlin).counters, log(s));
-        s.turn("Anna", Phase.MINION).run("Anna: Gideon Fontaine others Powerbase: Berlin");
+        s.turn("Anna", Phase.MINION).run("Anna: Gideon Fontaine uses Powerbase: Berlin");
         assertEquals(2, s.c(berlin).counters, log(s));
         assertEquals(2, s.c(gideon).counters, log(s));
         s.c(gideon).locked = false;

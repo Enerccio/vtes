@@ -40,6 +40,8 @@ public final class ClaudeCli implements LlmClient {
      */
     public record Config(String command, String model, String effort, Duration timeout, Duration hold) {
         public static final Config SONNET = new Config("claude", "claude-sonnet-5-6", "low", Duration.ofMinutes(4), Duration.ofSeconds(45));
+        /** For what is written once and read often (a deck's study, the lessons of a game): more thought. */
+        public static final Config STUDY = new Config(SONNET.command(), SONNET.model(), "medium", SONNET.timeout(), SONNET.hold());
     }
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -93,12 +95,64 @@ public final class ClaudeCli implements LlmClient {
         return c;
     }
 
+    /** One text from the model, with no tools and no game: a {@link DeckNotes.Writer}. */
+    public static String write(Config config, String system, String message) {
+        Path dir = null;
+        Process p = null;
+        try {
+            dir = Files.createTempDirectory("vtes-llm");
+            Path file = Files.writeString(dir.resolve("system.md"), system);
+            Path empty = Files.createDirectory(dir.resolve("empty"));
+            Path said = Files.writeString(dir.resolve("message.txt"), message);
+            Path out = dir.resolve("out.txt");
+            List<String> c = new ArrayList<>(List.of(config.command(), "-p", "--model", config.model(), "--system-prompt-file",
+                    file.toString(), "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence"));
+            if (config.effort() != null) {
+                c.addAll(List.of("--effort", config.effort()));
+            }
+            ProcessBuilder b = new ProcessBuilder(c).directory(empty.toFile()).redirectInput(said.toFile())
+                    .redirectOutput(out.toFile()).redirectError(dir.resolve("errors.txt").toFile());
+            clean(b);
+            p = b.start();
+            if (!p.waitFor(config.timeout().toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                throw new LlmException("no text in time", false, null);
+            }
+            String text = Files.readString(out).strip();
+            if (p.exitValue() != 0 || text.isEmpty()) {
+                throw new LlmException("no text: " + (text + " " + Files.readString(dir.resolve("errors.txt"))).strip(), false, null);
+            }
+            return text;
+        } catch (IOException e) {
+            throw new LlmException("\"" + config.command() + "\" does not run: " + e.getMessage(), true, e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new LlmException("interrupted", false, e);
+        } finally {
+            if (p != null && p.isAlive()) {
+                p.destroyForcibly();
+            }
+            if (dir != null) {
+                for (String f : List.of("system.md", "message.txt", "out.txt", "errors.txt", "empty", "")) {
+                    try {
+                        Files.deleteIfExists(dir.resolve(f));
+                    } catch (IOException e) {
+                        // a leftover in the temporary folder
+                    }
+                }
+            }
+        }
+    }
+
+    private static void clean(ProcessBuilder b) {
+        b.environment().keySet().removeIf(k -> k.equals("CLAUDECODE")
+                || k.startsWith("CLAUDE_CODE_") && !k.equals("CLAUDE_CODE_OAUTH_TOKEN")); // not part of the session it may be started from
+    }
+
     private void start() {
         try {
             ProcessBuilder b = new ProcessBuilder(command()).directory(dir.resolve("empty").toFile())
                     .redirectError(dir.resolve("errors.txt").toFile());
-            b.environment().keySet().removeIf(k -> k.equals("CLAUDECODE")
-                    || k.startsWith("CLAUDE_CODE_") && !k.equals("CLAUDE_CODE_OAUTH_TOKEN")); // not part of the session it may be started from
+            clean(b);
             process = b.start();
         } catch (IOException e) {
             throw new LlmException("\"" + config.command() + "\" does not start: " + e.getMessage(), true, e);

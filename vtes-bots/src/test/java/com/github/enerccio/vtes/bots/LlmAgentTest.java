@@ -374,6 +374,103 @@ class LlmAgentTest {
         assertEquals(List.of("model", "then", "then"), influence.stream().map(LlmAgent.Decision::by).limit(3).toList(), made.toString());
     }
 
+    /** What was declined in an action isn't asked again there, but a new option is, and all of it once it is bounced. */
+    @Test
+    void aBouncedActionIsAskedAnew() {
+        Question.Option pass = Question.Option.pass("pass"), wake = Question.Option.of("play:7:0:3", "wake"),
+                block = Question.Option.of("play:8:0:3", "intercept");
+        Question first = new Question(0, "action.reactions", "", List.of(wake, pass), false);
+        LlmAgent.Declined d = new LlmAgent.Declined();
+        assertFalse(d.all(5, 2, first), "nothing declined yet");
+        d.add(5, 2, first);
+        assertTrue(d.all(5, 2, first));
+        assertFalse(d.all(5, 2, new Question(0, "action.reactions", "", List.of(wake, block, pass), false)), "a new option");
+        assertFalse(d.all(5, 0, first), "bounced to the seat");
+        assertFalse(d.all(6, 2, first), "the next action");
+        assertFalse(d.all(-1, 2, first), "no action");
+    }
+
+    /** Truces with a prey who has nobody to block with aren't put to the model; the others are. */
+    @Test
+    void aTruceNeedsABlocker() {
+        int[] asked = {0};
+        Game g = Game.start(BotGamesTest.REGISTRY, TournamentTest.decks(List.of("v5-ventrue.txt", "v5-tremere.txt", "v5-toreador.txt",
+                "v5a-brujah.txt", "v5-nosferatu.txt")), 4);
+        g.bargains(true);
+        g.turnLimit(30);
+        Agent[] seats = new Agent[5];
+        for (int i = 0; i < 5; i++) {
+            PlayerView[] view = {null};
+            Question[] now = {null};
+            RuleBot rules = new RuleBot(i);
+            LlmAgent a = agent(LlmAgent.Config.DEFAULT, s -> {
+                if (now[0].kind().startsWith("bargain.")) {
+                    asked[0]++;
+                    PlayerView v = view[0];
+                    assertTrue(v.publicZone(v.prey(v.turnPlayer()), Zone.READY).stream().anyMatch(m -> !v.card(m).locked()));
+                }
+                s.answer(rules.choose(view[0], now[0]), "");
+            });
+            seats[i] = (v, q) -> {
+                view[0] = v;
+                now[0] = q;
+                return a.choose(v, q);
+            };
+        }
+        g.play(i -> seats[i], 200_000);
+        assertTrue(asked[0] > 0);
+    }
+
+    /** Rule bots ask for rescues across the table, do the ones they promised, and pay with their votes. */
+    @Test
+    void ruleBotsDealInRescues() {
+        List<String> logs = new ArrayList<>();
+        for (int seed = 1; seed <= 12; seed++) {
+            Game g = Game.start(BotGamesTest.REGISTRY, TournamentTest.decks(List.of("v5-ventrue.txt", "v5-tremere.txt", "v5-toreador.txt",
+                    "v5a-brujah.txt", "v5-nosferatu.txt")), seed);
+            g.bargains(true).pleas(true);
+            g.turnLimit(60);
+            Agent[] seats = new Agent[5];
+            for (int i = 0; i < 5; i++) {
+                seats[i] = new RuleBot(seed * 10L + i);
+            }
+            g.play(i -> seats[i], 200_000);
+            logs.addAll(g.log());
+        }
+        java.util.function.ToLongFunction<String> n = t -> logs.stream().filter(l -> l.contains(t)).count();
+        assertTrue(n.applyAsLong("a bargain: ") > 0, "agreed");
+        assertTrue(n.applyAsLong("is rescued from torpor") > 0, "rescued");
+        assertTrue(n.applyAsLong("(the vote)") == 0, "every vote sold is cast");
+    }
+
+    /** A deck's study and the lessons of its games are kept as files, and stand in the prompt of the next game. */
+    @Test
+    void deckNotesGoFromGameToGame(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
+        com.github.enerccio.vtes.engine.Deck deck = TournamentTest.decks(List.of("v5-tremere.txt")).getFirst();
+        com.github.enerccio.vtes.bots.llm.DeckNotes notes = new com.github.enerccio.vtes.bots.llm.DeckNotes(dir.resolve("new"));
+        assertEquals("the bots' plan", notes.text(deck.name(), d -> "the bots' plan"));
+        String study = "**How it wins** ".repeat(20).strip();
+        List<String> asked = new ArrayList<>();
+        notes.study(BotGamesTest.REGISTRY, deck, "never X", (system, message) -> {
+            asked.add(system + message);
+            return study;
+        });
+        assertTrue(asked.getFirst().contains("YOUR DECK") && asked.getFirst().contains("never X"));
+        assertEquals(study, notes.text(deck.name(), d -> "the bots' plan"), "the study is used instead");
+        notes.learn(BotGamesTest.REGISTRY, deck, "the game", (system, message) -> {
+            assertTrue(message.contains("(none)") && message.contains("the game"));
+            return "Here:\n- (1 game) hold a wake\n" + "- more\n".repeat(20);
+        });
+        assertEquals(12, notes.lessons(deck.name()).lines().count(), "the list stays short");
+        assertTrue(notes.text(deck.name(), d -> null).contains(study) && notes.text(deck.name(), d -> null).contains("hold a wake"));
+        String before = notes.lessons(deck.name());
+        notes.learn(BotGamesTest.REGISTRY, deck, "the next", (system, message) -> {
+            assertTrue(message.contains("hold a wake"));
+            return "I can't.";
+        });
+        assertEquals(before, notes.lessons(deck.name()), "an answer that is no list changes nothing");
+    }
+
     private static Question twoOptions(Game g) {
         for (Question q = g.next(); ; q = g.next()) {
             if (q.options().size() > 1 && !q.kind().equals("unlock")) {

@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.bots;
 
 import com.github.enerccio.vtes.bots.llm.ClaudeCli;
+import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.engine.Agent;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.Game;
@@ -45,19 +46,26 @@ class LlmGameTest {
         Path out = Path.of(System.getProperty("llm.out", "target/llm-game.txt"));
         Game g = Game.start(BotGamesTest.REGISTRY, decks, seed);
         g.turnLimit(Integer.getInteger("llm.rounds", 12) * who.length);
-        g.bargains(true);
+        g.bargains(true).pleas(true);
         DeckPlan.Library plans = TournamentTest.plans();
         Agent[] agents = new Agent[who.length];
         List<LlmAgent> models = new ArrayList<>();
+        DeckNotes notes = System.getProperty("llm.notes") == null ? null : new DeckNotes(Path.of(System.getProperty("llm.notes")));
+        java.util.Map<String, List<String>> said = new java.util.HashMap<>();
         long begun = System.nanoTime();
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out), true)) {
             for (int i = 0; i < who.length; i++) {
                 if (who[i].equals("llm")) {
                     String name = decks.get(i).name();
                     LlmAgent a = new LlmAgent(LlmAgent.Config.DEFAULT, (system, tools) -> new ClaudeCli(config, system, tools),
-                            LlmGameTest::plan, new RuleBot(seed * 31 + i, RuleBot.Params.DEFAULT, plans))
-                            .listener(d -> w.println("    [" + name + "] " + d.kind() + " -> " + d.option() + " (" + d.by()
-                                    + (d.reason().isEmpty() ? "" : ": " + d.reason()) + ")"));
+                            d -> notes == null ? plan(d) : notes.text(d, LlmGameTest::plan), new RuleBot(seed * 31 + i, RuleBot.Params.DEFAULT, plans))
+                            .listener(d -> {
+                                if (!d.reason().isEmpty()) {
+                                    said.computeIfAbsent(name, x -> new ArrayList<>()).add("turn " + d.turn() + ": " + d.option() + ": " + d.reason());
+                                }
+                                w.println("    [" + name + "] " + d.kind() + " -> " + d.option() + " (" + d.by()
+                                    + (d.reason().isEmpty() ? "" : ": " + d.reason()) + ")");
+                            });
                     agents[i] = a;
                     models.add(a);
                 } else {
@@ -81,8 +89,40 @@ class LlmGameTest {
             models.forEach(a -> b.append(a.stats()).append('\n'));
             w.println(b);
             System.out.println(b);
+            if (notes != null) { // what the game taught each model, for its next games with the deck
+                try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+                    for (int i = 0; i < who.length; i++) {
+                        if (agents[i] instanceof LlmAgent a) {
+                            Deck deck = decks.get(i);
+                            pool.submit(() -> {
+                                String game = DeckNotes.game(deck.name(), b.substring(0, b.indexOf("Stats")), a.notes(),
+                                        said.getOrDefault(deck.name(), List.of()), g.log());
+                                System.out.println("== " + deck.name() + "\n" + notes.learn(BotGamesTest.REGISTRY, deck, game,
+                                        (system, message) -> ClaudeCli.write(config, system, message)));
+                                return null;
+                            });
+                        }
+                    }
+                }
+            }
         } finally {
             models.forEach(LlmAgent::close);
+        }
+    }
+
+    /** Has the model study decks ({@code -Dllm.study=v5-tremere,...}) and keep the plans in the folder {@code llm.notes}. */
+    @Test
+    @EnabledIfSystemProperty(named = "llm.study", matches = ".+")
+    void study() throws Exception {
+        DeckNotes notes = new DeckNotes(Path.of(System.getProperty("llm.notes")));
+        ClaudeCli.Config config = new ClaudeCli.Config("claude", System.getProperty("llm.model", ClaudeCli.Config.SONNET.model()),
+                System.getProperty("llm.effort", "medium"), Duration.ofMinutes(4), Duration.ofSeconds(45));
+        List<Deck> decks = TournamentTest.decks(Arrays.stream(System.getProperty("llm.study").split(",")).map(f -> f + ".txt").toList());
+        try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            for (var done : pool.invokeAll(decks.stream().map(d -> (java.util.concurrent.Callable<String>) () -> "== " + d.name() + "\n"
+                    + notes.study(BotGamesTest.REGISTRY, d, plan(d.name()), (s, m) -> ClaudeCli.write(config, s, m))).toList())) {
+                System.out.println(done.get());
+            }
         }
     }
 

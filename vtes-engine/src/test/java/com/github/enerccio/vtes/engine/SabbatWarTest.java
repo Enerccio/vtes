@@ -220,7 +220,7 @@ class SabbatWarTest {
         s.ready("Anna", "Dolphin Black", 6);
         int museum = s.card("Bob", "High Museum of Art, Atlanta", Zone.IN_PLAY);
         s.c(museum).markedSeat = 1;
-        s.turn("Anna", Phase.MINION).run("Anna: Dolphin Black others High Museum");
+        s.turn("Anna", Phase.MINION).run("Anna: Dolphin Black uses High Museum");
         String l = log(s);
         assertEquals(0, s.g.controller(museum), l + asked(s));
         assertEquals(34, s.pool("Anna"), l);

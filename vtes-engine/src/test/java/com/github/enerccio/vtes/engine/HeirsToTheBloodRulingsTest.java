@@ -393,7 +393,7 @@ class HeirsToTheBloodRulingsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Grotesque plays Raw Recruit", "Anna: Ayelech");
         assertEquals(0, s.c(a).counters, log(s));
         assertEquals(Zone.ASH_HEAP, s.c(vest).zone(), log(s));
-        s.run("Anna: Aidan Lyle others Raw Recruit");
+        s.run("Anna: Aidan Lyle uses Raw Recruit");
         assertTrue(s.g.isVampire(rr), log(s));
         assertFalse(s.g.unique(rr), log(s));
     }
@@ -500,7 +500,7 @@ class HeirsToTheBloodRulingsTest {
         s.card("Anna", "Bravo", Zone.LIBRARY);
         s.turn("Anna", Phase.MINION);
         assertTrue(s.labels().stream().anyMatch(l -> l.contains("Guide and Mentor")), s.labels().toString());
-        s.run("Anna: Ayelech others Guide and Mentor", "Anna: Bravo");
+        s.run("Anna: Ayelech uses Guide and Mentor", "Anna: Bravo");
         assertEquals(5, s.c(a).counters, log(s));
     }
 
@@ -625,7 +625,7 @@ class HeirsToTheBloodRulingsTest {
         int jar = s.on("Anna", "Jar of Skin Eaters", a);
         s.c(jar).counters = 1;
         s.ready("Bob", "Tamoszius", 4);
-        s.turn("Anna", Phase.MINION).run("Anna: Ayelech others Jar of Skin Eaters", "Anna: Bob", "Anna: Tamoszius", "Bob: Tamoszius blocks", "Anna: hand strike");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech uses Jar of Skin Eaters", "Anna: Bob", "Anna: Tamoszius", "Bob: Tamoszius blocks", "Anna: hand strike");
         assertTrue(log(s).contains("Ayelech strikes: hand strike"), log(s));
         assertEquals(a, s.c(jar).host, log(s));
     }
@@ -1077,8 +1077,8 @@ class HeirsToTheBloodRulingsTest {
         s.card("Bob", "Blood Cult Awareness Network", Zone.IN_PLAY);
         s.ready("Bob", "Jack \"Hannibal137\" Harmon", 4);
         s.turn("Anna", Phase.MINION).run("Anna: Grotesque plays Raw Recruit", "Anna: Ayelech", "Bob: no block");
-        assertFalse(s.labels().stream().anyMatch(l -> l.startsWith("Karl others Raw Recruit")), s.labels().toString());
-        s.run("Anna: Aidan Lyle others Raw Recruit", "Bob: blocks");
+        assertFalse(s.labels().stream().anyMatch(l -> l.startsWith("Karl uses Raw Recruit")), s.labels().toString());
+        s.run("Anna: Aidan Lyle uses Raw Recruit", "Bob: blocks");
         assertTrue(log(s).contains("Aidan Lyle is blocked by Jack"), log(s) + asked(s));
     }
 

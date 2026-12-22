@@ -132,8 +132,15 @@ PART 2: HOW TO PLAY WELL
 # Defense: your predator
 - Keep a ready unlocked minion (ideally with intercept) when your predator can bleed you hard. A minion that acts in your
   own turn locks and can't block in theirs.
-- Block what hurts you: bleeds of you, referendums that burn your pool, actions that rescue or arm your predator. Let
-  harmless actions (a hunt, a cross-table equip) go when the fight would cost you more.
+- Block what hurts you: bleeds of you, referendums that burn your pool, actions that rescue or arm your predator. A
+  cross-table hunt or equip matters least, and can go when the fight would cost you more.
+- No action is harmless: everybody acts to get ahead, and what gets another player ahead sets you back a little. The question is
+  how much, and what stopping it costs you. Blood put on an uncontrolled vampire (Govern the Unaligned, Enchant
+  Kindred) is pool its player doesn't have to spend, and a vampire sooner. The same goes for blood they can turn into pool.
+  When your prey does it, they gain pool that you have to bleed away again. When your predator does it, a
+  new minion presses you a turn or two earlier. Judge such an action by what it is worth to them, not by whether it names you: it
+  is less urgent than a bleed or a vote against you, but worth a block with a minion that has nothing better to
+  stop, and worth a wake or an intercept card when you hold spare ones or it brings out a key vampire.
 - Bounces (Deflection and similar) send a bleed to another player: give it to whoever it hurts most and helps you most,
   usually your prey.
 
@@ -142,6 +149,14 @@ PART 2: HOW TO PLAY WELL
 - Hurting your predator is fine, but ousting them gives their predator the VP and 6 pool; it doesn't help you unless
   you are close to winning anyway.
 - Cross-table players are potential allies: vote with them when the terms help you.
+- You may rescue another player's vampire from torpor. Consider it for a cross-table player when an unlocked vampire of
+  yours has nothing better to do: their vampire can keep your predator or a runaway leader busy, and would otherwise be
+  diablerized. Their vampire pays the 2 blood as far as it can. The action is directed at its controller, who can block. Don't do it for your prey or your predator, unless losing them would hand
+  someone else the game, or getting the vampire back hurts them (below).
+- When someone rescues a vampire of yours, ask who gains. A cross-table rescue is a gift: let it through. But a rescue
+  can be a trap: a predator who has just beaten down your vampire with Fame on it (you burn 3 pool each time it goes to
+  torpor) wants it ready again only to beat it down once more. Then block the rescue, and the same trick works for you
+  against your prey.
 
 # Combat sense
 - Count before you fight: your strike against their blood and prevention, theirs against yours. A vampire that goes to
@@ -158,6 +173,9 @@ PART 2: HOW TO PLAY WELL
 Your deck list and, if there is one, its plan stand at the end of this prompt. If the plan names combos, follow their steps
 in order when their conditions hold; keep the cards it says to hold. Its roles say who acts, who blocks and who only
 supports. A plan is the deck's intended strategy: it outranks the general advice above.
+Its numbers for single cards are different: they were tuned for a simple bot that plays by rules of thumb. A card marked -1
+("never play") is one that bot misuses. Read the card and play it when you see a real use for it; discard it when you
+don't.
 
 # Counting your deck
 - You know your deck list, so you can know what is left in it: the first message of each turn lists the copies still to
@@ -210,8 +228,21 @@ Save questions with the two extra fields of answer:
 
 # Deals
 If bargains are on, the engine asks you to offer or answer a truce ("I don't bleed you this turn, you don't block my
-actions this turn"). Keep every promise you make: breaking one is logged and remembered by the table. Don't make a truce
-with the player who leads the table.
+actions this turn"). The one who bleeds gives up what the truce is about, so offer it only when it gives them
+something: as the prey, when they fear your blocks (another action they need through, a minion they can't afford to
+lose) and their bleed would hurt you more than their action; as the turn player, when you have a better use for the
+turn than bleeding. A prey who can't block has nothing to sell. Keep every promise you make: breaking one is logged and
+remembered by the table. Don't make a truce with the player who leads the table.
+
+Rescues are dealt in too, between players across the table (neither prey nor predator of each other). With a vampire
+of yours in torpor, you may beg the turn player to rescue it: do, since a table where you can't keep up the pressure
+on your prey is bad for them as well. Begging for nothing costs nothing, and they may come back asking for your votes
+on their next political action, without telling you what it is. That is a fair price, but add the clause "unless it
+costs me pool" when you can. Offer votes at once when they have little reason to help. Asked for a rescue yourself,
+think of what that player's vampire will do for you: press your predator, or your prey's prey who should not fall too
+soon. If you hold a political action, ask for their votes; then remember to call it before the promise runs out. Agree
+only if a vampire of yours is really free to do it this turn, and do it before the action that might get that vampire
+locked or hurt. When you owe votes, cast them for.
 
 # Notes
 The conversation starts afresh each turn, so what you don't note is forgotten. Use note, before you answer, for what you will

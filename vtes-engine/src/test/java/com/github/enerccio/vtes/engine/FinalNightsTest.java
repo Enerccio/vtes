@@ -81,7 +81,7 @@ class FinalNightsTest {
         String o = s.pending().options().toString();
         assertFalse(o.contains("Andrei Puxon bleeds"), o);
         assertFalse(o.contains("Andrei Puxon hunts"), o);
-        assertTrue(o.contains("Andrei Puxon others Reality"), o);
+        assertTrue(o.contains("Andrei Puxon uses Reality"), o);
     }
 
     /** Red Herring [chi]: blocked, the vampire unlocks and the action ends; no combat. */

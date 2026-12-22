@@ -71,4 +71,99 @@ class BargainsTest {
         assertTrue(s.asked("Anna", "bargain.offer").isEmpty());
         assertEquals(29, s.pool("Bob")); // Ayelech bleeds for 1
     }
+
+    // ---- rescues across the table -----------------------------------------------------------------------------------
+
+    /** Five at the table, Anna's turn: Cid (neither her prey nor her predator) has Alice Chen, a prince, in torpor. */
+    private static Scenario torpor() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cid", "Dan", "Eve");
+        s.ready("Anna", "Ayelech", 3);
+        s.ready("Anna", "Tamoszius", 3);
+        s.torpor("Cid", "Alice Chen", 3);
+        s.hand("Anna", "Kine Resources Contested");
+        s.g.pleas(true);
+        return s;
+    }
+
+    private static boolean logged(Scenario s, String text) {
+        return s.g.log.stream().anyMatch(l -> l.contains(text));
+    }
+
+    /** Begged for nothing, Anna asks for votes, Cid adds the pool clause: the rescue done, the vote is owed. */
+    @Test
+    void aRescueIsBargainedFor() {
+        Scenario s = torpor();
+        s.turn("Anna", Phase.MINION).run("Cid: beg Anna to rescue Alice Chen, for nothing", "Anna: only for Cid's votes",
+                "Cid: only unless it costs me pool", "Anna: agree to rescue Alice Chen");
+        assertTrue(Bargains.active(s.g, s.seat("Anna"), Bargains.RESCUE, s.seat("Cid")));
+        assertFalse(Bargains.active(s.g, s.seat("Cid"), Bargains.VOTE_SAFE, s.seat("Anna")), "owed once it is done");
+        s.run("Anna: Ayelech rescues Alice Chen", "Anna: Ayelech pays 0");
+        assertTrue(logged(s, "Alice Chen is rescued from torpor"));
+        assertFalse(Bargains.active(s.g, s.seat("Anna"), Bargains.RESCUE, s.seat("Cid")), "kept");
+        assertTrue(Bargains.active(s.g, s.seat("Cid"), Bargains.VOTE_SAFE, s.seat("Anna")));
+    }
+
+    /** The turn player's prey and predator aren't asked, nor is anybody without a vampire in torpor. */
+    @Test
+    void onlyAcrossTheTable() {
+        Scenario s = torpor();
+        s.torpor("Bob", "Chrysanthemum", 2);
+        s.torpor("Eve", "Rosalina Cortez", 2);
+        s.turn("Anna", Phase.MINION).run("Cid: ask for nothing");
+        assertTrue(s.asked("Bob", "bargain.plea").isEmpty());
+        assertTrue(s.asked("Eve", "bargain.plea").isEmpty());
+        assertTrue(s.asked("Dan", "bargain.plea").isEmpty());
+        assertTrue(s.g.promises.isEmpty());
+    }
+
+    /** A rescue promised and not tried by the end of the minion phase is a broken promise. */
+    @Test
+    void aRescueNotTriedIsABrokenPromise() {
+        Scenario s = torpor();
+        s.turn("Anna", Phase.MINION).run("Cid: beg Anna to rescue Alice Chen, for nothing", "Anna: agree to rescue Alice Chen",
+                "Anna: end the minion phase");
+        assertTrue(logged(s, "Anna breaks the bargain with Cid (the rescue)"));
+    }
+
+    private static Scenario voting(String price, String... points) {
+        Scenario s = torpor();
+        s.turn("Anna", Phase.MINION).run("Cid: beg Anna to rescue Alice Chen, for my votes on their next political action" + price,
+                "Anna: agree to rescue Alice Chen", "Anna: Ayelech rescues Alice Chen", "Anna: Ayelech pays 0", "Anna: Tamoszius plays Kine");
+        for (String p : points) {
+            s.until("Anna: 1 point to " + p);
+        }
+        return s;
+    }
+
+    /** Votes for keep the promise, votes against or held back break it. */
+    @Test
+    void votesKeepOrBreakThePromise() {
+        String[] points = {"Bob", "Bob", "Bob", "Dan"};
+        Scenario s = voting(" unless", points);
+        s.until("Cid: Alice Chen: 2 votes for");
+        s.run();
+        assertTrue(s.g.promises.stream().anyMatch(p -> p.kind().equals(Bargains.VOTE_SAFE) && p.kept()), s.g.log::toString);
+
+        Scenario against = voting(" unless", points);
+        against.until("Cid: Alice Chen: 2 votes against").run();
+        assertTrue(logged(against, "Cid breaks the bargain with Anna (the vote)"));
+
+        Scenario held = voting(" unless", points);
+        held.run();
+        assertTrue(logged(held, "Cid breaks the bargain with Anna (the vote)"));
+    }
+
+    /** Terms that cost the voter pool end a promise that excepted them; an open one still holds. */
+    @Test
+    void thePoolClause() {
+        String[] points = {"Cid", "Cid", "Cid", "Bob"};
+        Scenario s = voting(" unless", points);
+        s.run();
+        assertTrue(logged(s, "Cid owes no vote: the terms cost them pool"));
+        assertFalse(logged(s, "breaks the bargain"));
+
+        Scenario open = voting("", points);
+        open.run();
+        assertTrue(logged(open, "Cid breaks the bargain with Anna (the vote)"));
+    }
 }

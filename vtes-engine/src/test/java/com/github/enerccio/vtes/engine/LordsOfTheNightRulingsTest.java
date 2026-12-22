@@ -261,7 +261,7 @@ class LordsOfTheNightRulingsTest {
         int diary = s.card("Anna", "Khazar's Diary (Endless Night)", Zone.IN_PLAY);
         s.g.card(diary).counters = 7;
         s.card("Anna", "Min-seo", Zone.ASH_HEAP);
-        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni others Khazar's Diary (Endless Night)", "Anna: Min-seo");
+        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni uses Khazar's Diary (Endless Night)", "Anna: Min-seo");
         assertTrue(s.labels().stream().anyMatch(l -> l.startsWith("Min-seo bleeds Bob")), s.labels() + log(s));
     }
 
@@ -1247,7 +1247,7 @@ class LordsOfTheNightRulingsTest {
         int diary = s.card("Anna", "Khazar's Diary (Endless Night)", Zone.IN_PLAY);
         s.g.card(diary).counters = 7;
         int aaron = s.card("Bob", "Aaron Bathurst", Zone.ASH_HEAP);
-        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni others Khazar's Diary (Endless Night)", "Anna: Aaron Bathurst");
+        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni uses Khazar's Diary (Endless Night)", "Anna: Aaron Bathurst");
         assertEquals(Zone.READY, s.c(aaron).zone(), log(s) + asked(s));
         assertEquals(s.seat("Anna"), s.g.controller(aaron), log(s));
         s.g.burn(aaron);
@@ -1466,7 +1466,7 @@ class LordsOfTheNightRulingsTest {
         s.ready("Bob", "Dr. Lawrence Mayhew", 6);
         s.hand("Bob", "Sins of the Cauchemar");
         s.g.edge = s.seat("Anna");
-        s.turn("Anna", Phase.MINION).until("Anna: Tamoszius others Powerbase: Zürich").until("Anna: Almiro Suarez")
+        s.turn("Anna", Phase.MINION).until("Anna: Tamoszius uses Powerbase: Zürich").until("Anna: Almiro Suarez")
                 .until("Bob: Dr. Lawrence Mayhew blocks").until("Bob: play Sins of the Cauchemar [aus]");
         Question q = s.pending();
         assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Change of Target")), q + log(s) + asked(s));

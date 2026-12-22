@@ -72,7 +72,7 @@ class MalkaviansSaulotTest {
         int network = s.card("Anna", "Madness Network", Zone.IN_PLAY);
         int persia = s.ready("Bob", "Persia, The Beautiful Statue", 3);
         s.ready("Bob", "Jackie", 3); // a Malkavian antitribu is not a Malkavian
-        s.turn("Carl", Phase.MINION).run("Carl: Ayelech others Madness Network", "Bob: Persia, The Beautiful Statue blocks");
+        s.turn("Carl", Phase.MINION).run("Carl: Ayelech uses Madness Network", "Bob: Persia, The Beautiful Statue blocks");
         assertFalse(offered(s, "Bob", "Jackie blocks"), asked(s));
         assertTrue(s.c(persia).locked(), log(s));
         assertEquals(Zone.IN_PLAY, s.c(network).zone(), log(s));
@@ -87,7 +87,7 @@ class MalkaviansSaulotTest {
         int unmada = s.ready("Bob", "Unmada", 3);
         s.c(unmada).locked = true;
         s.hand("Bob", "Eyes of Argus");
-        s.turn("Carl", Phase.MINION).run("Carl: Ayelech others Madness Network",
+        s.turn("Carl", Phase.MINION).run("Carl: Ayelech uses Madness Network",
                 "Bob: play Eyes of Argus [AUS] with Unmada", "Bob: Unmada blocks");
         assertTrue(s.g.log().stream().anyMatch(l -> l.contains("is blocked by Unmada")), log(s));
     }

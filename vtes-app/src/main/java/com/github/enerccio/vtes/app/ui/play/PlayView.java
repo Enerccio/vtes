@@ -351,7 +351,7 @@ public class PlayView extends VerticalLayout {
             UI ui = UI.getCurrent();
             GameRunner[] mine = new GameRunner[1];
             AtomicBoolean waiting = new AtomicBoolean();
-            mine[0] = new GameRunner(live, () -> {
+            mine[0] = new GameRunner(live, replays.library(), () -> {
                 if (waiting.compareAndSet(false, true)) { // a page behind draws only the latest
                     ui.access(() -> {
                         waiting.set(false);

@@ -304,7 +304,7 @@ class CardClausesTest {
         s.on("Anna", "Saulot's Avenging Fist", a);
         s.ready("Bob", "Aidan Lyle", 7);
         s.ready("Bob", "Brazil", 2);
-        s.turn("Anna", Phase.MINION).run("Anna: Aniel others Saulot's Avenging Fist", "Anna: Bob", "Anna: Aidan Lyle",
+        s.turn("Anna", Phase.MINION).run("Anna: Aniel uses Saulot's Avenging Fist", "Anna: Bob", "Anna: Aidan Lyle",
                 "Bob: Brazil blocks");
         assertTrue(log(s).contains("combat: Aniel and Aidan Lyle"), "+1 stealth, Brazil's block fails: " + log(s));
         Scenario t = Scenario.table("Anna", "Bob");
@@ -312,7 +312,7 @@ class CardClausesTest {
         t.on("Anna", "Saulot's Avenging Fist", b);
         t.ready("Bob", "Aidan Lyle", 7);
         t.ready("Bob", "Brazil", 2);
-        t.turn("Anna", Phase.MINION).run("Anna: Aniel others Saulot's Avenging Fist", "Anna: Bob", "Anna: Brazil",
+        t.turn("Anna", Phase.MINION).run("Anna: Aniel uses Saulot's Avenging Fist", "Anna: Bob", "Anna: Brazil",
                 "Bob: Aidan Lyle blocks");
         assertTrue(log(t).contains("blocked by Aidan Lyle"), log(t));
     }

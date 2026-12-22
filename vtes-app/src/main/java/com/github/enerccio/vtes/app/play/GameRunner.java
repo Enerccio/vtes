@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.play;
 
+import com.github.enerccio.vtes.app.replay.CardLibrary;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,6 +17,7 @@ public final class GameRunner implements AutoCloseable {
     private static final Logger log = LoggerFactory.getLogger(GameRunner.class);
 
     private final LiveGame game;
+    private final CardLibrary library;
     private final Runnable changed;
     private final ExecutorService thread = Executors.newSingleThreadExecutor(Thread.ofVirtual().name("vtes-game-", 0).factory());
     private final Object gate = new Object();
@@ -25,8 +27,9 @@ public final class GameRunner implements AutoCloseable {
     private volatile String failure;
 
     /** @param changed called on the game's thread whenever there is a new {@link LiveGame#frame} to show */
-    public GameRunner(LiveGame game, Runnable changed) {
+    public GameRunner(LiveGame game, CardLibrary library, Runnable changed) {
         this.game = game;
+        this.library = library;
         this.changed = changed;
         game.watched();
     }
@@ -92,6 +95,13 @@ public final class GameRunner implements AutoCloseable {
                     hold(System.nanoTime());
                 }
                 lines = now;
+            }
+            if (game.over() && !closed) {
+                try {
+                    game.learn(library);
+                } catch (RuntimeException e) {
+                    log.warn("The models drew no lessons from the game: {}", e.toString()); // the game itself is over and fine
+                }
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt(); // closed

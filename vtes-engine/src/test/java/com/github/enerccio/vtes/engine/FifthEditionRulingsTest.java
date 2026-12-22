@@ -82,7 +82,7 @@ class FifthEditionRulingsTest {
         s.ready("Anna", "\"Mother\" Anja Giovanni", 8);
         int l = s.ready("Anna", "Lenelle, Mambo of Birmingham", 6);
         s.card("Anna", "Gate of Acheron, The", Zone.IN_PLAY);
-        s.turn("Anna", Phase.MINION).run("Anna: Lenelle, Mambo of Birmingham others Gate of Acheron, The", "Anna: yes");
+        s.turn("Anna", Phase.MINION).run("Anna: Lenelle, Mambo of Birmingham uses Gate of Acheron, The", "Anna: yes");
         assertFalse(s.c(l).locked(), log(s));
     }
 

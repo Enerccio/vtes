@@ -808,7 +808,7 @@ class GehennaRulingsTest {
         int hector = s.ready("Anna", "Hector Trelane", 5);
         s.ready("Anna", "Aisha", 5);
         int rise = s.card("Anna", "Rise of the Nephtali", Zone.IN_PLAY);
-        s.turn("Anna", Phase.MINION).run("Anna: Hector Trelane others Rise of the Nephtali");
+        s.turn("Anna", Phase.MINION).run("Anna: Hector Trelane uses Rise of the Nephtali");
         assertTrue(s.c(hector).liaison, log(s));
         s.g.burn(rise);
         s.turn("Anna", Phase.MINION, 5);

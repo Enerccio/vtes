@@ -490,6 +490,8 @@ final class Abilities {
                                 ? g.name(m) + " calls a referendum on " + g.name(card)
                                 : m == card && a.label() != null && !a.label().isEmpty()
                                 ? g.name(m) + " action: " + a.label() // its own action (Nephandus "burn a vampire in torpor")
+                                : kind.equals("other") // what it does is the ability's name: "uses Creeping Sabotage "burn""
+                                ? g.name(m) + " uses " + g.name(card) + (a.label() == null || a.label().isEmpty() ? "" : " \"" + a.label() + "\"")
                                 : g.name(m) + " " + kind + "s " + g.name(card)));
                     } catch (Unsupported e) {
                         // not offered

@@ -72,8 +72,7 @@ public final class LlmAgent implements Agent, AutoCloseable {
     private String lastTable = "";
     private final Set<Integer> explained = new HashSet<>();
     private final Deque<String> then = new ArrayDeque<>();
-    private int passing = -1;
-    private final Set<String> declined = new HashSet<>();
+    private final Declined declined = new Declined();
     /** The model can't be asked any more: why, or null. */
     private String gone;
 
@@ -119,7 +118,8 @@ public final class LlmAgent implements Agent, AutoCloseable {
             }
             then.clear();
         }
-        String pass = pass(v, q);
+        String pass = idle(v, q) ? q.options().stream().filter(Question.Option::pass).map(Question.Option::id).findFirst().orElse(null)
+                : pass(v, q);
         if (pass != null) {
             return decide(v, q, pass, "pass", "");
         }
@@ -132,12 +132,8 @@ public final class LlmAgent implements Agent, AutoCloseable {
         }
         then.addAll(a.then());
         boolean passed = q.option(a.optionId()).pass();
-        if (v.actionId() >= 0 && (a.passAction() || passed && bystander(v))) {
-            if (passing != v.actionId()) {
-                passing = v.actionId();
-                declined.clear();
-            }
-            q.options().forEach(o -> declined.add(o.id()));
+        if (v.actionId() >= 0 && (a.passAction() || passed && bystander(v) && !q.kind().startsWith("referendum."))) {
+            declined.add(v.actionId(), v.action() == null ? -1 : v.action().target(), q);
         }
         return decide(v, q, a.optionId(), "model", a.reason());
     }
@@ -153,18 +149,62 @@ public final class LlmAgent implements Agent, AutoCloseable {
         rules.choose(v, q);
     }
 
+    /** What was declined in the action under way. Bounced to somebody else, the action is another matter: nothing holds. */
+    static final class Declined {
+        private int action = -1;
+        private int target;
+        private final Set<String> ids = new HashSet<>();
+
+        void add(int action, int target, Question q) {
+            if (action != this.action || target != this.target) {
+                ids.clear();
+            }
+            this.action = action;
+            this.target = target;
+            q.options().forEach(o -> ids.add(o.id()));
+        }
+
+        /** Whether the question offers nothing that wasn't declined. */
+        boolean all(int action, int target, Question q) {
+            return action >= 0 && action == this.action && target == this.target
+                    && q.options().stream().allMatch(o -> o.pass() || ids.contains(o.id()));
+        }
+    }
+
+    /** A question whose answer makes no difference, so that it is a pass. */
+    private static boolean idle(PlayerView v, Question q) {
+        if (truce(q)) { // no bleed against no block, when the prey has nobody to block with
+            return v.publicZone(v.prey(v.turnPlayer()), Zone.READY).stream().allMatch(m -> v.card(m).locked());
+        }
+        // waking for an action the seat may not block; if it is bounced to the seat, it is asked then
+        PlayerView.ActionInfo a = v.action();
+        if (a == null || !q.kind().equals("action.reactions") && !q.kind().equals("card.as_played") || a.kind().equals("political")
+                || v.combat() != null || !bystander(v) || a.target() < 0 && (v.prey(a.actingSeat()) == v.seat() || v.predator(a.actingSeat()) == v.seat())) {
+            return false;
+        }
+        return q.options().stream().allMatch(o -> o.pass() || wakes(v, o));
+    }
+
+    private static boolean truce(Question q) {
+        return q.kind().equals("bargain.offer") || q.kind().equals("bargain.answer");
+    }
+
+    private static boolean wakes(PlayerView v, Question.Option o) {
+        String[] id = o.id().split(":");
+        if (id.length < 3 || !id[0].equals("play") || !id[1].matches("\\d{1,6}") || !id[2].matches("\\d{1,3}")) {
+            return false;
+        }
+        Ir.CardProgram p = v.program(Integer.parseInt(id[1])); // play:<card>:<mode>:<minion>
+        return p.tags().contains("wake") || p.modes().get(Integer.parseInt(id[2])).tags().contains("wake");
+    }
+
     private static boolean offered(Question q, String id) {
         return q.options().stream().anyMatch(o -> o.id().equals(id));
     }
 
     /** The pass of a question that offers nothing but what the model declined for the rest of this action, or null. */
     private String pass(PlayerView v, Question q) {
-        if (passing < 0 || v.actionId() != passing) {
-            passing = -1;
-            declined.clear();
-            return null;
-        }
-        if (q.options().stream().anyMatch(o -> !o.pass() && !declined.contains(o.id()))) {
+        if (!declined.all(v.actionId(), v.action() == null ? -1 : v.action().target(), q)) {
             return null;
         }
         return q.options().stream().filter(Question.Option::pass).map(Question.Option::id).findFirst().orElse(null);
@@ -175,7 +215,7 @@ public final class LlmAgent implements Agent, AutoCloseable {
         boolean unlock = q.kind().equals("unlock") && q.options().stream()
                 .allMatch(o -> o.pass() || o.id().equals("edge") || o.id().startsWith("trigger:"));
         // a truce about bleeds and blocks when it has no minion to do either
-        boolean truce = q.kind().startsWith("bargain.") && v.publicZone(v.seat(), Zone.READY).isEmpty();
+        boolean truce = truce(q) && v.publicZone(v.seat(), Zone.READY).isEmpty();
         return unlock || truce || config.routine().contains(q.kind());
     }
 
@@ -338,6 +378,18 @@ public final class LlmAgent implements Agent, AutoCloseable {
 
     /** The prompt, the seat's own deck with every card explained, and its plan: the same for every question of a game. */
     static String system(PlayerView v, String plan) {
+        return system(v.registry(), v.deck(), plan);
+    }
+
+    /** The same for a deck outside a game (its study, the lessons of its games). */
+    public static String system(com.github.enerccio.vtes.engine.CardRegistry registry, com.github.enerccio.vtes.engine.Deck deck, String plan) {
+        Map<Integer, Integer> cards = new java.util.LinkedHashMap<>();
+        deck.crypt().forEach(c -> cards.merge(c, 1, Integer::sum));
+        deck.library().forEach(c -> cards.merge(c, 1, Integer::sum));
+        return system(registry, cards, plan);
+    }
+
+    private static String system(com.github.enerccio.vtes.engine.CardRegistry registry, Map<Integer, Integer> deck, String plan) {
         StringBuilder b = new StringBuilder(PROMPT).append("""
 
                 =====================================================================
@@ -347,8 +399,8 @@ public final class LlmAgent implements Agent, AutoCloseable {
                 """);
         for (boolean crypt : new boolean[]{true, false}) {
             b.append(crypt ? "\nCRYPT\n" : "\nLIBRARY\n");
-            for (Map.Entry<Integer, Integer> e : v.deck().entrySet()) {
-                Ir.CardProgram p = v.registry().get(e.getKey());
+            for (Map.Entry<Integer, Integer> e : deck.entrySet()) {
+                Ir.CardProgram p = registry.get(e.getKey());
                 if (p.traits().crypt() == crypt) {
                     b.append(e.getValue()).append("x ").append(PlayerTools.brief(p)).append('\n');
                 }
@@ -376,6 +428,11 @@ public final class LlmAgent implements Agent, AutoCloseable {
     public Stats stats() {
         return new Stats(new TreeMap<>(by), new TreeMap<>(asked), tools == null ? Map.of() : tools.calls(), refused, failures, lastFailure,
                 client == null ? LlmClient.Usage.NONE : client.usage());
+    }
+
+    /** What the model noted during the game. */
+    public List<String> notes() {
+        return tools == null ? List.of() : tools.notes();
     }
 
     /** Why the model is no longer asked and the rule bot plays on, or null. */

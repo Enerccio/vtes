@@ -758,7 +758,7 @@ class GangrelDecksTest {
         int hand = s.on("Anna", "Hand of Conrad", indira);
         int kamile = s.card("Anna", "Kamile Paukstys", Zone.ASH_HEAP);
         s.turn("Anna", Phase.MINION).run();
-        s.answer("Anna: Indira others Hand of Conrad");
+        s.answer("Anna: Indira uses Hand of Conrad");
         if (s.pending() != null && s.pending().kind().equals("action.target")) {
             s.answer("Anna: Kamile Paukstys");
         }

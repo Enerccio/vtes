@@ -110,7 +110,7 @@ class AncientHeartsTest {
         assertFalse(offered(s, "Anna", "Iliana"), "contracts cannot be placed on Iliana: " + asked(s));
         int contract = ArikaTurboTest.find(s, "Contract");
         assertEquals(brachah, s.c(contract).host(), log(s));
-        s.turn("Anna", Phase.MINION).run("Anna: Kalinda others Contract", "Anna: Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Kalinda uses Contract", "Anna: Bob");
         assertTrue(s.g.log().contains("combat: Kalinda and Brachah"), log(s));
     }
 
@@ -125,7 +125,7 @@ class AncientHeartsTest {
         int brachah = s.ready("Bob", "Brachah", 1);
         int contract = s.on("Anna", "Contract", brachah);
         s.g.card(contract).marked = husamettin;
-        s.turn("Anna", Phase.MINION).run("Anna: Husamettin others Contract", "Anna: Bob", "Anna: Flamethrower: 2R aggravated damage",
+        s.turn("Anna", Phase.MINION).run("Anna: Husamettin uses Contract", "Anna: Bob", "Anna: Flamethrower: 2R aggravated damage",
                 "Anna: play Target Vitals with Husamettin", "Anna: yes", "Anna: Auspex");
         assertEquals(Zone.ASH_HEAP, s.c(brachah).zone, log(s));
         int auspex = ArikaTurboTest.find(s, "Auspex");
@@ -145,7 +145,7 @@ class AncientHeartsTest {
         s.asked.clear();
         s.turn("Anna", Phase.MINION).run("Anna: Makarios, The Seducer bleeds Bob");
         assertFalse(offered(s, "Bob", "Itzahk Levine blocks"), asked(s));
-        s.turn("Bob", Phase.MINION).run("Bob: Itzahk Levine others Makarios, The Seducer");
+        s.turn("Bob", Phase.MINION).run("Bob: Itzahk Levine uses Makarios, The Seducer");
         assertEquals(0, s.c(itzahk).kinds.getOrDefault("seduction", 0), log(s));
     }
 
@@ -190,7 +190,7 @@ class AncientHeartsTest {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Kemintiri", 4);
         s.ready("Bob", "Itzahk Levine", 3);
-        s.turn("Bob", Phase.MINION).run("Bob: Itzahk Levine others Kemintiri", "Bob: Anna");
+        s.turn("Bob", Phase.MINION).run("Bob: Itzahk Levine uses Kemintiri", "Bob: Anna");
         assertTrue(s.g.log().contains("combat: Itzahk Levine and Kemintiri"), log(s) + asked(s));
     }
 

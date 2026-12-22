@@ -53,12 +53,16 @@ final class TurnTask extends Task {
                 next = Phase.INFLUENCE;
                 g.actionsThisPhase = 0;
                 g.push(new MinionPhase());
+                if (g.pleas) {
+                    g.push(new Bargains.PleaTask()); // after the truce: vampires in torpor to be rescued across the table
+                }
                 if (g.bargains) {
                     g.push(new Bargains.TruceTask()); // before the first action: a truce for the turn
                 }
             }
             case INFLUENCE -> {
                 next = Phase.DISCARD;
+                Bargains.minionPhaseEnds(g);
                 g.raise("minion_phase_ends", g.turnPlayer, -1, java.util.Map.of());
                 g.endTemporaryControl(CardInstance.END_OF_MINION_PHASE, -1);
                 // the transfers are set as the phase starts, before its triggers run ("if Ingrid is ready at the start

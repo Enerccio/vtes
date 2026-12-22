@@ -95,7 +95,7 @@ class GehennaTest {
         s.hand("Anna", "Rise of the Nephtali");
         s.turn("Anna", Phase.DISCARD).run("Anna: play Rise of the Nephtali");
         assertTrue(s.g.delayed.stream().anyMatch(d -> d.timing().equals("becomes_liaison")), log(s));
-        s.turn("Anna", Phase.MINION, s.g.turnNumber).run("Anna: Hector Trelane others Rise of the Nephtali");
+        s.turn("Anna", Phase.MINION, s.g.turnNumber).run("Anna: Hector Trelane uses Rise of the Nephtali");
         assertEquals("liaison", s.g.title(hector), log(s));
         assertEquals(4, s.g.votes(hector), log(s));
         assertFalse(s.g.delayed.stream().anyMatch(d -> d.timing().equals("becomes_liaison")), log(s));

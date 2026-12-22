@@ -141,6 +141,7 @@ final class Torpor {
                 // moved to the ready region, neither locked nor unlocked by it; no longer wounded (p. 23)
                 g.move(rescued, Zone.READY, g.card(rescued).zoneSeat);
                 g.log(g.name(rescued) + " is rescued from torpor");
+                Bargains.rescued(g, g.controller(acting), rescued);
                 return DONE;
             }
             List<Integer> splits = rescueSplits(g, acting, rescued);

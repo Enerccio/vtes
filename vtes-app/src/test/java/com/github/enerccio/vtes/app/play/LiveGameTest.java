@@ -134,7 +134,7 @@ class LiveGameTest {
     @Test
     void aFinishedGameIsNotCarriedOn() {
         SavedGame over = new SavedGame("y", "t", java.time.Instant.now(), "v", 1, 0, List.of(deck("v5-toreador"),
-                deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9", false);
+                deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9", false, false);
         assertFalse(over.resumable());
         assertEquals(Bot.RULES, over.bot(1), "an old save names no bots: the rule bot");
     }
@@ -165,7 +165,7 @@ class LiveGameTest {
     void anAutomaticGamePlaysItself() throws Exception {
         LiveGame live = automatic(4);
         java.util.concurrent.atomic.AtomicInteger frames = new java.util.concurrent.atomic.AtomicInteger();
-        try (GameRunner r = new GameRunner(live, frames::incrementAndGet)) {
+        try (GameRunner r = new GameRunner(live, LIBRARY, frames::incrementAndGet)) {
             assertTrue(live.automatic());
             r.start();
             until(() -> live.frame().over() || r.failure() != null);
@@ -186,7 +186,7 @@ class LiveGameTest {
     void anAutomaticGameIsPausedAndCarriedOn() throws Exception {
         LiveGame live = automatic(4);
         SavedGame save;
-        try (GameRunner r = new GameRunner(live, () -> { })) {
+        try (GameRunner r = new GameRunner(live, LIBRARY, () -> { })) {
             r.pace(20);
             r.start();
             until(() -> live.frame().log().size() > 30);
@@ -202,7 +202,7 @@ class LiveGameTest {
             until(() -> live.frame().over());
         }
         LiveGame resumed = LiveGame.restore(LIBRARY, save);
-        try (GameRunner r = new GameRunner(resumed, () -> { })) {
+        try (GameRunner r = new GameRunner(resumed, LIBRARY, () -> { })) {
             r.start();
             until(() -> resumed.frame().over());
         }
@@ -218,7 +218,7 @@ class LiveGameTest {
         LiveGame here = LiveGame.start(LIBRARY, decks, bots, 0, 6);
         LiveGame there = LiveGame.prepare(LIBRARY, decks, bots, 0, 6);
         Random rnd = new Random(6);
-        try (GameRunner r = new GameRunner(there, () -> { })) {
+        try (GameRunner r = new GameRunner(there, LIBRARY, () -> { })) {
             r.start();
             for (int n = 0; n < 60 && here.prompt() != null; n++) {
                 int seq = here.prompt().seq();

@@ -238,6 +238,9 @@ public final class RuleBot implements Agent {
             case "combat.maneuver", "combat.press" -> o.pass() ? 0 : -1;
             case "rescue.cost" -> rescueCost(v, q, o);
             case "bargain.offer", "bargain.answer" -> o.pass() ? 0 : truce(v) ? 10 : -1;
+            case "bargain.plea" -> o.pass() ? 0 : plea(v, o);
+            case "bargain.plea_answer" -> o.pass() ? 0 : pleaAnswer(v, q, o);
+            case "bargain.counter" -> o.pass() ? 0 : o.id().equals(Bargains.VOTE_SAFE) ? 10 : 5;
             case "minion.take_action" -> o.pass() ? 0 : offTurn(v, o); // the Enkil Cog: take the action
             // a cancel of another Methuselah's card as it is played (Bollix, Direct Intervention), a card as a block is
             // attempted, a cost reduction (The Shard), an "as enters play" ability, phase abilities of the others
@@ -435,7 +438,9 @@ public final class RuleBot implements Agent {
          * No truce with the table's threat: the Methuselah with the most ready minions, or the most victory points (the
          * user's advice: a swarm like Clown Car has to be killed early at any cost).
          */
-        THREAT
+        THREAT,
+        /** Asks for rescues across the table, grants them when it has a minion to spare, and pays with its votes. */
+        PLEA
     }
 
     private java.util.EnumSet<Tactic> tactics = java.util.EnumSet.allOf(Tactic.class);
@@ -744,7 +749,11 @@ public final class RuleBot implements Agent {
                 return 90;
             }
             case "rescue" -> {
-                return controller(v, num(p[2])) == v.seat() ? 80 : -1;
+                if (controller(v, num(p[2])) == v.seat()) {
+                    return 80;
+                }
+                // a promised one, by the minion that bleeds for the least
+                return promisedRescue(v, num(p[2])) ? 100 - reachable(v, num(p[1])) : -1; // its word comes first
             }
             case "diablerise" -> {
                 return controller(v, num(p[2])) == v.seat() ? -1 : params.diablerise();
@@ -915,10 +924,8 @@ public final class RuleBot implements Agent {
         int me = v.seat();
         int t = v.turnPlayer();
         int other = me == t ? v.prey(t) : t;
-        for (Bargains.Promise p : v.promises()) {
-            if (p.broken() && p.by() == other && p.other() == me) {
-                return false; // a grudge
-            }
+        if (grudge(v, other)) {
+            return false;
         }
         if (me != t && !tactics.contains(Tactic.TRUCE_AS_PREY)) {
             return false;
@@ -955,6 +962,46 @@ public final class RuleBot implements Agent {
             }
         }
         return threat >= 2;
+    }
+
+    /** Whether the other Methuselah broke a promise to it. */
+    private static boolean grudge(PlayerView v, int other) {
+        return v.promises().stream().anyMatch(p -> p.broken() && p.by() == other && p.other() == v.seat());
+    }
+
+    /** Asks for the vampire of the highest capacity, first of all for its votes with the pool clause, else for nothing. */
+    private double plea(PlayerView v, Question.Option o) {
+        if (!tactics.contains(Tactic.PLEA)) {
+            return -1;
+        }
+        String[] p = o.id().split(":");
+        return 10 + capacity(v, num(p[1])) + (p.length < 3 ? 0 : p[2].equals(Bargains.VOTE_SAFE) ? 0.5 : -0.5);
+    }
+
+    /**
+     * Grants a rescue when a minion can be spared (two ready unlocked ones, or one and votes in return while it holds a
+     * political action), never to the table's threat or to someone who broke a promise to it. Asks for the votes when
+     * they aren't offered and it holds a political action.
+     */
+    private double pleaAnswer(PlayerView v, Question q, Question.Option o) {
+        int other = controller(v, num(o.id().split(":")[1]));
+        if (!tactics.contains(Tactic.PLEA) || grudge(v, other) || threat(v) == other) {
+            return -1;
+        }
+        boolean politics = v.hand().stream().anyMatch(h -> v.program(h).traits().types().contains(CardType.POLITICAL_ACTION));
+        boolean paid = q.prompt().contains("political action");
+        if (unlockedMinions(v, v.seat()) < (politics ? 1 : 2)) {
+            return -1;
+        }
+        if (o.id().startsWith("ask:")) {
+            return politics && !paid ? 20 : -1;
+        }
+        return politics || unlockedMinions(v, v.seat()) >= 2 ? 10 : -1;
+    }
+
+    private static boolean promisedRescue(PlayerView v, int vampire) {
+        return v.promises().stream().anyMatch(p -> p.kind().equals(Bargains.RESCUE) && p.by() == v.seat() && p.card() == vampire
+                && p.active(v.turnNumber()));
     }
 
     /** The Methuselah other than itself with the most victory points, then the most ready minions; -1 if none stands out. */
@@ -1199,7 +1246,9 @@ public final class RuleBot implements Agent {
         return switch (a.kind()) {
             case "bleed" -> a.target() == v.seat() ? params.blockBleed() + blood : -1;
             case "political" -> params.blockPolitical() + blood;
-            case "leave_torpor", "rescue" -> params.blockTorpor() + blood;
+            case "leave_torpor" -> params.blockTorpor() + blood;
+            // somebody else's vampire rescuing one of ours is a gift
+            case "rescue" -> controller(v, a.victim()) == v.seat() ? -1 : params.blockTorpor() + blood;
             case "diablerise" -> controller(v, a.victim()) == v.seat() ? 70 + blood : -1;
             default -> -1;
         };
@@ -1214,6 +1263,9 @@ public final class RuleBot implements Agent {
             return 15; // a card or an effect (Elysium, Scalpel Tongue): its targets decide whom it helps
         }
         boolean inFavour = o.id().endsWith(":for");
+        if (v.owesVote()) { // votes sold for a rescue
+            return !inFavour ? -1 : p[1].equals("minion") ? 30 : -1;
+        }
         String about = q.prompt().substring(q.prompt().indexOf(": ") + 2);
         boolean want;
         PlayerView.ReferendumInfo r = v.referendum();
@@ -1427,6 +1479,9 @@ public final class RuleBot implements Agent {
     private double rescueCost(PlayerView v, Question q, Question.Option o) {
         PlayerView.ActionInfo a = v.action();
         int k = num(o.id().split(":")[1]);
+        if (controller(v, a.victim()) != v.seat()) {
+            return -k; // somebody else's vampire pays for itself as far as it can
+        }
         int acting = v.card(a.acting()).counters() - k;
         int rescued = v.card(a.victim()).counters() - (2 - k);
         return -Math.abs(acting - rescued);

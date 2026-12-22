@@ -192,7 +192,17 @@ public final class PlayerView {
     }
 
     public boolean bargains() {
-        return game.bargains;
+        return game.bargains || game.pleas;
+    }
+
+    /** What a promise says, and how it stands. */
+    public String promiseText(Bargains.Promise p) {
+        return Bargains.text(game, p);
+    }
+
+    /** Whether the player promised their votes for the referendum in progress, its terms being as they are. */
+    public boolean owesVote() {
+        return Bargains.voteDue(game, seat) != null;
     }
 
     /** The referendum in progress as the table sees it (its card, caller, terms and the votes cast), or null. */

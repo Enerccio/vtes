@@ -155,7 +155,7 @@ class KeepersOfTraditionTest {
         s.on("Anna", "Ephor", hard);
         int arika = s.ready("Bob", "Arika", 5);
         s.ready("Bob", "Hiram \"Hide\" DeVries", 3);
-        s.turn("Anna", Phase.MINION).run("Anna: Hardestadt others Ephor", "Anna: Arika");
+        s.turn("Anna", Phase.MINION).run("Anna: Hardestadt uses Ephor", "Anna: Arika");
         assertTrue(log(s).contains("Arika yields the title"), log(s));
     }
 

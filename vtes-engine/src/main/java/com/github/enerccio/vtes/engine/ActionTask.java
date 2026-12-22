@@ -445,6 +445,9 @@ final class ActionTask extends Task {
                     }
                     g.push(new AsPlayedTask(card, acting, seat, named));
                 } else {
+                    if (kind.equals("rescue")) {
+                        Bargains.rescueTried(g, seat, victim);
+                    }
                     g.log(g.name(acting) + switch (kind) {
                         case "bleed" -> " bleeds " + g.seatName(at);
                         case "leave_torpor" -> " tries to leave torpor";
@@ -657,7 +660,8 @@ final class ActionTask extends Task {
                         continue;
                     }
                     options.add(Question.Option.pass("no block"));
-                    return ask(new Question(m, "action.block", g.name(acting) + " " + kind + "s", options, false));
+                    return ask(new Question(m, "action.block", g.name(acting) + (kind.equals("other") ? " acts"
+                            : " " + kind.replace('_', ' ') + "s"), options, false));
                 }
                 state = State.C_IMPULSE;
                 impulse = 0;

@@ -2860,8 +2860,26 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
     20.8% to 20.9%, Gangrel Anarch Toolbox 45.7% to 44.3% (47.5% to 46.0%), Only Barons and Arika Turbo even. Without the
     prey side: Toreador 26.7%, Nephando 57.9%, Gangrel 47.0%. With the other seats not refusing the threat a truce, Clown
     Car's seat scores 44.9% instead of 42.4%, Nephando's 60.7% instead of 59.4%.
-  - Not yet: other bargains ("never block me with that ally", offered before a block, bluffs included; votes for a
-    referendum; Parity Shift against a cross-table Methuselah), bargains asked of a person by name in the app (they get
+  - **Pleas for a rescue** (`Bargains.PleaTask`, 2026-12-22, from the user's table practice: "you often beg to be rescued by
+    cross table allies simply to keep up the pressure; politics can then ask you for votes for the next political card, and you can
+    bargain back"). A game option of its own (`Game.pleas(true)`, saved as `pleas`; `-Dtournament.pleas=true`). At the
+    start of the minion phase each cross-table Methuselah (neither prey nor predator of the turn player) with a vampire in
+    torpor that the turn player could rescue (Rulebook p. 23: any ready vampire may) may beg for it: for nothing, for its votes on
+    the turn player's next political action, whatever that is, or for them "unless it costs me pool". The turn player agrees,
+    asks for the votes, or declines; asked, the other side agrees, adds the pool clause, or refuses.
+    - The rescue is kept once it is *tried* in that minion phase, blocked or not; not tried though the vampire is still in torpor
+      and a ready vampire could pay, it is broken as the phase ends. The votes are owed once the rescue *succeeded*, to the end of the
+      rescuer's next turn.
+    - The votes are settled as polling ends: votes for keep the promise, votes against or votes held back break it, who has none still
+      owes them. A blood hunt isn't a political action. Terms cost a Methuselah pool (`Bargains.costsPool`) when they put burn
+      points on it, choose it to lose pool, or single out nobody and the card's text burns pool; they end a promise with the clause.
+    - **The rule bot** (`Tactic.PLEA`) begs for its largest vampire with the pool clause, or for nothing without votes; grants it with two
+      unlocked minions, or with one when it holds a political action, asking for the votes; never to the threat or a promise
+      breaker. It does a promised rescue before anything else, with the minion that bleeds for the least, and votes as it promised.
+      It never blocks a rescue of its own vampire. A person or a model may want to: a predator can rescue a vampire with Fame
+      only to send it to torpor again.
+  - Not yet: other bargains ("never block me with that ally", offered before a block, bluffs included; votes sold for
+    something else than a rescue; Parity Shift against a cross-table Methuselah), bargains asked of a person by name in the app (they get
     the truce as any question: an answer waits for them, an offer passes on the window's timer), and a bot that breaks
     its word when it pays and risks the grudge.
 **Built: random decks** (`DeckGenerator` in `vtes-engine`, `RandomDecksTest` in `vtes-bots`). A deck from a pool of

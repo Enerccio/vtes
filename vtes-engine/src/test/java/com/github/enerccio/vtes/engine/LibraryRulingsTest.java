@@ -343,7 +343,7 @@ class LibraryRulingsTest {
         int kathy = s.ready("Anna", "Kathy Glens", 5);
         s.on("Bob", "Fleshcraft", kathy);
         s.ready("Bob", "Ariel", 6);
-        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens others Fleshcraft", "Bob: Ariel blocks");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens uses Fleshcraft", "Bob: Ariel blocks");
         assertTrue(log(s).contains("is blocked by Ariel"), log(s) + asked(s));
     }
 
@@ -367,9 +367,9 @@ class LibraryRulingsTest {
         s.ready("Anna", "Guido Lucciano", 5);
         int kathy = s.ready("Bob", "Kathy Glens", 5);
         int fangs = s.on("Anna", "Pulled Fangs", kathy);
-        s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano others Pulled Fangs");
+        s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano uses Pulled Fangs");
         assertEquals(kathy, s.c(fangs).host(), log(s) + asked(s));
-        s.turn("Bob", Phase.MINION).run("Bob: Kathy Glens others Pulled Fangs");
+        s.turn("Bob", Phase.MINION).run("Bob: Kathy Glens uses Pulled Fangs");
         assertEquals(Zone.ASH_HEAP, s.c(fangs).zone(), log(s) + asked(s));
     }
 
@@ -459,12 +459,12 @@ class LibraryRulingsTest {
         s.on("Anna", "Templar", andrew);
         s.ready("Anna", "Guido Lucciano", 5); // keeps the minion phase open
         s.ready("Bob", "Kathy Glens", 5);
-        s.turn("Anna", Phase.MINION).run("Anna: Andrew Emory others Templar", "Anna: Kathy Glens");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrew Emory uses Templar", "Anna: Kathy Glens");
         assertTrue(log(s).contains("combat: Andrew Emory and Kathy Glens"), String.join("\n", s.g.log) + asked(s) + FinalNightsRulingsTest.pendingLabels(s));
         s.c(andrew).locked = false;
         s.run("Anna: Guido Lucciano hunts");
         assertTrue(FinalNightsRulingsTest.pending(s, "Andrew Emory bleeds Bob"), FinalNightsRulingsTest.pendingLabels(s));
-        assertFalse(FinalNightsRulingsTest.pending(s, "Andrew Emory others Templar"), "the same action: " + FinalNightsRulingsTest.pendingLabels(s));
+        assertFalse(FinalNightsRulingsTest.pending(s, "Andrew Emory uses Templar"), "the same action: " + FinalNightsRulingsTest.pendingLabels(s));
 
         Scenario t = Scenario.table("Anna", "Bob");
         andrew = t.ready("Anna", "Andrew Emory", 5);
@@ -472,11 +472,11 @@ class LibraryRulingsTest {
         t.on("Anna", "Templar", andrew);
         t.ready("Anna", "Guido Lucciano", 5);
         t.ready("Bob", "Kathy Glens", 5);
-        t.turn("Anna", Phase.MINION).run("Anna: Andrew Emory others Templar", "Anna: Kathy Glens");
+        t.turn("Anna", Phase.MINION).run("Anna: Andrew Emory uses Templar \"enter combat\"", "Anna: Kathy Glens");
         assertTrue(log(t).contains("combat: Andrew Emory and Kathy Glens"), log(t) + asked(t));
         t.c(andrew).locked = false;
         t.run("Anna: Guido Lucciano hunts");
-        assertTrue(FinalNightsRulingsTest.pending(t, "Andrew Emory others Templar"), "the other copy: " + FinalNightsRulingsTest.pendingLabels(t));
+        assertTrue(FinalNightsRulingsTest.pending(t, "Andrew Emory uses Templar"), "the other copy: " + FinalNightsRulingsTest.pendingLabels(t));
     }
 
     /** Preternatural Evasion [CEL]: the blood is burned as it is played, even if a combat-ends strike ends combat first (ANK 20200703-2). */
@@ -1205,7 +1205,7 @@ class LibraryRulingsTest {
         assertEquals(Zone.ON_CARD, s.c(cc).zone(), log(s) + asked(s));
         s.c(asmin).locked = false;
         s.turn("Anna", Phase.MINION, s.g.turnNumber).run();
-        assertTrue(s.labels().stream().anyMatch(l -> l.equals("Asmin Kobane others Clandestine Contract")), s.labels() + log(s));
+        assertTrue(s.labels().stream().anyMatch(l -> l.startsWith("Asmin Kobane uses Clandestine Contract")), s.labels() + log(s));
     }
 
     /** Infernal Pursuit [CEL]: the card discarded down to the hand size may be any card in hand, not only one just drawn (TOM 19950924). */
@@ -2469,7 +2469,7 @@ class LibraryRulingsTest {
         s.hand("Anna", "War Party");
         s.ready("Bob", "Agatha", 4);
         s.turn("Anna", Phase.MINION).run("Anna: Klaus Konrecht plays War Party", "Anna: Bob", "Anna: Agatha", "Bob: no block",
-                "Anna: Aaron Bathurst others War Party", "Bob: no block");
+                "Anna: Aaron Bathurst uses War Party", "Bob: no block");
         assertTrue(log(s).contains("combat: Aaron Bathurst and Agatha"), log(s) + asked(s));
     }
 
@@ -2813,7 +2813,7 @@ class LibraryRulingsTest {
         s.hand("Anna", "Mask of a Thousand Faces", "Dodge");
         s.card("Anna", "Dodge", Zone.ASH_HEAP);
         s.ready("Bob", "Tamoszius", 3);
-        s.turn("Anna", Phase.MINION).answer("Anna: Kathy Glens others Sargon Fragment, The").answer("Anna: Dodge");
+        s.turn("Anna", Phase.MINION).answer("Anna: Kathy Glens uses Sargon Fragment, The").answer("Anna: Dodge");
         assertFalse(s.g.next().options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces")), log(s) + asked(s));
     }
 
@@ -3165,7 +3165,7 @@ class LibraryRulingsTest {
         Scenario s = Scenario.table("Anna", "Bob");
         int abd = s.ready("Anna", "Abd al-Rashid", 5);
         AnarchsTest.put(s, "Bob", 201352, Zone.READY, 8);
-        s.turn("Anna", Phase.MINION).run("Anna: Abd al-Rashid others Tegyrius");
+        s.turn("Anna", Phase.MINION).run("Anna: Abd al-Rashid uses Tegyrius");
         assertEquals("Camarilla", s.g.sect(abd), log(s) + asked(s));
         s.c(abd).sect = "Anarch"; // the underlying sect changed by another effect
         assertEquals("Camarilla", s.g.sect(abd), log(s));
@@ -4266,12 +4266,12 @@ class LibraryRulingsTest {
         s.on("Anna", "Archon", timothy);
         s.ready("Bob", "Kathy Glens", 3);
         s.hand("Anna", "Freak Drive");
-        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley others Archon", "Anna: Bob", "Anna: Kathy Glens",
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley uses Archon", "Anna: Bob", "Anna: Kathy Glens",
                 "Anna: play Freak Drive [for]");
         assertFalse(s.c(timothy).locked, log(s) + asked(s));
         Question q = s.g.next();
         assertTrue(q.options().stream().anyMatch(o -> o.label().equals("Timothy Crowley calls a referendum on Archon")), q.toString());
-        assertTrue(q.options().stream().noneMatch(o -> o.label().equals("Timothy Crowley others Archon")), q.toString());
+        assertTrue(q.options().stream().noneMatch(o -> o.label().equals("Timothy Crowley uses Archon")), q.toString());
     }
 
     /**
@@ -6090,7 +6090,7 @@ class LibraryRulingsTest {
         int beast = ArikaTurboTest.find(s, "Call the Great Beast");
         assertEquals(10, s.c(beast).kinds.getOrDefault("ritual", 0), log(s) + asked(s));
         s.c(cybele).locked = false;
-        s.turn("Anna", Phase.MINION).run("Anna: Cybele others Call the Great Beast", "Bob: no block", "Anna: Potence", "Anna: Celerity", "Anna: Fortitude");
+        s.turn("Anna", Phase.MINION).run("Anna: Cybele uses Call the Great Beast", "Bob: no block", "Anna: Potence", "Anna: Celerity", "Anna: Fortitude");
         String l = log(s);
         assertEquals(Zone.READY, s.c(beast).zone(), l + asked(s));
         assertEquals(Zone.ASH_HEAP, s.c(cybele).zone(), l);
@@ -6113,7 +6113,7 @@ class LibraryRulingsTest {
         s.c(beast).kinds.put("ritual", 10);
         s.card("Bob", "Blood Cult Awareness Network", Zone.IN_PLAY);
         s.ready("Bob", "Jack \"Hannibal137\" Harmon", 4);
-        s.turn("Anna", Phase.MINION).run("Anna: Cybele others Call the Great Beast", "Bob: blocks");
+        s.turn("Anna", Phase.MINION).run("Anna: Cybele uses Call the Great Beast", "Bob: blocks");
         assertTrue(s.c(beast).kinds.getOrDefault("ritual", 0) == 10 && s.c(beast).zone() != Zone.READY, log(s) + asked(s));
         assertTrue(log(s).contains("Cybele is blocked by Jack"), log(s));
     }

@@ -97,6 +97,8 @@ public final class Game {
     ReferendumState referendum;
     /** Bargains are asked for (a game option, off by default: older saved games replay as they were). */
     boolean bargains;
+    /** Rescues are asked for across the table (a game option of its own, off by default for the same reason). */
+    boolean pleas;
     /** The promises made at the table, kept and broken alike (public: they are made aloud). Records, so a copy is shallow. */
     List<Bargains.Promise> promises = List.of();
     /**
@@ -741,6 +743,7 @@ public final class Game {
         g.uses = new ArrayList<>(uses);
         g.referendum = referendum == null ? null : referendum.copy();
         g.bargains = bargains;
+        g.pleas = pleas;
         g.promises = promises;
         g.known = known;
         g.titleGrants = titleGrants;
@@ -3934,6 +3937,12 @@ public final class Game {
     /** Turns bargains between Methuselahs on (off by default; docs/design.md, Bots → Bargains). */
     public Game bargains(boolean on) {
         bargains = on;
+        return this;
+    }
+
+    /** Turns pleas for rescues across the table on (off by default; docs/design.md, Bots → Bargains). */
+    public Game pleas(boolean on) {
+        pleas = on;
         return this;
     }
 

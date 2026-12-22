@@ -1,5 +1,8 @@
 package com.github.enerccio.vtes.app.replay;
 
+import com.github.enerccio.llm.commons.Configuration;
+import com.github.enerccio.vtes.bots.llm.ClaudeCli;
+import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
@@ -15,6 +18,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * The compiled card scripts (compiled once, at start) and the deck lists. The deck lists are the files named in
@@ -40,6 +44,16 @@ public final class CardLibrary {
 
     private final Path folder;
     private final CardRegistry registry;
+
+    /** Where the models' notes on the decks are kept, null for none. */
+    private Supplier<Path> notesFolder;
+
+    /** @param notesFolder the folder of the models' notes on the decks; blank for {@code deck-notes} in the app's data folder */
+    public CardLibrary(String decksFolder, String notesFolder, Configuration configuration) {
+        this(decksFolder);
+        this.notesFolder = () -> notesFolder == null || notesFolder.isBlank()
+                ? configuration.getFolder().toPath().resolve("deck-notes") : Path.of(notesFolder);
+    }
 
     /** @param decksFolder a folder of deck lists read instead of the bundled ones; blank or missing for those */
     public CardLibrary(String decksFolder) {
@@ -100,6 +114,30 @@ public final class CardLibrary {
             log.warn("The plan of {} could not be read: {}", deck, e.toString());
             return null;
         }
+    }
+
+    /** What the models wrote about the decks, or null when it isn't kept. */
+    public DeckNotes notes() {
+        return notesFolder == null ? null : new DeckNotes(notesFolder.get());
+    }
+
+    /**
+     * What a model gets to play the deck by: its own study of it, made now if there is none yet (about half a minute),
+     * and the lessons of its earlier games; the bots' plan when it can't be made. Null when there is nothing.
+     */
+    public String modelPlan(Deck deck) {
+        DeckNotes notes = notes();
+        if (notes == null) {
+            return plan(deck.name());
+        }
+        if (notes.plan(deck.name()) == null) {
+            try {
+                notes.study(registry, deck, plan(deck.name()), (system, message) -> ClaudeCli.write(ClaudeCli.Config.STUDY, system, message));
+            } catch (RuntimeException e) {
+                log.warn("The model could not study {}: {}", deck.name(), e.toString());
+            }
+        }
+        return notes.text(deck.name(), this::plan);
     }
 
     /** A file of the deck lists by name, from the folder or the bundled {@code decks/}; null when it isn't there. */

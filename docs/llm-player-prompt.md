@@ -18,7 +18,7 @@ Each tool reads the seat's `PlayerView`, so hidden information stays hidden. Onl
 | `get_deck` | `filter`, `draws` (default 1), `crypt` (default false) | What is left of your own deck, counted (below). |
 | `get_ash_heap` | `seat` | A Methuselah's ash heap, counted: what they have spent. |
 | `get_log` | `lines` (default 30) | The latest log lines, as the table saw them. |
-| `get_plan` | none | The deck's plan (`data/decks/plans/<deck>.yaml`) as written. |
+| `get_plan` | none | The deck's plan as written: the model's own study of the deck, else the bots' plan (`data/decks/plans/<deck>.yaml`), and the lessons of earlier games. |
 | `note` | `text` | Writes to a notepad kept across the game, shown at the top of each turn's first message. |
 | `answer` | `option_id`, `reason`, `then`, `pass_action` | Answers the question with one of its option ids. `reason` is one line for the log. `then` names options to take next if they are offered right after (the rest of a turn's transfers); `pass_action` also passes on what is offered now for the rest of the action. |
 
@@ -67,10 +67,11 @@ its own cards.
   the text of cards that come up and are not in its deck, and the options. Most questions need one call, `answer`.
 - **A conversation is one turn.** It starts anew when the turn changes, so it stays short; what the model wants to keep, it
   notes.
-- **What it is not asked:** a question with one option; routine ones, which a `RuleBot` answers (`Config.routine`, the Edge
-  in the unlock phase, a truce while it has no ready minion); what it named in `then`; and passes: after `pass_action`, or
-  once it declined something in an action that is neither its own nor at it, it is asked again in that action only when a new
-  option is offered.
+- **What it is not asked:** a question with one option; routine ones, which a `RuleBot` answers (`Config.routine`, the
+  Edge in the unlock phase, a truce while it has no ready minion); what it named in `then`; and passes: a truce when
+  the prey has no unlocked minion (there are no blocks to sell), a wake during an action it may not block, and what it
+  declined: after `pass_action`, or once it declined something in an action that is neither its own nor at it, it is
+  asked again in that action only when a new option is offered.
 - **When the model fails** (no valid answer in three tries, no answer in time, more than 60 questions in a turn), the rule bot
   answers that question. When asking again can't help (no login, the allowance is used up), the rule bot plays on for the rest
   of the game, and `gone()` says why.
@@ -95,3 +96,22 @@ mvn test -pl vtes-bots -am -Dtest=LlmGameTest -Dsurefire.failIfNoSpecifiedTests=
 ```
 
 A question takes about 3 seconds when nothing is looked up.
+
+## What it keeps between games
+
+A folder holds two Markdown files for each deck (`DeckNotes`; in the app `deck-notes` in the data folder, or
+`-Dvtes.notes=<folder>`). Both go into the prompt under YOUR DECK'S PLAN, and a person may edit or delete them.
+
+- **`<deck>.plan.md`: the study.** Before the first game with a deck, the model reads every card and the bots' plan and writes the
+  plan it wants to play by (`llm/study-prompt.md`). The bots' plan is only an input: its numbers for single cards were tuned for
+  the rule bot. Without a study the bots' plan is used as it is. Delete the file to have a new one written.
+- **`<deck>.lessons.md`: the lessons.** After a finished game the model gets the result, its notes, its decisions with their reasons and the
+  end of the log, and rewrites its list of at most 12 lessons (`llm/lessons-prompt.md`), each with the number of games it held in. One
+  game is weak evidence, and the prompt says so. A game left before its end teaches nothing.
+
+By hand, with the notes in any folder:
+
+```bash
+mvn test -pl vtes-bots -am -Dtest=LlmGameTest#study -Dsurefire.failIfNoSpecifiedTests=false -Dllm.study=v5-tremere,v5-toreador -Dllm.notes=<folder>
+mvn test -pl vtes-bots -am -Dtest=LlmGameTest#play -Dsurefire.failIfNoSpecifiedTests=false -Dllm=llm,llm,llm,llm,llm -Dllm.notes=<folder>
+```

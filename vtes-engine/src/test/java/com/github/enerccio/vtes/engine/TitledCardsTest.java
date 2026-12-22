@@ -66,7 +66,7 @@ class TitledCardsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Aeron plays Sabbat Inquisitor",
                 "Anna: Agatha", "Anna: Sabbat Inquisitor: 1 vote for");
         assertTrue(s.c(agatha).attached.stream().anyMatch(c -> s.g.name(c).equals("Sabbat Inquisitor")), log(s));
-        s.run("Anna: Agatha others Sabbat Inquisitor", "Anna: Bob");
+        s.run("Anna: Agatha uses Sabbat Inquisitor", "Anna: Bob");
         assertEquals(Zone.ASH_HEAP, s.c(ash).zone(), "the Thaumaturgy vampire is burned: " + log(s));
     }
 

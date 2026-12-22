@@ -286,6 +286,7 @@ final class ReferendumTask extends Task {
             }
             case RESOLVE -> {
                 state = State.END;
+                Bargains.votesCast(g);
                 ReferendumState r = g.referendum;
                 // a vampire that gained a corruption counter after casting votes against Khay'tall's referendum: its
                 // votes are cancelled and it abstains (PIB 20141026-2)

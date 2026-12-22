@@ -140,7 +140,7 @@ class SabbatRulingsTest {
         int nyc = s.card("Anna", "Powerbase: New York", Zone.IN_PLAY);
         s.c(nyc).counters = 3;
         s.turn("Anna", Phase.MINION).run();
-        assertFalse(FinalNightsRulingsTest.pending(s, "Guido Lucciano others Powerbase: New York"), FinalNightsRulingsTest.pendingLabels(s));
+        assertFalse(FinalNightsRulingsTest.pending(s, "Guido Lucciano uses Powerbase: New York"), FinalNightsRulingsTest.pendingLabels(s));
 
         Scenario t = Scenario.table("Anna", "Bob");
         t.ready("Anna", "Guido Lucciano", 5);
@@ -148,6 +148,6 @@ class SabbatRulingsTest {
         nyc = t.card("Bob", "Powerbase: New York", Zone.IN_PLAY);
         t.c(nyc).counters = 3;
         t.turn("Anna", Phase.MINION).run();
-        assertTrue(FinalNightsRulingsTest.pending(t, "Guido Lucciano others Powerbase: New York"), FinalNightsRulingsTest.pendingLabels(t));
+        assertTrue(FinalNightsRulingsTest.pending(t, "Guido Lucciano uses Powerbase: New York"), FinalNightsRulingsTest.pendingLabels(t));
     }
 }

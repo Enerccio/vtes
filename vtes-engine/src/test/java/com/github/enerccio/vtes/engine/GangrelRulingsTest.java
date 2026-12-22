@@ -131,7 +131,7 @@ class GangrelRulingsTest {
         int indira = s.ready("Anna", "Indira", 3);
         s.on("Anna", "Talbot's Chainsaw", indira);
         s.ready("Bob", "Kamile Paukstys", 5);
-        s.turn("Anna", Phase.MINION).run("Anna: Indira others Talbot's Chainsaw", "Anna: Bob", "Anna: Kamile Paukstys",
+        s.turn("Anna", Phase.MINION).run("Anna: Indira uses Talbot's Chainsaw", "Anna: Bob", "Anna: Kamile Paukstys",
                 "Anna: hand strike");
         assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Indira") && l.contains("hand strike")), log(s));
     }
@@ -206,7 +206,7 @@ class GangrelRulingsTest {
         int first = s.card("Anna", "Form of Mist", Zone.ASH_HEAP);
         int second = s.card("Anna", "Form of Mist", Zone.ASH_HEAP);
         s.turn("Anna", Phase.MINION).run();
-        s.answer("Anna: Indira others Sargon Fragment, The");
+        s.answer("Anna: Indira uses Sargon Fragment, The");
         Question q = s.pending();
         assertTrue(q.kind().endsWith("target"), "named as the action is declared: " + q);
         s.g.answer(q.options().getFirst().id());

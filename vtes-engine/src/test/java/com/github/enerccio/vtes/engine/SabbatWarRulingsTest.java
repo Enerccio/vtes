@@ -84,7 +84,7 @@ class SabbatWarRulingsTest {
         int caliban = s.ready("Bob", "Caliban", 6);
         s.on("Carl", "Lunatic Eruption", caliban);
         s.ready("Carl", "Agrippina", 4);
-        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens others Lunatic Eruption", "Anna: Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens uses Lunatic Eruption", "Anna: Bob");
         assertTrue(offered(s, "Bob", "Caliban blocks"), asked(s) + log(s));
         assertFalse(offered(s, "Carl", "Agrippina blocks"), asked(s));
     }

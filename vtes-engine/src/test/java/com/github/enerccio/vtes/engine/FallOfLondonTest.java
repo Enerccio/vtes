@@ -118,7 +118,7 @@ class FallOfLondonTest {
         int b = s.ready("Bob", "Brandon Grime", 5);
         s.on("Bob", "Eye of Hazimel", b);
         int before = s.g.intercept(c);
-        s.turn("Bob", Phase.MINION).answer("Bob: Brandon Grime others Eye of Hazimel").answer("Bob: Mithras");
+        s.turn("Bob", Phase.MINION).answer("Bob: Brandon Grime uses Eye of Hazimel").answer("Bob: Mithras");
         s.g.next();
         assertEquals(before + 1, s.g.intercept(c), log(s));
     }
@@ -162,7 +162,7 @@ class FallOfLondonTest {
         int l = s.on("Anna", "Legion", v);
         s.hand("Anna", "Potence");
         s.ready("Bob", "Brandon Grime", 4);
-        s.turn("Anna", Phase.MINION).run("Anna: Mithras others Legion", "Bob: no block", "Anna: from hand", "Anna: Potence");
+        s.turn("Anna", Phase.MINION).run("Anna: Mithras uses Legion", "Bob: no block", "Anna: from hand", "Anna: Potence");
         int f = s.g.player(s.seat("Anna")).zone(Zone.READY).stream().filter(x -> s.g.name(x).equals("Potence")).findFirst().orElse(-1);
         assertTrue(f >= 0 && s.g.isVampire(f), log(s));
         assertEquals(1, s.g.capacity(f), log(s));

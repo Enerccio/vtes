@@ -1,5 +1,7 @@
 package com.github.enerccio.vtes.app.play;
 
+import com.github.enerccio.vtes.bots.llm.ClaudeCli;
+import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.app.play.Prompt.Choice;
 import com.github.enerccio.vtes.app.play.Prompt.Mode;
 import com.github.enerccio.vtes.app.replay.Bot;
@@ -50,7 +52,7 @@ public final class LiveGame {
 
     /** Questions with a decline the game waits for: nothing is decided if the person doesn't answer. */
     private static final Set<String> DECISIONS = Set.of("action.block", "referendum.polling", "combat.strike", "torpor.diablerie",
-            "bargain.answer");
+            "bargain.answer", "bargain.plea", "bargain.plea_answer", "bargain.counter");
 
     static final int MAX_QUESTIONS = 1_000_000;
 
@@ -79,6 +81,7 @@ public final class LiveGame {
     private final long seed;
     private int graceMs = 5000;
     private boolean bargains;
+    private boolean pleas;
 
     private Question question;
     private Prompt prompt;
@@ -92,6 +95,8 @@ public final class LiveGame {
     /** The log as shown: the engine's lines and, in an automatic game, the models' reasons between them. */
     private final List<String> shown = new ArrayList<>();
     private int logged;
+    /** What each model decided and why, by seat, for the lessons of the game. */
+    private final java.util.Map<Integer, List<String>> decisions = new java.util.HashMap<>();
 
     private LiveGame(Game g, int human, Agent[] agents, List<Deck> decks, List<Bot> bots, long seed) {
         this.decks = List.copyOf(decks);
@@ -114,15 +119,15 @@ public final class LiveGame {
 
     /** A game that has not begun: its steps are for a {@link GameRunner} to play. {@code human} is -1 for an automatic game. */
     public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
-        LiveGame live = create(library, decks, bots, human, seed, true); // new games strike bargains
+        LiveGame live = create(library, decks, bots, human, seed, true, true); // new games strike bargains
         live.publish(null);
         return live;
     }
 
     private static LiveGame create(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed,
-                                   boolean bargains) {
+                                   boolean bargains, boolean pleas) {
         Game g = Game.start(library.registry(), decks, seed);
-        g.bargains(bargains);
+        g.bargains(bargains).pleas(pleas);
         if (human < 0) {
             g.turnLimit(com.github.enerccio.vtes.app.replay.ReplayService.TURN_LIMIT); // bots alone may never finish
         }
@@ -130,15 +135,21 @@ public final class LiveGame {
         List<Bot> seats = new ArrayList<>();
         for (int i = 0; i < agents.length; i++) {
             Bot b = i == human ? null : bots.get(i);
+            Deck deck = decks.get(i);
             seats.add(b);
-            agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1, library::plan);
+            agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1, name -> library.modelPlan(deck));
         }
         LiveGame live = new LiveGame(g, human, agents, decks, seats, seed);
-        for (int i = 0; i < agents.length && human < 0; i++) { // a person playing must not read what the others think
+        for (int i = 0; i < agents.length; i++) {
             if (agents[i] instanceof LlmAgent a) {
                 String name = g.seatName(i);
+                List<String> said = live.decisions.computeIfAbsent(i, x -> new ArrayList<>());
                 a.listener(d -> {
-                    if (!d.reason().isBlank()) {
+                    if (d.reason().isBlank()) {
+                        return;
+                    }
+                    said.add("turn " + d.turn() + ": " + d.option() + ": " + d.reason());
+                    if (human < 0) { // a person playing must not read what the others think
                         live.collectLog();
                         live.shown.add(REASON + name + ": " + d.option() + " \u2013 " + d.reason());
                     }
@@ -146,6 +157,7 @@ public final class LiveGame {
             }
         }
         live.bargains = bargains;
+        live.pleas = pleas;
         return live;
     }
 
@@ -171,7 +183,7 @@ public final class LiveGame {
         for (int i = 0; i < save.decks().size(); i++) {
             bots.add(i == save.human() ? null : save.bot(i));
         }
-        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains());
+        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas());
         Game g = live.g;
         int n = 0;
         for (String id : save.answers()) {
@@ -205,7 +217,7 @@ public final class LiveGame {
      */
     public SavedGame toSave(String id, String title, String scripts) {
         return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
-                bargains);
+                bargains, pleas);
     }
 
     public int human() {
@@ -377,6 +389,25 @@ public final class LiveGame {
     }
 
     /** Ends the models' processes; the game can't be played on. */
+    /** Has each model draw its lessons from the finished game for its next ones with the deck, one after the other. */
+    void learn(CardLibrary library) {
+        DeckNotes notes = library.notes();
+        if (!ended || notes == null) {
+            return;
+        }
+        StringBuilder result = new StringBuilder(String.valueOf(result())).append('\n');
+        for (PlayerState p : g.players()) {
+            result.append(p.name()).append(": ").append(p.ousted() ? "ousted" : "pool " + p.pool()).append(", VP ").append(p.vp()).append('\n');
+        }
+        for (int i = 0; i < agents.length; i++) {
+            if (agents[i] instanceof LlmAgent a && a.gone() == null && !decisions.get(i).isEmpty()) {
+                Deck deck = decks.get(i);
+                notes.learn(library.registry(), deck, DeckNotes.game(deck.name(), result.toString(), a.notes(), decisions.get(i), g.log()),
+                        (system, message) -> ClaudeCli.write(ClaudeCli.Config.STUDY, system, message));
+            }
+        }
+    }
+
     void close() {
         for (Agent a : agents) {
             if (a instanceof LlmAgent llm) {
