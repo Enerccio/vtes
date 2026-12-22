@@ -13,6 +13,8 @@ import java.util.Set;
 public final class Story {
 
     private static final int SUMMARIES = 3;
+    /** How many lines are left out at a time when there are more. */
+    private static final int STEP = 40;
     private static final int LINES = 260;
     /** Windows of the others' plays, asked all the time: a pass there is no news. */
     private static final Set<String> WINDOWS = Set.of("card.as_played", "action.announced", "action.reactions", "action.modifiers",
@@ -85,9 +87,11 @@ public final class Story {
         if (cycle.isEmpty()) {
             b.append("nothing yet");
         }
-        if (cycle.size() > LINES) {
-            b.append("(").append(cycle.size() - LINES).append(" earlier lines: get_log)\n");
+        // left out many at a time, not one with every new line: what comes before the end stays the same, for a prompt cache
+        int out = cycle.size() <= LINES ? 0 : (cycle.size() - LINES + STEP - 1) / STEP * STEP;
+        if (out > 0) {
+            b.append("(").append(out).append(" earlier lines: get_log)\n");
         }
-        return b.append(String.join("\n", cycle.subList(Math.max(0, cycle.size() - LINES), cycle.size()))).toString();
+        return b.append(String.join("\n", cycle.subList(out, cycle.size()))).toString();
     }
 }

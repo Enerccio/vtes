@@ -3,9 +3,11 @@ package com.github.enerccio.vtes.app.replay;
 import com.github.enerccio.vtes.bots.LlmAgent;
 import com.github.enerccio.vtes.bots.RuleBot;
 import com.github.enerccio.vtes.bots.SearchBot;
-import com.github.enerccio.vtes.bots.llm.ClaudeCli;
+import com.github.enerccio.vtes.bots.llm.LlmClient;
+import com.github.enerccio.vtes.bots.llm.PlayerTools;
 import com.github.enerccio.vtes.engine.Agent;
 
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /** The bots a seat can be played by. */
@@ -14,7 +16,9 @@ public enum Bot {
     SEARCH("Search bot"),
     LOOKAHEAD("Lookahead bot"),
     /** Claude, asked through Claude Code's command line on this machine; it takes seconds over a decision. */
-    CLAUDE("Claude Sonnet");
+    CLAUDE("Claude Sonnet"),
+    /** A model of an AI set up in the app, a local one above all. */
+    LOCAL("Local model");
 
     private final String label;
 
@@ -28,17 +32,24 @@ public enum Bot {
 
     /** Fast enough to play a whole game while a page waits for it. */
     public boolean quick() {
-        return this != CLAUDE;
+        return !model();
     }
 
-    /** @param plans the text of a deck's plan by the deck's name, or null: a model plays its deck to it */
-    public Agent create(long seed, Function<String, String> plans) {
+    /** Played by a language model. */
+    public boolean model() {
+        return this == CLAUDE || this == LOCAL;
+    }
+
+    /**
+     * @param plans   the text of a deck's plan by the deck's name, or null: a model plays its deck to it
+     * @param clients makes the client of a model's seat from its system prompt and tools; not used for the other bots
+     */
+    public Agent create(long seed, Function<String, String> plans, BiFunction<String, PlayerTools, LlmClient> clients) {
         return switch (this) {
             case RULES -> new RuleBot(seed);
             case SEARCH -> new SearchBot(seed, 2);
             case LOOKAHEAD -> new SearchBot(seed, SearchBot.Config.lookahead(4, SearchBot.ACTION));
-            case CLAUDE -> new LlmAgent(LlmAgent.Config.STORY, (system, tools) -> new ClaudeCli(ClaudeCli.Config.SONNET_STORY, system, tools),
-                    plans, new RuleBot(seed));
+            case CLAUDE, LOCAL -> new LlmAgent(LlmAgent.Config.STORY, clients::apply, plans, new RuleBot(seed));
         };
     }
 }

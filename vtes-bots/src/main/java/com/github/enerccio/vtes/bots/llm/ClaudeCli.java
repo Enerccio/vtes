@@ -63,6 +63,8 @@ public final class ClaudeCli implements LlmClient {
     /** The model is still at its last message. */
     private boolean open;
     private String counted = "";
+    /** The output of the call under way is not in the usage yet. */
+    private boolean uncounted;
 
     private final Object gate = new Object();
     private boolean holding;
@@ -90,7 +92,7 @@ public final class ClaudeCli implements LlmClient {
                 "--system-prompt-file", dir.resolve("system.md").toString(),
                 "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--mcp-config", dir.resolve("mcp.json").toString(),
                 "--allowedTools", "mcp__vtes", "--no-session-persistence",
-                "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"));
+                "--input-format", "stream-json", "--output-format", "stream-json", "--include-partial-messages", "--verbose"));
         if (config.effort() != null) {
             c.addAll(List.of("--effort", config.effort()));
         }
@@ -99,6 +101,12 @@ public final class ClaudeCli implements LlmClient {
 
     /** One text from the model, with no tools and no game: a {@link DeckNotes.Writer}. */
     public static String write(Config config, String system, String message) {
+        return write(config, system, message, u -> { });
+    }
+
+    /** @param used told what the call used up */
+    public static String write(Config config, String system, String message, java.util.function.Consumer<Usage> used) {
+        long begun = System.nanoTime();
         Path dir = null;
         Process p = null;
         try {
@@ -108,7 +116,7 @@ public final class ClaudeCli implements LlmClient {
             Path said = Files.writeString(dir.resolve("message.txt"), message);
             Path out = dir.resolve("out.txt");
             List<String> c = new ArrayList<>(List.of(config.command(), "-p", "--model", config.model(), "--system-prompt-file",
-                    file.toString(), "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence"));
+                    file.toString(), "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json"));
             if (config.effort() != null) {
                 c.addAll(List.of("--effort", config.effort()));
             }
@@ -119,8 +127,13 @@ public final class ClaudeCli implements LlmClient {
             if (!p.waitFor(config.timeout().toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS)) {
                 throw new LlmException("no text in time", false, null);
             }
-            String text = Files.readString(out).strip();
-            if (p.exitValue() != 0 || text.isEmpty()) {
+            String written = Files.readString(out).strip();
+            JsonNode result = written.startsWith("{") ? JSON.readTree(written) : JSON.createObjectNode().put("result", written);
+            String text = result.path("result").asText("").strip();
+            JsonNode u = result.path("usage");
+            used.accept(new Usage(0, 1, u.path("input_tokens").asLong(0), u.path("cache_creation_input_tokens").asLong(0),
+                    u.path("cache_read_input_tokens").asLong(0), u.path("output_tokens").asLong(0), (System.nanoTime() - begun) / 1_000_000));
+            if (p.exitValue() != 0 || text.isEmpty() || result.path("is_error").asBoolean(false)) {
                 throw new LlmException("no text: " + (text + " " + Files.readString(dir.resolve("errors.txt"))).strip(), false, null);
             }
             return text;
@@ -242,7 +255,15 @@ public final class ClaudeCli implements LlmClient {
         while (open && !read(deadline)) {
             // until it has answered or ended its message
         }
-        usage = usage.plus(new Usage(1, 0, 0, 0, 0, (System.nanoTime() - begun) / 1_000_000));
+        long counting = System.nanoTime() + 1_000_000_000L;
+        while (open && uncounted && System.nanoTime() < counting) { // the answer may overtake the last line of its call
+            try {
+                read(counting);
+            } catch (LlmException e) {
+                break; // it has answered: a count that stays out is no failure
+            }
+        }
+        usage = usage.plus(new Usage(1, 0, 0, 0, 0, 0, (System.nanoTime() - begun) / 1_000_000));
     }
 
     private void send(String message) {
@@ -290,6 +311,12 @@ public final class ClaudeCli implements LlmClient {
         }
         switch (e.path("type").asText()) {
             case "assistant" -> count(e.path("message"));
+            case "stream_event" -> { // the end of a call: only here is the count of what it wrote complete
+                if (e.path("event").path("type").asText().equals("message_delta")) {
+                    usage = usage.plus(new Usage(0, 0, 0, 0, 0, e.path("event").path("usage").path("output_tokens").asLong(0), 0));
+                    uncounted = false;
+                }
+            }
             case "result" -> {
                 open = false;
                 if (e.path("is_error").asBoolean(false)) {
@@ -318,9 +345,10 @@ public final class ClaudeCli implements LlmClient {
             return;
         }
         counted = id;
+        uncounted = true;
         JsonNode u = message.path("usage");
         usage = usage.plus(new Usage(0, 1, u.path("input_tokens").asLong(0), u.path("cache_creation_input_tokens").asLong(0),
-                u.path("cache_read_input_tokens").asLong(0), 0));
+                u.path("cache_read_input_tokens").asLong(0), 0, 0));
     }
 
     private String errors() {

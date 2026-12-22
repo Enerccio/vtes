@@ -84,16 +84,41 @@ its own cards.
   of the game, and `gone()` says why.
 - **Replays:** answers are recorded by option id, so a game with a model's seat replays without the model.
 
-`LlmClient` carries the messages. `ClaudeCli` is the one there is: it runs `claude -p` with a stream of messages, on the login
+`LlmClient` carries the messages. In the app `play.Models` makes the clients: `Models.CLAUDE`, or `PlatformModels` for a local model
+(below). `ClaudeCli` runs `claude -p` with a stream of messages, on the login
 Claude Code has on this machine, `claude-sonnet-5-6` at low effort by default. The process gets the seat's tools and nothing else: no
 built-in tools, no settings, memory or other MCP servers, and an empty folder. The tools reach it over MCP: `McpToolServer`
 serves each seat's at an unguessable path on the loopback address. With a conversation a question,
 the process ends with its answer and the next one is started ahead of time. With a conversation a turn, the reply to `answer` is
 held back up to 45 seconds until the next question comes, and is that question.
 
+### Local models: a cache for each seat
+
+`PlatformModels` (`vtes-app`) plays seats with an AI set up in the app: any OpenAI-compatible server, a local one above all. It
+goes through the platform (`InferenceServices.round`): one request at a time by default, with the platform's limits and usage
+counts. The model's calls are run here and their results sent back until it answers.
+
+Five seats taking turns on one GPU would push each other's prompts out of the server's cache. So every request is started in an
+`InferenceSession` whose scope is **the game, the seat, its deck and the AI** (`Models.Seat.key`), and the platform sends a hash of it and of
+the user as `X-Session-ID`. A server that keeps a prompt cache for each value (a proxy that saves and restores the slot of
+llama.cpp; Marginalia's manual, *Prompt cache and session id*, has one) has the seat's prompt ready when its turn comes.
+
+- **The game** is told by a hash of its seed and all its decks, so a game carried on finds its caches again if the server still
+  has them, and two seats with the same deck don't share one.
+- **Summaries, studies and lessons** have a kind of their own (`vtes-notes`), or each summary would drive out the seat's prompt.
+- **The message is ordered for the cache:** the system prompt never changes in a game, and in a message what only grows comes first
+  (summaries, the log since the last turn, whose old lines are left out 40 at a time) and what changes with every question last
+  (notes, draw chances, the table, the question).
+- **One model a game:** all local seats of a game, and what they write for themselves, use the one AI chosen for the game. Swapping
+  models on one GPU would take longer than the answers.
+- The model's own studies and lessons are kept in `local` in the notes folder, apart from Claude's.
+- **The AI's settings:** a context of at least 32,000 tokens (a seat sends 14,000 to 20,000), and max response tokens of 8,192 or
+  more when the model thinks: its thinking counts, and a deck's study that doesn't fit is not kept. With thinking off it answers faster.
+
 ## Playing
 
-- **In the app:** in `/play`, choose *Claude Sonnet* for a seat. With no seat yours the game is automatic: it plays itself
+- **In the app:** in `/play`, choose *Claude Sonnet* or *Local model* for a seat; for the latter pick the AI below the
+  seats, or add one there (its address, model and key). With no seat yours the game is automatic: it plays itself
   while you watch, all cards face up, the model's reasons in the log, with a speed and a pause.
 - **From the command line**, each decision written to a file with its reason, and the seat's statistics (questions by kind,
   tool calls, input tokens) at the end:

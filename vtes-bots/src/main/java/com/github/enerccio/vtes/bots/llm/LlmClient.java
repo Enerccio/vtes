@@ -29,12 +29,14 @@ public interface LlmClient extends AutoCloseable {
      * @param input    tokens read that no cache held or was to hold, over all calls
      * @param written  tokens written to the cache
      * @param cached   tokens read from it
+     * @param output   tokens written by the model, its thinking among them
      */
-    record Usage(int messages, int calls, long input, long written, long cached, long millis) {
-        public static final Usage NONE = new Usage(0, 0, 0, 0, 0, 0);
+    record Usage(int messages, int calls, long input, long written, long cached, long output, long millis) {
+        public static final Usage NONE = new Usage(0, 0, 0, 0, 0, 0, 0);
 
         public Usage plus(Usage o) {
-            return new Usage(messages + o.messages, calls + o.calls, input + o.input, written + o.written, cached + o.cached, millis + o.millis);
+            return new Usage(messages + o.messages, calls + o.calls, input + o.input, written + o.written, cached + o.cached,
+                    output + o.output, millis + o.millis);
         }
     }
 

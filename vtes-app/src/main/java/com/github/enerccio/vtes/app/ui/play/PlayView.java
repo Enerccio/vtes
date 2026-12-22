@@ -1,5 +1,11 @@
 package com.github.enerccio.vtes.app.ui.play;
 
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.InferenceServices;
+import com.github.enerccio.llm.commons.ui.dialogs.AIDialog;
+import com.github.enerccio.vtes.app.play.Models;
+import com.github.enerccio.vtes.app.play.PlatformModels;
 import com.github.enerccio.vtes.app.play.GameRunner;
 import com.github.enerccio.vtes.app.play.LiveGame;
 import com.github.enerccio.vtes.app.replay.Bot;
@@ -47,7 +53,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * can be carried on (Resume), from the question you were looking at when it was saved.
  * <p>
  * With no seat yours the game is automatic: the bots play it by themselves while you watch, all cards face up, at the
- * speed you choose; it can be paused, saved and carried on like any other. A game with a model at the table (Claude) is
+ * speed you choose; it can be paused, saved and carried on like any other. A game with a model at the table (Claude, or an AI of the app) is
  * played in the background too, so the page stays usable while it thinks.
  */
 @Configurable(preConstruction = true)
@@ -60,7 +66,7 @@ public class PlayView extends VerticalLayout {
     /** Who plays a seat. */
     enum Role {
         YOU("You", null), RULES("Rule bot", Bot.RULES), SEARCH("Search bot", Bot.SEARCH), LOOKAHEAD("Lookahead bot", Bot.LOOKAHEAD),
-        CLAUDE(Bot.CLAUDE.label(), Bot.CLAUDE);
+        CLAUDE(Bot.CLAUDE.label(), Bot.CLAUDE), LOCAL(Bot.LOCAL.label(), Bot.LOCAL);
 
         final String label;
         final Bot bot;
@@ -85,9 +91,18 @@ public class PlayView extends VerticalLayout {
     @Autowired
     private SavedGames saves;
 
+    @Autowired
+    private AIService ais;
+
+    @Autowired
+    private InferenceServices inference;
+
     private final Select<Integer> players = new Select<>();
     private final List<Select<DeckOption>> decks = new ArrayList<>();
     private final List<Select<Role>> roles = new ArrayList<>();
+    private final Select<AI> model = new Select<>();
+    private final Button editModel = new Button("Edit", VaadinIcon.EDIT.create(), e -> editModel(this.model.getValue()));
+    private final HorizontalLayout modelRow = new HorizontalLayout();
     private final HorizontalLayout seatRow = new HorizontalLayout();
     private final TextField seed = new TextField("Seed");
     private final Select<Grace> grace = new Select<>();
@@ -136,6 +151,7 @@ public class PlayView extends VerticalLayout {
             r.setWidth("10em");
             int seat = i;
             r.addValueChangeListener(e -> {
+                showModel();
                 if (e.getValue() == Role.YOU) { // one seat at most is yours
                     for (int k = 0; k < MAX_SEATS; k++) {
                         if (k != seat && roles.get(k).getValue() == Role.YOU) {
@@ -150,7 +166,10 @@ public class PlayView extends VerticalLayout {
         players.setItems(2, 3, 4, 5);
         players.setValue(5);
         players.setWidth("6em");
-        players.addValueChangeListener(e -> showSeats());
+        players.addValueChangeListener(e -> {
+            showSeats();
+            showModel();
+        });
         seed.setValue(String.valueOf(ThreadLocalRandom.current().nextInt(1, 1_000_000)));
         seed.setPattern("-?\\d{1,18}");
         seed.setWidth("9em");
@@ -192,7 +211,13 @@ public class PlayView extends VerticalLayout {
         seatRow.setWrap(true);
         seatRow.setWidthFull();
         showSeats();
-        Button setupToggle = new Button("Setup", VaadinIcon.COG.create(), e -> seatRow.setVisible(!seatRow.isVisible()));
+        Button setupToggle = new Button("Setup", VaadinIcon.COG.create(), e -> {
+            seatRow.setVisible(!seatRow.isVisible());
+            modelRow.setVisible(false);
+            if (seatRow.isVisible()) {
+                showModel();
+            }
+        });
         setupToggle.setTooltipText("Show or hide the decks and who plays each seat");
         resumable.setLabel("Unfinished games");
         resumable.setWidth("26em");
@@ -211,7 +236,16 @@ public class PlayView extends VerticalLayout {
         HorizontalLayout top = new HorizontalLayout(players, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+        model.setLabel("AI of the local model's seats");
+        model.setWidth("22em");
+        model.setItemLabelGenerator(AI::getName);
+        model.setPlaceholder("Add one first");
+        Button addModel = new Button("New AI", VaadinIcon.PLUS.create(), e -> editModel(null));
+        modelRow.add(model, editModel, addModel);
+        modelRow.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+        modelRow.setVisible(false);
         VerticalLayout setup = new VerticalLayout(top, seatRow);
+        setup.addComponentAtIndex(2, modelRow);
         setup.setPadding(false);
         setup.setSpacing(false);
         setup.setWidthFull();
@@ -261,7 +295,7 @@ public class PlayView extends VerticalLayout {
         }
         LiveGame resumed;
         try {
-            resumed = background(save.human(), save.bots()) ? LiveGame.restore(replays.library(), save, saves.chat(save.id()))
+            resumed = background(save.human(), save.bots()) ? LiveGame.restore(replays.library(), save, saves.chat(save.id()), models(save.bots()))
                     : LiveGame.resume(replays.library(), save, saves.chat(save.id()));
         } catch (RuntimeException e) {
             log.warn("The saved game {} can't be resumed", save.id(), e);
@@ -313,7 +347,7 @@ public class PlayView extends VerticalLayout {
         }
         LiveGame started;
         try {
-            started = background(human, bots) ? LiveGame.prepare(replays.library(), chosen, bots, human, s)
+            started = background(human, bots) ? LiveGame.prepare(replays.library(), chosen, bots, human, s, models(bots))
                     : LiveGame.start(replays.library(), chosen, bots, human, s);
         } catch (RuntimeException e) {
             log.error("The game failed to start", e);
@@ -326,7 +360,53 @@ public class PlayView extends VerticalLayout {
 
     /** A game nobody plays, or with a model at the table, runs in the background. */
     private static boolean background(int human, List<Bot> bots) {
-        return human < 0 || bots.contains(Bot.CLAUDE);
+        return human < 0 || bots.stream().anyMatch(b -> b != null && b.model());
+    }
+
+    /** What plays the seats of the local model, null when there is none; made here for the user of the page. */
+    private Models models(List<Bot> bots) {
+        if (!bots.contains(Bot.LOCAL)) {
+            return null;
+        }
+        if (model.getValue() == null) {
+            modelRow.setVisible(true);
+            throw new IllegalArgumentException("choose the AI that plays the local model's seats");
+        }
+        return new PlatformModels(inference, model.getValue());
+    }
+
+    /** The choice of the AI is there when a seat needs it. */
+    private void showModel() {
+        boolean needed = roles.stream().limit(players.getValue() == null ? 0 : players.getValue()).anyMatch(r -> r.getValue() == Role.LOCAL);
+        if (needed && !modelRow.isVisible()) {
+            refreshModels(null);
+        }
+        modelRow.setVisible(needed);
+    }
+
+    /** @param chosen the uuid of the AI to select, null to keep the choice */
+    private void refreshModels(String chosen) {
+        String keep = chosen != null ? chosen : model.getValue() == null ? null : model.getValue().getUuid();
+        List<AI> all;
+        try {
+            all = ais.findAllForUser();
+        } catch (Exception e) {
+            log.error("The AIs could not be read", e);
+            error("The AIs could not be read: " + e.getMessage());
+            return;
+        }
+        model.setItems(all);
+        all.stream().filter(a -> a.getUuid().equals(keep)).findFirst().or(() -> all.stream().findFirst()).ifPresent(model::setValue);
+        editModel.setEnabled(!all.isEmpty());
+    }
+
+    private void editModel(AI ai) {
+        AIDialog d = new AIDialog(ai);
+        d.setOnSave(() -> refreshModels(ai == null ? null : ai.getUuid()));
+        d.create();
+        if (!d.isOpened()) {
+            d.open();
+        }
     }
 
     private void begin(LiveGame game, String id, String title) {
@@ -341,6 +421,7 @@ public class PlayView extends VerticalLayout {
         logShown = 0;
         save.setEnabled(true);
         seatRow.setVisible(false); // the table needs the room
+        modelRow.setVisible(false);
         boolean automatic = live.automatic();
         grace.setVisible(!automatic);
         pace.setVisible(automatic);

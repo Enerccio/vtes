@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Games with seats played by a model through {@code claude -p}, run by hand: they take minutes and use the login's
@@ -54,6 +55,7 @@ class LlmGameTest {
         DeckNotes notes = System.getProperty("llm.notes") == null ? null : new DeckNotes(Path.of(System.getProperty("llm.notes")));
         java.util.Map<String, List<String>> said = new java.util.HashMap<>();
         List<com.github.enerccio.vtes.bots.llm.Chat.Entry> chat = java.util.Collections.synchronizedList(new ArrayList<>());
+        Map<String, com.github.enerccio.vtes.bots.llm.LlmClient.Usage> written = new java.util.concurrent.ConcurrentHashMap<>();
         long begun = System.nanoTime();
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out), true)) {
             for (int i = 0; i < who.length; i++) {
@@ -63,7 +65,7 @@ class LlmGameTest {
                             d -> notes == null ? plan(d) : notes.text(d, LlmGameTest::plan), new RuleBot(seed * 31 + i, RuleBot.Params.DEFAULT, plans))
                             .recorder(e -> chat.add(e.at(g.answers().size())))
                             .summaries((system, message) -> {
-                                String text = ClaudeCli.write(config, system, message);
+                                String text = ClaudeCli.write(config, system, message, u -> count(written, "summaries", u));
                                 w.println("    [" + name + "] SUMMARY " + text.replace("\n", " / "));
                                 return text;
                             })
@@ -107,13 +109,14 @@ class LlmGameTest {
                                 String game = DeckNotes.game(deck.name(), b.substring(0, b.indexOf("Stats")), a.notes(),
                                         said.getOrDefault(deck.name(), List.of()), g.log());
                                 System.out.println("== " + deck.name() + "\n" + notes.learn(BotGamesTest.REGISTRY, deck, game,
-                                        (system, message) -> ClaudeCli.write(config, system, message)));
+                                        (system, message) -> ClaudeCli.write(config, system, message, u -> count(written, "lessons", u))));
                                 return null;
                             });
                         }
                     }
                 }
             }
+            System.out.println("WRITTEN " + written);
         } finally {
             models.forEach(LlmAgent::close);
         }
@@ -133,6 +136,11 @@ class LlmGameTest {
                 System.out.println(done.get());
             }
         }
+    }
+
+    private static void count(Map<String, com.github.enerccio.vtes.bots.llm.LlmClient.Usage> written, String what,
+                              com.github.enerccio.vtes.bots.llm.LlmClient.Usage u) {
+        written.merge(what, u, com.github.enerccio.vtes.bots.llm.LlmClient.Usage::plus);
     }
 
     static String plan(String deck) {

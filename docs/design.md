@@ -2534,7 +2534,8 @@ Plan (layers, mixed per decision through the agent interface):
    **deck plan** written once (below, "Built: deck plans"), which replaced the planned plain-text deck strategy notes.
    **Built (2026-12-21):** the LLM-only seat, `LlmAgent`: every question but the routine ones goes to the model, which reads the
    table, counts its own deck (`PlayerView.unseen`, exact draw chances) and answers through tools; a rule bot stands behind it.
-   The tools, the prompt, the client (`claude -p`) and how it was wired are in `docs/llm-player-prompt.md`.
+   The tools, the prompt, the clients (`claude -p`; the platform's AIs, with a prompt cache for each game, seat and deck) and how
+   it was wired are in `docs/llm-player-prompt.md`.
 3. **Later, a learned value network** replacing the hand-written evaluation function, trained on the logs of games played by layers 1 and 2.
 
 **Training data comes from game logs only.** The engine is deterministic, so seed + answers replays every state.

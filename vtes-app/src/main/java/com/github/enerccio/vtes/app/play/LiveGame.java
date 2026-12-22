@@ -1,7 +1,6 @@
 package com.github.enerccio.vtes.app.play;
 
 import com.github.enerccio.vtes.bots.llm.Chat;
-import com.github.enerccio.vtes.bots.llm.ClaudeCli;
 import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.app.play.Prompt.Choice;
 import com.github.enerccio.vtes.app.play.Prompt.Mode;
@@ -96,6 +95,10 @@ public final class LiveGame {
     /** The log as shown: the engine's lines and, in an automatic game, the models' reasons between them. */
     private final List<String> shown = new ArrayList<>();
     private int logged;
+    /** The models of the seats of {@link Bot#LOCAL}, null when there is none. */
+    private Models local;
+    /** What tells the game from others, for the models' caches: made of its seed and decks, so it is the same when carried on. */
+    private String key;
     /** What passed between the game and its models, in order; added to on the game's thread, read by the page that saves. */
     private final List<Chat.Entry> chat = java.util.Collections.synchronizedList(new ArrayList<>());
     /** What each model decided and why, by seat, for the lessons of the game. */
@@ -122,13 +125,22 @@ public final class LiveGame {
 
     /** A game that has not begun: its steps are for a {@link GameRunner} to play. {@code human} is -1 for an automatic game. */
     public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
-        LiveGame live = create(library, decks, bots, human, seed, true, true); // new games strike bargains
+        return prepare(library, decks, bots, human, seed, null);
+    }
+
+    /** @param local the models of the seats of {@link Bot#LOCAL}, null when there is none */
+    public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed, Models local) {
+        LiveGame live = create(library, decks, bots, human, seed, true, true, local); // new games strike bargains
         live.publish(null);
         return live;
     }
 
     private static LiveGame create(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed,
-                                   boolean bargains, boolean pleas) {
+                                   boolean bargains, boolean pleas, Models local) {
+        if (local == null && bots.contains(Bot.LOCAL)) {
+            throw new IllegalArgumentException("Choose the AI the local model's seats are played by.");
+        }
+        String game = hash(seed + decks.stream().map(LiveGame::hash).toList().toString());
         Game g = Game.start(library.registry(), decks, seed);
         g.bargains(bargains).pleas(pleas);
         if (human < 0) {
@@ -140,14 +152,21 @@ public final class LiveGame {
             Bot b = i == human ? null : bots.get(i);
             Deck deck = decks.get(i);
             seats.add(b);
-            agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1, name -> library.modelPlan(deck));
+            Models from = b == Bot.LOCAL ? local : Models.CLAUDE;
+            Models.Seat seat = new Models.Seat(game, i, hash(deck));
+            agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1,
+                    name -> library.modelPlan(deck, from.notes(), (system, message) -> from.write(seat, true, system, message)),
+                    (system, tools) -> from.client(seat, system, tools));
         }
         LiveGame live = new LiveGame(g, human, agents, decks, seats, seed);
+        live.local = local;
+        live.key = game;
         for (int i = 0; i < agents.length; i++) {
             if (agents[i] instanceof LlmAgent a) {
                 String name = g.seatName(i);
                 a.recorder(e -> live.chat.add(e.at(g.answers().size())));
-                a.summaries((system, message) -> ClaudeCli.write(ClaudeCli.Config.SONNET, system, message));
+                int seat = i;
+                a.summaries((system, message) -> live.models(seat).write(live.seat(seat), false, system, message));
                 List<String> said = live.decisions.computeIfAbsent(i, x -> new ArrayList<>());
                 a.listener(d -> {
                     if (d.reason().isBlank()) {
@@ -164,6 +183,27 @@ public final class LiveGame {
         live.bargains = bargains;
         live.pleas = pleas;
         return live;
+    }
+
+    private Models models(int seat) {
+        return bots.get(seat) == Bot.LOCAL ? local : Models.CLAUDE;
+    }
+
+    private Models.Seat seat(int seat) {
+        return new Models.Seat(key, seat, hash(decks.get(seat)));
+    }
+
+    private static String hash(Deck d) {
+        return hash(d.crypt() + "/" + d.library());
+    }
+
+    private static String hash(String s) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8)), 0, 8);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**
@@ -191,6 +231,11 @@ public final class LiveGame {
 
     /** @param chat the models' chat kept with the save: they remember from it what they were after */
     public static LiveGame restore(CardLibrary library, SavedGame save, List<Chat.Entry> chat) {
+        return restore(library, save, chat, null);
+    }
+
+    /** @param local as in {@link #prepare(CardLibrary, List, List, int, long, Models)} */
+    public static LiveGame restore(CardLibrary library, SavedGame save, List<Chat.Entry> chat, Models local) {
         if (save.human() >= save.decks().size()) {
             throw new IllegalArgumentException("The saved game has no seat " + save.human() + ".");
         }
@@ -198,7 +243,7 @@ public final class LiveGame {
         for (int i = 0; i < save.decks().size(); i++) {
             bots.add(i == save.human() ? null : save.bot(i));
         }
-        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas());
+        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(), local);
         Game g = live.g;
         live.chat.addAll(chat);
         java.util.Map<Integer, String> reasons = new java.util.HashMap<>();
@@ -264,7 +309,7 @@ public final class LiveGame {
 
     /** Whether a seat is played by a model, which takes its time over a decision. */
     public boolean slow() {
-        return bots.contains(Bot.CLAUDE);
+        return bots.stream().anyMatch(b -> b != null && b.model());
     }
 
     /** The game as it stands, for a page to show. */
@@ -424,8 +469,7 @@ public final class LiveGame {
     /** Ends the models' processes; the game can't be played on. */
     /** Has each model draw its lessons from the finished game for its next ones with the deck, one after the other. */
     void learn(CardLibrary library) {
-        DeckNotes notes = library.notes();
-        if (!ended || notes == null) {
+        if (!ended || library.notes("") == null) {
             return;
         }
         StringBuilder result = new StringBuilder(String.valueOf(result())).append('\n');
@@ -436,10 +480,10 @@ public final class LiveGame {
             if (agents[i] instanceof LlmAgent a && a.gone() == null && !decisions.get(i).isEmpty()) {
                 Deck deck = decks.get(i);
                 int seat = i;
-                notes.learn(library.registry(), deck, DeckNotes.game(deck.name(), result.toString(), a.notes(), decisions.get(i), g.log()),
+                library.notes(models(seat).notes()).learn(library.registry(), deck, DeckNotes.game(deck.name(), result.toString(), a.notes(), decisions.get(i), g.log()),
                         (system, message) -> {
                             long begun = System.nanoTime();
-                            String text = ClaudeCli.write(ClaudeCli.Config.STUDY, system, message);
+                            String text = models(seat).write(seat(seat), true, system, message);
                             chat.add(new Chat.Entry(Chat.Kind.LESSONS, seat, g.turnNumber(), g.answers().size(), "", message, List.of(),
                                     text, "", (System.nanoTime() - begun) / 1_000_000));
                             return text;

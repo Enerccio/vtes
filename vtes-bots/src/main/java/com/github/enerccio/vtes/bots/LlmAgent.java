@@ -400,6 +400,11 @@ public final class LlmAgent implements Agent, AutoCloseable {
     private String message(PlayerView v, Question q) {
         StringBuilder b = new StringBuilder();
         boolean first = lastTable.isEmpty();
+        // the story only grows from question to question: it comes first, so that a prompt cache holds it
+        if (config.story()) {
+            tell(v);
+            b.append(story.text()).append("\n\n");
+        }
         if (first && !tools.notes().isEmpty()) {
             b.append("YOUR NOTES\n").append(String.join("\n", tools.notes())).append("\n\n");
         }
@@ -408,10 +413,6 @@ public final class LlmAgent implements Agent, AutoCloseable {
                     .append("\nCrypt ").append(DeckCount.of(v, true).brief()).append("\n\n");
         }
         List<String> log = config.story() ? List.of() : v.log(logged);
-        if (config.story()) {
-            tell(v);
-            b.append(story.text()).append("\n\n");
-        }
         if (!log.isEmpty()) {
             b.append("SINCE THE LAST QUESTION\n");
             if (log.size() > LOG_LINES) {

@@ -1,7 +1,6 @@
 package com.github.enerccio.vtes.app.replay;
 
 import com.github.enerccio.llm.commons.Configuration;
-import com.github.enerccio.vtes.bots.llm.ClaudeCli;
 import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.engine.CardRegistry;
@@ -116,23 +115,26 @@ public final class CardLibrary {
         }
     }
 
-    /** What the models wrote about the decks, or null when it isn't kept. */
-    public DeckNotes notes() {
-        return notesFolder == null ? null : new DeckNotes(notesFolder.get());
+    /** What the models wrote about the decks, or null when it isn't kept; {@code of} is the folder of a kind of models, or empty. */
+    public DeckNotes notes(String of) {
+        return notesFolder == null ? null : new DeckNotes(of.isEmpty() ? notesFolder.get() : notesFolder.get().resolve(of));
     }
 
     /**
      * What a model gets to play the deck by: its own study of it, made now if there is none yet (about half a minute),
      * and the lessons of its earlier games; the bots' plan when it can't be made. Null when there is nothing.
+     *
+     * @param of     as in {@link #notes}
+     * @param writer the model
      */
-    public String modelPlan(Deck deck) {
-        DeckNotes notes = notes();
+    public String modelPlan(Deck deck, String of, DeckNotes.Writer writer) {
+        DeckNotes notes = notes(of);
         if (notes == null) {
             return plan(deck.name());
         }
         if (notes.plan(deck.name()) == null) {
             try {
-                notes.study(registry, deck, plan(deck.name()), (system, message) -> ClaudeCli.write(ClaudeCli.Config.STUDY, system, message));
+                notes.study(registry, deck, plan(deck.name()), writer);
             } catch (RuntimeException e) {
                 log.warn("The model could not study {}: {}", deck.name(), e.toString());
             }
