@@ -1,0 +1,65 @@
+Deck Name: Animalism Blood Magic
+Author: Enerccio
+
+Crypt (12 cards, min=16 max=40 avg=7.67)
+========================================
+4x Gabrielle di Righetti   10 ANI AUS DOM THA obf pot   justicar   Tremere:5
+4x Dr. John Dee             9 ANI AUS DOM THA chi       prince     Tremere:4
+1x Claus Wegener            5 DOM aus for tha                      Tremere:5
+1x Frank Weisshadel         4 dom pot tha                          Tremere:4
+1x Tarrence Moore           4 aus dom tha                          Tremere:5
+1x Monica Chang             3 dom tha                              Tremere:5
+
+Library (90 cards)
+==================
+Master (17; 6 trifle)
+----------------------
+1x Arcane Library
+1x Chantry
+1x Giant's Blood
+1x Jake Washington
+6x Villein
+1x Wasserschloss Anif, Austria
+6x Zillah's Valley
+
+Action (13)
+------------
+8x Govern the Unaligned
+1x Graverobbing
+3x Magic of the Smith
+1x Puppet Master
+
+Ally (1)
+---------
+1x Ponticulus
+
+Equipment (3)
+--------------
+1x Bowl of Convergence
+1x Ivory Bow
+1x Sniper Rifle
+
+Retainer (1)
+-------------
+1x Raven Spy
+
+Action Modifier (13)
+---------------------
+3x Conditioning
+5x Mind of the Wilds
+5x Mirror Walk
+
+Reaction (16)
+--------------
+3x Deflection
+2x Eyes of Argus
+3x My Enemy's Enemy
+8x Second Tradition: Domain
+
+Combat (26)
+------------
+8x Carrion Crows
+5x Rego Motum
+3x Telepathic Tracking
+8x Theft of Vitae
+2x Voracious Vermin

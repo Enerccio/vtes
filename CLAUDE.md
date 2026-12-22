@@ -62,6 +62,7 @@ to it, append to the matching section.
   engine's `Deck.parse(name, lines, registry)` reads both (VDB names resolved against the card scripts). `scripts/deck_coverage.py [--baseline ...] [deck ...]`
   parses both formats, resolves names against the CSVs (handles "Name, The" articles and the clan:group suffix), and reports new cards vs the baseline, rulings,
   and the design-doc hard cases each deck triggers. Needs PyYAML.
+  `scripts/deck_tables.py [--precons] [--seed N]` mixes tables of five without two decks that would contest a star vampire.
 
 ## Build
 Maven reactor at the root (`vtes-parent`): `vtes-cards`, `vtes-dsl`, `vtes-scripts`, `vtes-engine`, `vtes-bots`, `vtes-app`. JDK 25+ (the default `java` here may be older, so set it):

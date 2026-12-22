@@ -1,0 +1,51 @@
+Deck Name: Bleed&Burn
+Description: [2024-06-23] 
+
+
+Crypt (12 cards, min=14 max=20 avg=4.33)
+========================================
+2x Frank Litzpar    5 OBF ani for pot      Nosferatu antitribu:4
+2x Nails            5 POT ani obf pro      Nosferatu antitribu:4
+2x Skidmark         5 FOR OBF aus pot      Nosferatu antitribu:4
+2x Aaron Bathurst   4 for obf pot          Nosferatu antitribu:4
+2x Tock             4 obf pot pre          Nosferatu antitribu:3
+2x Blister          3 obf pot              Nosferatu antitribu:4
+
+Library (80 cards)
+==================
+Master (18; 4 trifle)
+----------------------
+3x Blood Doll
+2x Dreams of the Sphinx
+2x Effective Management
+1x Hungry Coyote, The
+3x Life in the City
+1x Nosferatu Kingdom
+4x Perfectionist
+1x Powerbase: Montreal
+1x Wider View
+
+Action (26)
+------------
+14x Inside Dirt
+12x Night Moves
+
+Action Modifier (18)
+---------------------
+6x Cloak the Gathering
+6x Forgotten Labyrinth
+6x Lost in Crowds
+
+Action Modifier/Combat (6)
+---------------------------
+6x Swallowed by the Night
+
+Reaction (2)
+-------------
+2x Delaying Tactics
+
+Combat (10)
+------------
+2x Disarm
+6x Roundhouse
+2x Taste of Vitae

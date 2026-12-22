@@ -1,0 +1,64 @@
+Deck Name: Prague Beat 'em Up
+Author: Enerccio
+
+Crypt (12 cards, min=18 max=40 avg=7.08)
+========================================
+5x Jaroslav Pascek     10 CEL POT PRE for obf   justicar   Brujah:3
+2x Pug Jackson          6 CEL POT for pre       primogen   Brujah:3
+1x Axel Von Anders      5 PRE cel obf pot                  Brujah antitribu:4
+1x Hezekiah Rutledge    5 PRE ani cel pot                  Brujah:4
+1x Marlena              5 POT cel pre                      Brujah:3
+1x Allison Maller       4 cel pot pre                      Brujah:3
+1x Jenna Cross          4 CEL pot pre                      Caitiff:4
+
+Library (90 cards)
+==================
+Master (13; 5 trifle)
+----------------------
+1x Carthage Remembered
+1x Channel 10
+1x Coven, The
+2x Dreams of the Sphinx
+1x KRCG News Radio
+1x New Carthage
+4x Villein
+1x WMRH Talk Radio
+1x Warzone Hunting Ground
+
+Action (15)
+------------
+2x Anonymous Freight
+5x Bum's Rush
+8x Show of Force
+
+Ally (1)
+---------
+1x 47th Street Royals
+
+Equipment (8)
+--------------
+1x Blade of Enoch
+6x Bundi
+1x Sword of Troile
+
+Action Modifier (15)
+---------------------
+3x Forced March
+6x Forger's Hammer
+6x Freak Drive
+
+Reaction (8)
+-------------
+8x Second Tradition: Domain
+
+Combat (30)
+------------
+3x Blur
+4x Immortal Grapple
+2x Preternatural Evasion
+2x Psyche!
+4x Pursuit
+3x Quickness
+5x Taste of Vitae
+5x Torn Signpost
+2x Weighted Walking Stick

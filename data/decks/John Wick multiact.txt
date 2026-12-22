@@ -1,0 +1,69 @@
+Deck Name: John Wick multiact
+Author: Enerccio
+Description: [2024-12-18] 
+
+
+Crypt (12 cards, min=4 max=44 avg=5.58)
+=======================================
+5x Baba Yaga, the Iron Hag   11 ANI AUS FOR OBF POT THA      Nosferatu:5
+2x Andre LeRoux               3 aus                          Toreador:5
+1x New Blood                  2 san                          Blood Brother:ANY
+4x Anarch Convert             1                              Caitiff:ANY
+
+Library (90 cards)
+==================
+Master (14; 3 trifle)
+----------------------
+1x Anarch Free Press, The
+1x Antediluvian Awakening
+2x Direct Intervention
+1x Guardian Angel
+1x Pentex(TM) Subversion
+1x Rack, The
+1x Secure Haven
+2x Smiling Jack, The Anarch
+1x Warsaw Station
+3x Wash
+
+Action (21)
+------------
+1x Biothaumaturgic Experiment
+1x Conceal
+1x Constant Revolution
+3x Creeping Sabotage
+4x Deep Song
+2x Magic of the Smith
+3x Make the Misere
+3x Muricia's Call
+1x Preternatural Strength
+2x Rutor's Hand
+
+Equipment (2)
+--------------
+1x Bowl of Convergence
+1x Ivory Bow
+
+Retainer (8)
+-------------
+1x Murder of Crows
+1x Owl Companion
+6x Raptor
+
+Action Modifier (7)
+--------------------
+4x Freak Drive
+3x Lost in Crowds
+
+Reaction (27)
+--------------
+2x Eagle's Sight
+8x Eyes of Argus
+4x Forced Awakening
+2x My Enemy's Enemy
+5x Sense the Savage Way
+6x Telepathic Misdirection
+
+Combat (11)
+------------
+8x Diversion
+3x Pack Alpha
