@@ -7,6 +7,10 @@ words.
   instead, a timing, a pool level, what an opposing kind of deck did to you.
 - One game is weak evidence. A bad draw, a coin flip of a fight or one opponent's odd choice teaches nothing. Don't turn a loss
   into "never do X" unless the reason would hold again.
+- Look for your own part first. Before you write that a kind of deck can't be stopped, or that a tool of your deck doesn't work, go
+  through your decisions: were your blockers locked because you had acted with them, did you discard or never fetch the card that
+  beats that deck, did you block with nothing to follow it up? Your deck may be good against that opponent and have been played
+  wrongly. Then the lesson is what to do differently, and from which turn.
 - Start a line with how often it held, like "(2 games)". Raise the number when this game confirms it. Change or drop a lesson
   that this game contradicts, and drop the weakest when the list is full.
 - Don't restate rules, card texts or the plan. Don't name the seats: next time others sit there. Name decks or cards instead.

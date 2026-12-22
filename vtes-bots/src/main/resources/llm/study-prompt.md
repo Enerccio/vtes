@@ -24,7 +24,9 @@ Work in this order, and use the tools instead of guessing:
    cards dig for it, and from when are they worth an action (early, while you can afford to be locked, not when you are nearly ousted)?
    Which pieces are never discarded, however early they come? What wins the game if the combination never happens?
 5. **Think of the table.** Your prey has a predator's reasons to block, bounces bleeds and votes against you; your predator comes
-   for your pool. How many turns does the deck need, and does it live that long?
+   for your pool. How many turns does the deck need, and does it live that long? Say what it does differently against the common
+   kinds of decks: many small bleeders, one big vampire, votes, combat, a wall of blockers. Which of them is it good against, with
+   which cards, and what must it give up in its own turn (an action, a bleed) to have them ready?
 
 If a plan for a simple bot comes with the message, its combos (steps and conditions) are checked against the engine: keep what
 is useful of them. Its numbers for single cards were tuned for a bot that plays by rules of thumb: decide for yourself what each
