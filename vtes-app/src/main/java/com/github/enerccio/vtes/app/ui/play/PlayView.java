@@ -261,8 +261,8 @@ public class PlayView extends VerticalLayout {
         }
         LiveGame resumed;
         try {
-            resumed = background(save.human(), save.bots()) ? LiveGame.restore(replays.library(), save)
-                    : LiveGame.resume(replays.library(), save);
+            resumed = background(save.human(), save.bots()) ? LiveGame.restore(replays.library(), save, saves.chat(save.id()))
+                    : LiveGame.resume(replays.library(), save, saves.chat(save.id()));
         } catch (RuntimeException e) {
             log.warn("The saved game {} can't be resumed", save.id(), e);
             String changed = replays.library().registry().version().equals(save.version()) ? ""
@@ -451,6 +451,7 @@ public class PlayView extends VerticalLayout {
         }
         try {
             saves.save(live.toSave(saveId, saveTitle, replays.library().registry().version()));
+            saves.saveChat(saveId, live.chat());
             refreshResumable();
             if (tell) {
                 Notification n = Notification.show("Saved: it can be replayed in the replay page.", 4000, Notification.Position.BOTTOM_START);

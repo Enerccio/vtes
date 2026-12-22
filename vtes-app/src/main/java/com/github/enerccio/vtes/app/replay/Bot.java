@@ -37,7 +37,7 @@ public enum Bot {
             case RULES -> new RuleBot(seed);
             case SEARCH -> new SearchBot(seed, 2);
             case LOOKAHEAD -> new SearchBot(seed, SearchBot.Config.lookahead(4, SearchBot.ACTION));
-            case CLAUDE -> new LlmAgent(LlmAgent.Config.DEFAULT, (system, tools) -> new ClaudeCli(ClaudeCli.Config.SONNET, system, tools),
+            case CLAUDE -> new LlmAgent(LlmAgent.Config.STORY, (system, tools) -> new ClaudeCli(ClaudeCli.Config.SONNET_STORY, system, tools),
                     plans, new RuleBot(seed));
         };
     }

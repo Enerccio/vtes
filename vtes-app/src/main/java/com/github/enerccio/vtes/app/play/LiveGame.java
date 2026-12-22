@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.play;
 
+import com.github.enerccio.vtes.bots.llm.Chat;
 import com.github.enerccio.vtes.bots.llm.ClaudeCli;
 import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.app.play.Prompt.Choice;
@@ -95,6 +96,8 @@ public final class LiveGame {
     /** The log as shown: the engine's lines and, in an automatic game, the models' reasons between them. */
     private final List<String> shown = new ArrayList<>();
     private int logged;
+    /** What passed between the game and its models, in order; added to on the game's thread, read by the page that saves. */
+    private final List<Chat.Entry> chat = java.util.Collections.synchronizedList(new ArrayList<>());
     /** What each model decided and why, by seat, for the lessons of the game. */
     private final java.util.Map<Integer, List<String>> decisions = new java.util.HashMap<>();
 
@@ -143,6 +146,8 @@ public final class LiveGame {
         for (int i = 0; i < agents.length; i++) {
             if (agents[i] instanceof LlmAgent a) {
                 String name = g.seatName(i);
+                a.recorder(e -> live.chat.add(e.at(g.answers().size())));
+                a.summaries((system, message) -> ClaudeCli.write(ClaudeCli.Config.SONNET, system, message));
                 List<String> said = live.decisions.computeIfAbsent(i, x -> new ArrayList<>());
                 a.listener(d -> {
                     if (d.reason().isBlank()) {
@@ -169,13 +174,23 @@ public final class LiveGame {
      * changed since).
      */
     public static LiveGame resume(CardLibrary library, SavedGame save) {
-        LiveGame live = restore(library, save);
+        return resume(library, save, List.of());
+    }
+
+    /** @param chat the models' chat kept with the save, as in {@link #restore(CardLibrary, SavedGame, List)} */
+    public static LiveGame resume(CardLibrary library, SavedGame save, List<Chat.Entry> chat) {
+        LiveGame live = restore(library, save, chat);
         live.advance();
         return live;
     }
 
     /** As {@link #resume}, stopping where it was saved: the steps from there are for a {@link GameRunner} to play. */
     public static LiveGame restore(CardLibrary library, SavedGame save) {
+        return restore(library, save, List.of());
+    }
+
+    /** @param chat the models' chat kept with the save: they remember from it what they were after */
+    public static LiveGame restore(CardLibrary library, SavedGame save, List<Chat.Entry> chat) {
         if (save.human() >= save.decks().size()) {
             throw new IllegalArgumentException("The saved game has no seat " + save.human() + ".");
         }
@@ -185,6 +200,16 @@ public final class LiveGame {
         }
         LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas());
         Game g = live.g;
+        live.chat.addAll(chat);
+        java.util.Map<Integer, String> reasons = new java.util.HashMap<>();
+        java.util.Map<List<Integer>, String> summaries = new java.util.HashMap<>();
+        for (Chat.Entry e : chat) {
+            if (e.kind() == Chat.Kind.QUESTION) {
+                reasons.put(e.answer(), e.reason());
+            } else if (e.kind() == Chat.Kind.SUMMARY) {
+                summaries.put(List.of(e.seat(), e.turn()), e.reply());
+            }
+        }
         int n = 0;
         for (String id : save.answers()) {
             Question q = g.next();
@@ -199,7 +224,8 @@ public final class LiveGame {
             if (q.seat() != live.human) {
                 Agent a = live.agents[q.seat()]; // keeps the bot's memory; the saved answer stands
                 if (a instanceof LlmAgent llm) {
-                    llm.skip(g.view(q.seat()), q);
+                    int seat = q.seat();
+                    llm.skip(g.view(seat), q, id, reasons.getOrDefault(n, ""), turn -> summaries.get(List.of(seat, turn)));
                 } else {
                     a.choose(g.view(q.seat()), q);
                 }
@@ -218,6 +244,13 @@ public final class LiveGame {
     public SavedGame toSave(String id, String title, String scripts) {
         return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
                 bargains, pleas);
+    }
+
+    /** What passed between the game and its models so far. */
+    public List<Chat.Entry> chat() {
+        synchronized (chat) {
+            return List.copyOf(chat);
+        }
     }
 
     public int human() {
@@ -402,8 +435,15 @@ public final class LiveGame {
         for (int i = 0; i < agents.length; i++) {
             if (agents[i] instanceof LlmAgent a && a.gone() == null && !decisions.get(i).isEmpty()) {
                 Deck deck = decks.get(i);
+                int seat = i;
                 notes.learn(library.registry(), deck, DeckNotes.game(deck.name(), result.toString(), a.notes(), decisions.get(i), g.log()),
-                        (system, message) -> ClaudeCli.write(ClaudeCli.Config.STUDY, system, message));
+                        (system, message) -> {
+                            long begun = System.nanoTime();
+                            String text = ClaudeCli.write(ClaudeCli.Config.STUDY, system, message);
+                            chat.add(new Chat.Entry(Chat.Kind.LESSONS, seat, g.turnNumber(), g.answers().size(), "", message, List.of(),
+                                    text, "", (System.nanoTime() - begun) / 1_000_000));
+                            return text;
+                        });
             }
         }
     }

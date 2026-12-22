@@ -2229,10 +2229,13 @@ vtes/
     view saves on the Save button, when the game ends, when another game is started and when the page is left; `/replay`
     lists them (the latest first) and plays one again to where it was saved (`ReplayService.replay`), failing with a
     message if the card scripts changed so that an answer is no longer an option. A save names the bot of each seat too.
+    What the models of a game were sent and answered is kept beside it (`<game>.chat.gz`, `llm.Chat`). `/replay` shows it in a *Model
+    chat* tab (`ui.replay.ChatPanel`): a row for each decision, the step's rows marked, a click opening the whole text and
+    what was looked up, with a button to go to that moment of the game.
   - **Resuming a saved game** (`LiveGame.resume`): an unfinished game, a person's or an automatic one, is carried on in `/play` (Resume,
     or "Carry on playing" in `/replay`, which opens `/play?resume=<id>`). The game is played again from its answers;
     each bot is asked its old questions again and its answer thrown away, the saved one given, so that what it
-    remembers (a block already attempted, its random numbers) is as it was (a model isn't asked again, `LlmAgent.skip`), and the game goes on as if it had never
+    remembers (a block already attempted, its random numbers) is as it was (a model isn't asked again: `LlmAgent.skip` gives it back its reasons and summaries from the kept chat), and the game goes on as if it had never
     stopped (`LiveGameTest`: the resumed game and the original stay the same, answer for answer). It then stops at the
     question the person was looking at, and saves to the same file. A save from before the bots were written down gets
     rule bots.

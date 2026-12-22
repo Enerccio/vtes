@@ -36,6 +36,29 @@
     color: var(--lumo-primary-text-color);
 }
 
+/* The models' chat beside a replay (ui.replay.ChatPanel) */
+.chat-row {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-reason {
+    opacity: 0.7;
+    font-style: italic;
+}
+
+.chat-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: var(--lumo-font-size-xs);
+    margin: 0;
+}
+
+vaadin-grid::part(current-step) {
+    background-color: var(--lumo-primary-color-10pct);
+}
+
 /* The header of every page (ui.main.VtesPage) */
 .vtes-header {
     padding: var(--lumo-space-xs) var(--lumo-space-m);

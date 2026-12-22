@@ -15,8 +15,11 @@ import java.util.List;
 public record Replay(long seed, List<String> deckNames, List<String> log, List<Step> steps, List<String> answers,
                      String scripts, String result) {
 
-    /** @param decision the answer that caused it ("Tremere: Bleed with Ayelech"), null for the start */
-    public record Step(int logFrom, int logTo, String decision, TableSnapshot table) {
+    /**
+     * @param decision the answer that caused it ("Tremere: Bleed with Ayelech"), null for the start
+     * @param answered how many of the game's answers were given by then
+     */
+    public record Step(int logFrom, int logTo, String decision, int answered, TableSnapshot table) {
     }
 
     public Replay {

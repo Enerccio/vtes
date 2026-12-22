@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.ui.replay;
 
+import com.github.enerccio.vtes.bots.llm.Chat;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.Replay;
@@ -67,6 +68,9 @@ public class ReplayView extends VerticalLayout {
     private final TableCanvas table = new TableCanvas();
     private final Div logPanel = new Div();
     private final List<Div> lines = new ArrayList<>();
+    private final ChatPanel chat = new ChatPanel(this::showAnswer);
+    private final com.vaadin.flow.component.tabs.TabSheet side = new com.vaadin.flow.component.tabs.TabSheet();
+    private com.vaadin.flow.component.tabs.Tab chatTab;
 
     private final Button first = new Button(VaadinIcon.FAST_BACKWARD.create(), e -> go(0));
     private final Button back = new Button(VaadinIcon.STEP_BACKWARD.create(), e -> go(this.step - 1));
@@ -161,7 +165,11 @@ public class ReplayView extends VerticalLayout {
         table.setSizeFull();
         logPanel.addClassName("replay-log");
         logPanel.setSizeFull();
-        SplitLayout split = new SplitLayout(table, logPanel);
+        side.add("Log", logPanel);
+        chatTab = side.add("Model chat", chat);
+        chatTab.setVisible(false);
+        side.setSizeFull();
+        SplitLayout split = new SplitLayout(table, side);
         split.setSizeFull();
         split.setSplitterPosition(72);
 
@@ -239,7 +247,7 @@ public class ReplayView extends VerticalLayout {
             error("The game failed: " + e.getMessage());
             return;
         }
-        show(n);
+        show(n, List.of());
     }
 
     private void refreshSaved() {
@@ -260,11 +268,21 @@ public class ReplayView extends VerticalLayout {
             error(e.getMessage());
             return;
         }
-        show(g.decks().size());
+        show(g.decks().size(), saves.chat(g.id()));
+    }
+
+    /** Goes to the step an answer led to. */
+    private void showAnswer(int answer) {
+        stopAutoplay();
+        int i = 0;
+        while (replay != null && i < replay.steps().size() - 1 && replay.steps().get(i).answered() <= answer) {
+            i++;
+        }
+        go(i);
     }
 
     /** Shows the replay just made, from its first step. */
-    private void show(int n) {
+    private void show(int n, List<Chat.Entry> said) {
         camera.setItems(java.util.stream.IntStream.range(0, n).boxed().toList());
         camera.setItemLabelGenerator(i -> "Seat " + (i + 1) + ": " + replay.deckNames().get(i));
         camera.setValue(0);
@@ -284,6 +302,11 @@ public class ReplayView extends VerticalLayout {
         currentFrom = 0;
         result.setText(replay.result() + " · " + (replay.steps().size() - 1) + " steps, " + replay.answers().size()
                 + " decisions");
+        chatTab.setVisible(!said.isEmpty());
+        if (said.isEmpty()) {
+            side.setSelectedIndex(0);
+        }
+        chat.show(said, replay.deckNames());
         step = -1;
         go(0);
     }
@@ -303,6 +326,8 @@ public class ReplayView extends VerticalLayout {
         step = to;
         Replay.Step s = replay.steps().get(step);
         showLog(s.logFrom(), s.logTo());
+        chat.step(step == 0 ? 0 : replay.steps().get(step - 1).answered(),
+                step == n - 1 ? Integer.MAX_VALUE : s.answered());
         if (follow.getValue()) {
             camera.setValue(s.table().turnPlayer());
         }

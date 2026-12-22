@@ -2,7 +2,9 @@ package com.github.enerccio.vtes.bots;
 
 import com.github.enerccio.vtes.bots.llm.DeckCount;
 import com.github.enerccio.vtes.bots.llm.LlmClient;
+import com.github.enerccio.vtes.bots.llm.Chat;
 import com.github.enerccio.vtes.bots.llm.PlayerTools;
+import com.github.enerccio.vtes.bots.llm.Story;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.Agent;
 import com.github.enerccio.vtes.engine.PlayerView;
@@ -41,10 +43,13 @@ public final class LlmAgent implements Agent, AutoCloseable {
     /**
      * @param routine question kinds the rule bot answers
      * @param perTurn questions a turn put to the model at most, against a model that goes round in circles
+     * @param story   every question is a conversation of its own that tells the {@link Story} so far; else a turn's questions
+     *                are one conversation, and only notes go from turn to turn
      */
-    public record Config(Set<String> routine, int perTurn) {
+    public record Config(Set<String> routine, int perTurn, boolean story) {
         public static final Config DEFAULT = new Config(Set.of("play.reduce", "replace", "replace.extra", "rescue.cost",
-                "trophy.search", "trophy.move", "diablerie.equipment"), 60);
+                "trophy.search", "trophy.move", "diablerie.equipment"), 60, false);
+        public static final Config STORY = new Config(DEFAULT.routine(), DEFAULT.perTurn(), true);
     }
 
     /** One decision, for the record: who made it ("model", "rules", "then", "pass", "only") and why. */
@@ -73,6 +78,9 @@ public final class LlmAgent implements Agent, AutoCloseable {
     private final Set<Integer> explained = new HashSet<>();
     private final Deque<String> then = new ArrayDeque<>();
     private final Declined declined = new Declined();
+    private final Story story = new Story();
+    private Consumer<Chat.Entry> recorder = e -> { };
+    private com.github.enerccio.vtes.bots.llm.DeckNotes.Writer summaries;
     /** The model can't be asked any more: why, or null. */
     private String gone;
 
@@ -94,6 +102,28 @@ public final class LlmAgent implements Agent, AutoCloseable {
         this.rules = rules;
     }
 
+    /** Writes the summary of each cycle for the {@link Story} (without one, the seat's last decisions stand for it). */
+    public LlmAgent summaries(com.github.enerccio.vtes.bots.llm.DeckNotes.Writer writer) {
+        this.summaries = writer;
+        return this;
+    }
+
+    /** Told of everything the model is sent and answers. */
+    public LlmAgent recorder(Consumer<Chat.Entry> recorder) {
+        this.recorder = recorder;
+        return this;
+    }
+
+    private void record(Chat.Kind kind, PlayerView v, String question, String sent, List<Chat.Lookup> lookups, String reply, String reason, long begun) {
+        recorder.accept(new Chat.Entry(kind, v.seat(), v.turnNumber(), -1, question, sent, lookups, reply, reason,
+                (System.nanoTime() - begun) / 1_000_000));
+    }
+
+    /** What the seat remembers of the game, with {@link Config#story}. */
+    public Story story() {
+        return story;
+    }
+
     /** Told of every decision with more than one option as it is made. */
     public LlmAgent listener(Consumer<Decision> listener) {
         this.listener = listener;
@@ -109,7 +139,16 @@ public final class LlmAgent implements Agent, AutoCloseable {
         if (v.turnNumber() != turn) {
             turn = v.turnNumber();
             askedThisTurn = 0;
-            fresh();
+            if (!config.story()) {
+                fresh();
+            } else if (v.turnPlayer() == v.seat() && gone == null) {
+                nextCycle(v, summaries == null ? null : (system, message) -> {
+                    long begun = System.nanoTime();
+                    String text = summaries.write(system, message);
+                    record(Chat.Kind.SUMMARY, v, "", system + "\n\n" + message, List.of(), text, "", begun);
+                    return text;
+                });
+            }
         }
         String next = then.poll();
         if (next != null) {
@@ -144,9 +183,38 @@ public final class LlmAgent implements Agent, AutoCloseable {
         return a != null && a.actingSeat() != v.seat() && a.target() != v.seat();
     }
 
-    /** Sees a question that was answered before (a saved game played again), without asking the model. */
-    public void skip(PlayerView v, Question q) {
+    private void nextCycle(PlayerView v, com.github.enerccio.vtes.bots.llm.DeckNotes.Writer writer) {
+        tell(v);
+        if (story.told()) {
+            story.nextCycle(v.turnNumber(), writer, SUMMARY + "\nYou play " + v.name(v.seat()) + ", your prey is " + v.name(v.prey(v.seat()))
+                    + ", your predator " + v.name(v.predator(v.seat())) + ".\n");
+        }
+    }
+
+    /**
+     * Sees a question that was answered before (a saved game played again), without asking the model; the story is told again
+     * from the reasons and summaries kept.
+     *
+     * @param id      the answer it was given
+     * @param reason  the reason kept with it, or empty
+     * @param summary the summary kept from a turn, or null
+     */
+    public void skip(PlayerView v, Question q, String id, String reason, java.util.function.IntFunction<String> summary) {
         rules.choose(v, q);
+        if (!config.story()) {
+            return;
+        }
+        if (v.turnNumber() != turn) {
+            turn = v.turnNumber();
+            if (v.turnPlayer() == v.seat()) {
+                String kept = summary.apply(turn);
+                nextCycle(v, kept == null ? null : (system, message) -> kept);
+            }
+        }
+        if (q.options().size() > 1) {
+            tell(v);
+            story.decision(q.kind(), q.option(id).label(), q.option(id).pass(), reason);
+        }
     }
 
     /** What was declined in the action under way. Bounced to somebody else, the action is another matter: nothing holds. */
@@ -231,7 +299,18 @@ public final class LlmAgent implements Agent, AutoCloseable {
         return id;
     }
 
+    /** Brings the story up to the log. */
+    private void tell(PlayerView v) {
+        List<String> log = v.log(logged);
+        logged += log.size();
+        story.log(log);
+    }
+
     private void tell(PlayerView v, Question q, String id, String who, String reason) {
+        if (config.story()) {
+            tell(v);
+            story.decision(q.kind(), q.option(id).label(), q.option(id).pass(), reason);
+        }
         by.merge(who, 1, Integer::sum);
         listener.accept(new Decision(v.turnNumber(), q.kind(), q.option(id).label(), who, reason));
     }
@@ -246,7 +325,9 @@ public final class LlmAgent implements Agent, AutoCloseable {
                 String plan = plans.apply(v.name(v.seat()));
                 tools = new PlayerTools(plan);
                 deck = v.deck().keySet();
-                client = clients.apply(system(v, plan), tools);
+                String system = system(v, plan).replace(MEMORY, config.story() ? BY_STORY : BY_NOTES);
+                client = clients.apply(system, tools);
+                record(Chat.Kind.SYSTEM, v, "", system, List.of(), "", "", System.nanoTime());
             }
         } catch (RuntimeException e) {
             fail(e.getMessage(), true);
@@ -254,6 +335,7 @@ public final class LlmAgent implements Agent, AutoCloseable {
         }
         tools.open(v, q);
         String message = message(v, q);
+        long begun = System.nanoTime();
         try {
             for (int i = 0; i < TRIES; i++) {
                 try {
@@ -261,9 +343,10 @@ public final class LlmAgent implements Agent, AutoCloseable {
                 } catch (LlmClient.LlmException e) {
                     if (tools.answered()) { // it answered before it broke off
                         fresh();
-                        return tools.close();
+                        return close(v, q, message, begun);
                     }
                     fail(e.getMessage(), e.lasting());
+                    record(Chat.Kind.FAILURE, v, q.kind(), message, tools.lookups(), e.getMessage(), "", begun);
                     if (e.lasting()) {
                         return null;
                     }
@@ -272,7 +355,10 @@ public final class LlmAgent implements Agent, AutoCloseable {
                     continue;
                 }
                 if (tools.answered()) {
-                    return tools.close();
+                    if (config.story()) {
+                        fresh();
+                    }
+                    return close(v, q, message, begun);
                 }
                 message = "You have not answered. Call the tool answer with one of these ids:\n" + tools.question();
             }
@@ -282,6 +368,16 @@ public final class LlmAgent implements Agent, AutoCloseable {
             refused += tools.refused();
             tools.close();
         }
+    }
+
+    /** Takes the answer, and tells the recorder of it. */
+    private PlayerTools.Answer close(PlayerView v, Question q, String message, long begun) {
+        List<Chat.Lookup> lookups = tools.lookups();
+        PlayerTools.Answer a = tools.close();
+        record(Chat.Kind.QUESTION, v, q.kind(), message, lookups, q.option(a.optionId()).label()
+                + (a.then().isEmpty() ? "" : ", then " + String.join(", ", a.then())) + (a.passAction() ? " (and nothing more in this action)" : ""),
+                a.reason(), begun);
+        return a;
     }
 
     private void fail(String why, boolean lasting) {
@@ -311,7 +407,11 @@ public final class LlmAgent implements Agent, AutoCloseable {
             b.append("LEFT TO DRAW (get_deck has the chances)\nLibrary ").append(DeckCount.of(v, false).brief())
                     .append("\nCrypt ").append(DeckCount.of(v, true).brief()).append("\n\n");
         }
-        List<String> log = v.log(logged);
+        List<String> log = config.story() ? List.of() : v.log(logged);
+        if (config.story()) {
+            tell(v);
+            b.append(story.text()).append("\n\n");
+        }
         if (!log.isEmpty()) {
             b.append("SINCE THE LAST QUESTION\n");
             if (log.size() > LOG_LINES) {
@@ -386,7 +486,7 @@ public final class LlmAgent implements Agent, AutoCloseable {
         Map<Integer, Integer> cards = new java.util.LinkedHashMap<>();
         deck.crypt().forEach(c -> cards.merge(c, 1, Integer::sum));
         deck.library().forEach(c -> cards.merge(c, 1, Integer::sum));
-        return system(registry, cards, plan);
+        return system(registry, cards, plan).replace(MEMORY, "");
     }
 
     private static String system(com.github.enerccio.vtes.engine.CardRegistry registry, Map<Integer, Integer> deck, String plan) {
@@ -412,16 +512,23 @@ public final class LlmAgent implements Agent, AutoCloseable {
         return b.toString();
     }
 
-    private static final String PROMPT = prompt();
+    /** Stands in the prompt for what the model remembers between questions. */
+    private static final String MEMORY = "{{MEMORY}}";
+    private static final String BY_NOTES = "The conversation starts afresh each turn, so what you don't note is forgotten.";
+    private static final String BY_STORY = "Every question is a conversation of its own. It begins with your summaries of earlier rounds and the story"
+            + " since your\nlast turn began, with your decisions and reasons in it, so write reasons that will tell you later what you were after.";
 
-    private static String prompt() {
-        try (InputStream in = LlmAgent.class.getResourceAsStream("/llm/player-prompt.md")) {
+    private static final String PROMPT = prompt("player-prompt.md");
+    private static final String SUMMARY = prompt("summary-prompt.md");
+
+    private static String prompt(String name) {
+        try (InputStream in = LlmAgent.class.getResourceAsStream("/llm/" + name)) {
             if (in == null) {
-                throw new IllegalStateException("llm/player-prompt.md is missing");
+                throw new IllegalStateException("llm/" + name + " is missing");
             }
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new IllegalStateException("llm/player-prompt.md can't be read", e);
+            throw new IllegalStateException("llm/" + name + " can't be read", e);
         }
     }
 

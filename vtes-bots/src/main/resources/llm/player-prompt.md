@@ -245,8 +245,8 @@ only if a vampire of yours is really free to do it this turn, and do it before t
 locked or hurt. When you owe votes, cast them for.
 
 # Notes
-The conversation starts afresh each turn, so what you don't note is forgotten. Use note, before you answer, for what you will
-want later: your plan for the next turns, who broke a promise, what a predator has shown. One short line, only when it
+{{MEMORY}}
+Use note, before you answer, for what you will want later: your plan for the next turns, who broke a promise, what a predator has shown. One short line, only when it
 matters.
 
 # Style

@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.replay;
 
+import com.github.enerccio.vtes.bots.llm.Chat;
 import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.vtes.engine.Deck;
 import org.slf4j.Logger;
@@ -27,6 +28,7 @@ public class SavedGames {
 
     private static final String MAGIC = "vtes-save 1";
     private static final String EXT = ".vtes-game";
+    private static final String CHAT = ".chat.gz";
 
     private final String override;
     private final Configuration configuration;
@@ -77,6 +79,24 @@ public class SavedGames {
         Files.writeString(tmp, b.toString(), StandardCharsets.UTF_8);
         Files.move(tmp, folder().resolve(game.id() + EXT), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         return game.id();
+    }
+
+    /** Keeps the models' chat beside the save; nothing when there was none. */
+    public synchronized void saveChat(String id, List<Chat.Entry> chat) throws IOException {
+        if (!chat.isEmpty()) {
+            Files.createDirectories(folder());
+            Chat.write(folder().resolve(id + CHAT), chat);
+        }
+    }
+
+    /** The models' chat of a saved game, empty when it has none (or it can't be read, which is logged). */
+    public List<Chat.Entry> chat(String id) {
+        try {
+            return Chat.read(folder().resolve(id + CHAT));
+        } catch (IOException e) {
+            log.warn("The chat of the saved game {} can't be read: {}", id, e.toString());
+            return List.of();
+        }
     }
 
     /** The saved games, the latest first; a file that can't be read is left out (and logged). */

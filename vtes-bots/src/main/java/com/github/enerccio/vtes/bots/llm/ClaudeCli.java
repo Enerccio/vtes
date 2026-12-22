@@ -40,6 +40,8 @@ public final class ClaudeCli implements LlmClient {
      */
     public record Config(String command, String model, String effort, Duration timeout, Duration hold) {
         public static final Config SONNET = new Config("claude", "claude-sonnet-5-6", "low", Duration.ofMinutes(4), Duration.ofSeconds(45));
+        /** For {@link com.github.enerccio.vtes.bots.LlmAgent.Config#STORY}: an answer ends the conversation, nothing is held. */
+        public static final Config SONNET_STORY = new Config(SONNET.command(), SONNET.model(), SONNET.effort(), SONNET.timeout(), Duration.ZERO);
         /** For what is written once and read often (a deck's study, the lessons of a game): more thought. */
         public static final Config STUDY = new Config(SONNET.command(), SONNET.model(), "medium", SONNET.timeout(), SONNET.hold());
     }
@@ -163,6 +165,7 @@ public final class ClaudeCli implements LlmClient {
             lines = queue;
         }
         open = false;
+        used = false;
         Process p = process;
         Thread.ofVirtual().name("claude-output").start(() -> {
             try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
@@ -214,6 +217,9 @@ public final class ClaudeCli implements LlmClient {
         }
     }
 
+    /** The process has been spoken to. */
+    private boolean used;
+
     @Override
     public void ask(String message) {
         long begun = System.nanoTime();
@@ -240,6 +246,7 @@ public final class ClaudeCli implements LlmClient {
     }
 
     private void send(String message) {
+        used = true;
         ObjectNode m = JSON.createObjectNode().put("type", "user");
         m.putObject("message").put("role", "user").put("content", message);
         try {
@@ -327,7 +334,13 @@ public final class ClaudeCli implements LlmClient {
 
     @Override
     public void reset() {
+        if (config.hold().isZero() && process != null && process.isAlive() && !used) {
+            return; // the next conversation's process, not spoken to yet
+        }
         stop();
+        if (config.hold().isZero()) { // one question each: the next conversation's process gets ready meanwhile
+            start();
+        }
     }
 
     private void stop() {

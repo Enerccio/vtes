@@ -41,8 +41,9 @@ class LlmGameTest {
         List<Deck> decks = TournamentTest.decks(files.isEmpty() ? TournamentTest.DECKS.subList(0, who.length)
                 : Arrays.stream(files.split(",")).map(f -> f.endsWith(".txt") ? f : f + ".txt").toList());
         long seed = Long.getLong("llm.seed", 1);
+        boolean story = Boolean.getBoolean("llm.story");
         ClaudeCli.Config config = new ClaudeCli.Config("claude", System.getProperty("llm.model", ClaudeCli.Config.SONNET.model()),
-                System.getProperty("llm.effort", "low"), Duration.ofMinutes(4), Duration.ofSeconds(45));
+                System.getProperty("llm.effort", "low"), Duration.ofMinutes(4), Duration.ofSeconds(story ? 0 : 45));
         Path out = Path.of(System.getProperty("llm.out", "target/llm-game.txt"));
         Game g = Game.start(BotGamesTest.REGISTRY, decks, seed);
         g.turnLimit(Integer.getInteger("llm.rounds", 12) * who.length);
@@ -52,13 +53,20 @@ class LlmGameTest {
         List<LlmAgent> models = new ArrayList<>();
         DeckNotes notes = System.getProperty("llm.notes") == null ? null : new DeckNotes(Path.of(System.getProperty("llm.notes")));
         java.util.Map<String, List<String>> said = new java.util.HashMap<>();
+        List<com.github.enerccio.vtes.bots.llm.Chat.Entry> chat = java.util.Collections.synchronizedList(new ArrayList<>());
         long begun = System.nanoTime();
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out), true)) {
             for (int i = 0; i < who.length; i++) {
                 if (who[i].equals("llm")) {
                     String name = decks.get(i).name();
-                    LlmAgent a = new LlmAgent(LlmAgent.Config.DEFAULT, (system, tools) -> new ClaudeCli(config, system, tools),
+                    LlmAgent a = new LlmAgent(story ? LlmAgent.Config.STORY : LlmAgent.Config.DEFAULT, (system, tools) -> new ClaudeCli(config, system, tools),
                             d -> notes == null ? plan(d) : notes.text(d, LlmGameTest::plan), new RuleBot(seed * 31 + i, RuleBot.Params.DEFAULT, plans))
+                            .recorder(e -> chat.add(e.at(g.answers().size())))
+                            .summaries((system, message) -> {
+                                String text = ClaudeCli.write(config, system, message);
+                                w.println("    [" + name + "] SUMMARY " + text.replace("\n", " / "));
+                                return text;
+                            })
                             .listener(d -> {
                                 if (!d.reason().isEmpty()) {
                                     said.computeIfAbsent(name, x -> new ArrayList<>()).add("turn " + d.turn() + ": " + d.option() + ": " + d.reason());
@@ -88,6 +96,7 @@ class LlmGameTest {
             }
             models.forEach(a -> b.append(a.stats()).append('\n'));
             w.println(b);
+            com.github.enerccio.vtes.bots.llm.Chat.write(out.resolveSibling(out.getFileName() + ".chat.gz"), chat);
             System.out.println(b);
             if (notes != null) { // what the game taught each model, for its next games with the deck
                 try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {

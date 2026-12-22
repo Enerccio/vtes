@@ -235,4 +235,28 @@ class LiveGameTest {
         }
         assertEquals(here.log(), there.frame().log());
     }
+
+    /** The models' chat is kept beside the save, word for word; a save without one has none. */
+    @Test
+    void theChatIsKeptWithTheSave(@TempDir Path dir) throws IOException {
+        SavedGames saves = new SavedGames(dir.toString(), null);
+        var question = new com.github.enerccio.vtes.bots.llm.Chat.Entry(com.github.enerccio.vtes.bots.llm.Chat.Kind.QUESTION, 1, 7, 42,
+                "action.block", "TABLE\n\u201eŘež\u201c", List.of(new com.github.enerccio.vtes.bots.llm.Chat.Lookup("get_card", "{}", "text")),
+                "no block", "0 intercept", 2300);
+        saves.saveChat("g", List.of(question));
+        assertEquals(List.of(question), saves.chat("g"));
+        assertEquals(List.of(), saves.chat("other"));
+        assertEquals(List.of(), saves.list(), "it is no saved game of its own");
+    }
+
+    /** A game carried on, with a person's seat or without, still has the chat it was saved with, so the next save keeps it. */
+    @Test
+    void aGameCarriedOnKeepsItsChat() {
+        LiveGame live = play(11, 40, new EnumMap<>(Prompt.Mode.class), new int[1]);
+        SavedGame save = live.toSave("x", "t", LIBRARY.registry().version());
+        var said = List.of(new com.github.enerccio.vtes.bots.llm.Chat.Entry(com.github.enerccio.vtes.bots.llm.Chat.Kind.SUMMARY, 1, 2, 5,
+                "", "sent", List.of(), "we wait", "", 1));
+        assertEquals(said, LiveGame.resume(LIBRARY, save, said).chat());
+        assertEquals(said, LiveGame.restore(LIBRARY, save, said).chat());
+    }
 }

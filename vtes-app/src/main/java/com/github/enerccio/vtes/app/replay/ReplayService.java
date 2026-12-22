@@ -73,7 +73,7 @@ public final class ReplayService {
             Question q = g.next();
             List<String> log = g.log();
             if (log.size() > logged || steps.isEmpty()) {
-                steps.add(new Replay.Step(logged, log.size(), decision, TableSnapshot.of(g)));
+                steps.add(new Replay.Step(logged, log.size(), decision, n, TableSnapshot.of(g)));
                 logged = log.size();
             }
             if (q == null) {

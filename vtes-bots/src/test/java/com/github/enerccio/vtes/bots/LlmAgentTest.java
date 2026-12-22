@@ -471,6 +471,81 @@ class LlmAgentTest {
         assertEquals(before, notes.lessons(deck.name()), "an answer that is no list changes nothing");
     }
 
+    /** The story holds the log with the seat's decisions, without empty passes, and a summary for each cycle before. */
+    @Test
+    void theStoryGoesFromCycleToCycle() {
+        com.github.enerccio.vtes.bots.llm.Story story = new com.github.enerccio.vtes.bots.llm.Story();
+        story.begin(1);
+        story.log(List.of("Ann hunts"));
+        story.decision("action.reactions", "pass", true, "nothing to stop");
+        assertFalse(story.told(), "a pass in a window is no news");
+        story.decision("action.block", "no block", true, "0 intercept against 1 stealth");
+        story.log(List.of("the hunt succeeds"));
+        assertTrue(story.text().contains("Ann hunts\n  > You (action.block): no block. 0 intercept against 1 stealth\nthe hunt succeeds"), story.text());
+        assertFalse(story.text().contains("nothing to stop"));
+        story.nextCycle(6, (system, message) -> message.contains("Ann hunts") ? "Ann hunts a lot." : "?", "");
+        assertTrue(story.text().contains("Turns 1 to 5: Ann hunts a lot."), story.text());
+        assertFalse(story.text().contains("the hunt succeeds"), "the log of the cycle is gone");
+        for (int turn = 11; turn <= 31; turn += 5) {
+            story.decision("minion.action", "bleed " + turn, false, "why not");
+            story.nextCycle(turn, (system, message) -> {
+                throw new com.github.enerccio.vtes.bots.llm.LlmClient.LlmException("no model", false, null);
+            }, "");
+        }
+        assertEquals(3, story.summaries().size());
+        assertTrue(story.summaries().getLast().contains("bleed 31"), "without a summary the decisions stand for it");
+    }
+
+    /** Everything sent and answered is recorded, and a seat brought back from the record remembers the same story. */
+    @Test
+    void theStoryComesBackFromTheChat() {
+        Game g = game(2, 5);
+        g.turnLimit(12);
+        List<com.github.enerccio.vtes.bots.llm.Chat.Entry> chat = new ArrayList<>();
+        RuleBot[] choose = {new RuleBot(1)};
+        PlayerView[] view = {null};
+        Question[] now = {null};
+        LlmAgent model = agent(LlmAgent.Config.STORY, s -> {
+            assertTrue(s.message.contains("SINCE YOUR LAST TURN BEGAN"), s.message);
+            s.answer(choose[0].choose(view[0], now[0]), ",'reason':'because of turn " + view[0].turnNumber() + "'");
+        }).summaries((system, message) -> "summary " + chat.size()).recorder(e -> chat.add(e.at(g.answers().size())));
+        RuleBot other = new RuleBot(2);
+        g.play(i -> (v, q) -> {
+            if (i == 1) {
+                return other.choose(v, q);
+            }
+            view[0] = v;
+            now[0] = q;
+            return model.choose(v, q);
+        }, 200_000);
+        assertEquals(com.github.enerccio.vtes.bots.llm.Chat.Kind.SYSTEM, chat.getFirst().kind());
+        assertTrue(chat.stream().anyMatch(e -> e.kind() == com.github.enerccio.vtes.bots.llm.Chat.Kind.SUMMARY));
+
+        Map<Integer, String> reasons = new java.util.HashMap<>();
+        Map<Integer, String> summaries = new java.util.HashMap<>();
+        chat.forEach(e -> {
+            if (e.kind() == com.github.enerccio.vtes.bots.llm.Chat.Kind.QUESTION) {
+                reasons.put(e.answer(), e.reason());
+            } else if (e.kind() == com.github.enerccio.vtes.bots.llm.Chat.Kind.SUMMARY) {
+                summaries.put(e.turn(), e.reply());
+            }
+        });
+        Game again = game(2, 5);
+        again.turnLimit(12);
+        LlmAgent back = agent(LlmAgent.Config.STORY, s -> { });
+        int n = 0;
+        for (String id : g.answers()) {
+            Question q = again.next();
+            if (q.seat() == 0) {
+                back.skip(again.view(0), q, id, reasons.getOrDefault(n, ""), summaries::get);
+            }
+            again.answer(id);
+            n++;
+        }
+        assertEquals(model.story().summaries(), back.story().summaries());
+        assertEquals(model.story().text(), back.story().text());
+    }
+
     private static Question twoOptions(Game g) {
         for (Question q = g.next(); ; q = g.next()) {
             if (q.options().size() > 1 && !q.kind().equals("unlock")) {

@@ -40,6 +40,7 @@ public final class PlayerTools {
 
     private final String plan;
     private final List<String> notes = new ArrayList<>();
+    private final List<Chat.Lookup> lookups = new ArrayList<>();
     private PlayerView view;
     private Question question;
     private Answer answer;
@@ -59,6 +60,7 @@ public final class PlayerTools {
         this.answer = null;
         this.fresh = false;
         this.refused = 0;
+        this.lookups.clear();
     }
 
     /** Takes the question away: a late call of the model finds nothing to answer. */
@@ -163,6 +165,19 @@ public final class PlayerTools {
 
     /** Runs a tool. A mistake of the model comes back as text it can act on, never as a failure of the game. */
     public synchronized String call(String name, JsonNode in) {
+        String out = run(name, in);
+        if (view != null && !(name.equals("answer") && answer != null)) {
+            lookups.add(new Chat.Lookup(name, in.toString(), out));
+        }
+        return out;
+    }
+
+    /** The tools called for the question so far, but for the answer that was taken. */
+    public synchronized List<Chat.Lookup> lookups() {
+        return List.copyOf(lookups);
+    }
+
+    private String run(String name, JsonNode in) {
         calls.merge(name, 1, Integer::sum);
         if (view == null || answer != null) {
             return DONE;

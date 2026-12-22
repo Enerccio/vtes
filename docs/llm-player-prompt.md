@@ -63,10 +63,17 @@ its own cards.
 
 `LlmAgent` (`vtes-bots`) is an `Agent` like the other bots.
 
-- **A message is one question:** the log since the last one, the table (or that it hasn't changed), the action under way,
-  the text of cards that come up and are not in its deck, and the options. Most questions need one call, `answer`.
-- **A conversation is one turn.** It starts anew when the turn changes, so it stays short; what the model wants to keep, it
-  notes.
+- **A message is one question:** what it remembers, what is left to draw, the table, the action under way, the text of cards
+  that come up and are not in its deck, and the options. Most questions need one call, `answer`.
+- **Every question is a conversation of its own** (`Config.STORY`, the app's way), and what the model remembers is written into it
+  (`llm.Story`): the public log since its last turn began, with its own decisions and reasons in place, and its summaries of the
+  three rounds before that. As its turn begins it writes the summary of the round gone by, in at most 110 words
+  (`llm/summary-prompt.md`): its plan, who threatens it, what the others have shown, promises. `Config.DEFAULT` instead keeps
+  one conversation a turn, with what the model wants to keep in its notes.
+- **Everything sent and answered is kept** (`llm.Chat`, `LlmAgent.recorder`): the system prompt, each question whole, what it
+  looked up, the answer with its reason and time, the summaries, the lessons and the failed calls. The app saves it beside the
+  game (`<game>.chat.gz`, one JSON object a line, gzipped) and `/replay` shows it in the *Model chat* tab. A game carried on
+  gives the model its story back from it.
 - **What it is not asked:** a question with one option; routine ones, which a `RuleBot` answers (`Config.routine`, the
   Edge in the unlock phase, a truce while it has no ready minion); what it named in `then`; and passes: a truce when
   the prey has no unlocked minion (there are no blocks to sell), a wake during an action it may not block, and what it
@@ -80,8 +87,9 @@ its own cards.
 `LlmClient` carries the messages. `ClaudeCli` is the one there is: it runs `claude -p` with a stream of messages, on the login
 Claude Code has on this machine, `claude-sonnet-5-6` at low effort by default. The process gets the seat's tools and nothing else: no
 built-in tools, no settings, memory or other MCP servers, and an empty folder. The tools reach it over MCP: `McpToolServer`
-serves each seat's at an unguessable path on the loopback address. The reply to `answer` is held back up to 45 seconds until
-the next question comes, and is that question, so most questions take one call of the model.
+serves each seat's at an unguessable path on the loopback address. With a conversation a question,
+the process ends with its answer and the next one is started ahead of time. With a conversation a turn, the reply to `answer` is
+held back up to 45 seconds until the next question comes, and is that question.
 
 ## Playing
 
@@ -96,6 +104,10 @@ mvn test -pl vtes-bots -am -Dtest=LlmGameTest -Dsurefire.failIfNoSpecifiedTests=
 ```
 
 A question takes about 3 seconds when nothing is looked up.
+
+Measured with one Claude seat against four rule bots (2026-12-22, the five V5 precons, seeds 21 and 22, 12 rounds): a conversation a question
+and a conversation a turn both took 4 VP in both games, with no failed or refused answer. A conversation a question took 2.8 to 3.2 s
+a question against 2.2 s, and wrote 591k to 942k tokens to the cache against 307k to 368k. Two games don't tell which plays better.
 
 ## What it keeps between games
 
