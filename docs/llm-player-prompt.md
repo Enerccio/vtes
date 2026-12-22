@@ -158,6 +158,11 @@ A third (Unnamed with snakes, Taste of the bitter rose, Nephando events V5, Mage
 won with 3 VP; 1,105 questions, 65 minutes, $31.04. What a game costs goes by its decisions, about 2.8 cents and 3.5 seconds each: a swarm of allies
 that each bleed for 1 asks everybody about every one of them.
 
+The same table with Taste of the bitter rose played by Opus 5.6 (low effort, a strategy of its own; the others with Sonnet's notes from before the third game):
+Unnamed with snakes won again with 3 VP, Opus's seat was the first out, on turn 51 instead of 36, with its prey at 1 pool. 1,041 questions, 62 minutes, about $31 for the
+decisions; the Opus seat $6.24 for 116, twice Sonnet's price a decision. The engine of this game had intercept from the blocker's other minions and the truce's
+clause on votes, the third game's did not, so the two compare loosely; one game each way proves nothing about the models.
+
 Most of it is the way `claude -p` works: it writes every question to the cache whole, and adds about 800 tokens of its own. A client of the
 API's own could cache the system prompt for an hour and the story up to its last line, and send the rest as plain input. Computed from the same game's chat
 (an estimate, no such client exists): about $12 a game, about $16 with only the system prompt cached, and about $48 with no cache.
