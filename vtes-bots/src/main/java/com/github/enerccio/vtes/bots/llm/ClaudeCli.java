@@ -33,13 +33,13 @@ public final class ClaudeCli implements LlmClient {
 
     /**
      * @param command the program ("claude")
-     * @param model   a model or its alias ("sonnet")
+     * @param model   a model's id, or an alias ("sonnet": the version the installed program takes it for)
      * @param effort  its reasoning effort ("low", "medium", ...), or null for its own
      * @param timeout the longest a question may take
      * @param hold    how long the reply to an answer waits for the next question; clients give up on a tool after a minute
      */
     public record Config(String command, String model, String effort, Duration timeout, Duration hold) {
-        public static final Config SONNET = new Config("claude", "sonnet", "low", Duration.ofMinutes(4), Duration.ofSeconds(45));
+        public static final Config SONNET = new Config("claude", "claude-sonnet-5-6", "low", Duration.ofMinutes(4), Duration.ofSeconds(45));
     }
 
     private static final ObjectMapper JSON = new ObjectMapper();

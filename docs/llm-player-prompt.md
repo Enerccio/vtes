@@ -77,7 +77,7 @@ its own cards.
 - **Replays:** answers are recorded by option id, so a game with a model's seat replays without the model.
 
 `LlmClient` carries the messages. `ClaudeCli` is the one there is: it runs `claude -p` with a stream of messages, on the login
-Claude Code has on this machine, `sonnet` at low effort by default. The process gets the seat's tools and nothing else: no
+Claude Code has on this machine, `claude-sonnet-5-6` at low effort by default. The process gets the seat's tools and nothing else: no
 built-in tools, no settings, memory or other MCP servers, and an empty folder. The tools reach it over MCP: `McpToolServer`
 serves each seat's at an unguessable path on the loopback address. The reply to `answer` is held back up to 45 seconds until
 the next question comes, and is that question, so most questions take one call of the model.

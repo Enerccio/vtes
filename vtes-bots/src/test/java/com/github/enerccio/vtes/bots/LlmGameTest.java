@@ -40,7 +40,7 @@ class LlmGameTest {
         List<Deck> decks = TournamentTest.decks(files.isEmpty() ? TournamentTest.DECKS.subList(0, who.length)
                 : Arrays.stream(files.split(",")).map(f -> f.endsWith(".txt") ? f : f + ".txt").toList());
         long seed = Long.getLong("llm.seed", 1);
-        ClaudeCli.Config config = new ClaudeCli.Config("claude", System.getProperty("llm.model", "sonnet"),
+        ClaudeCli.Config config = new ClaudeCli.Config("claude", System.getProperty("llm.model", ClaudeCli.Config.SONNET.model()),
                 System.getProperty("llm.effort", "low"), Duration.ofMinutes(4), Duration.ofSeconds(45));
         Path out = Path.of(System.getProperty("llm.out", "target/llm-game.txt"));
         Game g = Game.start(BotGamesTest.REGISTRY, decks, seed);
