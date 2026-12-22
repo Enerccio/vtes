@@ -482,7 +482,7 @@ public final class LlmAgent implements Agent, AutoCloseable {
         return system(v.registry(), v.deck(), plan);
     }
 
-    /** The same for a deck outside a game (its study, the lessons of its games). */
+    /** The same for a deck outside a game (its strategy, the lessons of its games). */
     public static String system(com.github.enerccio.vtes.engine.CardRegistry registry, com.github.enerccio.vtes.engine.Deck deck, String plan) {
         Map<Integer, Integer> cards = new java.util.LinkedHashMap<>();
         deck.crypt().forEach(c -> cards.merge(c, 1, Integer::sum));

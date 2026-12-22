@@ -1,7 +1,7 @@
 # Web app roadmap
 
 What `vtes-app` still needs around the game: decks of your own, an editor, analysis, suggestions and an assistant to build
-decks with. Playing (`/play`), replays (`/replay`) and the card images exist. Nothing on this page is built yet. The
+decks with. Playing (`/play`), replays (`/replay`), the models' strategies for the decks (`/strategy`) and the card images exist. Nothing else on this page is built yet. The
 sizes are relative: S, M, L.
 
 ## The idea
@@ -120,7 +120,9 @@ A chat in the deck page that sees the deck as it is now.
 - **A full review** is the evaluator of `docs/llm-deck-evaluator-prompt.md`, a longer job with a report kept at the deck.
 - **The model** is one of the platform's AIs, chosen by the user (the local server included). Claude through `claude -p`
   uses the login of whoever runs the server, so it is for administrators only.
-- To build first: tools that don't depend on the player's (`McpToolServer` and `ClaudeCli` take any tool set).
+- The clients take any tool set (`Toolbox`); `DeckTools` are the first tools for a deck outside a game, used by `/strategy`.
+- **TODO:** see whether Marginalia's agent framework (its `AgentRunner`, `manual/developer/agents.md` there; the platform has its file tools) can carry `DeckStudy` and this chat for
+  the platform's AIs, instead of the loop in `PlatformModels.Client`: it persists every round, counts budgets and shows the run.
 
 ## Order
 

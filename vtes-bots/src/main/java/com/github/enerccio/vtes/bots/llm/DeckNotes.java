@@ -11,6 +11,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -66,15 +68,58 @@ public final class DeckNotes {
         return (plan == null ? "" : plan.strip() + "\n\n") + "LESSONS FROM YOUR EARLIER GAMES WITH THIS DECK\n" + lessons;
     }
 
-    /** Has the model study the deck, and keeps what it writes. {@code botPlan} is the plan of the scripted bots, or null. */
-    public String study(CardRegistry registry, Deck deck, String botPlan, Writer model) {
-        String text = model.write(LlmAgent.system(registry, deck, null) + "\n\n" + resource("study-prompt.md"),
-                botPlan == null ? "Study the deck." : "Study the deck. The plan for the simple bot:\n\n" + botPlan).strip();
-        if (text.length() < 200) {
-            throw new LlmClient.LlmException("the study is too short to be one: " + text, false, null);
+    /** Has the model work out its strategy for the deck ({@link DeckStudy}), and keeps it as the study. */
+    public DeckStudy.Result study(CardRegistry registry, Deck deck, DeckStudy.Given given, BiFunction<String, Toolbox, LlmClient> clients,
+                                  Consumer<String> progress) {
+        DeckStudy.Result r = DeckStudy.write(registry, deck, given, clients, progress);
+        keep(deck.name(), r.strategy());
+        return r;
+    }
+
+    /** Keeps a strategy as the deck's study, in place of the one there is; a blank one removes it. */
+    public void keep(String deck, String strategy) {
+        set(file(deck, "plan"), strategy);
+    }
+
+    /** Keeps the lessons as a person edited them; blank for none. */
+    public void keepLessons(String deck, String lessons) {
+        set(file(deck, "lessons"), lessons);
+    }
+
+    /**
+     * What a deck list says about the deck, from its description (a VDB text export): the author's comments, without the
+     * tournament's date, place and players. Null when it says nothing.
+     */
+    public static String comments(List<String> deckList) {
+        StringBuilder b = new StringBuilder();
+        boolean in = false;
+        for (String line : deckList) {
+            if (line.startsWith("Crypt (") || line.startsWith("Crypt:")) {
+                break;
+            }
+            String l = line.strip();
+            if (l.startsWith("Description:")) {
+                in = true;
+                l = l.substring("Description:".length()).strip();
+            }
+            if (in && !l.matches("(Date|Players|Event|Location):.*|\\[?\\d{4}-\\d{2}-\\d{2}]?")) {
+                b.append(l.replaceFirst("^Comments:\\s*", "")).append('\n');
+            }
         }
-        write(file(deck.name(), "plan"), text);
-        return text;
+        String text = b.toString().strip();
+        return text.isEmpty() ? null : text;
+    }
+
+    private static void set(Path p, String text) {
+        if (text != null && !text.isBlank()) {
+            write(p, text.strip());
+            return;
+        }
+        try {
+            Files.deleteIfExists(p);
+        } catch (IOException e) {
+            throw new LlmClient.LlmException("the notes could not be removed: " + e.getMessage(), false, e);
+        }
     }
 
     /** Has the model draw its lessons from a game it played, and keeps the new list; returns it. */
@@ -126,7 +171,7 @@ public final class DeckNotes {
         }
     }
 
-    private static String resource(String name) {
+    static String resource(String name) {
         try (InputStream in = DeckNotes.class.getResourceAsStream("/llm/" + name)) {
             if (in == null) {
                 throw new IllegalStateException("llm/" + name + " is missing");

@@ -2158,7 +2158,7 @@ vtes/
   services and entities, the platform's two test migrations folded into the app's first one (`vtes-migration/V1__platform.sql`), and
   `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `vtes.data` names another folder.
   Packages: `ui.main` (the bootstrap: initializer, servlets, app shell, and the pages, each a `VtesPage` behind the
-  platform's login with the header: `/`, `/play` and `/replay`), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
+  platform's login with the header: `/`, `/play`, `/replay` and `/strategy`), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
   replay view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
   `images` (the card images), `domain` (entities).
   - **Home (`/`)**: what the app has (scripted cards, playable decks, the ways to `/play` and `/replay`) and, for administrators, the
@@ -2232,6 +2232,10 @@ vtes/
     What the models of a game were sent and answered is kept beside it (`<game>.chat.gz`, `llm.Chat`). `/replay` shows it in a *Model
     chat* tab (`ui.replay.ChatPanel`): a row for each decision, the step's rows marked, a click opening the whole text and
     what was looked up, with a button to go to that moment of the game.
+  - **The strategy page** (`/strategy`, `ui.strategy.StrategyView`): has a model work out the strategy it plays a deck by
+    (`DeckStudy`, `docs/llm-player-prompt.md` → Working out a strategy), on a thread of its own, with every tool call shown as it is made. The
+    result is a draft in the editor until it is kept (`DeckNotes.keep`); the lessons of the deck's games are on a tab beside it. Claude's
+    and the local models' strategies are apart. Leaving the page or *Stop* closes the model's client.
   - **Resuming a saved game** (`LiveGame.resume`): an unfinished game, a person's or an automatic one, is carried on in `/play` (Resume,
     or "Carry on playing" in `/replay`, which opens `/play?resume=<id>`). The game is played again from its answers;
     each bot is asked its old questions again and its answer thrown away, the saved one given, so that what it

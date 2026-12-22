@@ -2,6 +2,9 @@ package com.github.enerccio.vtes.app.replay;
 
 import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.vtes.bots.llm.DeckNotes;
+import com.github.enerccio.vtes.bots.llm.DeckStudy;
+import com.github.enerccio.vtes.bots.llm.LlmClient;
+import com.github.enerccio.vtes.bots.llm.Toolbox;
 import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
@@ -17,6 +20,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
@@ -115,26 +119,38 @@ public final class CardLibrary {
         }
     }
 
+    /** What the deck's author says about it in the deck list, or null; {@code deck} is the name of its file. */
+    public String comments(String deck) {
+        try {
+            String text = read(deck.endsWith(".txt") ? deck : deck + ".txt");
+            return text == null ? null : DeckNotes.comments(text.lines().toList());
+        } catch (IOException e) {
+            log.warn("The list of {} could not be read: {}", deck, e.toString());
+            return null;
+        }
+    }
+
     /** What the models wrote about the decks, or null when it isn't kept; {@code of} is the folder of a kind of models, or empty. */
     public DeckNotes notes(String of) {
         return notesFolder == null ? null : new DeckNotes(of.isEmpty() ? notesFolder.get() : notesFolder.get().resolve(of));
     }
 
     /**
-     * What a model gets to play the deck by: its own study of it, made now if there is none yet (about half a minute),
+     * What a model gets to play the deck by: its own strategy for it, worked out now if there is none yet (minutes),
      * and the lessons of its earlier games; the bots' plan when it can't be made. Null when there is nothing.
      *
      * @param of     as in {@link #notes}
-     * @param writer the model
+     * @param clients makes the client of the model that works the strategy out
      */
-    public String modelPlan(Deck deck, String of, DeckNotes.Writer writer) {
+    public String modelPlan(Deck deck, String of, BiFunction<String, Toolbox, LlmClient> clients) {
         DeckNotes notes = notes(of);
         if (notes == null) {
             return plan(deck.name());
         }
         if (notes.plan(deck.name()) == null) {
             try {
-                notes.study(registry, deck, plan(deck.name()), writer);
+                notes.study(registry, deck, new DeckStudy.Given(plan(deck.name()), null, notes.lessons(deck.name()), comments(deck.name())),
+                        clients, s -> log.debug("{}: {}", deck.name(), s));
             } catch (RuntimeException e) {
                 log.warn("The model could not study {}: {}", deck.name(), e.toString());
             }

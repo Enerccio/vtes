@@ -34,7 +34,7 @@ public record DeckCount(List<Line> lines, int left, int pile, String top) {
     }
 
     /** What a card can be searched by: its types, Disciplines and clans, in lower case. */
-    private static List<String> kinds(Ir.CardProgram p) {
+    static List<String> kinds(Ir.CardProgram p) {
         List<String> out = new ArrayList<>();
         p.traits().types().forEach(t -> out.add(t.name().toLowerCase(Locale.ROOT).replace('_', ' ')));
         p.traits().disciplines().forEach(g -> g.forEach(d -> {

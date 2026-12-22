@@ -5,6 +5,7 @@ import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.ui.main.PlayPage;
 import com.github.enerccio.vtes.app.ui.main.ReplayPage;
+import com.github.enerccio.vtes.app.ui.main.StrategyPage;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
@@ -51,6 +52,8 @@ public class HomeView extends VerticalLayout {
                         + "and only what must be decided stops the game.", new RouterLink("Sit at the table", PlayPage.class)),
                 tile("Replay", "Watch bots play a game with the decks you choose, or a saved game, step by step on the table.",
                         new RouterLink("Open the replay", ReplayPage.class)),
+                tile("Strategy", "Have a model work out how to play a deck, with what you tell it, and change what it plays by.",
+                        new RouterLink("Open the strategies", StrategyPage.class)),
                 tile("Cards", cards.size() + " cards scripted: " + crypt + " crypt, " + (cards.size() - crypt)
                         + " library. Only decks made of scripted cards can be played.", null),
                 tile("Decks", playable + " of " + decks.size() + " deck lists playable (" + replays.library().decksSource()

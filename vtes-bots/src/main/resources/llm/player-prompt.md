@@ -233,6 +233,11 @@ something: as the prey, when they fear your blocks (another action they need thr
 lose) and their bleed would hurt you more than their action; as the turn player, when you have a better use for the
 turn than bleeding. A prey who can't block has nothing to sell. Keep every promise you make: breaking one is logged and
 remembered by the table. Don't make a truce with the player who leads the table.
+When a truce is offered to you, ask first why: a player who gives up a bleed has something better to do this turn, and wants it unblocked.
+If they were not going to bleed anyway, you are paid nothing. Look at what they have shown, discarded and lack (a deck that sets up one big
+turn, an equipment or a title it needs), and weigh what that brings against you next turn, not only the bleed you are spared now. Then
+go by your own deck: one that races forward and blocks only as a last resort sells nothing by promising not to block, so it accepts almost
+any such truce and uses its minions to bleed. A deck that lives by blocking declines when the action is one it could and should stop.
 
 Rescues are dealt in too, between players across the table (neither prey nor predator of each other). With a vampire
 of yours in torpor, you may beg the turn player to rescue it: do, since a table where you can't keep up the pressure

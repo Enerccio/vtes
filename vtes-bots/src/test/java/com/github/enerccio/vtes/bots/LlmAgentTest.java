@@ -449,13 +449,8 @@ class LlmAgentTest {
         com.github.enerccio.vtes.engine.Deck deck = TournamentTest.decks(List.of("v5-tremere.txt")).getFirst();
         com.github.enerccio.vtes.bots.llm.DeckNotes notes = new com.github.enerccio.vtes.bots.llm.DeckNotes(dir.resolve("new"));
         assertEquals("the bots' plan", notes.text(deck.name(), d -> "the bots' plan"));
-        String study = "**How it wins** ".repeat(20).strip();
-        List<String> asked = new ArrayList<>();
-        notes.study(BotGamesTest.REGISTRY, deck, "never X", (system, message) -> {
-            asked.add(system + message);
-            return study;
-        });
-        assertTrue(asked.getFirst().contains("YOUR DECK") && asked.getFirst().contains("never X"));
+        String study = "### How it wins\nIt bleeds.";
+        notes.keep(deck.name(), study);
         assertEquals(study, notes.text(deck.name(), d -> "the bots' plan"), "the study is used instead");
         notes.learn(BotGamesTest.REGISTRY, deck, "the game", (system, message) -> {
             assertTrue(message.contains("(none)") && message.contains("the game"));

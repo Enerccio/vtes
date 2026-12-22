@@ -30,7 +30,7 @@ public final class McpToolServer implements AutoCloseable {
     private final Map<String, Seat> seats = new ConcurrentHashMap<>();
 
     /** @param answered makes the reply to an accepted answer from the tool's own text; it may take its time */
-    private record Seat(PlayerTools tools, UnaryOperator<String> answered) {
+    private record Seat(Toolbox tools, UnaryOperator<String> answered) {
     }
 
     public McpToolServer() throws IOException {
@@ -54,8 +54,8 @@ public final class McpToolServer implements AutoCloseable {
         return shared;
     }
 
-    /** Serves a seat's tools; the address to give its client. */
-    public String register(PlayerTools tools, UnaryOperator<String> answered) {
+    /** Serves a model's tools; the address to give its client. */
+    public String register(Toolbox tools, UnaryOperator<String> answered) {
         String key = UUID.randomUUID().toString();
         seats.put(key, new Seat(tools, answered));
         return "http://" + InetAddress.getLoopbackAddress().getHostAddress() + ":" + server.getAddress().getPort() + "/mcp/" + key;
@@ -89,7 +89,7 @@ public final class McpToolServer implements AutoCloseable {
         }
     }
 
-    static ObjectNode respond(PlayerTools tools, UnaryOperator<String> answered, JsonNode in) {
+    static ObjectNode respond(Toolbox tools, UnaryOperator<String> answered, JsonNode in) {
         ObjectNode out = JSON.createObjectNode().put("jsonrpc", "2.0");
         out.set("id", in.get("id"));
         JsonNode params = in.path("params");
@@ -103,7 +103,7 @@ public final class McpToolServer implements AutoCloseable {
             case "ping" -> out.putObject("result");
             case "tools/list" -> {
                 ArrayNode list = out.putObject("result").putArray("tools");
-                for (PlayerTools.Tool t : PlayerTools.TOOLS) {
+                for (PlayerTools.Tool t : tools.tools()) {
                     list.addObject().put("name", t.name()).put("description", t.description()).set("inputSchema", t.schema());
                 }
             }

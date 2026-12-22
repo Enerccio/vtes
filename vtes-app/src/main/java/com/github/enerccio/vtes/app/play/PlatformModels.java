@@ -14,7 +14,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import com.github.enerccio.vtes.bots.llm.LlmClient;
 import com.github.enerccio.vtes.bots.llm.LlmClient.LlmException;
 import com.github.enerccio.vtes.bots.llm.LlmClient.Usage;
-import com.github.enerccio.vtes.bots.llm.PlayerTools;
+import com.github.enerccio.vtes.bots.llm.Toolbox;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.web.context.request.RequestAttributes;
@@ -39,6 +39,9 @@ import java.util.concurrent.TimeoutException;
  */
 public final class PlatformModels implements Models {
 
+    /** Where the local models' notes are kept ({@link Models#notes}). */
+    public static final String NOTES = "local";
+
     /** The kinds of work ({@link InferenceSession#open(String, String)}): the questions of a seat, and what it writes for itself. */
     static final String PLAYING = "vtes-seat";
     static final String WRITING = "vtes-notes";
@@ -46,13 +49,10 @@ public final class PlatformModels implements Models {
     private static final ObjectMapper JSON = new ObjectMapper();
     /** A server may have to load the model first. */
     private static final Duration TIMEOUT = Duration.ofMinutes(10);
-    /** Calls of the model for one question. */
-    private static final int ROUNDS = 12;
 
     private final InferenceServices services;
     private final AI ai;
     private final RequestAttributes user;
-    private final FunctionSet functions;
 
     /**
      * Made on the thread of the page that starts the game: the requests are made for its user.
@@ -67,8 +67,12 @@ public final class PlatformModels implements Models {
         this.services = services;
         this.ai = ai;
         this.user = user;
-        this.functions = FunctionSet.bind(PlayerTools.TOOLS.stream().map(t -> FunctionDefinition.dynamic(t.name(), t.description(),
-                t.schema(), (c, args) -> c.fail("not run here"))).toList(), this); // only their definitions are sent
+    }
+
+    /** The tools as the platform sends them: only their definitions, the calls are run here. */
+    private FunctionSet functions(Toolbox tools) {
+        return FunctionSet.bind(tools.tools().stream().map(t -> FunctionDefinition.dynamic(t.name(), t.description(),
+                t.schema(), (c, args) -> c.fail("not run here"))).toList(), this);
     }
 
     private String scope(Seat seat) {
@@ -150,25 +154,36 @@ public final class PlatformModels implements Models {
 
     @Override
     public String notes() {
-        return "local";
+        return NOTES;
     }
 
     @Override
-    public LlmClient client(Seat seat, String system, PlayerTools tools) {
-        return new Client(seat, system, tools);
+    public LlmClient client(Seat seat, String system, Toolbox tools) {
+        return new Client(PLAYING, seat, system, tools);
     }
 
-    /** One seat's conversations. */
+    @Override
+    public LlmClient strategist(Seat seat, String system, Toolbox tools) {
+        return new Client(WRITING, seat, system, tools);
+    }
+
+    /** One seat's conversations, or the one about a deck. */
     private final class Client implements LlmClient {
+        private final String kind;
         private final Seat seat;
-        private final PlayerTools tools;
+        private final Toolbox tools;
+        private final FunctionSet functions;
         private final LLMChatMessage system;
         private final List<LLMChatMessage> said = new ArrayList<>();
         private Usage usage = Usage.NONE;
 
-        private Client(Seat seat, String system, PlayerTools tools) {
+        private volatile boolean closed;
+
+        private Client(String kind, Seat seat, String system, Toolbox tools) {
+            this.kind = kind;
             this.seat = seat;
             this.tools = tools;
+            this.functions = functions(tools);
             this.system = LLMChatMessage.of(LLMRole.SYSTEM, system);
         }
 
@@ -176,12 +191,15 @@ public final class PlatformModels implements Models {
         public void ask(String message) {
             said.add(LLMChatMessage.of(LLMRole.USER, message));
             usage = usage.plus(new Usage(1, 0, 0, 0, 0, 0, 0));
-            for (int i = 0; i < ROUNDS; i++) {
+            for (int i = 0; i < tools.rounds(); i++) {
+                if (closed) {
+                    throw new LlmException("stopped", true, null);
+                }
                 List<LLMChatMessage> messages = new ArrayList<>(said.size() + 1);
                 messages.add(system);
                 messages.addAll(said);
                 long begun = System.nanoTime();
-                Round r = round(PLAYING, seat, messages, functions);
+                Round r = round(kind, seat, messages, functions);
                 usage = usage.plus(r.counted(begun));
                 if (r.calls().isEmpty()) {
                     said.add(LLMChatMessage.of(LLMRole.ASSISTANT, r.text()));
@@ -218,8 +236,8 @@ public final class PlatformModels implements Models {
         }
 
         @Override
-        public void close() {
-            said.clear();
+        public void close() { // the round under way ends by itself
+            closed = true;
         }
     }
 }

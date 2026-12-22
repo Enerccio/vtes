@@ -18,7 +18,7 @@ Each tool reads the seat's `PlayerView`, so hidden information stays hidden. Onl
 | `get_deck` | `filter`, `draws` (default 1), `crypt` (default false) | What is left of your own deck, counted (below). |
 | `get_ash_heap` | `seat` | A Methuselah's ash heap, counted: what they have spent. |
 | `get_log` | `lines` (default 30) | The latest log lines, as the table saw them. |
-| `get_plan` | none | The deck's plan as written: the model's own study of the deck, else the bots' plan (`data/decks/plans/<deck>.yaml`), and the lessons of earlier games. |
+| `get_plan` | none | The deck's plan as written: the model's own strategy for the deck, else the bots' plan (`data/decks/plans/<deck>.yaml`), and the lessons of earlier games. |
 | `note` | `text` | Writes to a notepad kept across the game, shown at the top of each turn's first message. |
 | `answer` | `option_id`, `reason`, `then`, `pass_action` | Answers the question with one of its option ids. `reason` is one line for the log. `then` names options to take next if they are offered right after (the rest of a turn's transfers); `pass_action` also passes on what is offered now for the rest of the action. |
 
@@ -105,15 +105,15 @@ llama.cpp; Marginalia's manual, *Prompt cache and session id*, has one) has the 
 
 - **The game** is told by a hash of its seed and all its decks, so a game carried on finds its caches again if the server still
   has them, and two seats with the same deck don't share one.
-- **Summaries, studies and lessons** have a kind of their own (`vtes-notes`), or each summary would drive out the seat's prompt.
+- **Summaries, strategies and lessons** have a kind of their own (`vtes-notes`), or each summary would drive out the seat's prompt.
 - **The message is ordered for the cache:** the system prompt never changes in a game, and in a message what only grows comes first
   (summaries, the log since the last turn, whose old lines are left out 40 at a time) and what changes with every question last
   (notes, draw chances, the table, the question).
 - **One model a game:** all local seats of a game, and what they write for themselves, use the one AI chosen for the game. Swapping
   models on one GPU would take longer than the answers.
-- The model's own studies and lessons are kept in `local` in the notes folder, apart from Claude's.
+- The model's own strategies and lessons are kept in `local` in the notes folder, apart from Claude's.
 - **The AI's settings:** a context of at least 32,000 tokens (a seat sends 14,000 to 20,000), and max response tokens of 8,192 or
-  more when the model thinks: its thinking counts, and a deck's study that doesn't fit is not kept. With thinking off it answers faster.
+  more when the model thinks: its thinking counts, and a deck's strategy that doesn't fit is not kept. With thinking off it answers faster.
 
 ## Playing
 
@@ -147,7 +147,7 @@ tokens priced as the API bills them (per million: input $2, 1-hour cache write $
 | Plain input | 2,068 | $0.00 |
 | **Game** | | **$27.25** |
 
-$3.49 to $6.92 a seat, about 2.7 cents a question; the 55 summaries are $1.16 of it and the lessons of the five seats $0.66. Deck studies are not in
+$3.49 to $6.92 a seat, about 2.7 cents a question; the 55 summaries are $1.16 of it and the lessons of the five seats $0.66. Strategies are not in
 it (once a deck).
 
 Most of it is the way `claude -p` works: it writes every question to the cache whole, and adds about 800 tokens of its own. A client of the
@@ -159,14 +159,39 @@ API's own could cache the system prompt for an hour and the story up to its last
 A folder holds two Markdown files for each deck (`DeckNotes`; in the app `deck-notes` in the data folder, or
 `-Dvtes.notes=<folder>`). Both go into the prompt under YOUR DECK'S PLAN, and a person may edit or delete them.
 
-- **`<deck>.plan.md`: the study.** Before the first game with a deck, the model reads every card and the bots' plan and writes the
-  plan it wants to play by (`llm/study-prompt.md`). The bots' plan is only an input: its numbers for single cards were tuned for
-  the rule bot. Without a study the bots' plan is used as it is. Delete the file to have a new one written.
+- **`<deck>.plan.md`: the strategy.** Before the first game with a deck, or when asked in the app at `/strategy`, the model works out how
+  it wants to play it (below). Without one the bots' plan is used as it is. Delete the file to have a new one written.
 - **`<deck>.lessons.md`: the lessons.** After a finished game the model gets the result, its notes, its decisions with their reasons and the
   end of the log, and rewrites its list of at most 12 lessons (`llm/lessons-prompt.md`), each with the number of games it held in. One
   game is weak evidence, and the prompt says so. A game left before its end teaches nothing.
 
-By hand, with the notes in any folder:
+### Working out a strategy
+
+`DeckStudy` gives the model the rules and the deck (the player's system prompt), `llm/study-prompt.md`, and tools for a deck outside a game
+(`DeckTools`): it looks for what the deck is built around, checks it, counts, and hands the strategy in. It gets the bots' plan too, only as
+an input (its numbers for single cards were tuned for the rule bot), the author's comments from the deck list, its strategy so far when it is to
+improve that, and the lessons of its games.
+
+| Tool | What it answers |
+|---|---|
+| `list_cards(filter, crypt)` | The deck counted, with the chance of each card in the opening |
+| `get_card(name, rulings)` | Any card's text and how the engine plays it |
+| `who_can_play(card)` | The vampires of the crypt who can play a card, and in which modes |
+| `draw_chances(cards, draws, crypt)` | The exact chance that cards come together; `"A \| B"` is either |
+| `deal_openings(count)` | Opening hands from the shuffled deck |
+| `submit_strategy(…)` | Hands it in, in parts: how it wins, crypt, turn by turn, key cards, combinations, defence, the table |
+
+`submit_strategy` checks what can be checked, and what is wrong goes back to be corrected: a combination with a card the deck doesn't hold, or that none
+of the vampires named can play; cards from outside the deck; a text too long to be read at every decision (900 words); and, once, the cards with
+four or more copies it says nothing of. The last one matters: without it, and without the bots' plan or the author's comments, Sonnet
+called the ten copies of Awe in *Arika Turbo* discards; asked what they are for, it found the deck's loop.
+
+In the app, `/strategy` shows each step as it is taken; the result is a draft that a person reads, changes and keeps. What they write under
+*What it should know about the deck* goes to the model first. A strategy takes Sonnet 5.6 (medium effort) 1 to 1.5 minutes, 25 to
+40 lookups and about $0.20 at the API's prices.
+
+By hand, with the notes in any folder (`-Dllm.fresh=true` starts over, `-Dllm.blind=true` keeps the bots' plan and the author's comments from it,
+`-Dllm.wish="…"` tells it something):
 
 ```bash
 mvn test -pl vtes-bots -am -Dtest=LlmGameTest#study -Dsurefire.failIfNoSpecifiedTests=false -Dllm.study=v5-tremere,v5-toreador -Dllm.notes=<folder>

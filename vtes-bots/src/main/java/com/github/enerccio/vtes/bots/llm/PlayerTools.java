@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.CardInstance;
 import com.github.enerccio.vtes.engine.PlayerView;
 import com.github.enerccio.vtes.engine.Question;
@@ -27,7 +28,7 @@ import java.util.stream.Collectors;
  * {@link PlayerView}, and {@code answer}, the only one that decides anything. The same tools serve every model; a
  * {@link LlmClient} only carries the calls. One question is open at a time ({@link #open}); the seat's notepad stays.
  */
-public final class PlayerTools {
+public final class PlayerTools implements Toolbox {
 
     /** The model's answer: the option, its reason, the options it wants next, and whether it is done with this action. */
     public record Answer(String optionId, String reason, List<String> then, boolean passAction) {
@@ -72,12 +73,18 @@ public final class PlayerTools {
         return a;
     }
 
+    @Override
+    public List<Tool> tools() {
+        return TOOLS;
+    }
+
+    @Override
     public synchronized boolean answered() {
         return answer != null;
     }
 
-    /** Whether the question was answered since this was last asked: true once for each answer. */
-    synchronized boolean takeFresh() {
+    @Override
+    public synchronized boolean takeFresh() {
         boolean f = fresh;
         fresh = false;
         return f;
@@ -103,10 +110,10 @@ public final class PlayerTools {
     public record Tool(String name, String description, ObjectNode schema) {
     }
 
-    private record Arg(String name, String type, String description, boolean required) {
+    record Arg(String name, String type, String description, boolean required) {
     }
 
-    private static Tool tool(String name, String description, Arg... args) {
+    static Tool tool(String name, String description, Arg... args) {
         ObjectNode s = JSON.createObjectNode().put("type", "object");
         ObjectNode props = s.putObject("properties");
         ArrayNode required = s.putArray("required");
@@ -126,11 +133,11 @@ public final class PlayerTools {
         return new Tool(name, description, s);
     }
 
-    private static Arg opt(String name, String type, String description) {
+    static Arg opt(String name, String type, String description) {
         return new Arg(name, type, description, false);
     }
 
-    private static Arg req(String name, String type, String description) {
+    static Arg req(String name, String type, String description) {
         return new Arg(name, type, description, true);
     }
 
@@ -164,6 +171,7 @@ public final class PlayerTools {
                             + "You are asked again only if something new is offered.")));
 
     /** Runs a tool. A mistake of the model comes back as text it can act on, never as a failure of the game. */
+    @Override
     public synchronized String call(String name, JsonNode in) {
         String out = run(name, in);
         if (view != null && !(name.equals("answer") && answer != null)) {
@@ -461,36 +469,43 @@ public final class PlayerTools {
     }
 
     private String card(JsonNode in) {
-        Ir.CardProgram p;
         if (in.path("iid").canConvertToInt()) {
             int iid = in.path("iid").asInt();
             if (iid < 0 || iid >= view.cards()) {
                 throw new IllegalArgumentException("there is no card #" + iid);
             }
-            p = view.program(iid);
-        } else {
-            String name = in.path("name").asText("").strip();
-            if (name.isEmpty()) {
-                throw new IllegalArgumentException("give a name or an iid");
-            }
-            List<Ir.CardProgram> all = view.registry().cards();
-            List<Ir.CardProgram> hits = all.stream().filter(c -> c.name().equalsIgnoreCase(name)).toList();
-            if (hits.isEmpty()) {
-                hits = all.stream().filter(c -> c.name().toLowerCase(Locale.ROOT).contains(name.toLowerCase(Locale.ROOT))).toList();
-            }
-            if (hits.isEmpty()) {
-                throw new IllegalArgumentException("no card is named \"" + name + "\"");
-            }
-            if (hits.size() > 1) {
-                return "Several cards match: " + hits.stream().limit(15).map(c -> c.name() + (c.traits().crypt() ? " (group "
-                        + c.traits().group() + (c.traits().advanced() ? ", advanced" : "") + ")" : "")).collect(Collectors.joining(", "))
-                        + ".\n" + CardRules.card(hits.getFirst());
-            }
-            p = hits.getFirst();
+            return whole(view.program(iid), in.path("rulings").asBoolean(false));
         }
+        return named(view.registry(), in);
+    }
+
+    /** The card a model asks for by name (or part of it), whole, and with its rulings when it wants them. */
+    static String named(CardRegistry registry, JsonNode in) {
+        String name = in.path("name").asText("").strip();
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("give the card's name");
+        }
+        List<Ir.CardProgram> all = registry.cards();
+        String article = name.toLowerCase(Locale.ROOT).startsWith("the ") ? name.substring(4) + ", The" : name; // "The Rack" is "Rack, The"
+        List<Ir.CardProgram> hits = all.stream().filter(c -> c.name().equalsIgnoreCase(name) || c.name().equalsIgnoreCase(article)).toList();
+        if (hits.isEmpty()) {
+            hits = all.stream().filter(c -> c.name().toLowerCase(Locale.ROOT).contains(name.toLowerCase(Locale.ROOT))).toList();
+        }
+        if (hits.isEmpty()) {
+            throw new IllegalArgumentException("no card is named \"" + name + "\"");
+        }
+        if (hits.size() > 1) {
+            return "Several cards match: " + hits.stream().limit(15).map(c -> c.name() + (c.traits().crypt() ? " (group "
+                    + c.traits().group() + (c.traits().advanced() ? ", advanced" : "") + ")" : "")).collect(Collectors.joining(", "))
+                    + ".\n" + CardRules.card(hits.getFirst());
+        }
+        return whole(hits.getFirst(), in.path("rulings").asBoolean(false));
+    }
+
+    private static String whole(Ir.CardProgram p, boolean rulings) {
         StringBuilder b = new StringBuilder(brief(p));
         CardRules.glossary(p).forEach((k, d) -> b.append("\n  (").append(k).append(": ").append(d).append(')'));
-        if (in.path("rulings").asBoolean(false)) {
+        if (rulings) {
             p.rulings().forEach(r -> b.append("\nruling: ").append(r.note() == null ? "" : r.note()).append(" [").append(r.reference()).append(']'));
         }
         return b.toString();

@@ -122,17 +122,31 @@ class LlmGameTest {
         }
     }
 
-    /** Has the model study decks ({@code -Dllm.study=v5-tremere,...}) and keep the plans in the folder {@code llm.notes}. */
+    /**
+     * Has the model work out strategies for decks ({@code -Dllm.study=v5-tremere,...}) and keep them in the folder {@code llm.notes},
+     * from nothing ({@code -Dllm.fresh=true}) or from the one there is and the lessons. {@code -Dllm.wish} is told to it,
+     * and {@code -Dllm.blind=true} keeps the bots' plan and the author's comments from it.
+     */
     @Test
     @EnabledIfSystemProperty(named = "llm.study", matches = ".+")
     void study() throws Exception {
         DeckNotes notes = new DeckNotes(Path.of(System.getProperty("llm.notes")));
-        ClaudeCli.Config config = new ClaudeCli.Config("claude", System.getProperty("llm.model", ClaudeCli.Config.SONNET.model()),
-                System.getProperty("llm.effort", "medium"), Duration.ofMinutes(4), Duration.ofSeconds(45));
+        ClaudeCli.Config s = ClaudeCli.Config.STRATEGY;
+        ClaudeCli.Config config = new ClaudeCli.Config(s.command(), System.getProperty("llm.model", s.model()),
+                System.getProperty("llm.effort", s.effort()), s.timeout(), s.hold());
+        boolean fresh = Boolean.getBoolean("llm.fresh");
         List<Deck> decks = TournamentTest.decks(Arrays.stream(System.getProperty("llm.study").split(",")).map(f -> f + ".txt").toList());
         try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
-            for (var done : pool.invokeAll(decks.stream().map(d -> (java.util.concurrent.Callable<String>) () -> "== " + d.name() + "\n"
-                    + notes.study(BotGamesTest.REGISTRY, d, plan(d.name()), (s, m) -> ClaudeCli.write(config, s, m))).toList())) {
+            for (var done : pool.invokeAll(decks.stream().map(d -> (java.util.concurrent.Callable<String>) () -> {
+                List<String> steps = new java.util.concurrent.CopyOnWriteArrayList<>();
+                var given = new com.github.enerccio.vtes.bots.llm.DeckStudy.Given(Boolean.getBoolean("llm.blind") ? null : plan(d.name()), fresh ? null : notes.plan(d.name()),
+                        fresh ? null : notes.lessons(d.name()), System.getProperty("llm.wish",
+                                Boolean.getBoolean("llm.blind") ? null : DeckNotes.comments(Files.readAllLines(Path.of(
+                                        System.getProperty("vtes.root", "..")).resolve("data/decks").resolve(d.name())))));
+                var r = notes.study(BotGamesTest.REGISTRY, d, given, (system, tools) -> new ClaudeCli(config, system, tools), steps::add);
+                return "== " + d.name() + "\n" + String.join("\n", steps.stream().map(x -> "  > " + x).toList()) + "\n" + r.strategy()
+                        + "\n" + r.calls() + " " + r.usage();
+            }).toList())) {
                 System.out.println(done.get());
             }
         }

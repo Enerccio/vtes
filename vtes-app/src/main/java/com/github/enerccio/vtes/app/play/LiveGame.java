@@ -155,7 +155,7 @@ public final class LiveGame {
             Models from = b == Bot.LOCAL ? local : Models.CLAUDE;
             Models.Seat seat = new Models.Seat(game, i, hash(deck));
             agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1,
-                    name -> library.modelPlan(deck, from.notes(), (system, message) -> from.write(seat, true, system, message)),
+                    name -> library.modelPlan(deck, from.notes(), (system, tools) -> from.strategist(seat, system, tools)),
                     (system, tools) -> from.client(seat, system, tools));
         }
         LiveGame live = new LiveGame(g, human, agents, decks, seats, seed);
@@ -193,7 +193,7 @@ public final class LiveGame {
         return new Models.Seat(key, seat, hash(decks.get(seat)));
     }
 
-    private static String hash(Deck d) {
+    static String hash(Deck d) {
         return hash(d.crypt() + "/" + d.library());
     }
 

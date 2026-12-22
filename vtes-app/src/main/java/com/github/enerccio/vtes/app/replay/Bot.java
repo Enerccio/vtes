@@ -4,7 +4,7 @@ import com.github.enerccio.vtes.bots.LlmAgent;
 import com.github.enerccio.vtes.bots.RuleBot;
 import com.github.enerccio.vtes.bots.SearchBot;
 import com.github.enerccio.vtes.bots.llm.LlmClient;
-import com.github.enerccio.vtes.bots.llm.PlayerTools;
+import com.github.enerccio.vtes.bots.llm.Toolbox;
 import com.github.enerccio.vtes.engine.Agent;
 
 import java.util.function.BiFunction;
@@ -44,12 +44,12 @@ public enum Bot {
      * @param plans   the text of a deck's plan by the deck's name, or null: a model plays its deck to it
      * @param clients makes the client of a model's seat from its system prompt and tools; not used for the other bots
      */
-    public Agent create(long seed, Function<String, String> plans, BiFunction<String, PlayerTools, LlmClient> clients) {
+    public Agent create(long seed, Function<String, String> plans, BiFunction<String, Toolbox, LlmClient> clients) {
         return switch (this) {
             case RULES -> new RuleBot(seed);
             case SEARCH -> new SearchBot(seed, 2);
             case LOOKAHEAD -> new SearchBot(seed, SearchBot.Config.lookahead(4, SearchBot.ACTION));
-            case CLAUDE, LOCAL -> new LlmAgent(LlmAgent.Config.STORY, clients::apply, plans, new RuleBot(seed));
+            case CLAUDE, LOCAL -> new LlmAgent(LlmAgent.Config.STORY, (system, tools) -> clients.apply(system, tools), plans, new RuleBot(seed));
         };
     }
 }

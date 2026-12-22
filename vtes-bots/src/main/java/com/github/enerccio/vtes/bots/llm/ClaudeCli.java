@@ -44,6 +44,8 @@ public final class ClaudeCli implements LlmClient {
         public static final Config SONNET_STORY = new Config(SONNET.command(), SONNET.model(), SONNET.effort(), SONNET.timeout(), Duration.ZERO);
         /** For what is written once and read often (a deck's study, the lessons of a game): more thought. */
         public static final Config STUDY = new Config(SONNET.command(), SONNET.model(), "medium", SONNET.timeout(), SONNET.hold());
+        /** For a deck's strategy, worked out with tools ({@link DeckStudy}): one long conversation, handed in once. */
+        public static final Config STRATEGY = new Config(SONNET.command(), SONNET.model(), "medium", Duration.ofMinutes(10), Duration.ZERO);
     }
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -71,7 +73,7 @@ public final class ClaudeCli implements LlmClient {
     private String next;
 
     /** @param system the system prompt */
-    public ClaudeCli(Config config, String system, PlayerTools tools) {
+    public ClaudeCli(Config config, String system, Toolbox tools) {
         this.config = config;
         this.system = system;
         try {
