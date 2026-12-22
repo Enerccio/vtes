@@ -27,7 +27,7 @@ import java.util.Map;
  * <pre>
  * mvn test -pl vtes-bots -am -Dtest=LlmGameTest -Dsurefire.failIfNoSpecifiedTests=false -Dllm=llm,rules,rules,rules,rules
  * </pre>
- * {@code llm} names who plays each seat ({@code llm}, or any bot of {@link TournamentTest#bot}); {@code llm.decks} the
+ * {@code llm} names who plays each seat ({@code llm}, {@code llm:<model id>} for a seat with a model of its own, or any bot of {@link TournamentTest#bot}); {@code llm.decks} the
  * decks, separated by commas (the first of {@link TournamentTest#DECKS} by default); {@code llm.seed} (1), {@code llm.rounds}
  * (12), {@code llm.model} (sonnet), {@code llm.effort} (low). Every decision and the log go to {@code llm.out}
  * ({@code target/llm-game.txt}).
@@ -43,8 +43,9 @@ class LlmGameTest {
                 : Arrays.stream(files.split(",")).map(f -> f.endsWith(".txt") ? f : f + ".txt").toList());
         long seed = Long.getLong("llm.seed", 1);
         boolean story = Boolean.getBoolean("llm.story");
-        ClaudeCli.Config config = new ClaudeCli.Config("claude", System.getProperty("llm.model", ClaudeCli.Config.SONNET.model()),
-                System.getProperty("llm.effort", "low"), Duration.ofMinutes(4), Duration.ofSeconds(story ? 0 : 45));
+        ClaudeCli.Config[] configs = Arrays.stream(who).map(x -> new ClaudeCli.Config("claude",
+                x.startsWith("llm:") ? x.substring(4) : System.getProperty("llm.model", ClaudeCli.Config.SONNET.model()),
+                System.getProperty("llm.effort", "low"), Duration.ofMinutes(4), Duration.ofSeconds(story ? 0 : 45))).toArray(ClaudeCli.Config[]::new);
         Path out = Path.of(System.getProperty("llm.out", "target/llm-game.txt"));
         Game g = Game.start(BotGamesTest.REGISTRY, decks, seed);
         g.turnLimit(Integer.getInteger("llm.rounds", 12) * who.length);
@@ -59,13 +60,14 @@ class LlmGameTest {
         long begun = System.nanoTime();
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out), true)) {
             for (int i = 0; i < who.length; i++) {
-                if (who[i].equals("llm")) {
+                if (who[i].equals("llm") || who[i].startsWith("llm:")) {
+                    ClaudeCli.Config config = configs[i];
                     String name = decks.get(i).name();
                     LlmAgent a = new LlmAgent(story ? LlmAgent.Config.STORY : LlmAgent.Config.DEFAULT, (system, tools) -> new ClaudeCli(config, system, tools),
                             d -> notes == null ? plan(d) : notes.text(d, LlmGameTest::plan), new RuleBot(seed * 31 + i, RuleBot.Params.DEFAULT, plans))
                             .recorder(e -> chat.add(e.at(g.answers().size())))
                             .summaries((system, message) -> {
-                                String text = ClaudeCli.write(config, system, message, u -> count(written, "summaries", u));
+                                String text = ClaudeCli.write(config, system, message, u -> count(written, "summaries " + config.model(), u));
                                 w.println("    [" + name + "] SUMMARY " + text.replace("\n", " / "));
                                 return text;
                             })
@@ -105,11 +107,12 @@ class LlmGameTest {
                     for (int i = 0; i < who.length; i++) {
                         if (agents[i] instanceof LlmAgent a) {
                             Deck deck = decks.get(i);
+                            ClaudeCli.Config config = configs[i];
                             pool.submit(() -> {
                                 String game = DeckNotes.game(deck.name(), b.substring(0, b.indexOf("Stats")), a.notes(),
                                         said.getOrDefault(deck.name(), List.of()), g.log());
                                 System.out.println("== " + deck.name() + "\n" + notes.learn(BotGamesTest.REGISTRY, deck, game,
-                                        (system, message) -> ClaudeCli.write(config, system, message, u -> count(written, "lessons", u))));
+                                        (system, message) -> ClaudeCli.write(config, system, message, u -> count(written, "lessons " + config.model(), u))));
                                 return null;
                             });
                         }

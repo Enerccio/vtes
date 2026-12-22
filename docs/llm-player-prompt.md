@@ -154,6 +154,10 @@ A second whole game (the same day, five of the user's decks: 25th Anniversary (S
 895527, each by a strategy the model worked out first) ended on turn 36, when Bedlam Asylum had ousted all four others: 548 questions, 32 minutes,
 $14.82, and $1.04 for the five strategies.
 
+A third (Unnamed with snakes, Taste of the bitter rose, Nephando events V5, Magebabes, Carna with Guns, seed 101) went to a duel and turn 54: Unnamed with snakes
+won with 3 VP; 1,105 questions, 65 minutes, $31.04. What a game costs goes by its decisions, about 2.8 cents and 3.5 seconds each: a swarm of allies
+that each bleed for 1 asks everybody about every one of them.
+
 Most of it is the way `claude -p` works: it writes every question to the cache whole, and adds about 800 tokens of its own. A client of the
 API's own could cache the system prompt for an hour and the story up to its last line, and send the rest as plain input. Computed from the same game's chat
 (an estimate, no such client exists): about $12 a game, about $16 with only the system prompt cached, and about $48 with no cache.
