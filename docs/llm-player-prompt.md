@@ -134,6 +134,26 @@ Measured with one Claude seat against four rule bots (2026-12-22, the five V5 pr
 and a conversation a turn both took 4 VP in both games, with no failed or refused answer. A conversation a question took 2.8 to 3.2 s
 a question against 2.2 s, and wrote 591k to 942k tokens to the cache against 307k to 368k. Two games don't tell which plays better.
 
+### What a game costs
+
+A whole game of five Sonnet 5.6 seats (2026-12-22, the five V5 precons, seed 11, 12 rounds, low effort): 956 questions, 64 minutes, the
+tokens priced as the API bills them (per million: input $2, 1-hour cache write $4, cache read $0.10, output $10).
+
+| | Tokens | Cost |
+|---|---|---|
+| Written to the cache | 5,343,105 | $21.37 |
+| Read from the cache | 16,183,244 | $1.62 |
+| Output, thinking included | 425,146 | $4.25 |
+| Plain input | 2,068 | $0.00 |
+| **Game** | | **$27.25** |
+
+$3.49 to $6.92 a seat, about 2.7 cents a question; the 55 summaries are $1.16 of it and the lessons of the five seats $0.66. Deck studies are not in
+it (once a deck).
+
+Most of it is the way `claude -p` works: it writes every question to the cache whole, and adds about 800 tokens of its own. A client of the
+API's own could cache the system prompt for an hour and the story up to its last line, and send the rest as plain input. Computed from the same game's chat
+(an estimate, no such client exists): about $12 a game, about $16 with only the system prompt cached, and about $48 with no cache.
+
 ## What it keeps between games
 
 A folder holds two Markdown files for each deck (`DeckNotes`; in the app `deck-notes` in the data folder, or
