@@ -150,6 +150,10 @@ tokens priced as the API bills them (per million: input $2, 1-hour cache write $
 $3.49 to $6.92 a seat, about 2.7 cents a question; the 55 summaries are $1.16 of it and the lessons of the five seats $0.66. Strategies are not in
 it (once a deck).
 
+A second whole game (the same day, five of the user's decks: 25th Anniversary (Stanislava), Agaitas, Arika Turbo, Bedlam Asylum, Carna with Guns, seed
+895527, each by a strategy the model worked out first) ended on turn 36, when Bedlam Asylum had ousted all four others: 548 questions, 32 minutes,
+$14.82, and $1.04 for the five strategies.
+
 Most of it is the way `claude -p` works: it writes every question to the cache whole, and adds about 800 tokens of its own. A client of the
 API's own could cache the system prompt for an hour and the story up to its last line, and send the rest as plain input. Computed from the same game's chat
 (an estimate, no such client exists): about $12 a game, about $16 with only the system prompt cached, and about $48 with no cache.

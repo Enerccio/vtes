@@ -142,3 +142,8 @@ that 6 and 7 can go in either order; the assistant gets better with every tool t
 
 Custom cards in decks (`docs/design.md`, Technology and modules), a statistics page over the saved games of a deck, and
 decks shared by link.
+
+**Player entities:** a computer player with a name, a model and a memory of its own, seated at a table like a person. It keeps the notes
+that belong to a deck today (`DeckNotes`: strategies and lessons) and also what a deck's file can't hold: the opposing decks it has met (what they
+do, how to recognize them, which piece to stop; shown in a game only once the opponent has revealed enough), and how other players keep their
+deals.
