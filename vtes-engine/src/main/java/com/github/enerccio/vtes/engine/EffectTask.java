@@ -329,6 +329,7 @@ final class EffectTask extends Task {
                         return !Abilities.payable(g, c.body(), e2);
                     });
                 }
+                Prims.onlyBlocker(g, source, c.body(), c.name(), found);
                 if (found.isEmpty()) {
                     return null; // nothing to choose: the rest of the sentence does nothing
                 }

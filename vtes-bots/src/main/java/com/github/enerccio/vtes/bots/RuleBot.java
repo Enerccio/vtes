@@ -237,7 +237,9 @@ public final class RuleBot implements Agent {
             case "combat.strike" -> strike(v, q, o);
             case "combat.maneuver", "combat.press" -> o.pass() ? 0 : -1;
             case "rescue.cost" -> rescueCost(v, q, o);
-            case "bargain.offer", "bargain.answer" -> o.pass() ? 0 : truce(v) ? 10 : -1;
+            case "bargain.offer", "bargain.answer" -> o.pass() ? 0 : !truce(v) ? -1 : o.id().equals("accept:" + Bargains.NO_POOL)
+                    && v.seat() == v.turnPlayer() && v.hand().stream().anyMatch(h -> poolVote(v, h)) ? -1
+                    : o.id().endsWith(":" + Bargains.NO_POOL) && !o.id().startsWith("accept") ? 5 : 10;
             case "bargain.plea" -> o.pass() ? 0 : plea(v, o);
             case "bargain.plea_answer" -> o.pass() ? 0 : pleaAnswer(v, q, o);
             case "bargain.counter" -> o.pass() ? 0 : o.id().equals(Bargains.VOTE_SAFE) ? 10 : 5;
@@ -896,10 +898,13 @@ public final class RuleBot implements Agent {
         }
         if (q.kind().equals("minion.action") || q.kind().equals("minion.take_action")) {
             int prey = v.prey(me);
+            String[] p = o.id().split(":");
+            if (p[0].equals("act") && v.promised(me, Bargains.NO_POOL, prey) && poolVote(v, num(p[1]))) {
+                return true;
+            }
             if (!v.promised(me, Bargains.NO_BLEED, prey)) {
                 return false;
             }
-            String[] p = o.id().split(":");
             if (p[0].equals("bleed")) {
                 return true;
             }
@@ -962,6 +967,12 @@ public final class RuleBot implements Agent {
             }
         }
         return threat >= 2;
+    }
+
+    /** Whether the card is a political action whose terms may cost somebody pool. */
+    private static boolean poolVote(PlayerView v, int card) {
+        var traits = v.program(card).traits();
+        return traits.types().contains(CardType.POLITICAL_ACTION) && Bargains.burnsPool(traits.text());
     }
 
     /** Whether the other Methuselah broke a promise to it. */

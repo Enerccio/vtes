@@ -439,9 +439,75 @@ final class Prims {
         };
     }
 
-    /** Whether every maneuver and press in an {@code either} option is usable now. */
+    /**
+     * Whether a card played during a block attempt gives the blocker intercept: the blocker playing it for itself, or a card that
+     * gives it to a minion it targets or chooses, which may be the blocker.
+     */
+    static boolean interceptFor(Game g, Ir.Play play, int blocker, int minion, Map<String, Object> env) {
+        List<Ir.Choose> chosen = new java.util.ArrayList<>();
+        for (Ir.Target t : play.targets()) {
+            chosen.add(new Ir.Choose(t.name(), t.type(), t.zone(), t.where(), null, play.effect()));
+        }
+        chooses(play.effect(), chosen);
+        chosen.removeIf(c -> !givesIntercept(c.body(), c.name()));
+        List<String> names = chosen.stream().map(Ir.Choose::name).toList();
+        if (minion == blocker && invokes(play.effect(), "intercept").stream()
+                .anyMatch(inv -> !(inv.args().get(0) instanceof Ir.Var v && names.contains(v.name())))) {
+            return true;
+        }
+        return chosen.stream().anyMatch(c -> Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), env)
+                .contains(new Eval.CardRef(blocker)));
+    }
+
+    /** Whether the effect gives intercept to the minion bound to the name, outside a block attempt of its own. */
+    static boolean givesIntercept(Ir.Effect e, String name) {
+        return !contains(e, "attempt_block") && invokes(e, "intercept").stream()
+                .anyMatch(inv -> inv.args().get(0) instanceof Ir.Var v && v.name().equals(name));
+    }
+
+    /**
+     * During a block attempt intercept is given only to the blocker (only when needed, p. 26): the other candidates of a reaction card
+     * go. A card in play may still name another minion (WMRH Talk Radio, which costs pool if the minion doesn't block).
+     */
+    static void onlyBlocker(Game g, int card, Ir.Effect body, String name, List<Object> candidates) {
+        ActionState a = g.action;
+        if (a == null || a.blocker < 0 || a.blocked || a.resolved || card < 0
+                || !CardRegistry.is(g.program(card), CardType.REACTION) || !givesIntercept(body, name)) {
+            return;
+        }
+        Object blocker = new Eval.CardRef(a.blocker);
+        if (candidates.contains(blocker) && g.intercept(a.blocker) < g.stealth(a.acting)) {
+            candidates.removeIf(o -> !o.equals(blocker));
+        }
+    }
+
+    /** Whether one of the effect's alternatives gives intercept without attempting to block (Organized Resistance). */
+    static boolean interceptWithoutBlock(Ir.Effect e) {
+        return switch (e) {
+            case Ir.Either x -> x.options().stream().anyMatch(o -> contains(o, "intercept") && !contains(o, "attempt_block"));
+            case Ir.Seq s -> s.steps().size() == 1 && interceptWithoutBlock(s.steps().getFirst());
+            case null, default -> false;
+        };
+    }
+
+    private static void chooses(Ir.Effect e, List<Ir.Choose> out) {
+        switch (e) {
+            case Ir.Choose c -> {
+                out.add(c);
+                chooses(c.body(), out);
+            }
+            case Ir.Either x -> x.options().forEach(o -> chooses(o, out));
+            case Ir.Seq s -> s.steps().forEach(o -> chooses(o, out));
+            case Ir.Together t -> t.parts().forEach(o -> chooses(o, out));
+            case Ir.May m -> chooses(m.body(), out);
+            case null, default -> {
+            }
+        }
+    }
+
+    /** Whether every maneuver and press in an {@code either} option is usable now, and it declares no second block. */
     static boolean optionUsable(Game g, Ir.Effect option, Map<String, Object> env) {
-        return invokes(option, "maneuver").stream().allMatch(inv -> usable(g, inv, env))
+        return !(g.action != null && g.action.blocker >= 0 && contains(option, "attempt_block")) && invokes(option, "maneuver").stream().allMatch(inv -> usable(g, inv, env))
                 && invokes(option, "press").stream().allMatch(inv -> usable(g, inv, env))
                 && invokes(option, "weapon_strike").stream().allMatch(inv -> usable(g, inv, env));
     }

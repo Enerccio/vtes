@@ -21,7 +21,7 @@ Work in this order, and use the tools instead of guessing:
    normal starts: decide for a few of them whom you would bring out and what you would keep.
 4. **Take each key piece away.** Suppose it doesn't come for ten turns, however many copies there are. Is there a smaller version of the
    combination without it, with another card or mode doing its job at a worse rate? Work that one through like the full one. Which
-   cards dig for it, and from when are they worth an action (early, while you can afford to be locked, not when you are nearly ousted)?
+   cards dig for it (for a vampire: cards and other vampires that draw or fetch from the crypt, which are then spare copies of it), and from when are they worth an action (early, while you can afford to be locked, not when you are nearly ousted)?
    Which pieces are never discarded, however early they come? What wins the game if the combination never happens?
 5. **Think of the table.** Your prey has a predator's reasons to block, bounces bleeds and votes against you; your predator comes
    for your pool. How many turns does the deck need, and does it live that long? Say what it does differently against the common
@@ -36,7 +36,8 @@ Then hand the strategy in with `submit_strategy`. Write for yourself in the midd
 
 - Say what to do and when, with numbers: "bring out X first, down to 15 pool", "hold one Y until Z is ready", "bleed when the prey
   has fewer than 2 unlocked blockers". No general advice that holds for every deck, no rules, no card texts repeated.
-- Name cards and vampires exactly. For a combination, give the order, who plays it, and what it brings.
+- Name cards and vampires exactly. For a combination, give the order, who plays it, who pays each cost (the vampire's blood or your
+  pool, also for a card on a vampire), and what it brings.
 - Say what to discard first when the hand is stuck, and which cards are dead against whom.
 - Be honest about what the deck can't do.
 - All parts together at most 700 words (about 80 for each part and 35 for each combination), in whole sentences: a line you can't make sense of in the game is worth nothing.

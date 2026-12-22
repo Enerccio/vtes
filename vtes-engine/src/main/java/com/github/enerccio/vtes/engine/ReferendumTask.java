@@ -216,6 +216,7 @@ final class ReferendumTask extends Task {
                 Ir.Effect terms = bloodHunt() ? null : play(g).terms();
                 if (CardPlays.empty(terms)) {
                     // no terms to choose: the "before votes and ballots are cast" sub-step still comes (p. 27)
+                    Bargains.termsKnown(g);
                     state = bloodHunt() ? State.POLLING : State.BEFORE_VOTES;
                     impulse = 0;
                 } else {
@@ -245,6 +246,7 @@ final class ReferendumTask extends Task {
                 }
                 g.referendum.chosen = java.util.List.copyOf(chosen);
                 g.referendum.chosenCards = java.util.List.copyOf(cards);
+                Bargains.termsKnown(g);
                 state = State.BEFORE_VOTES;
                 impulse = 0;
                 return AGAIN;

@@ -2319,6 +2319,10 @@ such card: a card whose effects add stealth (or intercept) is offered only when 
 applies, the bleed included. Only the Bonding case is ruled; the rest is by analogy. A card that says "even if not
 needed" (`stealth(+1, even_if_not_needed: true)`) is offered any time. A card that lowers the opponent's stealth or
 intercept (Perfect Paragon [PRE]) is not adding any, so it is usable at any time before resolution (LSJ 20020612).
+During a block attempt the blocker's Methuselah may also play the reactions of their other minions that give another minion
+intercept (Organized Resistance, Babble [dem], Netwar [dem], Tourette's Voice [mel]; the rulebook's example with Ayelech, p. 28 of the
+PDF), and then only the blocker can be chosen for it (`Prims.interceptFor`, `onlyBlocker`). Each minion may play its own copy, and the
+intercept adds up. Not yet: a third Methuselah giving the blocker intercept (Tourette's Voice [MEL] "give a minion").
 
 ### ENGINE-CONV-020: a master card's cost is paid as its effect resolves (Convention)
 Villein: "Pay the cost (if any) at the same time you gain pool from it, you do not get ousted in between" (LSJ 20020620).
@@ -2855,7 +2859,11 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
   - **The truce**, the one bargain so far: at the start of the turn player's minion phase the turn player may offer
     their prey "I don't bleed you this turn, you don't block my actions this turn", and if they don't, the prey may
     offer it; the other side accepts or declines, once a turn. A bleed of the prey or a block attempt by the prey
-    against the turn player's action breaks it (`Bargains.breach`).
+    against the turn player's action breaks it (`Bargains.breach`), and a broken truce frees the other side.
+    "I won't bleed you" leaves votes open, so either may offer it with the clause that the turn player calls no political action
+    that costs the prey pool (`NO_POOL`), and a prey offered it without may accept only with it; the turn player accepts that or there
+    is no truce. The clause is broken once a referendum's terms are known and cost the prey pool (`Bargains.costsPool`), passed or not.
+    The rule bot never asks for it; it accepts it unless it holds a political action that burns pool, and then calls none.
   - **The rule bot** (`Tactic.BARGAIN`, `TRUCE_AS_PREY`, `THREAT`) wants the truce as the turn player when it holds
     undirected plays (political actions, equipment, allies, retainers, undirected action cards), the prey has an
     unlocked minion to block them and its bleed couldn't oust the prey; as the prey, when the turn player's unlocked

@@ -61,7 +61,9 @@ final class PlayTask extends Task {
                 }
                 Ir.Target t = p.targets().get(targetIndex);
                 List<Question.Option> options = new ArrayList<>();
-                for (Object o : Choices.candidates(g, t.name(), t.type(), t.zone(), t.where(), env)) {
+                List<Object> found = new ArrayList<>(Choices.candidates(g, t.name(), t.type(), t.zone(), t.where(), env));
+                Prims.onlyBlocker(g, play.card(), p.effect(), t.name(), found);
+                for (Object o : found) {
                     Map<String, Object> e = new HashMap<>(env);
                     e.put(t.name(), o);
                     if (Abilities.exists(g, p.targets(), targetIndex + 1, e, x -> CardPlays.affordable(g, program, seat, x))) {

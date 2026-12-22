@@ -924,6 +924,48 @@ class DeckRulingsTest {
     }
 
     /**
+     * "A minion cannot play the same reaction card more than once during a single action" (Rulebook p. 10): two barons play one
+     * Organized Resistance each for the same blocker, and its intercept adds up to beat 2 stealth.
+     */
+    @Test
+    void twoBaronsStackOrganizedResistance() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Jenny Silver", 4);
+        s.card("Anna", "Anarch Railroad", Zone.IN_PLAY);
+        s.hand("Anna", "Enchanting Gaze");
+        int adrino = s.ready("Bob", "Adrino Manauara", 8);
+        int angel = s.ready("Bob", "Ángel Guerrero", 7);
+        s.g.lock(adrino);
+        s.g.lock(angel);
+        s.hand("Bob", "Organized Resistance", "Organized Resistance");
+        s.turn("Anna", Phase.MINION).run("Anna: Jenny Silver bleeds Bob", "Bob: play Organized Resistance with Adrino Manauara",
+                "Bob: unlock, attempt_block and intercept", "Bob: Adrino Manauara", "Anna: use Anarch Railroad",
+                "Anna: play Enchanting Gaze [PRE][PRO]", "Bob: play Organized Resistance with Ángel Guerrero", "Bob: intercept",
+                "Bob: Adrino Manauara");
+        assertTrue(s.g.log().contains("Jenny Silver is blocked by Adrino Manauara"), log(s));
+    }
+
+    /** "Give another ready minion +1 intercept" (Babble [dem]) helps a block attempt under way, and isn't for the blocker itself. */
+    @Test
+    void babbleHelpsTheBlocker() {
+        for (boolean byBlocker : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Tamoszius", 4);
+            s.ready("Bob", "Ayelech", 3);
+            s.ready("Bob", "Jackie", 3); // [dem]
+            s.hand("Bob", "Babble");
+            s.turn("Anna", Phase.MINION);
+            if (byBlocker) {
+                s.run("Anna: Tamoszius hunts", "Bob: Jackie blocks");
+                assertFalse(offered(s, "Bob", "play Babble [dem] with Jackie"), log(s));
+            } else {
+                s.run("Anna: Tamoszius hunts", "Bob: Ayelech blocks", "Bob: play Babble [dem] with Jackie", "Bob: Ayelech");
+                assertTrue(s.g.log().contains("Tamoszius is blocked by Ayelech"), log(s));
+            }
+        }
+    }
+
+    /**
      * Organized Resistance's "unlock a locked Anarch you control; that Anarch attempts to block" can't pick an Anarch
      * in torpor: it is locked, but a vampire in torpor "cannot block or play reaction cards" (Rulebook p. 34; only
      * ready minions block, p. 25). Found by the tournament harness: the combat began and ended at once, and Nephandus's

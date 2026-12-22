@@ -21,6 +21,9 @@ public final class Bargains {
     /** "Don't block" ({@code by} doesn't attempt to block actions of {@code other}'s minions). */
     public static final String NO_BLOCK = "no_block";
 
+    /** "No pool damage by votes" ({@code by} calls no political action whose terms cost {@code other} pool). */
+    public static final String NO_POOL = "no_pool";
+
     /** "I'll rescue that vampire this turn" ({@code by} rescues {@code other}'s vampire {@code card}). */
     public static final String RESCUE = "rescue";
     /** "I'll vote for your next political action" ({@code by} casts its votes for {@code other}'s referendum). */
@@ -59,7 +62,10 @@ public final class Bargains {
         return false;
     }
 
-    /** {@code by} did {@code kind} to {@code other}: an active promise not to is broken, and logged. */
+    /**
+     * {@code by} did {@code kind} to {@code other}: an active promise not to is broken, and logged. A broken truce frees the
+     * other side of what it promised in it.
+     */
     static void breach(Game g, int by, String kind, int other) {
         if (g.promises.isEmpty()) {
             return;
@@ -73,8 +79,32 @@ public final class Bargains {
                 out.add(p);
             }
         }
-        g.promises = new ArrayList<>(out);
+        if (!out.equals(g.promises)) {
+            out.replaceAll(p -> p.by() == other && p.other() == by && p.active(g.turnNumber)
+                    && List.of(NO_BLEED, NO_BLOCK, NO_POOL).contains(p.kind()) ? p.ended(false) : p);
+        }
+        g.promises = out;
     }
+
+    /** The terms of a political action's referendum are known: one that costs a Methuselah pool breaks the promise of none. */
+    static void termsKnown(Game g) {
+        ReferendumState r = g.referendum;
+        if (g.promises.isEmpty() || r == null || !r.political || g.action == null) {
+            return;
+        }
+        for (Promise p : List.copyOf(g.promises)) {
+            if (p.kind().equals(NO_POOL) && p.by() == g.action.actingSeat && p.active(g.turnNumber) && costsPool(g, r, p.other())) {
+                breach(g, p.by(), NO_POOL, p.other());
+            }
+        }
+    }
+
+    /** Whether a card's text has somebody burn or lose pool. */
+    public static boolean burnsPool(String text) {
+        return BURNS_POOL.matcher(text.toLowerCase(java.util.Locale.ROOT)).find();
+    }
+
+    private static final java.util.regex.Pattern BURNS_POOL = java.util.regex.Pattern.compile("(burns?|loses?) [^.]*\\bpool");
 
     private static void logBroken(Game g, Promise p) {
         g.log(g.seatName(p.by()) + " breaks the bargain with " + g.seatName(p.other()) + " (" + label(p.kind()) + ")");
@@ -102,6 +132,7 @@ public final class Bargains {
         String what = switch (p.kind()) {
             case NO_BLEED -> by + " doesn't bleed " + other;
             case NO_BLOCK -> by + " doesn't block " + other;
+            case NO_POOL -> by + " calls no political action that costs " + other + " pool";
             case RESCUE -> by + " rescues " + other + "'s " + g.name(p.card()) + price(other, by, p.price());
             case VOTE -> by + " votes for the next political action of " + other;
             case VOTE_SAFE -> by + " votes for the next political action of " + other + " unless it costs " + by + " pool";
@@ -190,7 +221,7 @@ public final class Bargains {
         if (!r.chosen.isEmpty()) {
             return r.chosen.contains(seat) && !text.contains("chosen methuselah gains");
         }
-        return r.allocation == null && java.util.regex.Pattern.compile("(burns?|loses?) [^.]*\\bpool").matcher(text).find();
+        return r.allocation == null && burnsPool(text);
     }
 
     /**
@@ -227,6 +258,7 @@ public final class Bargains {
             case VOTE, VOTE_SAFE -> "the vote";
             case NO_BLEED -> "no bleed";
             case NO_BLOCK -> "no block";
+            case NO_POOL -> "no pool damage by votes";
             default -> kind;
         };
     }
@@ -234,13 +266,16 @@ public final class Bargains {
     /**
      * The bargaining at the start of the turn player's minion phase: a truce with their prey for this turn, the turn
      * player not bleeding the prey and the prey not blocking the turn player's actions. The turn player may offer it;
-     * if they don't, the prey may. The other side accepts or declines.
+     * if they don't, the prey may. The other side accepts or declines. Either may offer it with the clause that the turn
+     * player calls no political action that costs the prey pool, and a prey offered it without may accept only with it.
      */
     static final class TruceTask extends Task {
 
-        private enum State { OFFER_T, ANSWER_P, OFFER_P, ANSWER_T, END }
+        private enum State { OFFER_T, ANSWER_P, COUNTER_T, OFFER_P, ANSWER_T, END }
 
         private State state = State.OFFER_T;
+        /** With the clause: no political action that costs the prey pool. */
+        private boolean noPool;
 
         @Override
         protected Step step(Game g) {
@@ -249,29 +284,51 @@ public final class Bargains {
             if (state == State.END || p < 0 || p == t || g.player(p).ousted) {
                 return DONE;
             }
-            String terms = g.seatName(t) + " doesn't bleed " + g.seatName(p) + " this turn, " + g.seatName(p)
-                    + " doesn't block " + g.seatName(t) + "'s actions this turn";
+            String plain = terms(g, t, p, false);
+            String wide = terms(g, t, p, true);
+            String terms = noPool ? wide : plain;
+            Question.Option accept = Question.Option.of(noPool ? "accept:" + NO_POOL : "accept", "accept");
             return switch (state) {
                 case OFFER_T -> ask(new Question(t, "bargain.offer", "Offer a truce to " + g.seatName(p),
-                        List.of(Question.Option.of("truce:" + p, "offer: " + terms), Question.Option.pass("no offer")), false));
+                        offers(p, plain, wide), false));
                 case ANSWER_P -> ask(new Question(p, "bargain.answer", g.seatName(t) + " offers: " + terms,
-                        List.of(Question.Option.of("accept", "accept"), Question.Option.pass("decline")), false));
+                        noPool ? List.of(accept, Question.Option.pass("decline"))
+                                : List.of(accept, Question.Option.of("counter:" + NO_POOL, "only if " + g.seatName(t)
+                                + " also calls no political action that costs me pool this turn"), Question.Option.pass("decline")), false));
+                case COUNTER_T -> ask(new Question(t, "bargain.answer", g.seatName(p) + " accepts only this: " + terms,
+                        List.of(accept, Question.Option.pass("decline")), false));
                 case OFFER_P -> ask(new Question(p, "bargain.offer", "Offer a truce to " + g.seatName(t),
-                        List.of(Question.Option.of("truce:" + t, "offer: " + terms), Question.Option.pass("no offer")), false));
+                        offers(t, plain, wide), false));
                 case ANSWER_T -> ask(new Question(t, "bargain.answer", g.seatName(p) + " offers: " + terms,
-                        List.of(Question.Option.of("accept", "accept"), Question.Option.pass("decline")), false));
+                        List.of(accept, Question.Option.pass("decline")), false));
                 case END -> DONE;
             };
+        }
+
+        private static String terms(Game g, int t, int p, boolean noPool) {
+            return g.seatName(t) + " doesn't bleed " + g.seatName(p) + (noPool ? " and calls no political action that costs "
+                    + g.seatName(p) + " pool" : "") + " this turn, " + g.seatName(p) + " doesn't block " + g.seatName(t) + "'s actions this turn";
+        }
+
+        private static List<Question.Option> offers(int to, String plain, String wide) {
+            return List.of(Question.Option.of("truce:" + to, "offer: " + plain),
+                    Question.Option.of("truce:" + to + ":" + NO_POOL, "offer with the pool clause: " + wide), Question.Option.pass("no offer"));
         }
 
         @Override
         protected void answer(Game g, Question q, Question.Option chosen) {
             int t = g.turnPlayer;
             int p = g.prey(t);
+            noPool |= !chosen.pass() && chosen.id().endsWith(":" + NO_POOL);
             switch (state) {
                 case OFFER_T -> state = chosen.pass() ? State.OFFER_P : State.ANSWER_P;
                 case OFFER_P -> state = chosen.pass() ? State.END : State.ANSWER_T;
-                case ANSWER_P, ANSWER_T -> {
+                case ANSWER_P, COUNTER_T, ANSWER_T -> {
+                    if (chosen.id().startsWith("counter:")) {
+                        g.log(g.seatName(p) + " wants no pool damage by votes either");
+                        state = State.COUNTER_T;
+                        return;
+                    }
                     // one offer a turn: a declined truce isn't offered back (the terms would be the same)
                     state = State.END;
                     if (chosen.pass()) {
@@ -280,10 +337,14 @@ public final class Bargains {
                     }
                     List<Promise> ps = new ArrayList<>(g.promises);
                     ps.add(new Promise(t, NO_BLEED, p, g.turnNumber));
+                    if (noPool) {
+                        ps.add(new Promise(t, NO_POOL, p, g.turnNumber));
+                    }
                     ps.add(new Promise(p, NO_BLOCK, t, g.turnNumber));
                     g.promises = ps;
                     g.log(g.seatName(t) + " and " + g.seatName(p) + " strike a truce: " + g.seatName(t)
-                            + " doesn't bleed " + g.seatName(p) + ", " + g.seatName(p) + " doesn't block "
+                            + " doesn't bleed " + g.seatName(p) + (noPool ? " and calls no political action that costs them pool" : "")
+                            + ", " + g.seatName(p) + " doesn't block "
                             + g.seatName(t) + " this turn");
                 }
                 case END -> throw new IllegalStateException("nothing asked");

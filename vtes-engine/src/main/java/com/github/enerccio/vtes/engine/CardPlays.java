@@ -177,6 +177,13 @@ final class CardPlays {
                     return out;
                 }
                 minions.add(a.blocker);
+                // "give another minion +1 intercept", "an Anarch you control gets +1 intercept" (Organized Resistance): the
+                // blocker's Methuselah's other minions, for such cards only (the example of p. 26: Ayelech)
+                for (int m : g.readyMinions(seat)) {
+                    if (m != a.blocker) {
+                        minions.add(m);
+                    }
+                }
                 type = CardType.REACTION;
             }
             case ATTEMPT -> {
@@ -572,7 +579,12 @@ final class CardPlays {
                 }
             }
         }
-        if (Prims.contains(play.effect(), "attempt_block") && (!mayDeclareBlock(g, seat, w, anySeat(play.effect()))
+        if (w == Window.INTERCEPT && (play.when() == null || !play.when().timing().name().equals("block_attempted"))
+                && !Prims.interceptFor(g, play, a.blocker, p.minion(), env(g, seat, p))) {
+            return false;
+        }
+        if (Prims.contains(play.effect(), "attempt_block") && !(w == Window.INTERCEPT && Prims.interceptWithoutBlock(play.effect()))
+                && (!mayDeclareBlock(g, seat, w, anySeat(play.effect()))
                 || p.minion() >= 0 && (Statics.cannotBlock(g, p.minion()) || Statics.cannotBeBlocked(g, a.acting, a.kind, p.minion())))) {
             // a card's block attempt lifts the seating at most (Eagle's Sight, Falcon's Eye): the minion's own
             // restrictions still hold (Seduction, Blood Bond; RTR 19950413, LSJ 20030227)

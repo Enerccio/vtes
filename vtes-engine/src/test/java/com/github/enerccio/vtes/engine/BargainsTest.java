@@ -62,6 +62,37 @@ class BargainsTest {
         assertEquals(1, s.asked("Bob", "bargain.offer").size());
     }
 
+    /** "I won't bleed you" leaves votes open: the prey accepts only without pool damage by them, and terms that cost it pool break that. */
+    @Test
+    void theNoPoolClause() {
+        for (String to : new String[]{"Bob", "Cid"}) {
+            Scenario s = Scenario.table("Anna", "Bob", "Cid");
+            s.ready("Anna", "Tamoszius", 4);
+            s.ready("Bob", "Ayelech", 3);
+            s.hand("Anna", "Kine Resources Contested");
+            s.g.bargains(true);
+            s.turn("Anna", Phase.MINION).run("Anna: offer:", "Bob: only if", "Anna: accept");
+            assertTrue(Bargains.active(s.g, s.seat("Anna"), Bargains.NO_POOL, s.seat("Bob")));
+            assertTrue(Bargains.active(s.g, s.seat("Anna"), Bargains.NO_BLEED, s.seat("Bob")));
+            s.until("Anna: Tamoszius plays Kine");
+            for (int i = 0; i < 4; i++) {
+                s.until("Anna: 1 point to " + (i == 3 ? "Anna" : to));
+            }
+            s.run();
+            assertEquals(to.equals("Bob"), logged(s, "Anna breaks the bargain with Bob (no pool damage by votes)"), s.g.log::toString);
+            // a broken truce frees the other side
+            assertEquals(!to.equals("Bob"), Bargains.active(s.g, s.seat("Bob"), Bargains.NO_BLOCK, s.seat("Anna")));
+        }
+    }
+
+    /** The turn player may refuse the clause: no truce, no promises. */
+    @Test
+    void theNoPoolClauseRefused() {
+        Scenario s = table();
+        s.turn("Anna", Phase.MINION).run("Anna: offer:", "Bob: only if", "Anna: decline");
+        assertTrue(s.g.promises.isEmpty());
+    }
+
     /** Off by default: no bargaining questions, so older saved games replay as they were. */
     @Test
     void offByDefault() {
