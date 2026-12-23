@@ -118,12 +118,18 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             tabs.setSelectedTab(testTab);
             trial.choose(test);
         });
-        tabs.add("Suggestions", suggestions, (deck, registry) -> run("shown", () -> suggestions.show(new SuggestionPanel.Shown(id,
-                older ? version.getNumber() : null, current, holdings, stored != null && !older && decks.mine(stored.deck())))));
+        tabs.add("Suggestions", suggestions, (deck, registry) -> run("shown", () -> suggestions.show(beside())));
+        AssistantPanel assistant = new AssistantPanel(this, this::apply);
         testTab = tabs.add("Test", trial, (deck, registry) -> run("shown", () -> {
             List<StoredDeckVersion> versions = stored == null ? List.of() : decks.versions(id);
             trial.show(new TrialPanel.Shown(id, stored == null ? 0 : older ? version.getNumber() : versions.getFirst().getNumber(), current, versions));
         }));
+        tabs.add("Assistant", assistant, (deck, registry) -> run("shown", () -> assistant.show(beside())));
+    }
+
+    /** The deck for a tab that can change it. */
+    private SuggestionPanel.Shown beside() {
+        return new SuggestionPanel.Shown(id, older ? version.getNumber() : null, current, holdings, stored != null && !older && decks.mine(stored.deck()));
     }
 
     private CardRegistry registry() {
@@ -314,8 +320,8 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         change(current.with(p, by));
     }
 
-    /** A change the page proposed: in the deck at once, as a step of the edit, which it begins when there is none. */
-    private void apply(Cards now) {
+    /** A change the page proposed: in the deck at once, as a step of the edit, which it begins when there is none. Whether it could be saved. */
+    private boolean apply(Cards now) {
         if (!editing) {
             editing(true);
             load();
@@ -323,6 +329,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         if (editing) {
             change(now);
         }
+        return current.equals(now);
     }
 
     private void change(Cards now) {

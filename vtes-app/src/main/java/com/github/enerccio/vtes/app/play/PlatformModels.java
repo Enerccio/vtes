@@ -27,6 +27,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
 
 /**
  * The seats' models from an AI set up in the app: any OpenAI-compatible server, a local one above all. The requests go through
@@ -45,10 +46,18 @@ public final class PlatformModels implements Models {
     /** The kinds of work ({@link InferenceSession#open(String, String)}): the questions of a seat, and what it writes for itself. */
     static final String PLAYING = "vtes-seat";
     static final String WRITING = "vtes-notes";
+    /** Questions about a deck, answered in words. */
+    static final String TALKING = "vtes-talk";
 
     private static final ObjectMapper JSON = new ObjectMapper();
     /** A server may have to load the model first. */
     private static final Duration TIMEOUT = Duration.ofMinutes(10);
+    /** What a conversation keeps of the tools' results, in characters: about half of a large context, less for an AI with a small one. */
+    private static final int MOST_ROOM = 240_000;
+    private static final int LEAST_ROOM = 12_000;
+    /** The latest results are never dropped: the model has just asked for them. */
+    private static final int LATEST = 2;
+    private static final String DROPPED = "(This result was dropped to save room. Call the tool again if you need it.)";
 
     private final InferenceServices services;
     private final AI ai;
@@ -93,14 +102,41 @@ public final class PlatformModels implements Models {
     }
 
     private Round round(String kind, Seat seat, List<LLMChatMessage> messages, FunctionSet offered) {
+        return round(kind, seat, messages, offered, false, null, stop -> { });
+    }
+
+    /**
+     * @param noCalls  the model has to answer in words
+     * @param listener told the text as it comes, or null
+     * @param stopping given what ends the round at once
+     */
+    private Round round(String kind, Seat seat, List<LLMChatMessage> messages, FunctionSet offered, boolean noCalls,
+                        LlmClient.Listener listener, Consumer<Runnable> stopping) {
         CompletableFuture<Round> done = new CompletableFuture<>();
         CancellationToken token;
         try (var _ = user == null ? null : new ThreadCopyRequestAttributes.InRequestScope(user);
              var _ = InferenceSession.open(kind, scope(seat))) {
-            token = services.forAIOrThrow(ai).round(messages, null, offered, new InferenceService.InferenceRoundCallback() {
+            InferenceService.InferenceRoundCallback callback = new InferenceService.InferenceRoundCallback() {
+                private boolean begun;
+
                 @Override
                 public void onRound(String text, List<LLMToolCall> calls, InferenceService.RoundUsage usage) {
+                    if (!begun && text != null && !text.isBlank()) { // a service that doesn't stream
+                        onChunk(InferenceService.ChunkType.RESPONSE, text);
+                    }
                     done.complete(new Round(text == null ? "" : text, calls == null ? List.of() : calls, usage));
+                }
+
+                @Override
+                public void onChunk(InferenceService.ChunkType type, String text) {
+                    if (listener == null || type != InferenceService.ChunkType.RESPONSE || text == null || text.isEmpty()) {
+                        return;
+                    }
+                    if (!begun) {
+                        begun = true;
+                        listener.begins();
+                    }
+                    listener.writes(text);
                 }
 
                 @Override
@@ -117,10 +153,16 @@ public final class PlatformModels implements Models {
                 public boolean isDead() {
                     return done.isDone();
                 }
-            });
+            };
+            InferenceService service = services.forAIOrThrow(ai);
+            token = noCalls ? service.round(messages, null, offered, true, callback) : service.round(messages, null, offered, callback);
         } catch (Exception e) {
             throw failed(e);
         }
+        stopping.accept(() -> {
+            token.cancel();
+            done.completeExceptionally(new IOException("cancelled"));
+        });
         try {
             return done.get(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
         } catch (TimeoutException e) {
@@ -159,12 +201,19 @@ public final class PlatformModels implements Models {
 
     @Override
     public LlmClient client(Seat seat, String system, Toolbox tools) {
-        return new Client(PLAYING, seat, system, tools);
+        return new Client(PLAYING, seat, system, tools, Integer.MAX_VALUE);
     }
 
     @Override
     public LlmClient strategist(Seat seat, String system, Toolbox tools) {
-        return new Client(WRITING, seat, system, tools);
+        return new Client(WRITING, seat, system, tools, Integer.MAX_VALUE);
+    }
+
+    @Override
+    public LlmClient assistant(Seat seat, boolean review, String system, Toolbox tools) {
+        // about three characters a token; the rest of the context is for the prompt, the conversation and the answer
+        int room = ai.getMaxContext() == null ? MOST_ROOM : (int) Math.clamp(ai.getMaxContext() * 3L / 2, LEAST_ROOM, MOST_ROOM);
+        return new Client(TALKING, seat, system, tools, room);
     }
 
     /** One seat's conversations, or the one about a deck. */
@@ -175,11 +224,15 @@ public final class PlatformModels implements Models {
         private final FunctionSet functions;
         private final LLMChatMessage system;
         private final List<LLMChatMessage> said = new ArrayList<>();
+        private final int room;
         private Usage usage = Usage.NONE;
-
+        private volatile Listener listener;
+        private volatile Runnable stop = () -> { };
         private volatile boolean closed;
 
-        private Client(String kind, Seat seat, String system, Toolbox tools) {
+        /** @param room how many characters of the tools' results are kept */
+        private Client(String kind, Seat seat, String system, Toolbox tools, int room) {
+            this.room = room;
             this.kind = kind;
             this.seat = seat;
             this.tools = tools;
@@ -191,17 +244,23 @@ public final class PlatformModels implements Models {
         public void ask(String message) {
             said.add(LLMChatMessage.of(LLMRole.USER, message));
             usage = usage.plus(new Usage(1, 0, 0, 0, 0, 0, 0));
-            for (int i = 0; i < tools.rounds(); i++) {
+            int rounds = tools.rounds();
+            for (int i = 0; i < rounds; i++) {
                 if (closed) {
                     throw new LlmException("stopped", true, null);
                 }
+                makeRoom();
                 List<LLMChatMessage> messages = new ArrayList<>(said.size() + 1);
                 messages.add(system);
                 messages.addAll(said);
                 long begun = System.nanoTime();
-                Round r = round(kind, seat, messages, functions);
+                boolean last = tools.words() && i == rounds - 1;
+                Round r = round(kind, seat, messages, functions, last, listener, this::stopWith);
                 usage = usage.plus(r.counted(begun));
                 if (r.calls().isEmpty()) {
+                    if (r.usage() != null && tools.words() && "length".equalsIgnoreCase(r.usage().stats().finishReason())) {
+                        throw new LlmException("the answer did not fit the AI's max response tokens (" + r.usage().completionTokens() + ")", false, null);
+                    }
                     said.add(LLMChatMessage.of(LLMRole.ASSISTANT, r.text()));
                     return; // it wrote instead of answering: it is asked again
                 }
@@ -213,6 +272,37 @@ public final class PlatformModels implements Models {
                     return;
                 }
             }
+        }
+
+        private void stopWith(Runnable stop) {
+            this.stop = stop;
+            if (closed) {
+                stop.run();
+            }
+        }
+
+        /** Drops the oldest results of the tools when they take too much room, half of it at once: the rest stays in the server's cache. */
+        private void makeRoom() {
+            List<Integer> results = java.util.stream.IntStream.range(0, said.size()).filter(i -> said.get(i).getToolCallId() != null).boxed().toList();
+            long size = results.stream().mapToLong(i -> said.get(i).getContent().length()).sum();
+            if (size <= room) {
+                return;
+            }
+            for (int i : results.subList(0, Math.max(0, results.size() - LATEST))) {
+                LLMChatMessage m = said.get(i);
+                if (size <= room / 2) {
+                    break;
+                }
+                if (m.getContent().length() > DROPPED.length()) {
+                    size -= m.getContent().length() - DROPPED.length();
+                    said.set(i, LLMChatMessage.ofToolResult(m.getToolCallId(), DROPPED));
+                }
+            }
+        }
+
+        @Override
+        public void listen(Listener listener) {
+            this.listener = listener;
         }
 
         private String call(LLMToolCall c) {
@@ -236,8 +326,9 @@ public final class PlatformModels implements Models {
         }
 
         @Override
-        public void close() { // the round under way ends by itself
+        public void close() {
             closed = true;
+            stop.run();
         }
     }
 }

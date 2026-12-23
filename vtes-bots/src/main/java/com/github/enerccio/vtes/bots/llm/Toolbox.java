@@ -22,4 +22,9 @@ public interface Toolbox {
     default int rounds() {
         return 12;
     }
+
+    /** Whether the model answers in words, not through a tool: when its rounds are used up it is asked once more, without tools. */
+    default boolean words() {
+        return false;
+    }
 }

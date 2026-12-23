@@ -1,9 +1,7 @@
 # Web app roadmap
 
-What `vtes-app` still needs around the game: decks of your own, an editor, analysis, suggestions and an assistant to build
-decks with. Playing (`/play`), replays (`/replay`), the models' strategies for the decks (`/strategy`), the card images and the decks themselves
-(`/decks`, `/collection`, steps 0 to 6) exist. The
-sizes are relative: S, M, L.
+What `vtes-app` has around the game (`/play`), the replays (`/replay`) and the models' strategies (`/strategy`): decks of your own with an editor,
+analysis, tests, suggestions and an assistant (`/decks`), and a collection (`/collection`). Steps 0 to 7 are built; each names what is left for later.
 
 ## The idea
 
@@ -29,13 +27,12 @@ The same page without the left part is the deck viewer. On a phone the three par
 | Card search, sets, the lists of every precon | `CardSearch`, `CardSets` (`sets.txt`, written by `scripts/sets.py`) | |
 | Card text as the engine plays it | `CardRules` | |
 | Draw chances | `DeckCount.chance` | |
-| The numbers of a deck, who can play what, what the cards are for | `DeckAnalysis` (records, no UI) | As tools of the assistant (step 7) |
-| Simulation of a deck, comparison of two versions, or of a version with an unsaved change | `DeckTrial`, `TrialReport` (no UI); `Trials` in the app | As a tool of the assistant (step 7) |
-| Suggestions with their reasons, the archive of winning decks | `DeckAdvisor`, `Suggestions`, `WinningDecks` (records, no UI); `WinningDeckArchive` in the app | As tools of the assistant (step 7) |
-| Tools for a model | `PlayerTools`, `McpToolServer`, `ClaudeCli` | The server and the client take only the player's tools |
-| The evaluator's prompt and tools, designed | `docs/llm-deck-evaluator-prompt.md` | All of the code |
+| The numbers of a deck, who can play what, what the cards are for | `DeckAnalysis` (records, no UI) | |
+| Simulation of a deck, comparison of two versions, or of a version with an unsaved change | `DeckTrial`, `TrialReport` (no UI); `Trials` in the app | |
+| Suggestions with their reasons, the archive of winning decks | `DeckAdvisor`, `Suggestions`, `WinningDecks` (records, no UI); `WinningDeckArchive` in the app | |
+| Tools for a model | `Toolbox`: `PlayerTools`, `DeckTools`, `AssistantTools` in the app; `McpToolServer`, `ClaudeCli`, `PlatformModels` | |
+| The assistant and the full review | `Assistant`, `AssistantTools` in the app; `docs/llm-deck-evaluator-prompt.md` | |
 | Users, permissions, trash, tags, jobs, AI settings, charts, model calls | the platform | |
-| A chat to start from | LingoLLM's `FreeChatComponent` | It belongs to that application |
 
 ## Steps
 
@@ -44,7 +41,6 @@ The same page without the left part is the deck viewer. On a phone the three par
 The app is on the library's 1.1.0: the migration `V5__platform_1_1.sql`, the session beans on worker threads, and the
 browser's Back and Forward on the pages; how it works is in `docs/design.md` → Technology and modules. Left for later:
 
-- `UIUpdateThrottle` for streamed answers (step 7: nothing in the app streams text yet).
 - Webhooks, the login of clients and the card arbiter of a GPU, until something needs them.
 
 ### 1 to 3. Decks: kept, imported and exported, looked at (built)
@@ -59,7 +55,6 @@ browser's Back and Forward on the pages; how it works is in `docs/design.md` →
 "Edit the cards" on a deck's page, and `/collection`; how they work is in `docs/design.md` → The deck editor and the collection. Left for later:
 
 - On a phone the three parts of the editor stand side by side; they should be tabs.
-- The search as the assistant's `search_cards` (with step 7): `CardSearch` is ready for it.
 
 ### 5. Analysis (built)
 
@@ -78,33 +73,23 @@ The *Suggestions* tab of a deck's page; how it works is in `docs/design.md` → 
 - The archive is downloaded by hand; nothing says that a newer one exists.
 - A test of a swap is against the precons; the *Test* tab can choose the decks, but only for kept versions.
 
-### 7. The assistant (L)
+### 7. The assistant (built)
 
-A chat in the deck page that sees the deck as it is now.
+The *Assistant* tab of a deck's page; how it works is in `docs/design.md` → The assistant of the deck pages, and the full review in
+`docs/llm-deck-evaluator-prompt.md`. Left for later:
 
-- **It proposes, you accept.** A change appears as a list of cards in and out with Apply and Discard; it never edits by
-  itself, and an applied change can be undone like any other edit.
-- **Its tools** are those of steps 2, 4, 5 and 6: read the deck, read a card and its rulings, search, stats, draw chances,
-  suggestions, simulate, compare, propose a change. Rules in the prompt: no card or rule from memory, no claimed
-  improvement that wasn't measured.
-- **Ready questions:** "What is this deck's plan?", "What should I cut?", "Only cards I own", "Why does it lose?"
-- **A full review** is the evaluator of `docs/llm-deck-evaluator-prompt.md`, a longer job with a report kept at the deck.
-- **The model** is one of the platform's AIs, chosen by the user (the local server included). Claude through `claude -p`
-  uses the login of whoever runs the server, so it is for administrators only.
-- The clients take any tool set (`Toolbox`); `DeckTools` are the first tools for a deck outside a game, used by `/strategy`.
-- **TODO:** see whether Marginalia's agent framework (its `AgentRunner`, `manual/developer/agents.md` there; the platform has its file tools) can carry `DeckStudy` and this chat for
-  the platform's AIs, instead of the loop in `PlatformModels.Client`: it persists every round, counts budgets and shows the run.
+- A review is of one version and can't be asked about: a question about it goes to a conversation, which doesn't see the review.
+- The assistant tests against one group of decks (the precons, the tournament decks, your own), as the *Test* tab does.
+- The strategies of `/strategy` are read by it, not written.
 
-## Order
-
-7 is left.
+**Marginalia's agent framework** is not used: its `AgentRunner` is built on that application's own entities, commands and files and is not in the platform library, and Claude (`claude -p`) runs a
+loop of its own beside it. The loop in `PlatformModels.Client` stays, with the rounds bounded by the tools and the run shown by the platform's `Runs`; when the platform gets a runner of its own, this is the place to change.
 
 ## Open decisions
 
 | Question | Suggested |
 |---|---|
-| May the assistant run simulations by itself? | Yes, within a budget of games per conversation |
-| Where does the shared chat belong? | Built in the app first; moved to the platform when a second application wants it |
+| Where does the shared chat belong? | It is in the app; moved to the platform when a second application wants it |
 
 ## Later
 

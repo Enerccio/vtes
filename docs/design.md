@@ -2311,6 +2311,23 @@ vtes/
     - Never a banned card, one that nobody can play, a vampire who breaks the group rule, or more than 90 library cards: a swap has a card to go out,
       chosen for a start (what nobody can play, then what the others play least, not the cards for a gap or the many copies a deck is built on). "Only cards I have free" keeps to `Holdings`.
     - *Apply* is a step of the edit, which it begins on a viewer. *Test this swap* plays 200 to 2000 pairs of games against the precons.
+  - **The assistant of the deck pages** (the *Assistant* tab, `ui.decks.AssistantPanel`; package `assistant`): a conversation with a model about the deck
+    as it is, and the full review (`docs/llm-deck-evaluator-prompt.md`). `Assistant` holds the work under way, `AssistantTools` what the model can do, `Briefing` what it is told, `TalkService` what is kept.
+    - *It proposes, the person changes.* `propose_change` checks the cards, the copies and the deck's legality, and shows cards in and out with Apply and Discard. A change that
+      makes the deck illegal goes back to the model, unless the person wants exactly that; then the page says what is illegal. The app adds what the model may leave out: cards nobody can play, copies
+      not free in the collection, and the result of the test of that very change, or "Not tested". Apply is a step of the page's edit, with Undo, and is checked again against the cards of that moment.
+    - *The deck is read at every call*, as the user (`InRequestScope` on the tools' threads), so rights are those of the page; when it has changed during an answer, the tool says so first.
+      Tools reach that deck, the card data and the user's collection, nothing else; of another user's shared deck only the version and the description its page shows.
+    - *A long conversation doesn't make a long prompt.* Each question is a new conversation for the model: one message with the last questions and answers (16,000 characters of them), the
+      latest proposals with what became of them, the latest tests, what changed in the deck since the last answer, the deck, the question. What the tools returned is not kept between questions; the model looks it up
+      again. The page keeps everything and draws a line where the model's memory begins. Within an answer, a platform AI with a small context drops the oldest results of its tools first (`PlatformModels`).
+    - *Data and instruction* are kept apart by "| " before each line somebody wrote (name, description, notes, earlier messages), so no text can pass for the question; and by
+      the tools, which can do no harm whatever the text asks for. Answers are Markdown shown by `SafeMarkdown`: HTML as text, links and images as words, so nothing is fetched or clicked.
+    - *Budgets:* 4,000 test games a conversation (shown on the page), 30 calls an answer; the same call a third time is refused, and a model that goes on calling is ended.
+      A test runs through `Trials` like the page's own, so it is on the *Test* tab too; when the answer ends or is stopped, its test ends.
+    - *Who answers:* an AI of the platform, found again among the user's at every question, or Claude (`claude -p`, `ClaudeCli.Config.ASSISTANT`) for administrators, checked by `Assistant` itself. Failures are told in words (`Assistant.words`).
+    - *It runs on* when the page is left: a run of the platform (`Runs`), Stop on every page, one question a deck and three works a user at a time. Conversations and reviews are rows of `deck_talks` that belong to
+      the user and the deck, deleted with it.
   - **The strategy page** (`/strategy`, `ui.strategy.StrategyView`): has a model work out the strategy it plays a deck by
     (`DeckStudy`, `docs/llm-player-prompt.md` → Working out a strategy), on a thread of its own, with every tool call shown as it is made. The
     result is a draft in the editor until it is kept (`DeckNotes.keep`); the lessons of the deck's games are on a tab beside it. Claude's

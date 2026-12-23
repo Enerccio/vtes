@@ -111,10 +111,11 @@ public final class PlayerTools implements Toolbox {
     public record Tool(String name, String description, ObjectNode schema) {
     }
 
-    record Arg(String name, String type, String description, boolean required) {
+    /** An input of a tool; the type {@code strings} is a list of texts. */
+    public record Arg(String name, String type, String description, boolean required) {
     }
 
-    static Tool tool(String name, String description, Arg... args) {
+    public static Tool tool(String name, String description, Arg... args) {
         ObjectNode s = JSON.createObjectNode().put("type", "object");
         ObjectNode props = s.putObject("properties");
         ArrayNode required = s.putArray("required");
@@ -134,11 +135,11 @@ public final class PlayerTools implements Toolbox {
         return new Tool(name, description, s);
     }
 
-    static Arg opt(String name, String type, String description) {
+    public static Arg opt(String name, String type, String description) {
         return new Arg(name, type, description, false);
     }
 
-    static Arg req(String name, String type, String description) {
+    public static Arg req(String name, String type, String description) {
         return new Arg(name, type, description, true);
     }
 
@@ -507,6 +508,7 @@ public final class PlayerTools implements Toolbox {
     }
 
     /** The card a model asks for by name (or part of it), whole, and with its rulings when it wants them. */
+    /** {@link #brief} of the card named in {@code name}, with the meaning of the engine's calls and, when asked, its rulings. */
     static String named(CardRegistry registry, JsonNode in) {
         String name = in.path("name").asText("").strip();
         if (name.isEmpty()) {
@@ -529,7 +531,8 @@ public final class PlayerTools implements Toolbox {
         return whole(hits.getFirst(), in.path("rulings").asBoolean(false));
     }
 
-    private static String whole(Ir.CardProgram p, boolean rulings) {
+    /** {@link #brief}, with the meaning of the engine's calls and, when asked, the rulings. */
+    public static String whole(Ir.CardProgram p, boolean rulings) {
         StringBuilder b = new StringBuilder(brief(p));
         CardRules.glossary(p).forEach((k, d) -> b.append("\n  (").append(k).append(": ").append(d).append(')'));
         if (rulings) {

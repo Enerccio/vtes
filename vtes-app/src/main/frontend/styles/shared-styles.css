@@ -752,3 +752,144 @@ circle.trial-others, rect.trial-lost {
     font-size: var(--lumo-font-size-xs);
     opacity: 0.8;
 }
+
+/* the assistant beside a deck: the conversation scrolls, the question stays below it */
+.assistant {
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    font-size: var(--lumo-font-size-s);
+    line-height: 1.4;
+}
+
+.assistant > * {
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.assistant > .trial-setup {
+    margin-top: 0;
+}
+
+.assistant .trial-form > vaadin-horizontal-layout {
+    max-width: 100%;
+}
+
+.assistant > .assistant-log {
+    flex: 1 1 14em;
+    min-height: 14em;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.assistant summary {
+    cursor: pointer;
+}
+
+.assistant-turn {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    margin-bottom: var(--lumo-space-m);
+}
+
+.assistant-turn:empty {
+    margin: 0;
+}
+
+.assistant-question {
+    align-self: flex-end;
+    max-width: 90%;
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    background: var(--lumo-primary-color-10pct);
+    border-radius: var(--lumo-border-radius-m);
+    white-space: pre-wrap;
+}
+
+.assistant-looked, .assistant-line {
+    font-size: var(--lumo-font-size-xs);
+}
+
+.assistant-looked > details > div {
+    padding-inline-start: var(--lumo-space-m);
+}
+
+.assistant-line {
+    margin-bottom: var(--lumo-space-m);
+    padding-top: var(--lumo-space-xs);
+    border-top: 1px solid var(--lumo-contrast-30pct);
+    text-align: center;
+}
+
+.assistant-proposal {
+    padding: var(--lumo-space-s);
+    border: 1px solid var(--lumo-contrast-30pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.assistant-in, .assistant-out {
+    display: inline-block;
+    min-width: 2em;
+    margin-inline-end: var(--lumo-space-xs);
+    font-weight: bold;
+}
+
+.assistant-in {
+    color: var(--lumo-success-text-color);
+}
+
+.assistant-out {
+    color: var(--lumo-error-text-color);
+}
+
+/* one line, scrolled sideways when it is narrow: the room is for the conversation */
+.assistant-ready {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.assistant-ready > * {
+    flex: none;
+}
+
+.assistant .trial-earlier {
+    flex-basis: 6em;
+}
+
+.assistant-reviewing {
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    background: var(--lumo-contrast-5pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+/* what a model or another user wrote in Markdown (SafeMarkdown) */
+.markdown-text > :first-child {
+    margin-top: 0;
+}
+
+.markdown-text > :last-child {
+    margin-bottom: 0;
+}
+
+.markdown-text p, .markdown-text ul, .markdown-text ol {
+    margin: var(--lumo-space-xs) 0;
+}
+
+.markdown-text ul, .markdown-text ol {
+    padding-inline-start: 1.4em;
+}
+
+.markdown-text h1, .markdown-text h2, .markdown-text h3, .markdown-text h4 {
+    margin: var(--lumo-space-m) 0 var(--lumo-space-xs);
+    font-size: var(--lumo-font-size-m);
+}
+
+.markdown-text pre {
+    white-space: pre-wrap;
+}

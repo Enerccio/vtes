@@ -35,6 +35,7 @@
         <class>com.github.enerccio.vtes.app.decks.StoredDeckVersion</class>
         <class>com.github.enerccio.vtes.app.decks.StoredCollection</class>
         <class>com.github.enerccio.vtes.app.trials.StoredTrial</class>
+        <class>com.github.enerccio.vtes.app.assistant.StoredTalk</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

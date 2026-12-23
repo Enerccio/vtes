@@ -32,6 +32,7 @@ import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The LLM seat without a model: its tools, its deck counting, and the agent with a client that plays a script. */
@@ -293,10 +294,7 @@ class LlmAgentTest {
     @Test
     @org.junit.jupiter.api.condition.DisabledOnOs(org.junit.jupiter.api.condition.OS.WINDOWS)
     void theNextQuestionIsTheReplyToTheAnswer(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
-        java.nio.file.Path program = dir.resolve("claude");
-        java.nio.file.Files.writeString(program, "#!/bin/sh\nexec '" + System.getProperty("java.home") + "/bin/java' -cp '"
-                + classpath() + "' com.github.enerccio.vtes.bots.FakeClaude \"$@\"\n");
-        assertTrue(program.toFile().setExecutable(true));
+        java.nio.file.Path program = program(dir);
         List<List<String>> logs = new ArrayList<>();
         for (long hold : new long[]{20_000, 0}) {
             Game g = game(2, 3);
@@ -321,6 +319,38 @@ class LlmAgentTest {
             logs.add(g.log());
         }
         assertEquals(logs.get(0), logs.get(1));
+    }
+
+    private static java.nio.file.Path program(java.nio.file.Path dir) throws Exception {
+        java.nio.file.Path program = dir.resolve("claude");
+        java.nio.file.Files.writeString(program, "#!/bin/sh\nexec '" + System.getProperty("java.home") + "/bin/java' -cp '"
+                + classpath() + "' com.github.enerccio.vtes.bots.FakeClaude \"$@\"\n");
+        assertTrue(program.toFile().setExecutable(true));
+        return program;
+    }
+
+    /** What the model writes in words is told as it comes, its thinking not; a closed client starts nothing any more. */
+    @Test
+    @org.junit.jupiter.api.condition.DisabledOnOs(org.junit.jupiter.api.condition.OS.WINDOWS)
+    void theWordsAreToldAsTheyCome(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        ClaudeCli.Config config = new ClaudeCli.Config(program(dir).toString(), "sonnet", null, java.time.Duration.ofSeconds(30), java.time.Duration.ZERO);
+        List<String> told = new ArrayList<>();
+        ClaudeCli client = new ClaudeCli(config, "", new PlayerTools(null));
+        client.listen(new LlmClient.Listener() {
+            @Override
+            public void begins() {
+                told.add("");
+            }
+
+            @Override
+            public void writes(String piece) {
+                told.set(told.size() - 1, told.getLast() + piece);
+            }
+        });
+        client.ask("SAY Hello/World");
+        assertEquals(List.of("Hello", "World"), told);
+        client.close();
+        assertThrows(LlmClient.LlmException.class, () -> client.ask("SAY more"));
     }
 
     /** Where the test's classes are, however it is run. */

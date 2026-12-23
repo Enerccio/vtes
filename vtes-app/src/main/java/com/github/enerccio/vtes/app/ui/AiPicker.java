@@ -31,6 +31,7 @@ public class AiPicker extends HorizontalLayout {
     public AiPicker(String label) {
         model.setLabel(label);
         model.setWidth("22em");
+        model.setMaxWidth("100%");
         model.setItemLabelGenerator(AI::getName);
         model.setPlaceholder("Add one first");
         add(model, edit, new Button("New AI", VaadinIcon.PLUS.create(), e -> open(null)));
@@ -41,6 +42,11 @@ public class AiPicker extends HorizontalLayout {
     /** The AI chosen, or null when there is none. */
     public AI value() {
         return model.getValue();
+    }
+
+    /** @param run after another AI is chosen */
+    public void onChange(Runnable run) {
+        model.addValueChangeListener(e -> run.run());
     }
 
     /** Shows it when an AI is needed. */

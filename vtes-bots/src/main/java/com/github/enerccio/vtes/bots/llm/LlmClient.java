@@ -13,6 +13,19 @@ public interface LlmClient extends AutoCloseable {
      */
     void ask(String message);
 
+    /** Told what the model writes in words, piece by piece while it writes, on a thread of the client. It must not take long. */
+    interface Listener {
+
+        /** The model begins a text; it may write several, with calls of its tools between them. */
+        void begins();
+
+        void writes(String piece);
+    }
+
+    /** Has the words of the model told to a listener: they are the answer where there is no game. */
+    default void listen(Listener listener) {
+    }
+
     /** Forgets the conversation so far: the next message starts a new one. */
     void reset();
 

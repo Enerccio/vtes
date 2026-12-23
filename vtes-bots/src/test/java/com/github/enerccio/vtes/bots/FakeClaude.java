@@ -37,10 +37,22 @@ final class FakeClaude {
                     call();
                     text = answer(http, url, ids.getLast());
                 }
+                if (text.startsWith("SAY ")) { // two texts, each in two pieces
+                    for (String part : text.substring(4).split("/")) {
+                        event("{\"type\":\"content_block_start\",\"content_block\":{\"type\":\"text\",\"text\":\"\"}}");
+                        event("{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"" + part.charAt(0) + "\"}}");
+                        event("{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"hm\"}}");
+                        event("{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"" + part.substring(1) + "\"}}");
+                    }
+                }
                 call(); // the end of its message
                 System.out.println("{\"type\":\"result\",\"is_error\":false,\"result\":\"done\"}");
             }
         }
+    }
+
+    private static void event(String event) {
+        System.out.println("{\"type\":\"stream_event\",\"event\":" + event + "}");
     }
 
     /** What the program writes for a call of the model: an event for each part of the reply. */

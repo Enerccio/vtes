@@ -324,5 +324,15 @@
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" value="${vtes.trial-threads:}" />
     </bean>
+    <!-- the assistant of the deck pages: what is kept of its conversations and reviews, and its work; ended before the trials it waits for -->
+    <bean id="talkRepository" class="com.github.enerccio.vtes.app.assistant.JpaTalkRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="talkService" class="com.github.enerccio.vtes.app.assistant.TalkServiceImpl">
+        <property name="repository" ref="talkRepository" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.assistant.Assistant">
+        <constructor-arg index="0" ref="cardLibrary" />
+    </bean>
 
 </beans>

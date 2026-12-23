@@ -46,6 +46,10 @@ public final class ClaudeCli implements LlmClient {
         public static final Config STUDY = new Config(SONNET.command(), SONNET.model(), "medium", SONNET.timeout(), SONNET.hold());
         /** For a deck's strategy, worked out with tools ({@link DeckStudy}): one long conversation, handed in once. */
         public static final Config STRATEGY = new Config(SONNET.command(), SONNET.model(), "medium", Duration.ofMinutes(10), Duration.ZERO);
+        /** For a question about a deck, answered in words; it may have the bots play games on the way. */
+        public static final Config ASSISTANT = new Config(SONNET.command(), SONNET.model(), "medium", Duration.ofMinutes(20), Duration.ZERO);
+        /** For the full review of a deck. */
+        public static final Config REVIEW = new Config(SONNET.command(), SONNET.model(), "medium", Duration.ofMinutes(90), Duration.ZERO);
     }
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -67,6 +71,9 @@ public final class ClaudeCli implements LlmClient {
     private String counted = "";
     /** The output of the call under way is not in the usage yet. */
     private boolean uncounted;
+
+    private volatile Listener listener;
+    private volatile boolean closed;
 
     private final Object gate = new Object();
     private boolean holding;
@@ -166,6 +173,9 @@ public final class ClaudeCli implements LlmClient {
     }
 
     private void start() {
+        if (closed) {
+            throw new LlmException("stopped", true, null);
+        }
         try {
             ProcessBuilder b = new ProcessBuilder(command()).directory(dir.resolve("empty").toFile())
                     .redirectError(dir.resolve("errors.txt").toFile());
@@ -313,11 +323,13 @@ public final class ClaudeCli implements LlmClient {
         }
         switch (e.path("type").asText()) {
             case "assistant" -> count(e.path("message"));
-            case "stream_event" -> { // the end of a call: only here is the count of what it wrote complete
-                if (e.path("event").path("type").asText().equals("message_delta")) {
-                    usage = usage.plus(new Usage(0, 0, 0, 0, 0, e.path("event").path("usage").path("output_tokens").asLong(0), 0));
+            case "stream_event" -> {
+                JsonNode event = e.path("event");
+                if (event.path("type").asText().equals("message_delta")) { // the end of a call: only here is the count of what it wrote complete
+                    usage = usage.plus(new Usage(0, 0, 0, 0, 0, event.path("usage").path("output_tokens").asLong(0), 0));
                     uncounted = false;
                 }
+                tell(event);
             }
             case "result" -> {
                 open = false;
@@ -331,6 +343,23 @@ public final class ClaudeCli implements LlmClient {
             default -> { }
         }
         return false;
+    }
+
+    private void tell(JsonNode event) {
+        Listener to = listener;
+        if (to == null) {
+            return;
+        }
+        if (event.path("type").asText().equals("content_block_start") && event.at("/content_block/type").asText().equals("text")) {
+            to.begins();
+        } else if (event.at("/delta/type").asText().equals("text_delta")) {
+            to.writes(event.at("/delta/text").asText());
+        }
+    }
+
+    @Override
+    public void listen(Listener listener) {
+        this.listener = listener;
     }
 
     /** Whether an error stays until a person does something about it, or for hours: no use in asking again. */
@@ -392,6 +421,7 @@ public final class ClaudeCli implements LlmClient {
 
     @Override
     public void close() {
+        closed = true;
         stop();
         try {
             McpToolServer.shared().unregister(url);

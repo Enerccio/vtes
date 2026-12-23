@@ -10,11 +10,11 @@ import java.nio.file.Path;
 import java.util.List;
 
 /** The app's own Spring context on a data folder of a test, with one session: the test's thread. */
-final class AppContext implements AutoCloseable {
+public final class AppContext implements AutoCloseable {
 
     final GenericXmlApplicationContext spring = new GenericXmlApplicationContext();
 
-    AppContext(Path data) {
+    public AppContext(Path data) {
         System.setProperty("vtes.data", data.toString());
         spring.load("classpath:META-INF/spring/application-config.xml");
         // the last of the post processors: the app's own scope of the session needs a servlet container
@@ -23,12 +23,12 @@ final class AppContext implements AutoCloseable {
         spring.refresh();
     }
 
-    <T> T bean(Class<T> type) {
+    public <T> T bean(Class<T> type) {
         return spring.getBean(type);
     }
 
     /** The session is this user's from here on. */
-    void as(User u) {
+    public void as(User u) {
         User session = spring.getBean("user", User.class);
         session.setId(u.getId());
         session.setLogin(u.getLogin());

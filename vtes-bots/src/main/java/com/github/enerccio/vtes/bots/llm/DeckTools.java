@@ -177,7 +177,7 @@ public final class DeckTools implements Toolbox {
     }
 
     /** A list, also when a model wrote it as one text. */
-    private static List<String> strings(JsonNode n) {
+    public static List<String> strings(JsonNode n) {
         List<String> out = new ArrayList<>();
         if (n.isArray()) {
             n.forEach(x -> out.add(x.asText("").strip()));
