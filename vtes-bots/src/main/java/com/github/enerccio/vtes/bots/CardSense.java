@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * What a bot reads from a card's script rather than its name: the primitives its effects call. A card whose effects
@@ -70,6 +71,59 @@ final class CardSense {
         long hurts = c.stream().filter(HURTS::contains).count();
         long helps = c.stream().filter(HELPS::contains).count();
         return hurts > helps;
+    }
+
+    /**
+     * Every primitive the card may call, with its arguments, granted abilities included: what it does, not its costs nor what an
+     * act block gives its own action.
+     */
+    static void invokes(Ir.CardProgram p, Consumer<Ir.Invoke> out) {
+        for (Ir.ModeProgram m : p.modes()) {
+            invokes(m.play(), out);
+            m.statics().forEach(s -> invokes(s.body(), out));
+            m.triggers().forEach(t -> invokes(t.body(), out));
+            m.abilities().forEach(a -> invokes(a, out));
+            m.strikes().forEach(s -> {
+                invokes(s.play(), out);
+                s.abilities().forEach(a -> invokes(a, out));
+            });
+        }
+    }
+
+    private static void invokes(Ir.Ability a, Consumer<Ir.Invoke> out) {
+        invokes(a.play(), out);
+        a.statics().forEach(s -> invokes(s.body(), out));
+    }
+
+    private static void invokes(Ir.Play p, Consumer<Ir.Invoke> out) {
+        if (p != null) {
+            invokes(p.effect(), out);
+            invokes(p.terms(), out);
+            invokes(p.passes(), out);
+        }
+    }
+
+    private static void invokes(Ir.Effect e, Consumer<Ir.Invoke> out) {
+        switch (e) {
+            case Ir.Seq s -> s.steps().forEach(x -> invokes(x, out));
+            case Ir.Together t -> t.parts().forEach(x -> invokes(x, out));
+            case Ir.If i -> {
+                invokes(i.then(), out);
+                invokes(i.otherwise(), out);
+            }
+            case Ir.Either x -> x.options().forEach(o -> invokes(o, out));
+            case Ir.May m -> invokes(m.body(), out);
+            case Ir.Choose c -> invokes(c.body(), out);
+            case Ir.ForEach f -> invokes(f.body(), out);
+            case Ir.Lasting l -> invokes(l.body(), out);
+            case Ir.On o -> invokes(o.body(), out);
+            case Ir.Grant g -> invokes(g.ability(), out);
+            case Ir.Invoke i -> out.accept(i);
+            case Ir.Let l -> {
+            }
+            case null -> {
+            }
+        }
     }
 
     private static void play(Ir.Play p, Set<String> out) {

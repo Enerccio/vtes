@@ -76,6 +76,8 @@ mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRules
 mvn test -pl vtes-bots -am                     # the bots: BotGamesTest plays full precon games (RuleBots, and SearchBot against RuleBot);
                                               # RandomDecksTest: random decks from a set (DeckGenerator, random and coherent),
                                               # a fuzzer (-Dtest=RandomDecksTest#fuzz -Dfuzz.games=300 -Dfuzz.seats=5 -Dfuzz.set=Jyhad, -Dfuzz.lines=40 for longer traces, -Dfuzz.from=N to start at a seed);
+                                              # DeckAnalysisTest: the numbers of a deck and who can play what (more games by hand:
+                                              # -Dtest=DeckAnalysisTest#theEngineAgrees -Dfit.games=150);
                                               # TournamentTest checks the harness (a measurement by hand: -Dtest=TournamentTest#measure
                                               # -Dtournament=rules:rules.hand -Dtournament.games=1000; 5 seats and a time limit of
                                               # 12 rounds scored as a tournament round by default, -Dtournament.rounds=0 untimed);

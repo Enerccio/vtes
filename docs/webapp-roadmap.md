@@ -2,7 +2,7 @@
 
 What `vtes-app` still needs around the game: decks of your own, an editor, analysis, suggestions and an assistant to build
 decks with. Playing (`/play`), replays (`/replay`), the models' strategies for the decks (`/strategy`), the card images and the decks themselves
-(`/decks`, `/collection`, steps 1 to 4) exist. The
+(`/decks`, `/collection`, steps 1 to 4, and the instant part of 5) exist. The
 sizes are relative: S, M, L.
 
 ## The idea
@@ -29,6 +29,7 @@ The same page without the left part is the deck viewer. On a phone the three par
 | Card search, sets, the lists of every precon | `CardSearch`, `CardSets` (`sets.txt`, written by `scripts/sets.py`) | |
 | Card text as the engine plays it | `CardRules` | |
 | Draw chances | `DeckCount.chance` | |
+| The numbers of a deck, who can play what, what the cards are for | `DeckAnalysis` (records, no UI) | As tools of the assistant (step 7) |
 | Simulation | `Tournament` | Compares bots, not decks: it needs a run for one deck against a field, with pool, ousts and unplayed cards |
 | Tools for a model | `PlayerTools`, `McpToolServer`, `ClaudeCli` | The server and the client take only the player's tools |
 | The evaluator's prompt and tools, designed | `docs/llm-deck-evaluator-prompt.md` | All of the code |
@@ -66,9 +67,8 @@ The same page without the left part is the deck viewer. On a phone the three par
 
 ### 5. Analysis (M)
 
-- At once, on every edit: capacities, Disciplines of the crypt against what the library needs, cards by type, blood and
-  pool costs, cards that few or none of the vampires can play, and the chance to open with a given vampire, Discipline or
-  capacity.
+- At once, on every edit (built): the *Analysis* tab of a deck's page; how it works is in `docs/design.md` → The numbers of a
+  deck. Left for later: whom a card can be put on ("Put this card on a Toreador") is not checked against the crypt.
 - **On request, simulation:** the deck against a field of decks, 5 seats and 12 rounds, as a job in the background. It
   shows victory points, ousts by round, the pool curve and the cards most often stuck in hand.
 - **Comparing two versions** on the same seeds, with the error of the difference.
@@ -103,7 +103,7 @@ A chat in the deck page that sees the deck as it is now.
 
 ## Order
 
-Next is the instant part of 5; 0 before anything that pushes from worker threads (7). After
+Next is the simulation of 5; 0 before anything that pushes from worker threads (7). After
 that 6 and 7 can go in either order; the assistant gets better with every tool that exists before it.
 
 ## Open decisions

@@ -32,6 +32,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
+import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.server.streams.DownloadHandler;
@@ -71,6 +72,9 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
     private CollectionService collection;
 
     private final CardPanel card = new CardPanel();
+    /** What stands beside the deck; the tab in front stays there when the deck is loaded again. */
+    private final DeckTabs tabs = new DeckTabs();
+    private final Tab cardTab = tabs.add("Card", card, null);
     private final Div cards = new Div();
 
     private String id;
@@ -99,7 +103,8 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
         setSizeFull();
         cards.addClassName("deck-cards");
         cards.setSizeFull();
-        card.setSizeFull();
+        AnalysisPanel analysis = new AnalysisPanel(this);
+        tabs.add("Analysis", analysis, analysis::show);
     }
 
     private CardRegistry registry() {
@@ -180,7 +185,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
         add(problems);
         card.show(DeckList.crypt(deck, registry()).keySet().stream().findFirst().orElse(null));
         fill();
-        SplitLayout split = new SplitLayout(cards, card);
+        SplitLayout split = new SplitLayout(cards, tabs);
         split.setSizeFull();
         split.setSplitterPosition(editing ? 55 : 66);
         if (editing) {
@@ -225,6 +230,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
         cards.removeAll();
         section("Crypt (" + deck.crypt().size() + ")", DeckList.crypt(deck, registry()), rules, lacking);
         DeckList.library(deck, registry()).forEach((type, of) -> section(type + " (" + of.values().stream().mapToInt(x -> x).sum() + ")", of, rules, lacking));
+        tabs.show(deck, registry());
         undo.setEnabled(!past.isEmpty());
         redo.setEnabled(!future.isEmpty());
     }
@@ -259,6 +265,12 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
     @Override
     public void point(Ir.CardProgram p) {
         card.show(p);
+    }
+
+    @Override
+    public void open(Ir.CardProgram p) {
+        card.show(p);
+        tabs.setSelectedTab(cardTab);
     }
 
     @Override
@@ -322,7 +334,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
                 c.addClassName("deck-problem");
             }
             c.getElement().addEventListener("mouseenter", e -> card.show(p));
-            c.getElement().addEventListener("click", e -> card.show(p));
+            c.getElement().addEventListener("click", e -> open(p)).setFilter("!event.target.closest('vaadin-button')"); // not + and -
             rows.add(c);
         });
         cards.add(h, rows);

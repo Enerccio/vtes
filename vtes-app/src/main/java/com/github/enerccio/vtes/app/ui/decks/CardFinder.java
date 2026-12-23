@@ -42,6 +42,11 @@ class CardFinder extends VerticalLayout {
         /** A card is pointed at. */
         void point(Ir.CardProgram card);
 
+        /** A card is clicked. */
+        default void open(Ir.CardProgram card) {
+            point(card);
+        }
+
         /** One more of a card ({@code by} 1), or one less. */
         void change(Ir.CardProgram card, int by);
     }
@@ -123,7 +128,7 @@ class CardFinder extends VerticalLayout {
         grid.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.NO_BORDER, GridVariant.NO_ROW_BORDERS);
         grid.addComponentColumn(this::card).setHeader("Card").setFlexGrow(1).setWidth("8em");
         grid.addComponentColumn(p -> buttons(p, count.applyAsInt(p), host)).setHeader(title).setFlexGrow(0).setWidth("8em");
-        grid.addItemClickListener(e -> host.point(e.getItem()));
+        grid.addItemClickListener(e -> host.open(e.getItem()));
         grid.setSizeFull();
         found.addClassName("card-found");
         add(name, kind, more, found, grid);

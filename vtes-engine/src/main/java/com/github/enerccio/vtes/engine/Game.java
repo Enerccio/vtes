@@ -2321,6 +2321,17 @@ public final class Game {
         return h == null || titleContested(all, minion, h) ? null : h.title();
     }
 
+    /** The votes of a title (Rulebook pp. 28, 40), 0 for none and for a priscus, who has a ballot instead. */
+    public static int titleVotes(String title) {
+        return title == null ? 0 : switch (title) {
+            case "primogen", "bishop", "one_vote" -> 1;
+            case "prince", "baron", "archbishop", "magaji", "kholo", "two_votes", "guiding_wisdom" -> 2;
+            case "justicar", "cardinal", "imperator", "three_votes" -> 3;
+            case "inner_circle", "regent", "liaison" -> 4;
+            default -> 0;
+        };
+    }
+
     /**
      * Votes a ready vampire brings to a referendum: its title's (Rulebook pp. 28, 40) plus votes it gets from cards. A
      * priscus gives a ballot in the prisci sub-referendum instead ({@link #ballots}).
@@ -2338,13 +2349,7 @@ public final class Game {
         if (t != null && Statics.has(this, "loses_title_benefit", minion)) {
             t = null; // "a vampire with two No Confidence cards loses the benefit of his or her title"
         }
-        int base = t == null ? 0 : switch (t) {
-            case "primogen", "bishop", "one_vote" -> 1;
-            case "prince", "baron", "archbishop", "magaji", "kholo", "two_votes", "guiding_wisdom" -> 2;
-            case "justicar", "cardinal", "imperator", "three_votes" -> 3;
-            case "inner_circle", "regent", "liaison" -> 4;
-            default -> 0;
-        };
+        int base = titleVotes(t);
         // votes a card in play gives it in every referendum (Legendary Vampire), counted like a title's
         // "primogen get +1 vote" in a referendum (Maldavis)
         int extra = 0;

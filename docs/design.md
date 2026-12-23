@@ -2254,6 +2254,21 @@ vtes/
     with my cards" keeps its own: `Holdings` counts what is free for a deck, and the deck pages say what is missing. Without a collection
     nothing is said about it. The sets and precons (`CardSets`) are in `sets.txt`, written from the CSVs by `scripts/sets.py`: run it after a
     CSV refresh (`CardSearchTest` compares them).
+  - **The numbers of a deck** (the *Analysis* tab beside a deck, `ui.decks.AnalysisPanel`; counted anew on every edit, about 1 ms a deck).
+    They come from `bots.DeckAnalysis.of(deck, registry)`, plain records with no game played, so that suggestions and the assistant read the same ones:
+    the crypt (capacities, clans, sects, titles and their votes), the library by type with its costs, each Discipline's cards against the vampires who
+    have it, the other requirements, every card with who can play it, what the cards are for, and the exact chances for the first four of the
+    crypt (Rulebook p. 14) and the starting hand of 7 (p. 7).
+    `CryptFit` says **who can play a card**, from the compiled script as the engine reads it: any one mode is enough, with its Disciplines, the
+    clan, the Path (a Sabbat vampire with none printed can take one) and what `requires` and `when ... if` say of the minion. A condition on the game (a range, a locked
+    minion, Gehenna events) is no question to the crypt and passes; whom the card can be put on is not looked at. A card nobody can play as printed is looked at again with
+    what the deck's own cards give (a Master: Discipline card, a title, a clan or sect, an ally that plays it) and with becoming Anarch (p. 24), so there are four
+    answers besides "anyone": some or few (a quarter of the crypt at most), nobody as printed but with help, nobody, and not judged (a requirement such as "no title"
+    or "2 of them" that can't be followed further). `DeckAnalysisTest` plays random and bundled decks and holds every card the engine
+    offers to a vampire as printed against it.
+    `CardRoles` says **what a card is for** (pool, bleed, stealth, votes, intercept, wakes, bounce ...) from the primitives its script calls, never from its text.
+    The tabs beside a deck are `ui.decks.DeckTabs`: one is added with a name, a component and what to do when the deck changes, which is done only
+    while the tab is in front. Pointing at a card never changes the tab; clicking one opens *Card*.
   - **The strategy page** (`/strategy`, `ui.strategy.StrategyView`): has a model work out the strategy it plays a deck by
     (`DeckStudy`, `docs/llm-player-prompt.md` → Working out a strategy), on a thread of its own, with every tool call shown as it is made. The
     result is a draft in the editor until it is kept (`DeckNotes.keep`); the lessons of the deck's games are on a tab beside it. Claude's

@@ -334,3 +334,179 @@ vaadin-grid::part(current-step) {
     font-size: var(--lumo-font-size-s);
     opacity: 0.8;
 }
+
+
+/* The tabs beside a deck, and its numbers (ui.decks.DeckTabs, AnalysisPanel) */
+.deck-tabs {
+    min-width: 0;
+}
+
+.deck-tabs::part(tabs-container) {
+    padding: 0 var(--lumo-space-s);
+}
+
+/* each scrolls by itself, so a card is shown from its top whatever tab was in front */
+.deck-tabs > .card-panel, .deck-tabs > .analysis {
+    height: 100%;
+    overflow-y: auto;
+    overflow-anchor: none;
+}
+
+.analysis {
+    padding: 0 var(--lumo-space-m) var(--lumo-space-m);
+    font-size: var(--lumo-font-size-s);
+    line-height: 1.35;
+    box-sizing: border-box;
+}
+
+.analysis h4 {
+    margin: var(--lumo-space-m) 0 var(--lumo-space-xs);
+    font-size: var(--lumo-font-size-m);
+}
+
+.analysis-line {
+    margin-top: var(--lumo-space-xs);
+}
+
+.analysis-less {
+    opacity: 0.65;
+}
+
+.analysis-wrong {
+    color: var(--lumo-error-text-color);
+}
+
+.analysis-capacities {
+    display: flex;
+    gap: 3px;
+    margin-top: var(--lumo-space-s);
+}
+
+.analysis-capacities > div {
+    flex: 1 1 0;
+    max-width: 2.2em;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    text-align: center;
+    font-size: var(--lumo-font-size-xs);
+}
+
+.analysis-column {
+    background: var(--lumo-primary-color);
+    border-radius: 2px 2px 0 0;
+}
+
+.analysis-axis {
+    border-top: 1px solid var(--lumo-contrast-30pct);
+    opacity: 0.7;
+}
+
+.analysis-table {
+    display: grid;
+    grid-template-columns: minmax(min-content, 5fr) minmax(2.2em, 4fr) auto auto;
+    gap: 2px var(--lumo-space-s);
+    align-items: center;
+}
+
+.analysis-three {
+    grid-template-columns: repeat(3, 5em);
+}
+
+.analysis-table > * {
+    min-width: 0;
+}
+
+.analysis-table > :nth-child(4n), .analysis-table > :nth-child(4n + 3) {
+    text-align: right;
+}
+
+.analysis-table.analysis-three > * {
+    text-align: right;
+}
+
+.analysis-table > div > .analysis-less {
+    display: block;
+    font-size: var(--lumo-font-size-xs);
+}
+
+.analysis-head {
+    font-size: var(--lumo-font-size-xs);
+    opacity: 0.7;
+}
+
+.analysis-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+.analysis-bar > span {
+    min-width: 1.4em;
+    text-align: right;
+}
+
+.analysis-track {
+    flex: 1;
+    min-width: 0;
+    height: 0.55em;
+}
+
+.analysis-track > div {
+    height: 100%;
+    background: var(--lumo-primary-color);
+    border-radius: 0 2px 2px 0;
+}
+
+.analysis-cards {
+    margin-top: var(--lumo-space-xs);
+    padding-inline-start: var(--lumo-space-s);
+    border-inline-start: 3px solid var(--lumo-contrast-30pct);
+}
+
+.analysis-cards.analysis-wrong {
+    border-color: var(--lumo-error-color);
+}
+
+.analysis-cards > span {
+    font-weight: bold;
+}
+
+.analysis-card {
+    margin-inline-end: var(--lumo-space-s);
+    cursor: pointer;
+}
+
+.analysis-card:hover {
+    text-decoration: underline;
+}
+
+.analysis summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.analysis summary::-webkit-details-marker {
+    display: none;
+}
+
+.analysis summary:hover {
+    background: var(--lumo-primary-color-10pct);
+}
+
+.analysis-role {
+    display: grid;
+    grid-template-columns: minmax(min-content, 5fr) minmax(2.2em, 4fr) 3em;
+    gap: var(--lumo-space-s);
+    align-items: center;
+    padding: 1px 0;
+}
+
+.analysis-role > :last-child {
+    text-align: right;
+}
+
+.analysis-role-cards {
+    padding: 0 0 var(--lumo-space-xs) var(--lumo-space-m);
+}
