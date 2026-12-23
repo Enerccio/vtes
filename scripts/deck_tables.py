@@ -6,7 +6,7 @@ other's crypt, too (they would contest it). Anarch Convert and the other non-uni
 
 Usage: scripts/deck_tables.py [--precons] [--seed N] [--any]
 Prints the clashing pairs, how many tables of five are possible, and a mix where every deck plays once (as few decks as
-possible play twice to fill the last table). --precons adds the precons, --any counts every shared vampire as a clash.
+possible play twice to fill the last table). Exported decks without 60 to 90 library cards are left out (rulebook p. 3). --precons adds the precons, --any counts every shared vampire as a clash.
 """
 import argparse
 import csv
@@ -53,7 +53,8 @@ def main():
     for line in open(os.path.join(ROOT, "data/decks/index.txt"), encoding="utf-8"):
         if line.strip():
             c, own = deck(os.path.join(ROOT, "data/decks", line.strip()), ids)
-            if own or a.precons:
+            size = re.search(r"Library \((\d+)", open(os.path.join(ROOT, "data/decks", line.strip()), encoding="utf-8").read())
+            if (own and 60 <= int(size[1]) <= 90) or (a.precons and not own):
                 decks[line.strip()[:-4]] = {k: v for k, v in c.items() if k not in FREE}
     names = sorted(decks)
     clash = {}

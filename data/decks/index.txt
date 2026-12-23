@@ -60,3 +60,4 @@ Prague Beat 'em Up.txt
 Shuffle those pools around.txt
 Lasombra Politics.txt
 Animalism Blood Magic.txt
+Stanislava.txt
