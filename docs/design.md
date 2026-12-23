@@ -2234,7 +2234,7 @@ vtes/
     what was looked up, with a button to go to that moment of the game.
   - **The users' decks** (`/decks`, `/decks/<id>`; package `decks`, tables `decks` and `deck_versions`): a deck is what is written about it
     (`StoredDeck`: name, author, description, tags, shared, the bots' plan) and its cards at every save (`StoredDeckVersion`, card ids
-    with counts). A version's cards never change; restoring an old one saves it again as the newest. A deck is private until its owner shares it
+    with counts). A version's cards change only during the edit that began it; restoring an old one saves it again as the newest. A deck is private until its owner shares it
     with every user; others then look at it, copy and play it, and only the owner changes it (`DeckServiceTest`). The bundled lists stay files,
     shown read-only; `DeckShelf` puts all three kinds together for the seats of `/play`, `/replay` and `/strategy`.
     At the table and in the models' notes an own deck is called `<name> (<login>)`, so its notes are apart from a bundled deck's; a copy and a
@@ -2244,6 +2244,16 @@ vtes/
     card (such a deck can be looked at and exported, not played). **Export** is VDB's text. Card names are matched without accents, punctuation
     and the article, and by the CSVs' other names (`also.txt`); legality is `DeckRules` (Rulebook p. 3, `banned.txt`). `DeckListTest` holds
     both files to the CSVs.
+  - **The deck editor and the collection.** "Edit the cards" on an own deck puts `ui.decks.CardFinder` (every card, with a search by name, text,
+    type, clan, Discipline and level, group, title, capacity, cost, set and keyword: the engine's `CardSearch`) beside the deck; Enter adds the
+    first card found. Every change is saved at once (`DeckService.edit`): the first one of an edit begins a version, the next ones change it, so an
+    edit is one version, and none when it ends where it began. A version with a name, or a newer one from another window, is left alone and the edit
+    goes on in a new version. Undo and redo last as long as the edit. A version's page says what changed since the one before.
+    `/collection` holds the cards the user owns (`StoredCollection`), counted in the same finder, imported (a list, such as VDB's inventory
+    export, that replaces or adds) or added a deck or precon at a time. Decks share the collection's copies, except that a deck marked "Built
+    with my cards" keeps its own: `Holdings` counts what is free for a deck, and the deck pages say what is missing. Without a collection
+    nothing is said about it. The sets and precons (`CardSets`) are in `sets.txt`, written from the CSVs by `scripts/sets.py`: run it after a
+    CSV refresh (`CardSearchTest` compares them).
   - **The strategy page** (`/strategy`, `ui.strategy.StrategyView`): has a model work out the strategy it plays a deck by
     (`DeckStudy`, `docs/llm-player-prompt.md` → Working out a strategy), on a thread of its own, with every tool call shown as it is made. The
     result is a draft in the editor until it is kept (`DeckNotes.keep`); the lessons of the deck's games are on a tab beside it. Claude's

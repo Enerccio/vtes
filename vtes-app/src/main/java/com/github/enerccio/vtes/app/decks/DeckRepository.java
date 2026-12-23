@@ -25,4 +25,6 @@ public interface DeckRepository extends OwnedRepository<StoredDeck> {
     List<StoredDeckVersion> current(Collection<StoredDeck> decks) throws Exception;
 
     StoredDeckVersion saveVersion(StoredDeckVersion version) throws Exception;
+
+    void removeVersion(StoredDeckVersion version) throws Exception;
 }

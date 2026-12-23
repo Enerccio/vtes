@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.bots.llm.LlmClient;
 import com.github.enerccio.vtes.bots.llm.Toolbox;
 import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.engine.CardRegistry;
+import com.github.enerccio.vtes.engine.CardSearch;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.DeckList;
 import com.github.enerccio.vtes.scripts.CardScriptSources;
@@ -49,6 +50,8 @@ public final class CardLibrary {
     private final Path folder;
     private final CardRegistry registry;
 
+    private CardSearch search;
+
     /** What is kept about a deck that is none of the lists, by its name; null when it isn't known. */
     private java.util.function.Function<String, About> stored = name -> null;
 
@@ -79,6 +82,14 @@ public final class CardLibrary {
             throw new IllegalStateException("the card scripts do not compile: " + r.errors());
         }
         this.registry = new CardRegistry(r.scripts());
+    }
+
+    /** The search over every card, made when it is first asked for. */
+    public synchronized CardSearch search() {
+        if (search == null) {
+            search = new CardSearch(registry);
+        }
+        return search;
     }
 
     public CardRegistry registry() {

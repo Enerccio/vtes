@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.decks;
 
+import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.DeckList;
@@ -16,6 +17,8 @@ import java.util.TreeMap;
  * @param missing lines of the list that name no card the app knows, as written ("2x Name"); a deck with one can't be played
  */
 public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, List<String> missing) {
+
+    public static final Cards NONE = new Cards(Map.of(), Map.of(), List.of());
 
     public Cards {
         crypt = Collections.unmodifiableMap(new TreeMap<>(crypt));
@@ -35,6 +38,71 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
     /** As a deck to play, of the cards that have a script; {@link #problem} says whether that is all of them. */
     public Deck deck(String name, CardRegistry registry) {
         return new Deck(name, all(crypt, registry), all(library, registry));
+    }
+
+    /** Every known card with its count. */
+    public Map<Integer, Integer> all() {
+        Map<Integer, Integer> out = new TreeMap<>(crypt);
+        out.putAll(library);
+        return out;
+    }
+
+    /** How many copies of a card there are. */
+    public int count(int card) {
+        return crypt.getOrDefault(card, library.getOrDefault(card, 0));
+    }
+
+    /** How many known cards there are, copies counted. */
+    public int size() {
+        return all().values().stream().mapToInt(n -> n).sum();
+    }
+
+    /** With {@code by} more copies of a card, or fewer; never less than none. */
+    public Cards with(Ir.CardProgram card, int by) {
+        Map<Integer, Integer> of = new TreeMap<>(card.traits().crypt() ? crypt : library);
+        int n = Math.max(0, of.getOrDefault(card.id(), 0) + by);
+        if (n == 0) {
+            of.remove(card.id());
+        } else {
+            of.put(card.id(), n);
+        }
+        return card.traits().crypt() ? new Cards(of, library, missing) : new Cards(crypt, of, missing);
+    }
+
+    /** Without the first unknown line that reads so. */
+    public Cards without(String line) {
+        List<String> left = new ArrayList<>(missing);
+        left.remove(line);
+        return new Cards(crypt, library, left);
+    }
+
+    /** Both together. */
+    public Cards plus(Cards other) {
+        List<String> lines = new ArrayList<>(missing);
+        lines.addAll(other.missing);
+        return new Cards(sum(crypt, other.crypt), sum(library, other.library), lines);
+    }
+
+    private static Map<Integer, Integer> sum(Map<Integer, Integer> a, Map<Integer, Integer> b) {
+        Map<Integer, Integer> out = new TreeMap<>(a);
+        b.forEach((card, n) -> out.merge(card, n, Integer::sum));
+        return out;
+    }
+
+    /** What changed since an earlier version, card by card ("+2 Villein"); what came in first. */
+    public List<String> since(Cards before, CardRegistry registry) {
+        Map<Integer, Integer> change = new TreeMap<>(all());
+        before.all().forEach((card, n) -> change.merge(card, -n, Integer::sum));
+        List<String> in = new ArrayList<>();
+        List<String> out = new ArrayList<>();
+        change.forEach((card, n) -> {
+            String name = registry.find(card).map(p -> p.name() + (p.traits().advanced() ? " (ADV)" : "")).orElse("card " + card);
+            if (n != 0) {
+                (n > 0 ? in : out).add((n > 0 ? "+" : "\u2212") + Math.abs(n) + " " + name);
+            }
+        });
+        in.addAll(out);
+        return in;
     }
 
     /** As text that VDB reads; the unknown cards stand at its end, as they were written. */

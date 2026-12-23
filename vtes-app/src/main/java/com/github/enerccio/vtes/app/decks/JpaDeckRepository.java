@@ -64,6 +64,12 @@ public class JpaDeckRepository extends JpaOwnedRepository<StoredDeck> implements
         return getEntityManager().merge(version);
     }
 
+    @Override
+    public void removeVersion(StoredDeckVersion version) throws Exception {
+        getEntityManager().remove(getEntityManager().contains(version) ? version : getEntityManager().merge(version));
+        getEntityManager().flush();
+    }
+
     private static <E> E first(List<E> found) {
         return found.isEmpty() ? null : found.getFirst();
     }

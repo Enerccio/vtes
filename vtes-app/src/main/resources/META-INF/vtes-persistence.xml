@@ -31,6 +31,7 @@
         <class>com.github.enerccio.vtes.app.domain.VtesUserSetting</class>
         <class>com.github.enerccio.vtes.app.decks.StoredDeck</class>
         <class>com.github.enerccio.vtes.app.decks.StoredDeckVersion</class>
+        <class>com.github.enerccio.vtes.app.decks.StoredCollection</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

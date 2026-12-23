@@ -91,6 +91,38 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
         return version(deck, last.getNumber() + 1, cards, label);
     }
 
+    @Override
+    @CommonTx
+    public Edit edit(String uuid, Integer open, Cards cards) throws Exception {
+        StoredDeck deck = own(uuid);
+        List<StoredDeckVersion> versions = getRepository().versions(deck);
+        StoredDeckVersion last = versions.getFirst();
+        // a version somebody named, or that another window saved since, stays as it is
+        boolean goesOn = open != null && open == last.getNumber() && last.getLabel() == null;
+        if (last.cards().equals(cards)) {
+            return new Edit(last, goesOn ? open : null);
+        }
+        save(deck); // its time of change
+        if (!goesOn) {
+            StoredDeckVersion begun = version(deck, last.getNumber() + 1, cards, null);
+            return new Edit(begun, begun.getNumber());
+        }
+        if (versions.size() > 1 && versions.get(1).cards().equals(cards)) {
+            getRepository().removeVersion(last);
+            return new Edit(versions.get(1), null);
+        }
+        last.cards(cards);
+        return new Edit(getRepository().saveVersion(last), open);
+    }
+
+    @Override
+    @CommonTx
+    public void built(String uuid, boolean built) throws Exception {
+        StoredDeck deck = own(uuid);
+        deck.setBuilt(built);
+        save(deck);
+    }
+
     private StoredDeckVersion version(StoredDeck deck, int number, Cards cards, String label) throws Exception {
         StoredDeckVersion v = new StoredDeckVersion();
         v.setDeck(deck);

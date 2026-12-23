@@ -162,6 +162,60 @@ class DeckServiceTest {
         assertTrue(Files.exists(data));
     }
 
+    /** An edit is one version, and none when it ends where it began. */
+    @Test
+    void anEditIsOneVersion() throws Exception {
+        as(anna);
+        String id = decks.create("Edited", null, null, cards(3)).deck().getUuid();
+        DeckService.Edit e = decks.edit(id, null, cards(4));
+        assertEquals(2, e.open());
+        e = decks.edit(id, e.open(), cards(5));
+        assertEquals(2, decks.versions(id).size());
+        assertEquals(cards(5), decks.visible(id).cards());
+        assertEquals(cards(3), decks.versions(id).getLast().cards(), "the version before the edit stays");
+        e = decks.edit(id, e.open(), cards(3));
+        assertNull(e.open());
+        assertEquals(1, decks.versions(id).size());
+        e = decks.edit(id, e.open(), cards(6));
+        decks.addVersion(id, cards(7), null); // from another window
+        e = decks.edit(id, e.open(), cards(8));
+        assertEquals(List.of(cards(8), cards(7), cards(6), cards(3)), decks.versions(id).stream().map(StoredDeckVersion::cards).toList());
+        decks.label(id, 4, "good");
+        decks.edit(id, e.open(), cards(9));
+        assertEquals(5, decks.versions(id).size(), "a named version is kept");
+        as(bob);
+        assertThrows(Exception.class, () -> decks.edit(id, null, cards(1)));
+    }
+
+    @Test
+    void theCollectionAndTheDecksBuiltWithIt() throws Exception {
+        CollectionService collection = context.getBean(CollectionService.class);
+        as(bob);
+        assertFalse(collection.holdings(null).kept());
+        collection.set(cards(5));
+        String built = decks.create("Built", null, null, cards(4)).deck().getUuid();
+        String other = decks.create("Other", null, null, cards(3)).deck().getUuid();
+        assertTrue(collection.holdings(other).missing(cards(3)).isEmpty(), "decks share the cards");
+        decks.built(built, true);
+        assertEquals(Map.of(101, 1, 102, 2, 200107, 12), collection.holdings(other).missing(cards(3)));
+        assertTrue(collection.holdings(built).missing(cards(4)).isEmpty(), "its own cards are its own");
+        collection.set(cards(5).plus(cards(5)));
+        assertEquals(10, collection.cards().count(102));
+        assertTrue(collection.holdings(other).missing(cards(3)).isEmpty());
+        as(anna);
+        assertEquals(0, collection.cards().size());
+    }
+
+    @Test
+    void whatChangedBetweenTwoLists() {
+        CardLibrary library = context.getBean(CardLibrary.class);
+        var villein = library.registry().byName("Villein");
+        var doll = library.registry().byName("Blood Doll");
+        Cards before = Cards.NONE.with(villein, 2).with(doll, 1);
+        assertEquals(List.of("+1 Villein", "\u22121 Blood Doll"), before.with(villein, 1).with(doll, -3).since(before, library.registry()));
+        assertEquals(before, before.with(villein, 1).with(villein, -1));
+    }
+
     @Test
     void aCopyHasTheBotsPlan() throws Exception {
         as(anna);

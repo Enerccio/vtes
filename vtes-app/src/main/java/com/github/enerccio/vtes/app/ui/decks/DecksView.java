@@ -79,9 +79,10 @@ public class DecksView extends VerticalLayout {
         whose.setItemLabelGenerator(w -> w.label);
         whose.setValue(Whose.ALL);
         whose.addValueChangeListener(e -> filter());
-        Button add = new Button("Import decks", VaadinIcon.UPLOAD.create(), e -> new ImportDialog(replays.library().registry(), false, this::keep).open());
+        Button add = new Button("Import decks", VaadinIcon.UPLOAD.create(), e -> new ImportDialog(replays.library().registry(), ImportDialog.For.DECKS, this::keep).open());
         add.addThemeVariants(ButtonVariant.PRIMARY);
-        HorizontalLayout top = new HorizontalLayout(search, whose, add);
+        Button create = new Button("New deck", VaadinIcon.PLUS.create(), e -> create());
+        HorizontalLayout top = new HorizontalLayout(search, whose, add, create);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
 
@@ -102,6 +103,17 @@ public class DecksView extends VerticalLayout {
 
     static void open(String id) {
         com.vaadin.flow.component.UI.getCurrent().navigate("decks/" + java.net.URLEncoder.encode(id, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20"));
+    }
+
+    /** An empty deck, open in the editor. */
+    private void create() {
+        try {
+            com.vaadin.flow.component.UI.getCurrent().navigate("decks/" + decks.create("New deck", null, null, Cards.NONE).deck().getUuid(),
+                    com.vaadin.flow.router.QueryParameters.of("edit", ""));
+        } catch (Exception e) {
+            log.error("A deck could not be made", e);
+            Notification.show("The deck could not be made: " + e.getMessage());
+        }
     }
 
     private void load() {

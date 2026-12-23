@@ -2,8 +2,10 @@ package com.github.enerccio.vtes.app.ui.decks;
 
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.vtes.app.decks.Cards;
+import com.github.enerccio.vtes.app.decks.CollectionService;
 import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
+import com.github.enerccio.vtes.app.decks.Holdings;
 import com.github.enerccio.vtes.app.decks.StoredDeckVersion;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
@@ -44,13 +46,15 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 
 /** One deck: its cards as a list or as images, the card pointed at, whether it is legal, and what can be done with it. */
 @Configurable(preConstruction = true)
-public class DeckView extends VerticalLayout {
+public class DeckView extends VerticalLayout implements CardFinder.Host {
 
     private static final Logger log = LoggerFactory.getLogger(DeckView.class);
 
@@ -63,6 +67,9 @@ public class DeckView extends VerticalLayout {
     @Autowired
     private DeckShelf shelf;
 
+    @Autowired
+    private CollectionService collection;
+
     private final CardPanel card = new CardPanel();
     private final Div cards = new Div();
 
@@ -72,6 +79,21 @@ public class DeckView extends VerticalLayout {
     /** The version shown, the last one at first; null for a bundled deck. */
     private StoredDeckVersion version;
     private boolean images;
+
+    // ---- the edit, while there is one
+    private boolean editing;
+    /** The cards as they are now. */
+    private Cards current = Cards.NONE;
+    private Holdings holdings = Holdings.NONE;
+    /** What the service gave for the next step of the edit. */
+    private Integer open;
+    private final Deque<Cards> past = new ArrayDeque<>();
+    private final Deque<Cards> future = new ArrayDeque<>();
+    private final Div problems = new Div();
+    private final Span state = new Span();
+    private final Button undo = new Button("Undo", VaadinIcon.ARROW_BACKWARD.create(), e -> step(past, future));
+    private final Button redo = new Button("Redo", VaadinIcon.ARROW_FORWARD.create(), e -> step(future, past));
+    private CardFinder finder;
 
     public DeckView() {
         setSizeFull();
@@ -84,14 +106,25 @@ public class DeckView extends VerticalLayout {
         return replays.library().registry();
     }
 
-    public void show(String id) {
+    /** @param edit begin to edit it at once, when it is the user's */
+    public void show(String id, boolean edit) {
         this.id = id;
         this.version = null;
+        editing(edit);
         load();
+    }
+
+    private void editing(boolean on) {
+        editing = on;
+        open = null;
+        past.clear();
+        future.clear();
+        state.setText("Every change is saved");
     }
 
     private void load() {
         removeAll();
+        finder = null;
         try {
             DeckOption bundled = shelf.bundled(id);
             stored = bundled != null ? null : decks.visible(id);
@@ -123,6 +156,9 @@ public class DeckView extends VerticalLayout {
     private void show(String name, String author, String about, String tags, Cards c) throws Exception {
         Deck deck = c.deck(name, registry());
         boolean mine = stored != null && decks.mine(stored.deck());
+        editing &= mine;
+        current = c;
+        holdings = collection.holdings(mine ? id : null);
 
         H2 title = new H2(name);
         title.addClassName("deck-name");
@@ -134,36 +170,134 @@ public class DeckView extends VerticalLayout {
         head.setWrap(true);
         head.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         add(head);
-        if (about != null && !about.isBlank()) {
+        if (!editing && about != null && !about.isBlank()) {
             Div text = new Div(about.strip());
             text.addClassName("deck-about");
             add(text);
         }
-        add(buttons(deck, author, about, c, mine));
+        add(editing ? editButtons() : buttons(deck, author, about, c, mine));
 
-        Div problems = new Div();
-        c.missing().forEach(m -> problems.add(problem("Not known: " + m)));
-        if (c.problem(registry()) != null) {
-            problems.addComponentAsFirst(problem("The deck can't be played here: " + c.problem(registry()) + "."));
+        add(problems);
+        card.show(DeckList.crypt(deck, registry()).keySet().stream().findFirst().orElse(null));
+        fill();
+        SplitLayout split = new SplitLayout(cards, card);
+        split.setSizeFull();
+        split.setSplitterPosition(editing ? 55 : 66);
+        if (editing) {
+            finder = new CardFinder(replays.library().search(), "In the deck", p -> current.count(p.id()), this);
+            if (holdings.kept()) {
+                finder.column("Free", p -> holdings.free(p.id()) == 0 ? "" : String.valueOf(holdings.free(p.id())));
+                finder.condition("Missing for this deck", p -> current.count(p.id()) > holdings.free(p.id()));
+                finder.condition("Only cards I have free", p -> holdings.free(p.id()) > 0);
+            }
+            split = new SplitLayout(finder, split);
+            split.setSizeFull();
+            split.setSplitterPosition(36);
+            finder.focusName();
         }
+        add(split);
+        expand(split);
+    }
+
+    /** The cards and what is wrong with them, as they are now. */
+    private void fill() {
+        Deck deck = current.deck("", registry());
+        problems.removeAll();
+        if (current.problem(registry()) != null && !editing) {
+            problems.add(problem("The deck can't be played here: " + current.problem(registry()) + "."));
+        }
+        current.missing().forEach(m -> problems.add(editing ? unknown(m, () -> change(current.without(m))) : problem("Not known: " + m)));
         List<DeckRules.Problem> rules = DeckRules.check(deck, registry());
         rules.forEach(p -> problems.add(problem(p.text())));
-        if (rules.isEmpty() && c.missing().isEmpty()) {
+        if (rules.isEmpty() && current.missing().isEmpty()) {
             Span legal = new Span("Legal");
             legal.addClassName("deck-legal");
             problems.add(legal);
         }
-        add(problems);
-
+        Map<Integer, Integer> lacking = holdings.kept() ? holdings.missing(current) : Map.of();
+        if (holdings.kept()) {
+            int n = lacking.values().stream().mapToInt(x -> x).sum();
+            Div own = new Div(n == 0 ? "Your collection has every card of it." : n + (n == 1 ? " card of it is" : " cards of it are")
+                    + " not in your collection, or in decks you have built.");
+            own.addClassName("deck-owned");
+            problems.add(own);
+        }
         cards.removeAll();
-        card.show(DeckList.crypt(deck, registry()).keySet().stream().findFirst().orElse(null));
-        section("Crypt (" + deck.crypt().size() + ")", DeckList.crypt(deck, registry()), rules);
-        DeckList.library(deck, registry()).forEach((type, of) -> section(type + " (" + of.values().stream().mapToInt(x -> x).sum() + ")", of, rules));
-        SplitLayout split = new SplitLayout(cards, card);
-        split.setSizeFull();
-        split.setSplitterPosition(66);
-        add(split);
-        expand(split);
+        section("Crypt (" + deck.crypt().size() + ")", DeckList.crypt(deck, registry()), rules, lacking);
+        DeckList.library(deck, registry()).forEach((type, of) -> section(type + " (" + of.values().stream().mapToInt(x -> x).sum() + ")", of, rules, lacking));
+        undo.setEnabled(!past.isEmpty());
+        redo.setEnabled(!future.isEmpty());
+    }
+
+    /** A line that names no card, with a button to take it out. */
+    static Div unknown(String line, Runnable remove) {
+        Button out = new Button(VaadinIcon.CLOSE_SMALL.create(), e -> remove.run());
+        out.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL, ButtonVariant.LUMO_ICON);
+        out.setAriaLabel("Remove " + line);
+        Div d = problem("Not known: " + line);
+        d.add(out);
+        return d;
+    }
+
+    // ---- editing ------------------------------------------------------------------------------------------------
+
+    private HorizontalLayout editButtons() {
+        Button done = new Button("Done", VaadinIcon.CHECK.create(), e -> {
+            editing(false);
+            version = null;
+            UI.getCurrent().getPage().getHistory().replaceState(null, "decks/" + id); // without "?edit"
+            load();
+        });
+        done.addThemeVariants(ButtonVariant.PRIMARY);
+        state.addClassName("deck-tags");
+        HorizontalLayout b = new HorizontalLayout(done, undo, redo, state);
+        b.addClassName("deck-buttons");
+        b.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        return b;
+    }
+
+    @Override
+    public void point(Ir.CardProgram p) {
+        card.show(p);
+    }
+
+    @Override
+    public void change(Ir.CardProgram p, int by) {
+        change(current.with(p, by));
+    }
+
+    private void change(Cards now) {
+        Cards before = current;
+        if (!now.equals(before) && keep(now)) {
+            past.push(before);
+            future.clear();
+            fill();
+        }
+    }
+
+    /** Undo and redo: the last of {@code from} becomes the deck, and the deck goes on {@code to}. */
+    private void step(Deque<Cards> from, Deque<Cards> to) {
+        Cards before = current;
+        if (!from.isEmpty() && keep(from.peek())) {
+            from.pop();
+            to.push(before);
+            fill();
+        }
+    }
+
+    private boolean keep(Cards now) {
+        try {
+            DeckService.Edit e = decks.edit(id, open, now);
+            open = e.open();
+            current = now;
+            state.setText("Saved as version " + e.version().getNumber());
+        } catch (Exception e) {
+            log.error("The deck {} could not be saved", id, e);
+            Notification.show("The change could not be saved: " + e.getMessage());
+            return false;
+        }
+        finder.refresh();
+        return true;
     }
 
     private static Div problem(String text) {
@@ -172,13 +306,18 @@ public class DeckView extends VerticalLayout {
         return d;
     }
 
-    private void section(String title, Map<Ir.CardProgram, Integer> of, List<DeckRules.Problem> rules) {
+    private void section(String title, Map<Ir.CardProgram, Integer> of, List<DeckRules.Problem> rules, Map<Integer, Integer> lacking) {
         H3 h = new H3(title);
         h.addClassName("deck-section");
         Div rows = new Div();
-        rows.addClassName(images ? "deck-images" : "deck-rows");
+        rows.addClassName(images && !editing ? "deck-images" : "deck-rows");
         of.forEach((p, n) -> {
-            Component c = images ? picture(p, n) : row(p, n);
+            Div c = images && !editing ? picture(p, n) : row(p, n);
+            if (lacking.containsKey(p.id())) {
+                Span less = new Span(lacking.get(p.id()) + " missing");
+                less.addClassName("deck-lacking");
+                c.add(less);
+            }
             if (rules.stream().anyMatch(r -> r.card() != null && r.card() == p.id())) {
                 c.addClassName("deck-problem");
             }
@@ -189,9 +328,12 @@ public class DeckView extends VerticalLayout {
         cards.add(h, rows);
     }
 
-    private static Component row(Ir.CardProgram p, int n) {
-        Span count = new Span(n + "x");
+    private Div row(Ir.CardProgram p, int n) {
+        Component count = new Span(n + "x");
         count.addClassName("deck-count");
+        if (editing) {
+            count = CardFinder.buttons(p, n, this);
+        }
         Div row = new Div(count, new Span(CardPanel.name(p)));
         row.addClassName("deck-row");
         if (p.traits().crypt()) {
@@ -203,7 +345,7 @@ public class DeckView extends VerticalLayout {
         return row;
     }
 
-    private static Component picture(Ir.CardProgram p, int n) {
+    private static Div picture(Ir.CardProgram p, int n) {
         Span count = new Span(n + "x");
         count.addClassName("deck-count");
         Div d = new Div(CardPanel.image(p), count);
@@ -243,8 +385,14 @@ public class DeckView extends VerticalLayout {
             b.add(new Button("Copy to my decks", VaadinIcon.PLUS.create(), e -> run("copied", () -> DecksView.open(shelf.copy(id).deck().getUuid()))));
             return b;
         }
+        if (last) {
+            b.add(new Button("Edit the cards", VaadinIcon.GRID_SMALL.create(), e -> {
+                editing(true);
+                load();
+            }));
+        }
         b.add(new Button("Edit details", VaadinIcon.EDIT.create(), e -> details()));
-        b.add(new Button("New version from a list", VaadinIcon.UPLOAD.create(), e -> new ImportDialog(registry(), true, lists -> run("saved", () -> {
+        b.add(new Button("New version from a list", VaadinIcon.UPLOAD.create(), e -> new ImportDialog(registry(), ImportDialog.For.VERSION, lists -> run("saved", () -> {
             decks.addVersion(id, Cards.of(lists.getFirst()), null);
             version = null;
             load();
@@ -262,6 +410,14 @@ public class DeckView extends VerticalLayout {
             });
             b.add(which);
             b.add(new Button("Name this version", e -> name()));
+            int at = versions.indexOf(which.getValue());
+            if (at + 1 < versions.size()) {
+                List<String> changes = c.since(versions.get(at + 1).cards(), registry());
+                Span since = new Span(changes.isEmpty() ? "The same cards as the version before" : "Since the version before: " + String.join(", ", changes));
+                since.addClassName("deck-changes");
+                since.getElement().setAttribute("title", String.join("\n", changes));
+                b.add(since);
+            }
         }
         if (!last) {
             Button restore = new Button("Restore this version", VaadinIcon.ROTATE_LEFT.create(), e -> run("restored", () -> {
@@ -271,6 +427,15 @@ public class DeckView extends VerticalLayout {
             }));
             restore.setTooltipText("Its cards become the newest version; nothing is lost");
             b.add(restore);
+        }
+        if (holdings.kept()) {
+            Checkbox built = new Checkbox("Built with my cards", stored.deck().isBuilt());
+            built.setTooltipText("Its cards are in use: other decks can't count on them");
+            built.addValueChangeListener(e -> run("changed", () -> {
+                decks.built(id, e.getValue());
+                load();
+            }));
+            b.add(built);
         }
         b.add(new Button("Delete", VaadinIcon.TRASH.create(), e -> delete()));
         return b;

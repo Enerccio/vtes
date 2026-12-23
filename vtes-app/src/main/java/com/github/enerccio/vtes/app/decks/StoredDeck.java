@@ -31,6 +31,10 @@ public class StoredDeck extends OwnedEntity {
     @Column(nullable = false)
     private boolean shared;
 
+    /** It lies built with cards of the owner's collection, which other decks then can't use. */
+    @Column(nullable = false)
+    private boolean built;
+
     /** The bots' plan for it (YAML, as in data/decks/plans), or null: a copy of a bundled deck has that deck's. */
     @Lob
     private String plan;
@@ -73,6 +77,14 @@ public class StoredDeck extends OwnedEntity {
 
     public void setShared(boolean shared) {
         this.shared = shared;
+    }
+
+    public boolean isBuilt() {
+        return built;
+    }
+
+    public void setBuilt(boolean built) {
+        this.built = built;
     }
 
     public String getPlan() {

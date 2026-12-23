@@ -17,12 +17,13 @@ public class DeckPage extends VtesPage implements BeforeEnterObserver {
 
     private DeckView view;
     private String id;
+    private boolean edit;
 
     @Override
     protected Component content() {
         view = new DeckView();
         if (id != null) {
-            view.show(id);
+            view.show(id, edit);
         }
         return view;
     }
@@ -30,8 +31,9 @@ public class DeckPage extends VtesPage implements BeforeEnterObserver {
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         id = event.getRouteParameters().get("deck").map(DeckPage::decoded).orElse(null);
+        edit = event.getLocation().getQueryParameters().getSingleParameter("edit").isPresent();
         if (view != null && id != null) {
-            view.show(id);
+            view.show(id, edit);
         }
     }
 

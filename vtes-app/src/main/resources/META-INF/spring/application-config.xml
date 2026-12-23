@@ -296,6 +296,12 @@
     <bean id="deckService" class="com.github.enerccio.vtes.app.decks.DeckServiceImpl">
         <property name="repository" ref="deckRepository" />
     </bean>
+    <bean id="collectionRepository" class="com.github.enerccio.vtes.app.decks.JpaCollectionRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="collectionService" class="com.github.enerccio.vtes.app.decks.CollectionServiceImpl">
+        <property name="repository" ref="collectionRepository" />
+    </bean>
     <bean class="com.github.enerccio.vtes.app.decks.DeckShelf">
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" ref="deckService" />

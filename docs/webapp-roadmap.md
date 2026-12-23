@@ -2,7 +2,7 @@
 
 What `vtes-app` still needs around the game: decks of your own, an editor, analysis, suggestions and an assistant to build
 decks with. Playing (`/play`), replays (`/replay`), the models' strategies for the decks (`/strategy`), the card images and the decks themselves
-(`/decks`, steps 1 to 3) exist. The
+(`/decks`, `/collection`, steps 1 to 4) exist. The
 sizes are relative: S, M, L.
 
 ## The idea
@@ -24,8 +24,9 @@ The same page without the left part is the deck viewer. On a phone the three par
 | Piece | Where | Missing |
 |---|---|---|
 | Deck lists read and written, legality | `DeckList` (VDB, Amaranth, the tournament archive, Lackey, JOL, the precons), `CardNames`, `DeckRules` | |
-| Decks with versions | `decks` in the app: `DeckService`, `DeckShelf` | Changing single cards (step 4) |
-| Cards | `CardRegistry`: 4,209 scripted cards | Sets are only in the CSVs, not in the scripts |
+| Decks with versions | `decks` in the app: `DeckService`, `DeckShelf` | |
+| Cards | `CardRegistry`: 4,209 scripted cards | |
+| Card search, sets, the lists of every precon | `CardSearch`, `CardSets` (`sets.txt`, written by `scripts/sets.py`) | |
 | Card text as the engine plays it | `CardRules` | |
 | Draw chances | `DeckCount.chance` | |
 | Simulation | `Tournament` | Compares bots, not decks: it needs a run for one deck against a field, with pool, ousts and unplayed cards |
@@ -54,24 +55,14 @@ The same page without the left part is the deck viewer. On a phone the three par
 `/decks` and `/decks/<id>`; how they work is in `docs/design.md` → Technology and modules → The users' decks. Left for later:
 
 - Import from a VDB or Amaranth link. To check first: whether their addresses may be called by another site's server.
-- What changed between two versions of a deck, card by card (with the editor).
 - A page for the trash: a deleted deck is brought back by "Undo" only.
 
-### 4. Editor and collection (L)
+### 4. Editor and collection (built)
 
-- Card search in memory: name, text, type, clan, Discipline and level, capacity, group, title, cost, set, tag. The same
-  search becomes the assistant's `search_cards`.
-- Adding, removing and swapping cards, with undo and saving as you go. Keyboard: type a name, Enter adds it.
-- Legality as you edit: at least 12 crypt cards, 60 to 90 library cards, one group or two consecutive ones
-  (Rulebook p. 3), no banned card. Banned cards and sets first have to reach the app from the CSVs.
-- **Inventory:** the cards you own, one count per card, shown and edited in the same card list. Filters "owned" and
-  "missing for this deck". Optional: with no inventory, the column is hidden.
-  - **Import from VDB:** its inventory page exports the whole inventory as a file, in the formats of its deck export (Text,
-    TWD, Lackey, JOL, Excel). The Text file has the layout of a deck, so step 2's reader takes it; the Excel one also has the
-    wishlist and isn't needed.
-  - An import replaces the inventory or adds to it (asked each time), with the preview of step 2.
-  - Also "Add a precon" and "Add this deck" for cards bought together.
-  - Whether several decks may count the same copy is a setting, as in VDB: shared between decks, or each deck its own.
+"Edit the cards" on a deck's page, and `/collection`; how they work is in `docs/design.md` → The deck editor and the collection. Left for later:
+
+- On a phone the three parts of the editor stand side by side; they should be tabs.
+- The search as the assistant's `search_cards` (with step 7): `CardSearch` is ready for it.
 
 ### 5. Analysis (M)
 
@@ -112,7 +103,7 @@ A chat in the deck page that sees the deck as it is now.
 
 ## Order
 
-Next is 4, and the instant part of 5; 0 before anything that pushes from worker threads (7). After
+Next is the instant part of 5; 0 before anything that pushes from worker threads (7). After
 that 6 and 7 can go in either order; the assistant gets better with every tool that exists before it.
 
 ## Open decisions

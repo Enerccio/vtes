@@ -38,6 +38,21 @@ public interface DeckService extends OwnedService<StoredDeck, DeckRepository> {
     /** Saves the cards of a deck of the current user as its next version; the last one is returned when nothing changed. */
     StoredDeckVersion addVersion(String uuid, Cards cards, String label) throws Exception;
 
+    /**
+     * Saves a step of an edit. The first step of an edit begins a version, the next ones change it, so an edit is one version
+     * however many cards it touches; an edit that ends where it began leaves none.
+     *
+     * @param open the number of the version the edit began ({@link Edit#open} of its last step), null when it has none
+     */
+    Edit edit(String uuid, Integer open, Cards cards) throws Exception;
+
+    /** @param open what to give {@link #edit} next */
+    record Edit(StoredDeckVersion version, Integer open) {
+    }
+
+    /** Says whether a deck of the current user lies built with cards of their collection. */
+    void built(String uuid, boolean built) throws Exception;
+
     /** The versions of a deck the current user may see, the last one first. */
     List<StoredDeckVersion> versions(String uuid) throws Exception;
 

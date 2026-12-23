@@ -10,7 +10,8 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/** The cards of a deck at one save, numbered from 1. A version never changes, but for its label. */
+/** The cards of a deck at one save, numbered from 1. A version
+ * changes only while the edit that began it goes on ({@link DeckService#edit}), but for its label. */
 @Entity
 @Table(name = "deck_versions")
 public class StoredDeckVersion extends BaseEntity {

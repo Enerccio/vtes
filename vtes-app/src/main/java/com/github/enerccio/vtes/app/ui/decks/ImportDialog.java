@@ -15,6 +15,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
@@ -35,8 +36,28 @@ class ImportDialog extends Dialog {
 
     private static final Logger log = LoggerFactory.getLogger(ImportDialog.class);
 
+    /** What the lists are for. */
+    enum For {
+        DECKS("Import decks"),
+        /** One list: the cards of a deck there is. */
+        VERSION("New version from a list"),
+        /** Every list's cards together: what the user owns. */
+        COLLECTION("Import into my cards");
+
+        final String title;
+
+        For(String title) {
+            this.title = title;
+        }
+    }
+
+    private static final String REPLACE = "Replace what is there";
+    private static final String ADD = "Add to what is there";
+
+    private final RadioButtonGroup<String> how = new RadioButtonGroup<>();
     private final CardRegistry registry;
     private final boolean one;
+    private final For what;
     private final Consumer<List<DeckList>> keep;
 
     private final TextArea text = new TextArea("Deck list");
@@ -103,7 +124,7 @@ class ImportDialog extends Dialog {
 
         private void count() {
             long unknown = list.lines().stream().filter(l -> l.card() == null).count();
-            List<DeckRules.Problem> rules = DeckRules.check(list.deck(), registry);
+            List<DeckRules.Problem> rules = what == For.COLLECTION ? List.of() : DeckRules.check(list.deck(), registry);
             counts.setText(list.deck().crypt().size() + " crypt, " + list.deck().library().size() + " library"
                     + (unknown > 0 ? ", " + unknown + (unknown == 1 ? " line names" : " lines name") + " no card" : "")
                     + (rules.isEmpty() || unknown > 0 ? "" : ", not legal: " + rules.getFirst().text()));
@@ -111,18 +132,22 @@ class ImportDialog extends Dialog {
         }
     }
 
-    /** @param one a single deck is wanted, for the cards of a deck there is */
-    ImportDialog(CardRegistry registry, boolean one, Consumer<List<DeckList>> keep) {
+    ImportDialog(CardRegistry registry, For what, Consumer<List<DeckList>> keep) {
         this.registry = registry;
         this.byName = registry.cards().stream().sorted(java.util.Comparator.comparing(Ir.CardProgram::name)).toList();
-        this.one = one;
+        this.what = what;
+        this.one = what == For.VERSION;
         this.keep = keep;
-        setHeaderTitle(one ? "New version from a list" : "Import decks");
+        setHeaderTitle(what.title);
+        how.setItems(REPLACE, ADD);
+        how.setValue(ADD);
+        how.setVisible(what == For.COLLECTION);
         setWidth("min(56em, 95vw)");
         text.setWidthFull();
         text.setHeight("18em");
         text.setPlaceholder("2x Name\n...");
-        text.setHelperText("The text export of VDB, Amaranth, Lackey or JOL, or a deck of the tournament winning deck archive");
+        text.setHelperText(what == For.COLLECTION
+                ? "The text export of VDB's inventory, or any deck list" : "The text export of VDB, Amaranth, Lackey or JOL, or a deck of the tournament winning deck archive");
         Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> readFile(metadata.fileName(), bytes)));
         upload.setMaxFiles(one ? 1 : 200);
         upload.setMaxFileSize(20_000_000);
@@ -135,11 +160,16 @@ class ImportDialog extends Dialog {
         input.setPadding(false);
         preview.setPadding(false);
         preview.setSpacing(false);
-        add(problem, input, preview);
+        add(problem, how, input, preview);
         read.addThemeVariants(ButtonVariant.PRIMARY);
         save.addThemeVariants(ButtonVariant.PRIMARY);
         getFooter().add(new Button("Cancel", e -> close()), back, read, save);
         begin();
+    }
+
+    /** The cards read take the place of those there are; else they are added to them. */
+    boolean replaces() {
+        return REPLACE.equals(how.getValue());
     }
 
     static String label(Ir.CardProgram p) {
@@ -206,7 +236,7 @@ class ImportDialog extends Dialog {
         back.setVisible(read);
         save.setVisible(read);
         save.setEnabled(chosen > 0);
-        save.setText(one ? "Save as a new version" : chosen == 1 ? "Import the deck" : "Import " + chosen + " decks");
+        save.setText(one ? "Save as a new version" : what == For.COLLECTION ? "Import the cards" : chosen == 1 ? "Import the deck" : "Import " + chosen + " decks");
     }
 
     private void save() {

@@ -240,3 +240,97 @@ vaadin-grid::part(current-step) {
     padding: var(--lumo-space-s) 0;
     border-bottom: 1px solid var(--lumo-contrast-10pct);
 }
+
+/* Finding cards, editing a deck, the collection */
+.card-finder vaadin-grid {
+    min-height: 14em;
+}
+
+.card-finder {
+    overflow-y: auto;
+    padding-inline-end: var(--lumo-space-s);
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.card-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9em, 1fr));
+    gap: 0 var(--lumo-space-s);
+    align-items: end;
+    max-height: 13em;
+    overflow-y: auto;
+}
+
+.card-filters > * {
+    width: 100%;
+    min-width: 0;
+}
+
+.card-found {
+    font-size: var(--lumo-font-size-s);
+    opacity: 0.7;
+}
+
+.finder-card {
+    white-space: normal;
+    line-height: 1.25;
+}
+
+.finder-card .deck-facts {
+    display: block;
+    margin: 0;
+}
+
+.count-buttons {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-end: var(--lumo-space-xs);
+}
+
+.count-buttons vaadin-button {
+    margin: 0;
+}
+
+.count-buttons span {
+    min-width: 1.6em;
+    text-align: center;
+}
+
+.count-some {
+    font-weight: bold;
+}
+
+.count-none {
+    opacity: 0.4;
+}
+
+.deck-lacking {
+    margin-inline-start: var(--lumo-space-s);
+    font-size: var(--lumo-font-size-xs);
+    color: var(--lumo-warning-text-color, orange);
+}
+
+.deck-picture .deck-lacking {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    margin: 0;
+    padding: 0 6px;
+    border-radius: var(--lumo-border-radius-m);
+    background: rgba(0, 0, 0, 0.75);
+}
+
+.deck-owned {
+    font-size: var(--lumo-font-size-s);
+    opacity: 0.8;
+}
+
+.deck-changes {
+    max-width: 40em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--lumo-font-size-s);
+    opacity: 0.8;
+}

@@ -38,11 +38,11 @@ public final class DeckRules {
     public static List<Problem> check(Deck deck, CardRegistry registry) {
         List<Problem> out = new ArrayList<>();
         if (deck.crypt().size() < CRYPT) {
-            out.add(new Problem("The crypt has " + deck.crypt().size() + " cards, it needs at least " + CRYPT + ".", null));
+            out.add(new Problem("The crypt has " + cards(deck.crypt().size()) + ", it needs at least " + CRYPT + ".", null));
         }
         int library = deck.library().size();
         if (library < LIBRARY_LEAST || library > LIBRARY_MOST) {
-            out.add(new Problem("The library has " + library + " cards, it needs " + LIBRARY_LEAST + " to " + LIBRARY_MOST + ".", null));
+            out.add(new Problem("The library has " + cards(library) + ", it needs " + LIBRARY_LEAST + " to " + LIBRARY_MOST + ".", null));
         }
         // "a single group or two consecutive groups"; a vampire of group ANY goes with every group
         TreeSet<Integer> groups = deck.crypt().stream().map(id -> registry.get(id).traits().group())
@@ -60,6 +60,10 @@ public final class DeckRules {
             }
         }
         return out;
+    }
+
+    private static String cards(int n) {
+        return n == 1 ? "1 card" : n + " cards";
     }
 
     private static Set<Integer> banned() {
