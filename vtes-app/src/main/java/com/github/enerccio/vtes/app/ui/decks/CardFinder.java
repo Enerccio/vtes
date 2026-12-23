@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
@@ -174,11 +175,16 @@ class CardFinder extends VerticalLayout {
 
     /** "− 2 +": the buttons to change a count. */
     static Component buttons(Ir.CardProgram p, int count, Host host) {
-        Button less = new Button(VaadinIcon.MINUS.create(), e -> host.change(p, -1));
+        return buttons(CardPanel.name(p), count, by -> host.change(p, by));
+    }
+
+    /** @param change takes 1 for one more, -1 for one less */
+    static Component buttons(String name, int count, IntConsumer change) {
+        Button less = new Button(VaadinIcon.MINUS.create(), e -> change.accept(-1));
         less.setEnabled(count > 0);
-        less.setAriaLabel("One " + CardPanel.name(p) + " less");
-        Button more = new Button(VaadinIcon.PLUS.create(), e -> host.change(p, 1));
-        more.setAriaLabel("One " + CardPanel.name(p) + " more");
+        less.setAriaLabel("One " + name + " less");
+        Button more = new Button(VaadinIcon.PLUS.create(), e -> change.accept(1));
+        more.setAriaLabel("One " + name + " more");
         for (Button b : List.of(less, more)) {
             b.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL, ButtonVariant.LUMO_ICON);
         }

@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.app.ui.main.PlayPage;
 import com.github.enerccio.vtes.app.ui.main.ReplayPage;
 import com.github.enerccio.vtes.app.ui.main.StrategyPage;
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.CardSets;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
@@ -64,7 +65,7 @@ public class HomeView extends VerticalLayout {
 
         add(new H2("Vampire: The Eternal Struggle"), tiles);
         if (isAdmin()) {
-            add(new AdminPanel(cards.stream().map(Ir.CardProgram::id).toList()));
+            add(new AdminPanel(CardSets.cards().stream().map(CardSets.Official::id).toList()));
         }
     }
 

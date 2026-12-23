@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.app.ui.decks;
 
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.CardSets;
 import com.github.enerccio.vtes.engine.DeckList;
 import com.github.enerccio.vtes.engine.DeckRules;
 import com.vaadin.flow.component.html.Div;
@@ -16,7 +17,7 @@ class CardPanel extends Div {
 
     CardPanel() {
         addClassName("card-panel");
-        show(null);
+        show((Ir.CardProgram) null);
     }
 
     void show(Ir.CardProgram p) {
@@ -48,8 +49,31 @@ class CardPanel extends Div {
         }
     }
 
+    /** What the page says of a card that is no typing error but can't be played. */
+    static final String NO_SCRIPT = "no script yet: it can't be played";
+
+    /** A card without a script: its image, and why it can't be played. */
+    void show(CardSets.Official o) {
+        removeAll();
+        Div picture = new Div(image(o.id(), o.name()));
+        picture.addClassName("card-picture");
+        Div facts = new Div(o.type() + (o.group().isEmpty() ? "" : " · group " + o.group()));
+        facts.addClassName("card-facts");
+        add(picture, new H3(o.name()), facts);
+        if (DeckRules.banned(o.id())) {
+            Div banned = new Div("Banned in tournaments");
+            banned.addClassName("deck-problem");
+            add(banned);
+        }
+        add(new Div("This app has no script for the card yet. It counts in decks and in your collection, but a deck with it can't be played here."));
+    }
+
     static Image image(Ir.CardProgram p) {
-        Image image = new Image("card-image/" + p.id() + ".jpg", name(p));
+        return image(p.id(), name(p));
+    }
+
+    static Image image(int id, String name) {
+        Image image = new Image("card-image/" + id + ".jpg", name);
         image.addClassName("card-image");
         return image;
     }

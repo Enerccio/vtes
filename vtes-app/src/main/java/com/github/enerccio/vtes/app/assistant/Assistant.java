@@ -2,7 +2,6 @@ package com.github.enerccio.vtes.app.assistant;
 
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
-import com.github.enerccio.llm.commons.domain.security.AdminGuard;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.InferenceException;
@@ -13,6 +12,7 @@ import com.github.enerccio.vtes.app.decks.CollectionService;
 import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.decks.StoredDeckVersion;
+import com.github.enerccio.vtes.app.play.ClaudeAccess;
 import com.github.enerccio.vtes.app.play.Models;
 import com.github.enerccio.vtes.app.play.PlatformModels;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
@@ -305,7 +305,8 @@ public class Assistant implements DisposableBean {
         RequestAttributes page = ThreadCopyRequestAttributes.create();
         return () -> new ThreadCopyRequestAttributes.InRequestScope(page);
     };
-    private Models claude = Models.CLAUDE;
+    /** What stands for Claude in a test, else null. */
+    private Models claude;
 
     @Autowired
     private DeckService decks;
@@ -332,7 +333,7 @@ public class Assistant implements DisposableBean {
     private InferenceServices inference;
 
     @Autowired
-    private AdminGuard guard;
+    private ClaudeAccess access;
 
     @Autowired
     private User user;
@@ -371,12 +372,7 @@ public class Assistant implements DisposableBean {
 
     /** Whether the current user may have Claude answer. */
     public boolean mayUseClaude() {
-        try {
-            return guard.isAdmin();
-        } catch (Exception e) {
-            log.error("Whether the user is an administrator could not be read", e);
-            return false;
-        }
+        return access.allowed();
     }
 
     /** What the current user has it work on for a deck. */
@@ -511,10 +507,8 @@ public class Assistant implements DisposableBean {
             throw new IllegalArgumentException("choose who answers");
         }
         if (who.claude()) {
-            if (!guard.isAdmin()) {
-                throw new SecurityException("only administrators can use Claude here");
-            }
-            return claude;
+            Models its = access.models();
+            return claude == null ? its : claude;
         }
         return new PlatformModels(inference, ai(who.ai()));
     }

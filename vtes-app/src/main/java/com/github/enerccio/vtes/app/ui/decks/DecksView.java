@@ -5,6 +5,7 @@ import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.ui.PageWidth;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.DeckList;
@@ -12,6 +13,8 @@ import com.github.enerccio.vtes.engine.DeckRules;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -30,6 +33,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Every deck there is: the user's, the shared ones and the bundled ones, to look at, import and play. */
@@ -82,23 +86,40 @@ public class DecksView extends VerticalLayout {
         Button add = new Button("Import decks", VaadinIcon.UPLOAD.create(), e -> new ImportDialog(replays.library().registry(), ImportDialog.For.DECKS, this::keep).open());
         add.addThemeVariants(ButtonVariant.PRIMARY);
         Button create = new Button("New deck", VaadinIcon.PLUS.create(), e -> create());
-        HorizontalLayout top = new HorizontalLayout(search, whose, add, create);
+        Button trash = new Button("Trash", VaadinIcon.TRASH.create(), e -> new TrashDialog(decks, this::load).open());
+        trash.addThemeVariants(ButtonVariant.TERTIARY);
+        trash.setTooltipText("Your deleted decks: bring them back, or delete them for good");
+        HorizontalLayout top = new HorizontalLayout(search, whose, add, create, trash);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
 
-        grid.addColumn(Row::name).setHeader("Deck").setSortable(true).setFlexGrow(3).setWidth("16em");
-        grid.addColumn(r -> r.whose() == Whose.MINE ? "mine" : r.whose() == Whose.SHARED ? "shared" : "bundled").setHeader("Whose").setSortable(true).setFlexGrow(0).setWidth("7em");
-        grid.addColumn(Row::author).setHeader("Author").setSortable(true).setWidth("8em");
-        grid.addColumn(Row::tags).setHeader("Tags").setSortable(true).setWidth("6em");
-        grid.addColumn(r -> r.crypt() == 0 && r.library() == 0 ? "" : r.crypt() + " + " + r.library()).setHeader("Cards").setFlexGrow(0).setWidth("7em");
-        grid.addColumn(Row::state).setHeader("State").setSortable(true).setTooltipGenerator(Row::state).setFlexGrow(2).setWidth("9em");
-        grid.addColumn(Row::changed).setHeader("Changed").setSortable(true).setFlexGrow(0).setWidth("12em");
+        grid.addComponentColumn(DecksView::name).setHeader("Deck").setComparator(Row::name).setFlexGrow(3).setWidth("16em");
+        Grid.Column<Row> mine = grid.addColumn(r -> r.whose() == Whose.MINE ? "mine" : r.whose() == Whose.SHARED ? "shared" : "bundled").setHeader("Whose").setSortable(true).setFlexGrow(0).setWidth("7em");
+        Grid.Column<Row> author = grid.addColumn(Row::author).setHeader("Author").setSortable(true).setWidth("8em");
+        Grid.Column<Row> tags = grid.addColumn(Row::tags).setHeader("Tags").setSortable(true).setWidth("6em");
+        Grid.Column<Row> cards = grid.addColumn(r -> r.crypt() == 0 && r.library() == 0 ? "" : r.crypt() + " + " + r.library()).setHeader("Cards").setFlexGrow(0).setWidth("7em");
+        Grid.Column<Row> state = grid.addColumn(Row::state).setHeader("State").setSortable(true).setTooltipGenerator(Row::state).setFlexGrow(2).setWidth("9em");
+        Grid.Column<Row> changed = grid.addColumn(Row::changed).setHeader("Changed").setSortable(true).setFlexGrow(0).setWidth("12em");
+        PageWidth.follow(grid, width -> {
+            List.of(mine, cards, state).forEach(c -> c.setVisible(width > PageWidth.PHONE)); // a phone's name column says them
+            List.of(author, tags, changed).forEach(c -> c.setVisible(width > 1100));
+        });
         grid.setSizeFull();
         grid.addItemClickListener(e -> open(e.getItem().id()));
         grid.addClassName("deck-grid");
         add(top, grid);
         expand(grid);
         load();
+    }
+
+    /** The deck's name, on a phone with the other columns under it. */
+    private static Div name(Row r) {
+        Span facts = new Span(Stream.of(r.whose() == Whose.MINE ? "mine" : r.whose() == Whose.SHARED ? "shared" : "bundled",
+                r.crypt() == 0 && r.library() == 0 ? "" : r.crypt() + " + " + r.library(), r.state()).filter(x -> !x.isEmpty()).collect(Collectors.joining(" \u00b7 ")));
+        facts.addClassNames("deck-facts", "phone-only");
+        Div d = new Div(new Span(r.name()), facts);
+        d.addClassName("finder-card");
+        return d;
     }
 
     static void open(String id) {
@@ -137,7 +158,7 @@ public class DecksView extends VerticalLayout {
 
     private static Row row(DeckService.Shelved s, Whose whose, CardRegistry registry) {
         Cards c = s.cards();
-        Deck d = c.deck(s.deck().getName(), registry);
+        Deck d = c.whole(s.deck().getName());
         String problem = c.problem(registry);
         String author = s.deck().getAuthor() == null ? "" : s.deck().getAuthor();
         return new Row(s.deck().getUuid(), whose, s.deck().getName(), whose == Whose.SHARED && author.isEmpty() ? s.deck().getOwner().getLogin() : author,

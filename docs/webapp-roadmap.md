@@ -47,14 +47,16 @@ browser's Back and Forward on the pages; how it works is in `docs/design.md` →
 
 `/decks` and `/decks/<id>`; how they work is in `docs/design.md` → Technology and modules → The users' decks. Left for later:
 
-- Import from a VDB or Amaranth link. To check first: whether their addresses may be called by another site's server.
-- A page for the trash: a deleted deck is brought back by "Undo" only.
+- Import from a link that only says where a deck is (`vdb.im/decks/<id>`, Amaranth). VDB's `robots.txt` allows every page and its server answers other sites, but neither its documentation nor
+  its source offers the address of a deck to other programs or says on what terms, and for Amaranth nothing at all was found. So neither is asked until their makers say that
+  it is welcome; a VDB link that carries the whole deck ("Deck-in-URL") is read, since that asks nobody.
+- The trash is not emptied by age.
 
 ### 4. Editor and collection (built)
 
 "Edit the cards" on a deck's page, and `/collection`; how they work is in `docs/design.md` → The deck editor and the collection. Left for later:
 
-- On a phone the three parts of the editor stand side by side; they should be tabs.
+- `/play`, `/replay` and `/strategy` have no layout of their own for a phone.
 
 ### 5. Analysis (built)
 

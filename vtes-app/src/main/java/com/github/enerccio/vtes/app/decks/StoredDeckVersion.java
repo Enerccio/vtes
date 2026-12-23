@@ -16,8 +16,9 @@ import jakarta.persistence.Table;
 @Table(name = "deck_versions")
 public class StoredDeckVersion extends BaseEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "deckId", nullable = false)
+    /** Null only while the platform's cleanup removes both. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "deckId")
     @CleanupReference(CleanupReference.Policy.OWNED_BY)
     private StoredDeck deck;
 

@@ -18,6 +18,9 @@ public interface DeckRepository extends OwnedRepository<StoredDeck> {
     /** The deck of the user with that login and name, null when there is none. */
     StoredDeck findByLogin(String login, String name) throws Exception;
 
+    /** The decks of the user that are in the trash, the last deleted first. */
+    List<StoredDeck> findDeleted(User user) throws Exception;
+
     /** The versions of a deck, the last one first. */
     List<StoredDeckVersion> versions(StoredDeck deck) throws Exception;
 

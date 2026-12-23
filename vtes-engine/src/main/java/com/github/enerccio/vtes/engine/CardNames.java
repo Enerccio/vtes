@@ -94,6 +94,43 @@ public final class CardNames {
         return found;
     }
 
+    /** The official cards by name, those without a script too. */
+    private static final class Officials {
+        static final Map<String, List<CardSets.Official>> BY_NAME = new HashMap<>();
+
+        static {
+            for (CardSets.Official o : CardSets.cards()) {
+                BY_NAME.computeIfAbsent(key(ADVANCED.matcher(o.name()).replaceFirst("")), k -> new ArrayList<>()).add(o);
+            }
+        }
+    }
+
+    /** The one official card of that name, whether it has a script or not; null when there is none, or when namesakes can't be told apart by it. */
+    public static CardSets.Official official(String name) {
+        String n = name.strip();
+        String group = null;
+        boolean advanced = false;
+        for (int i = 0; i < 2; i++) { // "Name (G2) (ADV)" is written either way round
+            Matcher m = GROUP.matcher(n);
+            if (m.find()) {
+                group = m.group(1);
+                n = n.substring(0, m.start());
+            }
+            m = ADVANCED.matcher(n);
+            if (m.find()) {
+                advanced = true;
+                n = n.substring(0, m.start());
+            }
+        }
+        List<CardSets.Official> found = new ArrayList<>();
+        for (CardSets.Official o : Officials.BY_NAME.getOrDefault(key(n), List.of())) {
+            if (ADVANCED.matcher(o.name()).find() == advanced && (group == null || group.equalsIgnoreCase(o.group()))) {
+                found.add(o);
+            }
+        }
+        return found.size() == 1 ? found.getFirst() : null;
+    }
+
     /** Of the cards whose names differ in accents or punctuation only, those written exactly so, if any. */
     private static List<Ir.CardProgram> exact(List<Ir.CardProgram> found, String name) {
         List<Ir.CardProgram> same = found.stream().filter(p -> p.name().equalsIgnoreCase(name)).toList();

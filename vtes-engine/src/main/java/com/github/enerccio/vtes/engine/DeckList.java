@@ -10,11 +10,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A deck list as it is written down: its name, author and description, and every card line with the card it names, or with the
@@ -28,12 +30,22 @@ public record DeckList(String name, String author, String description, List<Line
      *
      * @param crypt   in the crypt, as far as the list tells
      * @param written the name as the list has it
-     * @param card    the card's id, null when the name fits none or several
-     * @param near    the cards it may mean, when {@code card} is null
+     * @param card    the card's id, null when the name fits none or several, or a card without a script
+     * @param near    the cards it may mean, when it names none
+     * @param unscripted the id of the official card it names when that has no script, else null
      */
-    public record Line(boolean crypt, int count, String written, Integer card, List<Integer> near) {
+    public record Line(boolean crypt, int count, String written, Integer card, List<Integer> near, Integer unscripted) {
         public Line {
             near = List.copyOf(near);
+        }
+
+        public Line(boolean crypt, int count, String written, Integer card, List<Integer> near) {
+            this(crypt, count, written, card, near, null);
+        }
+
+        /** Whether it names no card there is, or several. */
+        public boolean unknown() {
+            return card == null && unscripted == null;
         }
     }
 
@@ -54,12 +66,12 @@ public record DeckList(String name, String author, String description, List<Line
         lines = List.copyOf(lines);
     }
 
-    /** Every line names one card. */
+    /** Every line names one card that has a script. */
     public boolean resolved() {
         return lines.stream().allMatch(l -> l.card() != null);
     }
 
-    /** The deck of the lines that name a card. */
+    /** The deck of the lines that name a card with a script. */
     public Deck deck() {
         List<Integer> crypt = new ArrayList<>();
         List<Integer> library = new ArrayList<>();
@@ -151,6 +163,10 @@ public record DeckList(String name, String author, String description, List<Line
             if (p.matches()) {
                 int id = number(p.group(2));
                 Ir.CardProgram card = registry.find(id).orElse(null);
+                if (card == null && CardSets.card(id) != null) {
+                    unscripted(out, number(p.group(1)), CardSets.card(id));
+                    continue;
+                }
                 boolean crypt = card != null ? card.traits().crypt() : inCrypt == null || inCrypt;
                 add(out, crypt, number(p.group(1)), card == null ? p.group(2) : card.name(), card == null ? null : id, List.of());
                 continue;
@@ -172,6 +188,9 @@ public record DeckList(String name, String author, String description, List<Line
                     groups.add(found.cards().getFirst().traits().group());
                 }
                 add(out, crypt, count, found.written(), found.cards().getFirst().id(), List.of());
+            } else if (found.cards().isEmpty() && official(written) != null) {
+                libraryBegun |= !official(written).crypt();
+                unscripted(out, count, official(written));
             } else {
                 boolean crypt = !found.cards().isEmpty() ? found.crypt() : inCrypt == null ? !libraryBegun && !lackey : inCrypt;
                 List<Ir.CardProgram> near = !found.cards().isEmpty() ? found.cards() : near(registry.names(), found.written(), crypt, inCrypt == null);
@@ -205,6 +224,17 @@ public record DeckList(String name, String author, String description, List<Line
             }
         }
         return none;
+    }
+
+    /** The official card of a written name that no scripted one has. */
+    private static CardSets.Official official(String written) {
+        CardSets.Official o = CardNames.official(written);
+        Matcher c = CRYPT_CARD.matcher(written);
+        if (o == null && c.matches()) {
+            o = CardNames.official(c.group(1) + (c.group(2) == null ? "" : " (G" + c.group(2) + ")"));
+            return o != null && o.crypt() ? o : null;
+        }
+        return o;
     }
 
     private static List<Ir.CardProgram> near(CardNames names, String written, boolean crypt, boolean either) {
@@ -245,7 +275,18 @@ public record DeckList(String name, String author, String description, List<Line
         }
     }
 
+    private static void unscripted(List<Line> out, int count, CardSets.Official card) {
+        if (count > 0 && count <= MOST) {
+            out.add(new Line(card.crypt(), count, card.name(), null, List.of(), card.id()));
+        }
+    }
+
     // ---- writing ------------------------------------------------------------------------------------------------
+
+    /** The cards of these ids that have a script. */
+    private static List<Integer> scripted(List<Integer> cards, CardRegistry registry) {
+        return cards.stream().filter(id -> registry.find(id).isPresent()).toList();
+    }
 
     /** The order of the sections of a library. */
     private static final List<String> TYPES = List.of("Master", "Conviction", "Power", "Action", "Action/Reaction", "Action/Combat",
@@ -264,6 +305,13 @@ public record DeckList(String name, String author, String description, List<Line
         counts.keySet().stream().map(registry::get).sorted(Comparator.comparing((Ir.CardProgram p) -> order(type(p))).thenComparing(DeckList::type)
                 .thenComparing(p -> CardNames.key(p.name()))).forEach(p -> out.computeIfAbsent(type(p), k -> new LinkedHashMap<>()).put(p, counts.get(p.id())));
         return out;
+    }
+
+    /** The types of a library's cards in the usual order, with those of its cards without a script. */
+    public static List<String> types(Deck deck, CardRegistry registry) {
+        return deck.library().stream().distinct().map(id -> registry.find(id).map(DeckList::type)
+                        .orElseGet(() -> CardSets.card(id) == null ? null : CardSets.card(id).type())).filter(Objects::nonNull).distinct()
+                .sorted(Comparator.comparing(DeckList::order).thenComparing(Comparator.naturalOrder())).toList();
     }
 
     private static int order(String type) {
@@ -298,8 +346,14 @@ public record DeckList(String name, String author, String description, List<Line
                 .collect(Collectors.joining(" "));
     }
 
-    /** The deck in VDB's text format, which VDB, Amaranth and {@link #read} take. */
-    public static String write(Deck deck, String author, String description, CardRegistry registry) {
+    /**
+     * The deck in VDB's text format, which VDB, Amaranth and {@link #read} take. The official cards without a script are in it too: those
+     * of the crypt with only what tells them apart.
+     */
+    public static String write(Deck whole, String author, String description, CardRegistry registry) {
+        Deck deck = new Deck(whole.name(), scripted(whole.crypt(), registry), scripted(whole.library(), registry));
+        Map<Integer, Integer> others = counts(Stream.concat(whole.crypt().stream(), whole.library().stream())
+                .filter(id -> registry.find(id).isEmpty() && CardSets.card(id) != null).toList());
         StringBuilder b = new StringBuilder();
         b.append("Deck Name: ").append(line(deck.name())).append('\n');
         b.append("Author: ").append(line(author)).append('\n');
@@ -308,7 +362,7 @@ public record DeckList(String name, String author, String description, List<Line
         List<Integer> sizes = deck.crypt().stream().map(id -> capacity(registry.get(id))).sorted().toList();
         int four = Math.min(4, sizes.size());
         double average = sizes.stream().mapToInt(x -> x).average().orElse(0);
-        head(b, "Crypt (" + sizes.size() + " cards, min=" + sizes.subList(0, four).stream().mapToInt(x -> x).sum() + " max="
+        head(b, "Crypt (" + whole.crypt().size() + " cards, min=" + sizes.subList(0, four).stream().mapToInt(x -> x).sum() + " max="
                 + sizes.subList(sizes.size() - four, sizes.size()).stream().mapToInt(x -> x).sum() + " avg="
                 + java.math.BigDecimal.valueOf(Math.round(average * 100), 2).stripTrailingZeros().toPlainString() + ")", '=');
         Function<Ir.CardProgram, String> name = p -> p.name() + (p.traits().advanced() ? " (ADV)" : "");
@@ -321,15 +375,27 @@ public record DeckList(String name, String author, String description, List<Line
                 .append(" ".repeat(caps - String.valueOf(capacity(p)).length())).append(capacity(p)).append(' ')
                 .append(pad(disciplines(p), disciplines + 3)).append(pad(title(p), titles + 3))
                 .append(clan(p)).append(':').append(p.traits().group() == null ? "ANY" : p.traits().group()).append('\n'));
+        others.forEach((id, n) -> {
+            CardSets.Official o = CardSets.card(id);
+            if (o.crypt()) {
+                b.append(n).append("x ").append(o.name()).append(o.group().isEmpty() ? "" : " (G" + o.group() + ")").append('\n');
+            }
+        });
         b.append('\n');
-        head(b, "Library (" + deck.library().size() + " cards)", '=');
-        library(deck, registry).forEach((type, cards) -> {
+        head(b, "Library (" + whole.library().size() + " cards)", '=');
+        Map<String, Map<Ir.CardProgram, Integer>> library = library(deck, registry);
+        for (String type : types(whole, registry)) {
+            Map<Ir.CardProgram, Integer> cards = library.getOrDefault(type, Map.of());
             int trifles = type.equals("Master") ? cards.entrySet().stream()
                     .filter(e -> e.getKey().traits().text().toLowerCase(Locale.ROOT).contains("trifle")).mapToInt(Map.Entry::getValue).sum() : 0;
-            head(b, type + " (" + cards.values().stream().mapToInt(x -> x).sum() + (trifles > 0 ? "; " + trifles + " trifle" : "") + ")", '-');
-            cards.forEach((p, n) -> b.append(n).append("x ").append(p.name()).append('\n'));
+            Map<Integer, Integer> also = new LinkedHashMap<>(others);
+            also.keySet().removeIf(id -> !CardSets.card(id).type().equals(type));
+            int n = cards.values().stream().mapToInt(x -> x).sum() + also.values().stream().mapToInt(x -> x).sum();
+            head(b, type + " (" + n + (trifles > 0 ? "; " + trifles + " trifle" : "") + ")", '-');
+            cards.forEach((p, k) -> b.append(k).append("x ").append(p.name()).append('\n'));
+            also.forEach((id, k) -> b.append(k).append("x ").append(CardSets.card(id).name()).append('\n'));
             b.append('\n');
-        });
+        }
         return b.toString().stripTrailing() + "\n";
     }
 

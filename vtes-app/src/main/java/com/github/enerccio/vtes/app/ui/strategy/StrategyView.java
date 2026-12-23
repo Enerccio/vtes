@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.app.ui.strategy;
 
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor;
+import com.github.enerccio.vtes.app.play.ClaudeAccess;
 import com.github.enerccio.vtes.app.play.Models;
 import com.github.enerccio.vtes.app.play.PlatformModels;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
@@ -70,6 +71,9 @@ public class StrategyView extends VerticalLayout {
     @Autowired
     private InferenceServices inference;
 
+    @Autowired
+    private ClaudeAccess claude;
+
     private final ComboBox<DeckOption> deck = new ComboBox<>("Deck");
     private final Select<Writer> writer = new Select<>();
     private final AiPicker model = new AiPicker("AI of the local model");
@@ -111,7 +115,8 @@ public class StrategyView extends VerticalLayout {
         writer.setLabel("Model");
         writer.setItems(Writer.values());
         writer.setItemLabelGenerator(w -> w.label);
-        writer.setValue(Writer.CLAUDE);
+        writer.setValue(claude.allowed() ? Writer.CLAUDE : Writer.LOCAL);
+        model.needed(writer.getValue() == Writer.LOCAL);
         writer.setWidth("11em");
         wish.setPlaceholder("For example: it wins with this vampire and that card together. What should it think of?");
         wish.setWidthFull();
@@ -178,7 +183,10 @@ public class StrategyView extends VerticalLayout {
         boolean busy = running != null;
         deck.setEnabled(!busy);
         writer.setEnabled(!busy);
-        write.setEnabled(!busy && deck.getValue() != null);
+        boolean may = writer.getValue() == Writer.LOCAL || claude.allowed();
+        write.setEnabled(!busy && deck.getValue() != null && may);
+        write.setTooltipText(may ? null : ClaudeAccess.WHY);
+        writer.setHelperText(may ? "" : "Only administrators can have Claude work; what it wrote can be read");
         stop.setVisible(busy);
         keep.setEnabled(!busy && deck.getValue() != null);
         discard.setEnabled(!busy && deck.getValue() != null);
@@ -187,15 +195,21 @@ public class StrategyView extends VerticalLayout {
     private void write() {
         DeckOption d = deck.getValue();
         CardLibrary library = replays.library();
-        Models models = Models.CLAUDE;
+        Models from;
         if (writer.getValue() == Writer.LOCAL) {
             if (model.value() == null) {
                 Notification.show("Choose the AI that works it out, or add one.");
                 return;
             }
-            models = new PlatformModels(inference, model.value()); // made here, for the user of the page
+            from = new PlatformModels(inference, model.value()); // made here, for the user of the page
+        } else {
+            try {
+                from = claude.models();
+            } catch (SecurityException e) {
+                Notification.show(e.getMessage());
+                return;
+            }
         }
-        Models from = models;
         DeckStudy.Given given = new DeckStudy.Given(library.plan(d.deck().name()), improve.getValue() ? strategy.getValue() : null,
                 lessons.getValue(), wish.getValue());
         Work mine = new Work();

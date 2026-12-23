@@ -20,6 +20,9 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The game with a person at the table, played here by a random one: prompts, options on cards, saving, replaying. */
@@ -131,10 +134,65 @@ class LiveGameTest {
         }
     }
 
+    /** A bot plays its deck to the deck's plan, and the game carried on has the same plans; a game saved before bots had any goes on without. */
+    @Test
+    void theBotsPlayToThePlansOfTheirDecks(@TempDir Path dir) throws IOException {
+        List<Deck> decks = List.of(deck("Arika Turbo"), deck("Clown Car"), deck("v5-toreador"), deck("v5-ventrue"));
+        assertNotNull(LIBRARY.botPlan(decks.getFirst()));
+        assertNull(LIBRARY.botPlan(decks.getLast()));
+        List<Bot> bots = java.util.Arrays.asList(Bot.RULES, Bot.LOOKAHEAD, null, Bot.RULES);
+        LiveGame live = LiveGame.start(LIBRARY, decks, bots, 2, 23);
+        Random rnd = new Random(23);
+        while (live.prompt() != null && live.game().turnNumber() < 7) {
+            answerRandomly(live, rnd);
+        }
+        SavedGames saves = new SavedGames(dir.toString(), null);
+        SavedGame save = live.toSave(saves.newId(), "test game", LIBRARY.registry().version());
+        assertEquals(java.util.Arrays.asList(true, true, false, false), save.plans().stream().map(p -> p != null).toList());
+        saves.save(save);
+        SavedGame loaded = saves.list().getFirst();
+        assertEquals(save.plan(0).text().replace("\r", ""), loaded.plan(0).text());
+        assertEquals(save.plan(1).cards().library(), loaded.plan(1).cards().library());
+        LiveGame resumed = LiveGame.resume(LIBRARY, loaded);
+        Random a = new Random(5), b = new Random(5);
+        for (int n = 0; n < 100 && live.prompt() != null; n++) {
+            answerRandomly(live, a);
+            answerRandomly(resumed, b);
+            assertEquals(live.log(), resumed.log(), "after " + n + " answers past the save");
+        }
+        List<String> replayed = new ReplayService(LIBRARY).replay(live.toSave("x", "t", LIBRARY.registry().version())).log();
+        assertEquals(live.log(), replayed.subList(0, live.log().size()));
+
+        // the same table played by bots without plans, as a save of an earlier version has it
+        SavedGame old = new SavedGame("old", "t", java.time.Instant.now(), LIBRARY.registry().version(), 23, 2, decks, bots, List.of(), null, true, true, false, List.of());
+        saves.save(old);
+        assertFalse(java.nio.file.Files.readString(dir.resolve("old.vtes-game")).contains("\nplan\t"));
+        LiveGame before = LiveGame.resume(LIBRARY, saves.list().stream().filter(g -> g.id().equals("old")).findFirst().orElseThrow());
+        rnd = new Random(23);
+        while (before.prompt() != null && before.game().turnNumber() < 7) {
+            answerRandomly(before, rnd);
+        }
+        a = new Random(5);
+        for (int n = 0; n < 100 && before.prompt() != null; n++) {
+            answerRandomly(before, a);
+        }
+        assertTrue(before.toSave("x", "t", "v").plans().stream().allMatch(java.util.Objects::isNull));
+        assertFalse(before.log().equals(resumed.log().subList(0, Math.min(before.log().size(), resumed.log().size()))), "with their plans they play otherwise");
+    }
+
+    /** A game with Claude at the table begins, or goes on, only with leave to ask it. */
+    @Test
+    void aSeatOfClaudeNeedsLeave() {
+        List<Deck> decks = List.of(deck("v5-toreador"), deck("v5-tremere"));
+        assertThrows(IllegalArgumentException.class, () -> LiveGame.prepare(LIBRARY, decks, List.of(Bot.CLAUDE, Bot.RULES), -1, 7));
+        SavedGame save = new SavedGame("y", "t", java.time.Instant.now(), "v", 1, -1, decks, List.of(Bot.CLAUDE, Bot.RULES), List.of(), null, true, true, false, List.of());
+        assertThrows(IllegalArgumentException.class, () -> LiveGame.restore(LIBRARY, save));
+    }
+
     @Test
     void aFinishedGameIsNotCarriedOn() {
         SavedGame over = new SavedGame("y", "t", java.time.Instant.now(), "v", 1, 0, List.of(deck("v5-toreador"),
-                deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9", false, false, false);
+                deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9", false, false, false, List.of());
         assertFalse(over.resumable());
         assertEquals(Bot.RULES, over.bot(1), "an old save names no bots: the rule bot");
     }

@@ -97,7 +97,7 @@ public final class DeckImport {
     public static DeckList choose(DeckList list, int line, Ir.CardProgram card) {
         List<DeckList.Line> lines = new ArrayList<>(list.lines());
         DeckList.Line l = lines.get(line);
-        lines.set(line, card == null ? new DeckList.Line(l.crypt(), l.count(), l.written(), null, l.near())
+        lines.set(line, card == null ? new DeckList.Line(l.crypt(), l.count(), l.written(), null, l.near(), l.unscripted())
                 : new DeckList.Line(card.traits().crypt(), l.count(), l.written(), card.id(), l.near()));
         return new DeckList(list.name(), list.author(), list.description(), lines);
     }

@@ -62,7 +62,7 @@ public class AdminPanel extends VerticalLayout {
         download.addThemeVariants(ButtonVariant.PRIMARY);
         bar.setWidth("24em");
         Div section = new Div(new H3("Card images"),
-                new Paragraph("The images of the scripted cards, from KRCG (static.krcg.org), kept in "
+                new Paragraph("The images of the cards, from KRCG (static.krcg.org), kept in "
                         + images.folder() + ". The art is copyrighted: for local use only, shown only to logged-in users."),
                 count, bar, status, new Div(download));
         section.addClassName("vtes-tile");

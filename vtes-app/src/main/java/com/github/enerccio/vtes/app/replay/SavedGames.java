@@ -20,7 +20,7 @@ import java.util.stream.Stream;
  * The saved games, one text file each in {@code games} of the app's data folder (or the folder named by the setting
  * {@code vtes.games}): a header (title, time, script version, seed, the seat played by a person, the bot of each other
  * seat, the result), the decks
- * as card ids, and the answers one per line. Plain text, so a save can be read and kept.
+ * as card ids, the plans the bots play them to, and the answers one per line. Plain text, so a save can be read and kept.
  */
 public class SavedGames {
 
@@ -75,6 +75,13 @@ public class SavedGames {
         for (Deck d : game.decks()) {
             b.append("deck\t").append(one(d.name())).append('\t').append(csv(d.crypt())).append('\t')
                     .append(csv(d.library())).append('\n');
+        }
+        for (int i = 0; i < game.plans().size(); i++) {
+            BotPlan p = game.plans().get(i);
+            if (p != null) {
+                b.append("plan\t").append(i).append('\t').append(csv(p.cards().crypt())).append('\t').append(csv(p.cards().library())).append('\t')
+                        .append(escaped(p.text())).append('\n');
+            }
         }
         b.append("answers\n");
         game.answers().forEach(a -> b.append(a).append('\n'));
@@ -148,6 +155,7 @@ public class SavedGames {
         List<Deck> decks = new ArrayList<>();
         List<Bot> bots = new ArrayList<>();
         List<String> answers = new ArrayList<>();
+        List<BotPlan> plans = new ArrayList<>();
         boolean inAnswers = false;
         for (String line : lines.subList(1, lines.size())) {
             if (inAnswers) {
@@ -171,17 +179,43 @@ public class SavedGames {
                 case "pleas" -> pleas = Boolean.parseBoolean(f[1]);
                 case "traitors" -> traitors = Boolean.parseBoolean(f[1]);
                 case "deck" -> decks.add(new Deck(f[1], ids(f[2]), ids(f[3])));
+                case "plan" -> {
+                    int seat = Integer.parseInt(f[1]);
+                    while (plans.size() <= seat) {
+                        plans.add(null);
+                    }
+                    plans.set(seat, new BotPlan(unescaped(f[4]), new Deck("", ids(f[2]), ids(f[3]))));
+                }
                 case "answers" -> inAnswers = true;
                 default -> throw new IOException("unknown line " + f[0]);
             }
         }
         String name = file.getFileName().toString();
         return new SavedGame(name.substring(0, name.length() - EXT.length()), title, saved, version, seed, human, decks, bots,
-                answers, result, bargains, pleas, traitors);
+                answers, result, bargains, pleas, traitors, plans);
     }
 
     private static String one(String s) {
         return s.replaceAll("[\\t\\r\\n]+", " ");
+    }
+
+    /** A text on one line. */
+    static String escaped(String s) {
+        return s.replace("\\", "\\\\").replace("\r", "").replace("\n", "\\n").replace("\t", "\\t");
+    }
+
+    static String unescaped(String s) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '\\' && i + 1 < s.length()) {
+                char n = s.charAt(++i);
+                b.append(n == 'n' ? '\n' : n == 't' ? '\t' : n);
+            } else {
+                b.append(c);
+            }
+        }
+        return b.toString();
     }
 
     private static String csv(List<Integer> ids) {

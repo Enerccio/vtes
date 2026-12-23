@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.replay;
 
+import com.github.enerccio.vtes.bots.DeckPlan;
 import com.github.enerccio.vtes.bots.LlmAgent;
 import com.github.enerccio.vtes.bots.RuleBot;
 import com.github.enerccio.vtes.bots.SearchBot;
@@ -43,17 +44,14 @@ public enum Bot {
     /**
      * @param plans   the text of a deck's plan by the deck's name, or null: a model plays its deck to it
      * @param clients makes the client of a model's seat from its system prompt and tools; not used for the other bots
+     * @param traitor a model's seat may break its promises when that decides something; the other bots always keep theirs
+     * @param plan    what the other bots play their deck to
      */
-    public Agent create(long seed, Function<String, String> plans, BiFunction<String, Toolbox, LlmClient> clients) {
-        return create(seed, plans, clients, false);
-    }
-
-    /** @param traitor a model's seat may break its promises when that decides something; the other bots always keep theirs */
-    public Agent create(long seed, Function<String, String> plans, BiFunction<String, Toolbox, LlmClient> clients, boolean traitor) {
+    public Agent create(long seed, Function<String, String> plans, BiFunction<String, Toolbox, LlmClient> clients, boolean traitor, DeckPlan.Library plan) {
         return switch (this) {
-            case RULES -> new RuleBot(seed);
-            case SEARCH -> new SearchBot(seed, 2);
-            case LOOKAHEAD -> new SearchBot(seed, SearchBot.Config.lookahead(4, SearchBot.ACTION));
+            case RULES -> new RuleBot(seed, RuleBot.Params.DEFAULT, plan);
+            case SEARCH -> new SearchBot(seed, SearchBot.Config.turnOnly(2).with(plan));
+            case LOOKAHEAD -> new SearchBot(seed, SearchBot.Config.lookahead(4, SearchBot.ACTION).with(plan));
             case CLAUDE, LOCAL -> new LlmAgent(LlmAgent.Config.STORY.traitor(traitor), (system, tools) -> clients.apply(system, tools), plans,
                     new RuleBot(seed));
         };

@@ -106,7 +106,7 @@ any servlet container (Tomcat too): the deck lists of `data/decks` are bundled i
 (`cards/index.txt`, written by the vtes-scripts build; `data/decks/index.txt`, committed), never by scanning a folder or the classpath. Vaadin's
 generated frontend files in `vtes-app/` are not committed (`.gitignore`).
 Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or precon deck files>"`
-(add `--update` to refresh the traits of existing scripts after a CSV refresh; also run `scripts/sets.py` then, for the sets and precons).
+(add `--update` to refresh the traits of existing scripts after a CSV refresh; also run `scripts/sets.py` then, for the sets, the precons and the names of cards without a script).
 Tests read the CSVs and `data/rulings` from the repository root (system property `vtes.root`, set by the parent POM) from
 `maven.multiModuleProjectDirectory`). The empty `.mvn/maven.config` marks the root for that, so a module built on its own
 (`-f vtes-cards/pom.xml`, the IDE) still finds the data; don't delete it.

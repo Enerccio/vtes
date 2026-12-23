@@ -62,6 +62,19 @@ public interface DeckService extends OwnedService<StoredDeck, DeckRepository> {
     /** Puts a deck of the current user in the trash, or takes it out again. */
     void trash(String uuid, boolean trashed) throws Exception;
 
+    /** @param versions how many versions it has */
+    record Thrown(StoredDeck deck, int versions) {
+    }
+
+    /** The decks of the current user that are in the trash, the last deleted first. */
+    List<Thrown> thrown() throws Exception;
+
+    /** Removes a deck of the current user that is in the trash for good, with its versions and all trials and conversations about it. */
+    void remove(String uuid) throws Exception;
+
     /** The deck with that playing name ({@link StoredDeck#playingName}), whoever's it is, for what the models are told; null for none. */
     StoredDeck named(String playingName);
+
+    /** The cards of every version of a deck, whoever's it is, for the bots' plan of it. */
+    List<Cards> lists(StoredDeck deck);
 }

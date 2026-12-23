@@ -10,6 +10,7 @@ import com.github.enerccio.vtes.app.assistant.StoredTalk.Kind;
 import com.github.enerccio.vtes.app.assistant.Talk;
 import com.github.enerccio.vtes.app.assistant.TalkService;
 import com.github.enerccio.vtes.app.decks.Cards;
+import com.github.enerccio.vtes.app.play.ClaudeAccess;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.trials.Trials;
 import com.github.enerccio.vtes.app.ui.AiPicker;
@@ -96,7 +97,15 @@ class AssistantPanel extends Div {
     private final Button fresh = small(new Button(VaadinIcon.PLUS.create(), e -> open(null)));
     private final Button review = small(new Button("Review", VaadinIcon.CLIPBOARD_TEXT.create(), e -> review()));
     private final Button forget = small(new Button(VaadinIcon.TRASH.create(), e -> forget()));
-    private final Div reviewing = new Div();
+    /** The review being written: its words are changed in place, its button stays, so that no click on it is lost. */
+    private final Div reviewed = new Div();
+    private final Button endReview = small(new Button("Stop", VaadinIcon.STOP.create(), e -> {
+        Work w = working(Kind.REVIEW);
+        if (w != null) {
+            w.stop();
+        }
+    }));
+    private final Div reviewing = new Div(reviewed, endReview);
     private final Div said = new Div();
     private final Div now = new Div();
     private final Div lines = new Div(said, now);
@@ -110,6 +119,8 @@ class AssistantPanel extends Div {
     private Shown shown;
     /** The conversation or review in front, null for a new conversation. */
     private StoredTalk talk;
+    /** The number of the change the person has just decided on, else 0. */
+    private int settled;
     private boolean filling;
     private Registration listening;
 
@@ -137,7 +148,7 @@ class AssistantPanel extends Div {
             answers();
         });
         ai.onChange(this::answers);
-        claude.setTooltipText("Claude runs on the login of whoever runs this server, so only administrators can choose it");
+        claude.setTooltipText(ClaudeAccess.WHY);
         ai.needed(true);
         ai.setWrap(true);
         Div who = new Div(claude, ai);
@@ -191,6 +202,8 @@ class AssistantPanel extends Div {
         Div line = new Div(games, new Div(stop, send));
         line.addClassName("trial-progress");
         asking.add(ready, question, line);
+        reviewing.addClassNames("trial-progress", "assistant-reviewing");
+        endReview.setTooltipText("Nothing is kept of a review that is stopped");
         add(models, bar, reviewing, lines, asking);
     }
 
@@ -356,6 +369,9 @@ class AssistantPanel extends Div {
         d.add(cards, new Div(p.reason()));
         Talk.Tested tested = t.tests().stream().filter(x -> p.change().equals(x.change())).reduce((a, b) -> b).orElse(null);
         d.add(less(tested == null ? "Not tested." : "Tested by bots: " + tested.result() + " (" + tested.games() / 2 + " pairs of games)."));
+        if (p.number() == settled) { // the person goes on reading there, not at the end
+            d.getElement().executeJs("const e = this; requestAnimationFrame(() => requestAnimationFrame(() => e.scrollIntoView({block: 'nearest'})))");
+        }
         if (p.state() != Talk.State.OPEN) {
             Span state = new Span(p.state() == Talk.State.APPLIED ? "Applied" : "Discarded");
             state.addClassName("suggestion-what");
@@ -422,7 +438,9 @@ class AssistantPanel extends Div {
             log.error("What became of a change of {} could not be kept", shown.id(), e);
             Notification.show("It could not be kept: " + e.getMessage());
         }
+        settled = p.number();
         fill(read());
+        settled = 0;
     }
 
     // ---- asking -------------------------------------------------------------------------------------------------------------
@@ -515,24 +533,20 @@ class AssistantPanel extends Div {
     }
 
     private void reviewing() {
-        reviewing.removeAll();
         Work w = working(Kind.REVIEW);
         review.setEnabled(w == null);
+        reviewing.setVisible(w != null);
         if (w == null) {
             return;
         }
         List<String> steps = w.steps();
-        Div how = new Div(new Div(w.stopping() ? "Stopping the review" : "The review is being written, " + TrialPanel.time(w.seconds()) + " so far: "
+        reviewed.removeAll();
+        reviewed.add(new Div(w.stopping() ? "Stopping the review" : "The review is being written, " + TrialPanel.time(w.seconds()) + " so far: "
                 + (steps.isEmpty() ? "it begins" : steps.getLast())));
         Div test = new Div();
         test(test, w);
-        how.add(test, less(w.now().played() + " of " + Assistant.REVIEW_GAMES + " test games used"));
-        Button end = small(new Button("Stop", VaadinIcon.STOP.create(), e -> w.stop()));
-        end.setEnabled(!w.stopping());
-        end.setTooltipText("Nothing is kept of a review that is stopped");
-        Div line = new Div(how, end);
-        line.addClassNames("trial-progress", "assistant-reviewing");
-        reviewing.add(line);
+        reviewed.add(test, less(w.now().played() + " of " + Assistant.REVIEW_GAMES + " test games used"));
+        endReview.setEnabled(!w.stopping());
     }
 
     private void told(Work w) {

@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.domain.service.CleanupService;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.vtes.app.assistant.TalkService;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
 import com.github.enerccio.vtes.app.trials.StoredTrial;
 import com.github.enerccio.vtes.app.trials.TrialService;
@@ -234,6 +235,48 @@ class TrialsTest {
         Long row = kept.findForUser(trial).getId();
         assertTrue(context.bean(CleanupService.class).analyze().getPurge().stream().anyMatch(k -> k.toString().contains("StoredTrial") && k.toString().contains(row.toString())),
                 "it is purged with the deck");
+    }
+
+    /** A deck deleted for good takes its versions and everybody's trials and conversations about it along; only its owner can do that. */
+    @Test
+    void aDeckIsDeletedForGood() throws Exception {
+        TalkService talks = context.bean(TalkService.class);
+        context.as(bob);
+        String other = decks.create("Bob's", null, null, Cards.NONE).deck().getUuid();
+        decks.trash(other, true);
+        String id = shelf.copy("bundled:v5-malkavian").deck().getUuid();
+        decks.describe(id, "Shared by Bob", null, null, null, true);
+        String first = decks.versions(id).getFirst().getUuid();
+        decks.addVersion(id, Cards.NONE, null);
+        decks.trash(id, true);
+        assertEquals(List.of(id, other), decks.thrown().stream().map(t -> t.deck().getUuid()).toList(), "the last one first");
+        assertEquals(List.of(2, 1), decks.thrown().stream().map(DeckService.Thrown::versions).toList());
+        decks.trash(id, false);
+        assertThrows(IllegalArgumentException.class, () -> decks.remove(id), "it is not in the trash");
+        context.as(anna);
+        end(trials.start(new Request(id, 1, null, Set.of(Field.PRECONS), 5, DeckTrial.Bot.RULES)));
+        String trial = kept.ended(id).getFirst().getUuid();
+        String talk = talks.begin(id).getUuid();
+        assertThrows(Exception.class, () -> decks.remove(id));
+        context.as(bob);
+        decks.trash(id, true);
+        context.as(anna);
+        assertThrows(IllegalArgumentException.class, () -> decks.remove(id), "an administrator too has their own trash only");
+        assertTrue(decks.thrown().stream().noneMatch(t -> t.deck().getUuid().equals(id)));
+        context.as(bob);
+        decks.remove(id);
+        assertEquals(List.of(other), decks.thrown().stream().map(t -> t.deck().getUuid()).toList());
+        assertNull(decks.find(id));
+        assertNull(kept.find(trial));
+        assertNull(talks.find(talk));
+        assertEquals(0L, context.spring.getBean("em", jakarta.persistence.EntityManager.class)
+                .createQuery("SELECT COUNT(v) FROM StoredDeckVersion v WHERE v.uuid = :v OR v.deck IS NULL", Long.class).setParameter("v", first).getSingleResult());
+        assertThrows(IllegalArgumentException.class, () -> decks.trash(id, false));
+
+        context.as(anna);
+        context.bean(CleanupService.class).purge(); // what an administrator's cleanup does with everybody's trash
+        context.as(bob);
+        assertEquals(List.of(), decks.thrown());
     }
 
     /** A trial the app was killed in the middle of leaves nothing behind. */

@@ -44,7 +44,9 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -87,6 +89,8 @@ class SuggestionPanel extends Div {
     private final Consumer<String> details;
     private final Checkbox onlyFree = new Checkbox("Only cards I have free");
     private final Div tests = new Div();
+    /** The buttons of the tests being played: each stays the same one while its test goes on, so that no click on it is lost. */
+    private final Map<Job, Button> stops = new WeakHashMap<>();
     private final Div found = new Div();
 
     private Shown shown;
@@ -373,7 +377,7 @@ class SuggestionPanel extends Div {
                 : j.stopping() ? "Stopping" : !j.playing() ? "Waits for your other test to end" : j.finished() + " of " + t.getGames() + " games"
                 + (j.secondsLeft() < 0 ? "" : ", about " + TrialPanel.time(j.secondsLeft()) + " left")));
         if (j != null) {
-            Button stop = small(new Button("Stop", e -> j.stop()));
+            Button stop = stops.computeIfAbsent(j, x -> small(new Button("Stop", e -> x.stop())));
             stop.setEnabled(!j.stopping());
             line.add(stop);
         }

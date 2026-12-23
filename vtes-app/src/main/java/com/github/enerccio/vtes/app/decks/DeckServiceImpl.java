@@ -1,11 +1,15 @@
 package com.github.enerccio.vtes.app.decks;
 
+import com.github.enerccio.llm.commons.domain.service.CleanupService;
+import com.github.enerccio.llm.commons.domain.service.TrashService;
 import com.github.enerccio.llm.commons.domain.service.impl.OwnedServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +21,9 @@ import java.util.stream.Collectors;
 public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository> implements DeckService {
 
     private static final Logger log = LoggerFactory.getLogger(DeckServiceImpl.class);
+
+    @Autowired
+    private TrashService trash;
 
     @Override
     @CommonTxReadOnly
@@ -168,6 +175,29 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
 
     @Override
     @CommonTxReadOnly
+    public List<Thrown> thrown() throws Exception {
+        List<Thrown> out = new ArrayList<>();
+        for (StoredDeck d : getRepository().findDeleted(currentUser)) {
+            out.add(new Thrown(d, getRepository().versions(d).size()));
+        }
+        return out;
+    }
+
+    @Override
+    @CommonTx
+    public void remove(String uuid) throws Exception {
+        StoredDeck deck = find(find(uuid));
+        if (deck == null || !mine(deck) || !deck.isDeleted()) {
+            throw new IllegalArgumentException("The deck is not in your trash any more.");
+        }
+        TrashService.DeleteResult r = trash.deletePermanently(List.of(new CleanupService.EntityKey(StoredDeck.class, deck.getId())));
+        if (r.isBlocked()) {
+            throw new IllegalStateException("something still needs it: " + String.join(", ", r.getBlocked().values().iterator().next()));
+        }
+    }
+
+    @Override
+    @CommonTxReadOnly
     public StoredDeck named(String playingName) {
         int at = playingName.lastIndexOf(" (");
         if (at < 0 || !playingName.endsWith(")")) {
@@ -178,6 +208,17 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
         } catch (Exception e) {
             log.warn("The deck {} could not be read: {}", playingName, e.toString());
             return null;
+        }
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Cards> lists(StoredDeck deck) {
+        try {
+            return getRepository().versions(deck).stream().map(StoredDeckVersion::cards).toList();
+        } catch (Exception e) {
+            log.warn("The versions of the deck {} could not be read: {}", deck.getName(), e.toString());
+            return List.of();
         }
     }
 

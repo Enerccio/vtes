@@ -19,6 +19,7 @@ import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.CollectionService;
 import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
+import com.github.enerccio.vtes.app.play.ClaudeAccess;
 import com.github.enerccio.vtes.app.play.Models;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
 import com.github.enerccio.vtes.app.trials.TrialService;
@@ -431,6 +432,7 @@ class AssistantTest {
         context.bean(CollectionService.class).set(Cards.NONE.with(cards.byName("Villein"), 3));
         as(bob);
         assertFalse(assistant.mayUseClaude());
+        assertThrows(SecurityException.class, () -> context.bean(ClaudeAccess.class).models(), "nor on any other page");
         assertThrows(SecurityException.class, () -> assistant.ask("bundled:v5-toreador", null, null, Choice.CLAUDE, "Hello"));
         assertThrows(SecurityException.class, () -> assistant.review("bundled:v5-toreador", null, Choice.CLAUDE));
         assertThrows(IllegalArgumentException.class, () -> assistant.ask("bundled:v5-toreador", null, null, annas, "Hello"), "her AI");

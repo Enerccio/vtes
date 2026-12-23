@@ -2234,6 +2234,13 @@ vtes/
     view saves on the Save button, when the game ends, when another game is started and when the page is left; `/replay`
     lists them (the latest first) and plays one again to where it was saved (`ReplayService.replay`), failing with a
     message if the card scripts changed so that an answer is no longer an option. A save names the bot of each seat too.
+    **The bots play to their decks' plans** (→ Bots, deck plans) on `/play` and in the bot games of `/replay`, as in the deck tests (`CardLibrary.botPlan`;
+    a model has its notes instead). A save has the plan of each such seat as it was, with the cards it may name (`replay.BotPlan`, a `plan` line), so the bots decide
+    alike when the game is carried on, whatever became of the deck; a save without such lines goes on with bots without plans. A plan that can't be used is
+    logged and left out. A replay asks no bot: it needs the answers only.
+    **Claude is for administrators** (`play.ClaudeAccess`, asked by `/play`, `/strategy` and the assistant): `claude -p` runs on the login of whoever runs the server.
+    `LiveGame` gets the models of its seats from the page (`Map<Bot, Models>`) and begins no game with a seat it has none for, so nobody else's game reaches Claude. For
+    others the choice is off with the reason; a saved game with a seat of Claude stays saved and can be replayed, and says why it can't be carried on.
     What the models of a game were sent and answered is kept beside it (`<game>.chat.gz`, `llm.Chat`). `/replay` shows it in a *Model
     chat* tab (`ui.replay.ChatPanel`): a row for each decision, the step's rows marked, a click opening the whole text and
     what was looked up, with a button to go to that moment of the game.
@@ -2248,9 +2255,15 @@ vtes/
     shown read-only; `DeckShelf` puts all three kinds together for the seats of `/play`, `/replay` and `/strategy`.
     At the table and in the models' notes an own deck is called `<name> (<login>)`, so its notes are apart from a bundled deck's; a copy and a
     renamed deck take the notes along.
+    **Deleting** puts a deck in the platform's trash; "Trash" on `/decks` (`ui.decks.TrashDialog`) lists the user's own deleted decks, each to be restored or, asked once more, deleted for good
+    (`DeckService.thrown`, `remove`). `DeckTrash` (the platform's `TrashPolicy`) says what goes with a deck: its versions, tests and conversations. The reference of each of them to
+    its deck must be nullable (`V9__purge_versions.sql`): the cleanup clears references before it deletes. The trash is not emptied by age; the platform has nothing for that.
     **Import**: pasted text, text files or a ZIP of them, several decks in each (`DeckImport`, `DeckList.readAll`), with a preview before
     anything is kept. A line that names no card is shown with the nearest names to choose from; left alone, it is kept with the deck as an unknown
-    card (such a deck can be looked at and exported, not played). **Export** is VDB's text. Card names are matched without accents, punctuation
+    card (such a deck can be looked at and exported, not played). An official card without a script is no unknown one: `sets.txt` has the name, type and group of every card of the
+    CSVs (`CardSets.Official`, `CardNames.official`), so it is counted, checked, kept and exported like the others, and the page says "no script yet: it can't be played" (`Cards.unscripted`);
+    only the search doesn't find it. A **link of VDB** that carries its deck ("Deck-in-URL": the cards by id after the `#`) is read without asking the site (`DeckLink`); a link that
+    only says where a deck is gets an explanation instead (`docs/webapp-roadmap.md` says why). **Export** is VDB's text. Card names are matched without accents, punctuation
     and the article, and by the CSVs' other names (`also.txt`); legality is `DeckRules` (Rulebook p. 3, `banned.txt`). `DeckListTest` holds
     both files to the CSVs.
   - **The deck editor and the collection.** "Edit the cards" on an own deck puts `ui.decks.CardFinder` (every card, with a search by name, text,
@@ -2261,7 +2274,10 @@ vtes/
     `/collection` holds the cards the user owns (`StoredCollection`), counted in the same finder, imported (a list, such as VDB's inventory
     export, that replaces or adds) or added a deck or precon at a time. Decks share the collection's copies, except that a deck marked "Built
     with my cards" keeps its own: `Holdings` counts what is free for a deck, and the deck pages say what is missing. Without a collection
-    nothing is said about it. The sets and precons (`CardSets`) are in `sets.txt`, written from the CSVs by `scripts/sets.py`: run it after a
+    nothing is said about it.
+    **On a narrow window** (up to 900 px) the parts of these two pages (finding cards, the deck, the tabs beside it) are tabs under the title (`ui.decks.Parts`). All parts are always
+    there and the style sheet shows one, so turning a tablet loses nothing. The deck list leaves out columns by the window's width (`ui.PageWidth`) and on a phone (640 px) writes them under the name.
+    The sets, the names of all cards and the precons (`CardSets`) are in `sets.txt`, written from the CSVs by `scripts/sets.py`: run it after a
     CSV refresh (`CardSearchTest` compares them).
   - **The numbers of a deck** (the *Analysis* tab beside a deck, `ui.decks.AnalysisPanel`; counted anew on every edit, about 1 ms a deck).
     They come from `bots.DeckAnalysis.of(deck, registry)`, plain records with no game played, so that suggestions and the assistant read the same ones:
@@ -2325,7 +2341,7 @@ vtes/
       the tools, which can do no harm whatever the text asks for. Answers are Markdown shown by `SafeMarkdown`: HTML as text, links and images as words, so nothing is fetched or clicked.
     - *Budgets:* 4,000 test games a conversation (shown on the page), 30 calls an answer; the same call a third time is refused, and a model that goes on calling is ended.
       A test runs through `Trials` like the page's own, so it is on the *Test* tab too; when the answer ends or is stopped, its test ends.
-    - *Who answers:* an AI of the platform, found again among the user's at every question, or Claude (`claude -p`, `ClaudeCli.Config.ASSISTANT`) for administrators, checked by `Assistant` itself. Failures are told in words (`Assistant.words`).
+    - *Who answers:* an AI of the platform, found again among the user's at every question, or Claude (`claude -p`, `ClaudeCli.Config.ASSISTANT`) for administrators, checked by `Assistant` itself (`ClaudeAccess`). Failures are told in words (`Assistant.words`).
     - *It runs on* when the page is left: a run of the platform (`Runs`), Stop on every page, one question a deck and three works a user at a time. Conversations and reviews are rows of `deck_talks` that belong to
       the user and the deck, deleted with it.
   - **The strategy page** (`/strategy`, `ui.strategy.StrategyView`): has a model work out the strategy it plays a deck by

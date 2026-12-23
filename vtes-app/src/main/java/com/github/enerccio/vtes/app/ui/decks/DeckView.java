@@ -13,6 +13,7 @@ import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.CardRegistry;
+import com.github.enerccio.vtes.engine.CardSets;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.DeckList;
 import com.github.enerccio.vtes.engine.DeckRules;
@@ -26,6 +27,7 @@ import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
@@ -51,8 +53,11 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntConsumer;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
@@ -106,9 +111,11 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
     private final Button undo = new Button("Undo", VaadinIcon.ARROW_BACKWARD.create(), e -> step(past, future));
     private final Button redo = new Button("Redo", VaadinIcon.ARROW_FORWARD.create(), e -> step(future, past));
     private CardFinder finder;
+    private Parts parts;
 
     public DeckView() {
         setSizeFull();
+        problems.addClassName("deck-problems");
         cards.addClassName("deck-cards");
         cards.setSizeFull();
         AnalysisPanel analysis = new AnalysisPanel(this);
@@ -227,23 +234,42 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         add(problems);
         card.show(DeckList.crypt(deck, registry()).keySet().stream().findFirst().orElse(null));
         fill();
-        SplitLayout split = new SplitLayout(cards, tabs);
+        Parts.Part front = parts == null ? Parts.Part.DECK : parts.shown();
+        parts = new Parts(this);
+        if (editing) {
+            finder = finder();
+            parts.part(Parts.Part.FIND, "Find cards", finder);
+        }
+        SplitLayout split = new SplitLayout(parts.part(Parts.Part.DECK, "Deck", cards), parts.part(Parts.Part.BESIDE, "Card, analysis, ...", tabs));
+        parts.show(front == Parts.Part.FIND && !editing ? Parts.Part.DECK : front);
         split.setSizeFull();
         split.setSplitterPosition(editing ? 55 : 66);
         if (editing) {
-            finder = new CardFinder(replays.library().search(), "In the deck", p -> current.count(p.id()), this);
-            if (holdings.kept()) {
-                finder.column("Free", p -> holdings.free(p.id()) == 0 ? "" : String.valueOf(holdings.free(p.id())));
-                finder.condition("Missing for this deck", p -> current.count(p.id()) > holdings.free(p.id()));
-                finder.condition("Only cards I have free", p -> holdings.free(p.id()) > 0);
-            }
             split = new SplitLayout(finder, split);
             split.setSizeFull();
             split.setSplitterPosition(36);
             finder.focusName();
         }
+        addComponentAtIndex(1, parts); // under the name
         add(split);
         expand(split);
+    }
+
+    private CardFinder finder() {
+        CardFinder f = new CardFinder(replays.library().search(), "In the deck", p -> current.count(p.id()), this);
+        if (holdings.kept()) {
+            f.column("Free", p -> holdings.free(p.id()) == 0 ? "" : String.valueOf(holdings.free(p.id())));
+            f.condition("Missing for this deck", p -> current.count(p.id()) > holdings.free(p.id()));
+            f.condition("Only cards I have free", p -> holdings.free(p.id()) > 0);
+        }
+        return f;
+    }
+
+    /** The Card tab, with the card {@code show} puts there. */
+    private void open(Runnable show) {
+        show.run();
+        tabs.setSelectedTab(cardTab);
+        parts.show(Parts.Part.BESIDE);
     }
 
     /** The cards and what is wrong with them, as they are now. */
@@ -254,7 +280,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             problems.add(problem("The deck can't be played here: " + current.problem(registry()) + "."));
         }
         current.missing().forEach(m -> problems.add(editing ? unknown(m, () -> change(current.without(m))) : problem("Not known: " + m)));
-        List<DeckRules.Problem> rules = DeckRules.check(deck, registry());
+        List<DeckRules.Problem> rules = DeckRules.check(current.whole(""), registry());
         rules.forEach(p -> problems.add(problem(p.text())));
         if (rules.isEmpty() && current.missing().isEmpty()) {
             Span legal = new Span("Legal");
@@ -270,8 +296,12 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             problems.add(own);
         }
         cards.removeAll();
-        section("Crypt (" + deck.crypt().size() + ")", DeckList.crypt(deck, registry()), rules, lacking);
-        DeckList.library(deck, registry()).forEach((type, of) -> section(type + " (" + of.values().stream().mapToInt(x -> x).sum() + ")", of, rules, lacking));
+        Map<CardSets.Official, Integer> unscripted = current.unscripted(registry());
+        section("Crypt", DeckList.crypt(deck, registry()), unscripted, CardSets.Official::crypt, rules, lacking);
+        Map<String, Map<Ir.CardProgram, Integer>> library = DeckList.library(deck, registry());
+        for (String type : DeckList.types(current.whole(""), registry())) {
+            section(type, library.getOrDefault(type, Map.of()), unscripted, o -> o.type().equals(type), rules, lacking);
+        }
         tabs.show(deck, registry());
         undo.setEnabled(!past.isEmpty());
         redo.setEnabled(!future.isEmpty());
@@ -300,6 +330,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         state.addClassName("deck-tags");
         HorizontalLayout b = new HorizontalLayout(done, undo, redo, state);
         b.addClassName("deck-buttons");
+        b.setWrap(true);
         b.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         return b;
     }
@@ -311,8 +342,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
 
     @Override
     public void open(Ir.CardProgram p) {
-        card.show(p);
-        tabs.setSelectedTab(cardTab);
+        open(() -> card.show(p));
     }
 
     @Override
@@ -324,7 +354,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
     private boolean apply(Cards now) {
         if (!editing) {
             editing(true);
-            load();
+            load(); // the tab the change was made on stays in front
         }
         if (editing) {
             change(now);
@@ -372,35 +402,64 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         return d;
     }
 
-    private void section(String title, Map<Ir.CardProgram, Integer> of, List<DeckRules.Problem> rules, Map<Integer, Integer> lacking) {
-        H3 h = new H3(title);
+    /** @param also the cards without a script that {@code fit} the section stand at its end */
+    private void section(String title, Map<Ir.CardProgram, Integer> of, Map<CardSets.Official, Integer> also, Predicate<CardSets.Official> fit,
+                         List<DeckRules.Problem> rules, Map<Integer, Integer> lacking) {
+        Map<CardSets.Official, Integer> others = new LinkedHashMap<>(also);
+        others.keySet().removeIf(fit.negate());
+        H3 h = new H3(title + " (" + (sum(of) + sum(others)) + ")");
         h.addClassName("deck-section");
         Div rows = new Div();
         rows.addClassName(images && !editing ? "deck-images" : "deck-rows");
         of.forEach((p, n) -> {
-            Div c = images && !editing ? picture(p, n) : row(p, n);
-            if (lacking.containsKey(p.id())) {
-                Span less = new Span(lacking.get(p.id()) + " missing");
-                less.addClassName("deck-lacking");
-                c.add(less);
-            }
-            if (rules.stream().anyMatch(r -> r.card() != null && r.card() == p.id())) {
-                c.addClassName("deck-problem");
-            }
+            Div c = images && !editing ? picture(CardPanel.image(p), n) : row(p, n);
             c.getElement().addEventListener("mouseenter", e -> card.show(p));
             c.getElement().addEventListener("click", e -> open(p)).setFilter("!event.target.closest('vaadin-button')"); // not + and -
-            rows.add(c);
+            rows.add(marked(c, p.id(), rules, lacking));
+        });
+        others.forEach((o, n) -> {
+            Div c = images && !editing ? picture(CardPanel.image(o.id(), o.name()), n)
+                    : new Div(count(o.name(), n, by -> change(current.with(o.id(), by))), new Span(o.name()));
+            c.addClassName(images && !editing ? "deck-picture" : "deck-row");
+            Span why = new Span(images && !editing ? "no script yet" : CardPanel.NO_SCRIPT);
+            why.addClassName("deck-lacking");
+            c.add(why);
+            c.getElement().addEventListener("mouseenter", e -> card.show(o));
+            c.getElement().addEventListener("click", e -> open(() -> card.show(o))).setFilter("!event.target.closest('vaadin-button')");
+            rows.add(marked(c, o.id(), rules, lacking));
         });
         cards.add(h, rows);
     }
 
-    private Div row(Ir.CardProgram p, int n) {
-        Component count = new Span(n + "x");
-        count.addClassName("deck-count");
-        if (editing) {
-            count = CardFinder.buttons(p, n, this);
+    private static int sum(Map<?, Integer> of) {
+        return of.values().stream().mapToInt(n -> n).sum();
+    }
+
+    /** A card's row with what is wrong with it: against the rules, or too few owned. */
+    private static Div marked(Div c, int id, List<DeckRules.Problem> rules, Map<Integer, Integer> lacking) {
+        if (lacking.containsKey(id)) {
+            Span less = new Span(lacking.get(id) + " missing");
+            less.addClassName("deck-lacking");
+            c.add(less);
         }
-        Div row = new Div(count, new Span(CardPanel.name(p)));
+        if (rules.stream().anyMatch(r -> r.card() != null && r.card() == id)) {
+            c.addClassName("deck-problem");
+        }
+        return c;
+    }
+
+    /** How many copies there are; in an edit with the buttons to change that. */
+    private Component count(String name, int n, IntConsumer change) {
+        if (editing) {
+            return CardFinder.buttons(name, n, change);
+        }
+        Span count = new Span(n + "x");
+        count.addClassName("deck-count");
+        return count;
+    }
+
+    private Div row(Ir.CardProgram p, int n) {
+        Div row = new Div(count(CardPanel.name(p), n, by -> change(p, by)), new Span(CardPanel.name(p)));
         row.addClassName("deck-row");
         if (p.traits().crypt()) {
             Span facts = new Span((p.traits().capacity() != null ? p.traits().capacity() : p.traits().life()) + "  " + DeckList.disciplines(p)
@@ -411,10 +470,10 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         return row;
     }
 
-    private static Div picture(Ir.CardProgram p, int n) {
+    private static Div picture(Image image, int n) {
         Span count = new Span(n + "x");
         count.addClassName("deck-count");
-        Div d = new Div(CardPanel.image(p), count);
+        Div d = new Div(image, count);
         d.addClassName("deck-picture");
         return d;
     }
@@ -423,7 +482,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
 
     private HorizontalLayout buttons(Deck deck, String author, String about, Cards c, boolean mine) throws Exception {
         HorizontalLayout b = new HorizontalLayout();
-        b.addClassName("deck-buttons");
+        b.addClassNames("deck-buttons", "deck-actions");
         b.setWrap(true);
         b.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         Button play = new Button("Play this deck", VaadinIcon.PLAY_CIRCLE.create(),
@@ -453,6 +512,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             b.add(new Button("Edit the cards", VaadinIcon.GRID_SMALL.create(), e -> {
                 editing(true);
                 load();
+                parts.show(Parts.Part.FIND);
             }));
         }
         b.add(new Button("Edit details", VaadinIcon.EDIT.create(), e -> details()));

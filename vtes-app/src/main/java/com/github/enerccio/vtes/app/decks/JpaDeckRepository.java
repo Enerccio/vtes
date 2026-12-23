@@ -36,6 +36,12 @@ public class JpaDeckRepository extends JpaOwnedRepository<StoredDeck> implements
     }
 
     @Override
+    public List<StoredDeck> findDeleted(User user) throws Exception {
+        return getEntityManager().createQuery("SELECT d FROM StoredDeck d WHERE d.deleted = true AND d.owner.id = :user ORDER BY d.modification DESC, d.id DESC",
+                StoredDeck.class).setParameter("user", user.getId()).getResultList();
+    }
+
+    @Override
     public List<StoredDeckVersion> versions(StoredDeck deck) throws Exception {
         return getEntityManager().createQuery("SELECT v FROM StoredDeckVersion v WHERE v.deck.id = :deck ORDER BY v.number DESC",
                 StoredDeckVersion.class).setParameter("deck", deck.getId()).getResultList();

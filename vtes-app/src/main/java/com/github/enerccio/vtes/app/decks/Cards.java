@@ -1,22 +1,29 @@
 package com.github.enerccio.vtes.app.decks;
 
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.CardNames;
 import com.github.enerccio.vtes.engine.CardRegistry;
+import com.github.enerccio.vtes.engine.CardSets;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.DeckList;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * The cards of a deck: VEKN card ids with their counts.
+ * The cards of a deck: VEKN card ids with their counts, also of official cards that have no script yet.
  *
- * @param missing lines of the list that name no card the app knows, as written ("2x Name"); a deck with one can't be played
+ * @param missing lines of the list that name no card there is, as written ("2x Name"); a deck with one can't be played
  */
 public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, List<String> missing) {
+
+    private static final Pattern LINE = Pattern.compile("(\\d{1,4})x (.+)");
 
     public static final Cards NONE = new Cards(Map.of(), Map.of(), List.of());
 
@@ -32,12 +39,38 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
 
     /** The cards of a list; the lines that name none are kept as missing. */
     public static Cards of(DeckList list) {
-        return of(list.deck(), list.lines().stream().filter(l -> l.card() == null).map(l -> l.count() + "x " + l.written()).toList());
+        Cards out = of(list.deck(), list.lines().stream().filter(DeckList.Line::unknown).map(l -> l.count() + "x " + l.written()).toList());
+        for (DeckList.Line l : list.lines()) {
+            if (l.unscripted() != null) {
+                out = out.with(l.unscripted(), l.count());
+            }
+        }
+        return out;
     }
 
     /** As a deck to play, of the cards that have a script; {@link #problem} says whether that is all of them. */
     public Deck deck(String name, CardRegistry registry) {
         return new Deck(name, all(crypt, registry), all(library, registry));
+    }
+
+    /** With the cards that have no script too, as they count for the rules of decks. */
+    public Deck whole(String name) {
+        return new Deck(name, copies(crypt), copies(library));
+    }
+
+    private static List<Integer> copies(Map<Integer, Integer> cards) {
+        return cards.entrySet().stream().flatMap(e -> Collections.nCopies(e.getValue(), e.getKey()).stream()).toList();
+    }
+
+    /** The cards that have no script yet, with their counts. */
+    public Map<CardSets.Official, Integer> unscripted(CardRegistry registry) {
+        Map<CardSets.Official, Integer> out = new LinkedHashMap<>();
+        all().forEach((id, n) -> {
+            if (registry.find(id).isEmpty() && CardSets.card(id) != null) {
+                out.put(CardSets.card(id), n);
+            }
+        });
+        return out;
     }
 
     /** Every known card with its count. */
@@ -59,14 +92,24 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
 
     /** With {@code by} more copies of a card, or fewer; never less than none. */
     public Cards with(Ir.CardProgram card, int by) {
-        Map<Integer, Integer> of = new TreeMap<>(card.traits().crypt() ? crypt : library);
-        int n = Math.max(0, of.getOrDefault(card.id(), 0) + by);
+        return with(card.id(), card.traits().crypt(), by);
+    }
+
+    /** The same by the id of an official card; an id of none changes nothing. */
+    public Cards with(int card, int by) {
+        CardSets.Official o = CardSets.card(card);
+        return o == null ? this : with(card, o.crypt(), by);
+    }
+
+    private Cards with(int card, boolean inCrypt, int by) {
+        Map<Integer, Integer> of = new TreeMap<>(inCrypt ? crypt : library);
+        int n = Math.max(0, of.getOrDefault(card, 0) + by);
         if (n == 0) {
-            of.remove(card.id());
+            of.remove(card);
         } else {
-            of.put(card.id(), n);
+            of.put(card, n);
         }
-        return card.traits().crypt() ? new Cards(of, library, missing) : new Cards(crypt, of, missing);
+        return inCrypt ? new Cards(of, library, missing) : new Cards(crypt, of, missing);
     }
 
     /** Without the first unknown line that reads so. */
@@ -96,7 +139,7 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
         List<String> in = new ArrayList<>();
         List<String> out = new ArrayList<>();
         change.forEach((card, n) -> {
-            String name = registry.find(card).map(p -> p.name() + (p.traits().advanced() ? " (ADV)" : "")).orElse("card " + card);
+            String name = registry.find(card).map(p -> p.name() + (p.traits().advanced() ? " (ADV)" : "")).orElseGet(() -> CardSets.card(card) == null ? "card " + card : CardSets.card(card).name());
             if (n != 0) {
                 (n > 0 ? in : out).add((n > 0 ? "+" : "\u2212") + Math.abs(n) + " " + name);
             }
@@ -107,7 +150,7 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
 
     /** As text that VDB reads; the unknown cards stand at its end, as they were written. */
     public String text(String name, String author, String description, CardRegistry registry) {
-        String text = DeckList.write(deck(name, registry), author, description, registry);
+        String text = DeckList.write(whole(name), author, description, registry);
         return missing.isEmpty() ? text : text + "\n" + String.join("\n", missing) + "\n";
     }
 
@@ -124,10 +167,17 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
 
     /** Why the deck can't be played, or null when it can. */
     public String problem(CardRegistry registry) {
-        long unscripted = java.util.stream.Stream.concat(crypt.keySet().stream(), library.keySet().stream())
-                .filter(id -> registry.find(id).isEmpty()).count() + missing.size();
+        int unscripted = unscripted(registry).size();
+        long unknown = all().keySet().stream().filter(id -> registry.find(id).isEmpty()).count() - unscripted + missing.size();
+        List<String> out = new ArrayList<>();
+        if (unknown > 0) {
+            out.add(unknown == 1 ? "a card is not known" : unknown + " cards are not known");
+        }
         if (unscripted > 0) {
-            return unscripted == 1 ? "a card is not known" : unscripted + " cards are not known";
+            out.add(unscripted == 1 ? "a card has no script yet" : unscripted + " cards have no script yet");
+        }
+        if (!out.isEmpty()) {
+            return String.join(", ", out);
         }
         return crypt.isEmpty() ? "no crypt" : library.isEmpty() ? "no library" : null;
     }
@@ -154,7 +204,19 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
     }
 
     static Cards of(String crypt, String library, String missing) {
-        return new Cards(read(crypt), read(library), missing == null || missing.isEmpty() ? List.of() : missing.lines().toList());
+        Cards out = new Cards(read(crypt), read(library), List.of());
+        List<String> unknown = new ArrayList<>();
+        for (String line : missing == null ? List.<String>of() : missing.lines().toList()) {
+            // a line kept as it was written: a card may have come out since
+            Matcher m = LINE.matcher(line);
+            CardSets.Official o = m.matches() ? CardNames.official(m.group(2)) : null;
+            if (o == null) {
+                unknown.add(line);
+            } else {
+                out = out.with(o.id(), Integer.parseInt(m.group(1)));
+            }
+        }
+        return new Cards(out.crypt, out.library, unknown);
     }
 
     private static Map<Integer, Integer> read(String text) {

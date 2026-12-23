@@ -1,8 +1,11 @@
 package com.github.enerccio.vtes.app.ui.decks;
 
+import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.DeckImport;
+import com.github.enerccio.vtes.app.decks.DeckLink;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.CardRegistry;
+import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.DeckList;
 import com.github.enerccio.vtes.engine.DeckRules;
 import com.vaadin.flow.component.button.Button;
@@ -83,7 +86,7 @@ class ImportDialog extends Dialog {
             this.list = list;
             component.addClassName("import-deck");
             name.setValue(list.name());
-            name.setWidth("24em");
+            name.setWidth("min(24em, 100%)");
             chosen.setVisible(!one);
             name.setVisible(!one);
             HorizontalLayout head = new HorizontalLayout(chosen, name, counts);
@@ -91,8 +94,13 @@ class ImportDialog extends Dialog {
             head.setWrap(true);
             component.add(head);
             for (int i = 0; i < list.lines().size(); i++) {
-                if (list.lines().get(i).card() == null) {
+                DeckList.Line l = list.lines().get(i);
+                if (l.unknown()) {
                     component.add(unknown(i));
+                } else if (l.unscripted() != null) {
+                    Span why = new Span(CardPanel.NO_SCRIPT);
+                    why.addClassName("deck-lacking");
+                    component.add(new Div(new Span(l.count() + "x " + l.written()), why));
                 }
             }
             chosen.addValueChangeListener(e -> refresh());
@@ -110,7 +118,7 @@ class ImportDialog extends Dialog {
             cards.setItemLabelGenerator(ImportDialog::label);
             cards.setPlaceholder("keep as an unknown card");
             cards.setClearButtonVisible(true);
-            cards.setWidth("24em");
+            cards.setWidth("min(24em, 100%)");
             cards.addValueChangeListener(e -> {
                 list = DeckImport.choose(list, line, e.getValue());
                 count();
@@ -123,9 +131,10 @@ class ImportDialog extends Dialog {
         }
 
         private void count() {
-            long unknown = list.lines().stream().filter(l -> l.card() == null).count();
-            List<DeckRules.Problem> rules = what == For.COLLECTION ? List.of() : DeckRules.check(list.deck(), registry);
-            counts.setText(list.deck().crypt().size() + " crypt, " + list.deck().library().size() + " library"
+            long unknown = list.lines().stream().filter(DeckList.Line::unknown).count();
+            Deck whole = Cards.of(list).whole(list.name());
+            List<DeckRules.Problem> rules = what == For.COLLECTION ? List.of() : DeckRules.check(whole, registry);
+            counts.setText(whole.crypt().size() + " crypt, " + whole.library().size() + " library"
                     + (unknown > 0 ? ", " + unknown + (unknown == 1 ? " line names" : " lines name") + " no card" : "")
                     + (rules.isEmpty() || unknown > 0 ? "" : ", not legal: " + rules.getFirst().text()));
             counts.setClassName("deck-problem", unknown > 0 || !rules.isEmpty());
@@ -147,7 +156,7 @@ class ImportDialog extends Dialog {
         text.setHeight("18em");
         text.setPlaceholder("2x Name\n...");
         text.setHelperText(what == For.COLLECTION
-                ? "The text export of VDB's inventory, or any deck list" : "The text export of VDB, Amaranth, Lackey or JOL, or a deck of the tournament winning deck archive");
+                ? "The text export of VDB's inventory, or any deck list" : "The text export of VDB, Amaranth, Lackey or JOL, or a deck of the tournament winning deck archive; or a link of VDB's \"Deck-in-URL\"");
         Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> readFile(metadata.fileName(), bytes)));
         upload.setMaxFiles(one ? 1 : 200);
         upload.setMaxFileSize(20_000_000);
@@ -194,7 +203,12 @@ class ImportDialog extends Dialog {
             problem("Paste a deck list, or choose a file.");
             return;
         }
-        show(DeckImport.read("Unnamed deck", text.getValue(), registry), "the text");
+        try {
+            DeckList linked = DeckLink.read(text.getValue(), registry);
+            show(linked != null ? List.of(linked) : DeckImport.read("Unnamed deck", text.getValue(), registry), "the text");
+        } catch (IOException e) {
+            problem(e.getMessage());
+        }
     }
 
     private void readFile(String name, byte[] bytes) {
@@ -226,6 +240,7 @@ class ImportDialog extends Dialog {
             }
         }
         input.setVisible(false);
+        problem("");
         refresh();
     }
 

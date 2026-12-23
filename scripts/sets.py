@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes vtes-engine/src/main/resources/sets.txt from the VEKN CSVs: the sets, the preconstructed decks with their cards, and
-the sets each card is in. Run after a refresh of the CSVs (CardSetsTest compares the two)."""
+every official card with its name and the sets it is in. Run after a refresh of the CSVs (CardSetsTest compares the two)."""
 import collections
 import csv
 import pathlib
@@ -38,10 +38,10 @@ for file in ("vtescrypt.csv", "vteslib.csv"):
                 if m:
                     of = precons[code, m[1]]
                     of[r["Id"]] = of.get(r["Id"], 0) + int(m[2] or 1)
-        cards.append((r["Id"], codes))
-used = {c for _, codes in cards for c in codes}
+        cards.append((r["Id"], codes, r["Type"], r.get("Group") or "", r["Name"] + (" (ADV)" if r.get("Adv") else "")))
+used = {c for card in cards for c in card[1]}
 out = ["# Written by scripts/sets.py from the VEKN CSVs. S: a set (code, name, year); P: a preconstructed deck (set, name, cards); "
-       "C: a card's sets."]
+       "C: a card (its sets, type, group and name)."]
 out += [f"S\t{c}\t{n}\t{y}" for c, (n, y) in sets.items() if c in used]
 order = list(sets)
 for (code, short), of in sorted(precons.items(), key=lambda e: (order.index(e[0][0]), e[0][1])):
@@ -52,5 +52,5 @@ for (code, short), of in sorted(precons.items(), key=lambda e: (order.index(e[0]
     clan = crypt.most_common(1)[0][0]
     name = NAMES.get((code, short)) or (CLANS.get(clan, clan) if code in ("V5", "V5A", "V5C", "NB2", "NB3") else clan)
     out.append(f"P\t{code}\t{name}\t" + ",".join(f"{c}:{n}" for c, n in of.items()))
-out += [f"C\t{card}\t{','.join(codes)}" for card, codes in cards]
+out += [f"C\t{card}\t{','.join(codes)}\t{kind}\t{group}\t{name}" for card, codes, kind, group, name in cards]
 (ROOT / "vtes-engine/src/main/resources/sets.txt").write_text("\n".join(out) + "\n", encoding="utf-8")

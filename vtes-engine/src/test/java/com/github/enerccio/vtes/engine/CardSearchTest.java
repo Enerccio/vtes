@@ -76,8 +76,16 @@ class CardSearchTest {
     void theSetsAreTheCsvs() throws IOException {
         for (String file : List.of("vtescrypt.csv", "vteslib.csv")) {
             try (var in = Files.newBufferedReader(ROOT.resolve(file)); var records = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get().parse(in)) {
-                records.forEach(r -> assertEquals(Stream.of(r.get("Set").split(",")).map(s -> s.strip().split(":")[0]).filter(s -> !s.isEmpty())
-                        .map(s -> s.toLowerCase().startsWith("promo") ? "Promo" : s).distinct().toList(), CardSets.of(Integer.parseInt(r.get(0))), r.get("Name")));
+                records.forEach(r -> {
+                    int id = Integer.parseInt(r.get(0));
+                    assertEquals(Stream.of(r.get("Set").split(",")).map(s -> s.strip().split(":")[0]).filter(s -> !s.isEmpty())
+                            .map(s -> s.toLowerCase().startsWith("promo") ? "Promo" : s).distinct().toList(), CardSets.of(id), r.get("Name"));
+                    boolean crypt = file.equals("vtescrypt.csv");
+                    assertEquals(new CardSets.Official(id, r.get("Type"), crypt ? r.get("Group") : "",
+                            r.get("Name") + (crypt && !r.get("Adv").isEmpty() ? " (ADV)" : "")), CardSets.card(id));
+                    assertEquals(crypt, CardSets.card(id).crypt());
+                    assertEquals(id, CardNames.official(CardSets.card(id).name() + (crypt ? " (G" + r.get("Group") + ")" : "")).id(), "found by its name");
+                });
             }
         }
     }

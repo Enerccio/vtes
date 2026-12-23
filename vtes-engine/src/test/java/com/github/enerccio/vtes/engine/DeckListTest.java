@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.dsl.ir.Ir;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -150,6 +151,34 @@ class DeckListTest {
         assertEquals("Nobody At All", d.lines().getFirst().written());
         assertTrue(d.lines().getFirst().crypt());
         assertEquals("Villein", REGISTRY.get(d.lines().get(1).near().getFirst()).name());
+    }
+
+    /** An official card without a script is no typing error: it has no near names, isn't in the deck to play, and is written again. */
+    @Test
+    void cardsWithoutAScript() {
+        CardRegistry few = new CardRegistry(new Ir.ScriptSet(REGISTRY.cards().stream().filter(p -> !p.name().equals("Villein") && p.id() != 200107).toList(), "x"));
+        CardSets.Official vampire = CardSets.card(200107);
+        String text = "Crypt (2 cards)\n1x " + vampire.name() + "   5 aus   Toreador:" + vampire.group()
+                + "\nLibrary (6 cards)\n2x Villein\n3x Blood Doll\n1x monocle of clarity\n1x Vilein\n";
+        DeckList d = DeckList.read("x", text.lines().toList(), few);
+        assertFalse(d.resolved());
+        assertEquals(3, d.deck().library().size());
+        assertEquals(java.util.Arrays.asList(200107, REGISTRY.byName("Villein").id(), null, 101240, null), d.lines().stream().map(DeckList.Line::unscripted).toList());
+        assertEquals("Monocle of Clarity", d.lines().get(3).written());
+        assertEquals(List.of(), d.lines().get(3).near());
+        assertEquals(List.of("Vilein"), d.lines().stream().filter(DeckList.Line::unknown).map(DeckList.Line::written).toList());
+        Deck whole = new Deck("x", List.of(200107), List.of(101240, 101240, REGISTRY.byName("Villein").id(), REGISTRY.byName("Blood Doll").id()));
+        String written = DeckList.write(whole, "", "", few);
+        assertTrue(written.contains("Library (4 cards)"), written);
+        assertTrue(written.contains("Master (2)") && written.contains("Equipment (2)"), written);
+        DeckList back = DeckList.read("x", written.lines().toList(), few);
+        assertEquals(d.lines().stream().filter(l -> l.unscripted() != null).map(DeckList.Line::unscripted).sorted().toList(),
+                back.lines().stream().filter(l -> l.unscripted() != null).map(DeckList.Line::unscripted).sorted().toList());
+        assertEquals("Monocle of Clarity", DeckList.read("x", List.of("[crypt]", "1\t101240\tMonocle"), few).lines().getFirst().written());
+        assertEquals("The library has 4 cards, it needs 60 to 90.", DeckRules.check(whole, few).get(1).text());
+        assertEquals("High Stakes is banned.", DeckRules.check(new Deck("x", List.of(), List.of(100928)), few).getLast().text());
+        assertNull(CardNames.official("Vilein"));
+        assertNull(CardNames.official("Theo Bell"), "several of that name");
     }
 
     @Test

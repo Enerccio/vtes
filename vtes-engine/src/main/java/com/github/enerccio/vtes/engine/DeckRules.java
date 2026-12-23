@@ -34,7 +34,7 @@ public final class DeckRules {
         return BANNED.contains(card);
     }
 
-    /** Everything that makes the deck illegal; empty for a legal one. */
+    /** Everything that makes the deck illegal; empty for a legal one. A card without a script counts like any other. */
     public static List<Problem> check(Deck deck, CardRegistry registry) {
         List<Problem> out = new ArrayList<>();
         if (deck.crypt().size() < CRYPT) {
@@ -45,7 +45,7 @@ public final class DeckRules {
             out.add(new Problem("The library has " + cards(library) + ", it needs " + LIBRARY_LEAST + " to " + LIBRARY_MOST + ".", null));
         }
         // "a single group or two consecutive groups"; a vampire of group ANY goes with every group
-        TreeSet<Integer> groups = deck.crypt().stream().map(id -> registry.get(id).traits().group())
+        TreeSet<Integer> groups = deck.crypt().stream().map(id -> registry.find(id).map(p -> p.traits().group()).orElseGet(() -> CardSets.card(id) == null ? null : CardSets.card(id).group()))
                 .filter(g -> g != null && g.matches("\\d+")).map(Integer::valueOf).collect(Collectors.toCollection(TreeSet::new));
         if (!groups.isEmpty() && groups.last() - groups.first() > 1) {
             out.add(new Problem("The crypt mixes groups " + groups.stream().map(String::valueOf).collect(Collectors.joining(", "))
@@ -55,8 +55,8 @@ public final class DeckRules {
         cards.addAll(deck.library());
         for (int id : cards) {
             if (banned(id)) {
-                Ir.CardProgram p = registry.get(id);
-                out.add(new Problem(p.name() + " is banned.", id));
+                String name = registry.find(id).map(Ir.CardProgram::name).orElseGet(() -> CardSets.card(id) == null ? "Card " + id : CardSets.card(id).name());
+                out.add(new Problem(name + " is banned.", id));
             }
         }
         return out;

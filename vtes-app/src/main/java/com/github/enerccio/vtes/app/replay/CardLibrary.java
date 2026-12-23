@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.app.replay;
 
 import com.github.enerccio.llm.commons.Configuration;
+import com.github.enerccio.vtes.bots.DeckPlan;
 import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.bots.llm.DeckStudy;
 import com.github.enerccio.vtes.bots.llm.LlmClient;
@@ -55,8 +56,12 @@ public final class CardLibrary {
     /** What is kept about a deck that is none of the lists, by its name; null when it isn't known. */
     private java.util.function.Function<String, About> stored = name -> null;
 
-    /** What a deck's author says about it, and the bots' plan for it; either may be null. */
-    public record About(String comments, String plan) {
+    /**
+     * What a deck's author says about it, and the bots' plan for it; either may be null.
+     *
+     * @param versions the deck as it is and as it was: the plan may name cards of any of them
+     */
+    public record About(String comments, String plan, Supplier<List<Deck>> versions) {
     }
 
     /** Where the models' notes on the decks are kept, null for none. */
@@ -142,6 +147,33 @@ public final class CardLibrary {
         } catch (IOException e) {
             log.warn("The plan of {} could not be read: {}", deck, e.toString());
             return null;
+        }
+    }
+
+    /** The plan the bots play a deck to, by the deck's name; null when it has none, or one that can't be used (which is logged). */
+    public BotPlan botPlan(Deck deck) {
+        String text = plan(deck.name());
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        About about = stored.apply(deck.name());
+        List<Integer> crypt = new ArrayList<>(deck.crypt());
+        List<Integer> library = new ArrayList<>(deck.library());
+        for (Deck d : about == null ? List.<Deck>of() : about.versions().get()) {
+            crypt.addAll(d.crypt());
+            library.addAll(d.library());
+        }
+        BotPlan plan = new BotPlan(text, new Deck(deck.name(), crypt.stream().distinct().sorted().toList(), library.stream().distinct().sorted().toList()));
+        return plans(deck, plan) == DeckPlan.Library.NONE ? null : plan;
+    }
+
+    /** The plan for a bot that plays the deck; none when it is null, or can't be used (any more). */
+    public DeckPlan.Library plans(Deck deck, BotPlan plan) {
+        try {
+            return plan == null ? DeckPlan.Library.NONE : plan.of(deck, registry);
+        } catch (RuntimeException e) {
+            log.warn("The bots play {} without its plan: {}", deck.name(), e.getMessage());
+            return DeckPlan.Library.NONE;
         }
     }
 

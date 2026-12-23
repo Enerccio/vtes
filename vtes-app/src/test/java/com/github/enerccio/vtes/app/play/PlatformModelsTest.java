@@ -79,6 +79,10 @@ class PlatformModelsTest {
         return new PlatformModels(services, ai, null);
     }
 
+    private static Map<Bot, Models> of(InferenceServices services) {
+        return Map.of(Bot.LOCAL, models(services));
+    }
+
     private static Deck deck(String name) {
         return LIBRARY.decks().stream().filter(d -> d.name().contains(name)).findFirst().orElseThrow().deck();
     }
@@ -89,7 +93,7 @@ class PlatformModelsTest {
         List<Request> requests = new ArrayList<>();
         InferenceServices services = services(requests, r -> call("answer", "{\"option_id\":\"?\"}")); // no option: the rule bot plays on
         List<Deck> decks = List.of(deck("v5-toreador"), deck("v5-tremere"), deck("v5-toreador"));
-        LiveGame live = LiveGame.prepare(LIBRARY, decks, List.of(Bot.LOCAL, Bot.LOCAL, Bot.LOCAL), -1, 7, models(services));
+        LiveGame live = LiveGame.prepare(LIBRARY, decks, List.of(Bot.LOCAL, Bot.LOCAL, Bot.LOCAL), -1, 7, of(services));
         for (int i = 0; i < 400 && live.step(() -> true); i++) {
             // on it goes
         }
@@ -106,7 +110,7 @@ class PlatformModelsTest {
         live.close();
 
         List<Request> again = new ArrayList<>();
-        LiveGame other = LiveGame.prepare(LIBRARY, decks, List.of(Bot.LOCAL, Bot.LOCAL, Bot.LOCAL), -1, 8, models(services(again,
+        LiveGame other = LiveGame.prepare(LIBRARY, decks, List.of(Bot.LOCAL, Bot.LOCAL, Bot.LOCAL), -1, 8, of(services(again,
                 r -> call("answer", "{\"option_id\":\"?\"}"))));
         for (int i = 0; i < 60 && other.step(() -> true); i++) {
             // another game
@@ -128,7 +132,7 @@ class PlatformModelsTest {
             return call("answer", "{\"option_id\":\"" + id + "\",\"reason\":\"a test\"}");
         });
         LiveGame live = LiveGame.prepare(LIBRARY, List.of(deck("v5-toreador"), deck("v5-tremere")), List.of(Bot.LOCAL, Bot.RULES), -1, 7,
-                models(services));
+                of(services));
         for (int i = 0; i < 40 && live.step(() -> true); i++) {
             // on it goes
         }
@@ -153,7 +157,7 @@ class PlatformModelsTest {
         for (boolean traitors : new boolean[]{true, false}) {
             List<Request> requests = new ArrayList<>();
             InferenceServices services = services(requests, r -> call("answer", "{\"option_id\":\"?\"}"));
-            LiveGame live = LiveGame.prepare(LIBRARY, decks, List.of(Bot.LOCAL, Bot.RULES), -1, 7, models(services), traitors);
+            LiveGame live = LiveGame.prepare(LIBRARY, decks, List.of(Bot.LOCAL, Bot.RULES), -1, 7, of(services), traitors);
             for (int i = 0; i < 30 && live.step(() -> true); i++) {
                 // on it goes
             }
@@ -164,7 +168,7 @@ class PlatformModelsTest {
             SavedGame saved = saves.list().getFirst();
             assertEquals(traitors, saved.traitors());
             requests.clear();
-            LiveGame again = LiveGame.restore(LIBRARY, saved, List.of(), models(services));
+            LiveGame again = LiveGame.restore(LIBRARY, saved, List.of(), of(services));
             for (int i = 0; i < 60 && again.step(() -> true); i++) {
                 // carried on
             }

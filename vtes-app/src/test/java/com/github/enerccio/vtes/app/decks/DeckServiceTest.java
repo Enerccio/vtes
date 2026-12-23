@@ -213,13 +213,24 @@ class DeckServiceTest {
         shelf.copy("bundled:Arika Turbo");
         assertEquals(library.plan("Arika Turbo"), library.plan("Arika Turbo (anna)"));
         assertNull(library.plan("Nobody's (anna)"));
+        // the plan goes on when cards it names are out of the deck, and knows none of another's
+        String id = decks.own().stream().filter(s -> s.deck().playingName().equals("Arika Turbo (anna)")).findFirst().orElseThrow().deck().getUuid();
+        var gone = library.registry().byName("Distraction");
+        Cards now = decks.visible(id).cards();
+        int copies = now.count(gone.id());
+        assertTrue(copies > 0 && library.plan("Arika Turbo").contains("Distraction"));
+        decks.addVersion(id, now.with(gone, -copies).with(library.registry().byName("Villein"), copies), null);
+        DeckOption o = DeckShelf.find(shelf.options(), id);
+        assertNotNull(library.botPlan(o.deck()));
+        assertNotNull(library.botPlan(o.deck()).of(o.deck(), library.registry()).forDeck("Arika Turbo (anna)"));
+        assertNull(library.botPlan(new com.github.enerccio.vtes.engine.Deck("Nobody's (anna)", List.of(), List.of())));
     }
 
     /** Unknown cards are in the exported list too, and come back from it. */
     @Test
     void theExportKeepsUnknownCards() {
         CardLibrary library = context.bean(CardLibrary.class);
-        Cards c = new Cards(Map.of(200107, 12), Map.of(library.registry().byName("Villein").id(), 4), List.of("2x Monocle of Clarity"));
+        Cards c = new Cards(Map.of(200107, 12), Map.of(library.registry().byName("Villein").id(), 4), List.of("2x Monocle of Obscurity"));
         String text = c.text("Unknown", "Me", "About it", library.registry());
         var back = DeckImport.read("x.txt", text, library.registry()).getFirst();
         assertEquals("Unknown", back.name());
@@ -229,10 +240,34 @@ class DeckServiceTest {
     @Test
     void aDeckWithUnknownCardsIsKeptButNotPlayed() throws Exception {
         as(anna);
-        DeckService.Shelved s = decks.create("Unknown", null, null, new Cards(Map.of(200107, 12), Map.of(), List.of("2x Monocle of Clarity")));
-        assertEquals(List.of("2x Monocle of Clarity"), decks.visible(s.deck().getUuid()).cards().missing());
+        DeckService.Shelved s = decks.create("Unknown", null, null, new Cards(Map.of(200107, 12), Map.of(), List.of("2x Monocle of Obscurity")));
+        assertEquals(List.of("2x Monocle of Obscurity"), decks.visible(s.deck().getUuid()).cards().missing());
         DeckOption o = DeckShelf.find(shelf.options(), s.deck().getUuid());
         assertFalse(o.playable());
         assertEquals("a card is not known", o.problem());
+    }
+
+    /** A card without a script is a card: it is counted, kept and exported, only not played; also one that an earlier version kept as an unknown line. */
+    @Test
+    void aCardWithoutAScriptIsNoUnknownCard() throws Exception {
+        as(anna);
+        CardLibrary library = context.bean(CardLibrary.class);
+        Cards read = Cards.of(DeckImport.read("x.txt", "Crypt (0)\nLibrary (5)\n2x Monocle of Clarity\n1x Playing for Keeps\n2x Villein\n", library.registry()).getFirst());
+        assertEquals(List.of(), read.missing());
+        assertEquals(5, read.size());
+        assertEquals(5, read.whole("").library().size());
+        assertEquals(2, read.deck("", library.registry()).library().size());
+        assertEquals(Map.of("Monocle of Clarity", 2, "Playing for Keeps", 1), read.unscripted(library.registry()).entrySet().stream()
+                .collect(java.util.stream.Collectors.toMap(e -> e.getKey().name(), Map.Entry::getValue)));
+        assertEquals("2 cards have no script yet", read.problem(library.registry()));
+        String id = decks.create("Monocles", null, null, read).deck().getUuid();
+        assertEquals(read, decks.visible(id).cards());
+        DeckOption o = DeckShelf.find(shelf.options(), id);
+        assertFalse(o.playable());
+        String text = read.text("Monocles", null, null, library.registry());
+        assertTrue(text.contains("Library (5 cards)") && text.contains("Equipment (2)\n-------------\n2x Monocle of Clarity"), text);
+        assertEquals(read, Cards.of(DeckImport.read("x.txt", text, library.registry()).getFirst()));
+        assertEquals(List.of("+1 Monocle of Clarity"), read.with(101240, 1).since(read, library.registry()));
+        assertEquals(new Cards(Map.of(), Map.of(101240, 2), List.of("1x Monocle of Obscurity")), Cards.of("", "", "2x Monocle of Clarity\n1x Monocle of Obscurity"));
     }
 }

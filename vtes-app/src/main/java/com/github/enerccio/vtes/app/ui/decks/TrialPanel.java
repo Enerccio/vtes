@@ -82,6 +82,16 @@ class TrialPanel extends Div {
     private final Select<Test> earlier = new Select<>();
     private final Button forget = new Button(VaadinIcon.TRASH.create(), e -> forget());
     private final Div state = new Div();
+    /** The test being played: changed in place, so that no click on its button is lost. */
+    private final Div running = new Div();
+    private final ProgressBar bar = new ProgressBar();
+    private final Span how = new Span();
+    private final Button stop = new Button("Stop", VaadinIcon.STOP.create(), e -> {
+        Test t = earlier.getValue();
+        if (t != null && t.job() != null) {
+            t.job().stop();
+        }
+    });
     /** Where a test is set up; folded away once there is one to look at. */
     private final NativeDetails setup = new NativeDetails("New test");
     private final TrialResult result;
@@ -141,7 +151,13 @@ class TrialPanel extends Div {
         state.addClassName("trial-state");
         setup.addClassName("trial-setup");
         setup.setContent(new Div(field, form, cost));
-        add(about, setup, list, state, result);
+        stop.addThemeVariants(ButtonVariant.SMALL);
+        stop.setTooltipText("The games played until now count");
+        Div line = new Div(how, stop);
+        line.addClassName("trial-progress");
+        running.add(bar, line);
+        running.addClassName("trial-state");
+        add(about, setup, list, running, state, result);
     }
 
     static String name(DeckTrial.Bot b) {
@@ -205,23 +221,20 @@ class TrialPanel extends Div {
         forget.setVisible(t != null && t.job() == null);
         if (t == null) {
             result.clear();
+            running.setVisible(false);
             return;
         }
         StoredTrial s = t.stored();
         Job j = t.job();
         boolean pairs = s.pairs();
+        running.setVisible(j != null);
         if (j != null) {
-            ProgressBar bar = new ProgressBar(0, s.getGames(), Math.min(j.finished(), s.getGames()));
+            bar.setMax(s.getGames());
+            bar.setValue(Math.min(j.finished(), s.getGames()));
             long left = j.secondsLeft();
-            Span how = new Span(j.stopping() ? "Stopping" : !j.playing() ? "Waits for your other test to end"
+            how.setText(j.stopping() ? "Stopping" : !j.playing() ? "Waits for your other test to end"
                     : j.finished() + " of " + s.getGames() + (pairs ? " pairs of games" : " games") + (left < 0 ? "" : ", about " + time(left) + " left"));
-            Button stop = new Button("Stop", VaadinIcon.STOP.create(), e -> j.stop());
-            stop.addThemeVariants(ButtonVariant.SMALL);
             stop.setEnabled(!j.stopping());
-            stop.setTooltipText("The games played until now count");
-            Div line = new Div(how, stop);
-            line.addClassName("trial-progress");
-            state.add(bar, line);
         }
         try {
             if (s.getVersion() != shown.version || !s.getCards().equals(shown.cards.fingerprint())) {

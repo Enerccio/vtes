@@ -893,3 +893,117 @@ circle.trial-others, rect.trial-lost {
 .markdown-text pre {
     white-space: pre-wrap;
 }
+
+/* The deleted decks (ui.decks.TrashDialog) */
+.trash-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--lumo-space-s);
+    padding: var(--lumo-space-xs) 0;
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.trash-deck {
+    flex: 1 1 14em;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* The parts of a page (ui.decks.Parts): side by side, on a narrow window one at a time under their tabs */
+.parts-bar {
+    display: none;
+    flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+    .parts > .parts-bar {
+        display: flex;
+        position: sticky;
+        top: calc(-1 * var(--lumo-space-m));
+        z-index: 1;
+        background: var(--lumo-base-color);
+    }
+
+    .parts vaadin-split-layout::part(splitter) {
+        display: none;
+    }
+
+    /* the split's own places of its two sides are inline styles */
+    .parts vaadin-split-layout > * {
+        flex: 1 1 100% !important;
+        padding-inline-end: 0;
+    }
+
+    .parts[part-shown="find"] .part-deck, .parts[part-shown="find"] .part-beside, .parts[part-shown="find"] vaadin-split-layout vaadin-split-layout,
+    .parts[part-shown="deck"] .part-find, .parts[part-shown="deck"] .part-beside,
+    .parts[part-shown="beside"] .part-find, .parts[part-shown="beside"] .part-deck {
+        display: none;
+    }
+
+    /* what is about the deck as a whole stands over its cards, not over the other parts, and all of it scrolls */
+    .parts[part-shown="deck"], .parts[part-shown="find"] {
+        overflow-y: auto;
+    }
+
+    .parts[part-shown="deck"] > *, .parts[part-shown="find"] > * {
+        flex-shrink: 0;
+    }
+
+    /* the list of the found cards keeps a height one can use */
+    .parts[part-shown="find"] > vaadin-split-layout {
+        flex: 1 0 36em !important;
+        height: auto !important;
+    }
+
+    .parts[part-shown="deck"] vaadin-split-layout, .parts[part-shown="deck"] .deck-cards {
+        height: auto !important;
+        overflow: visible;
+    }
+
+    .parts[part-shown="beside"] > .deck-actions, .parts:not([part-shown="deck"]) > .deck-about, .parts:not([part-shown="deck"]) > .deck-problems {
+        display: none;
+    }
+}
+
+.phone-only {
+    display: none !important;
+}
+
+.deck-actions vaadin-details-summary {
+    white-space: normal;
+}
+
+/* A phone; ui.PageWidth has the same number */
+@media (max-width: 640px) {
+    .phone-only {
+        display: block !important;
+    }
+
+    .vtes-header {
+        padding: var(--lumo-space-xs) var(--lumo-space-s);
+        gap: 0;
+    }
+
+    .vtes-nav {
+        flex-wrap: wrap;
+        gap: 0 var(--lumo-space-s);
+    }
+
+    .vtes-title {
+        margin-right: 0;
+    }
+
+    .vtes-who {
+        display: none;
+    }
+
+    .deck-buttons {
+        gap: var(--lumo-space-xs);
+    }
+
+    .deck-changes {
+        max-width: 100%;
+        white-space: normal;
+    }
+}

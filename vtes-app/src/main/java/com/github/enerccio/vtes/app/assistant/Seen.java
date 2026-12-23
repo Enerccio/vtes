@@ -46,10 +46,14 @@ record Seen(String name, String playing, String about, StoredDeck stored, boolea
         if (number > 0 && mine) {
             b.append(" This is version ").append(number).append(older ? ", an older one: it can't be changed, only restored." : ", the last one.");
         }
-        List<String> problems = DeckRules.check(deck(registry), registry).stream().map(DeckRules.Problem::text).toList();
+        List<String> problems = DeckRules.check(cards.whole(playing), registry).stream().map(DeckRules.Problem::text).toList();
         b.append("\nLegality: ").append(problems.isEmpty() ? "legal." : "NOT LEGAL. " + String.join(" ", problems));
         if (!cards.missing().isEmpty()) {
             b.append("\nLines of the list that name no card the app knows:\n").append(quoted(String.join("\n", cards.missing())));
+        }
+        if (!cards.unscripted(registry).isEmpty()) {
+            b.append("\nCards of it that this app has no script for yet: they are real cards and count, but the deck can't be played or tested here with them:\n");
+            cards.unscripted(registry).forEach((o, n) -> b.append("- ").append(n).append("x ").append(o.name()).append(" (").append(o.type()).append(")\n"));
         }
         b.append("\n").append(holdings.kept() ? "The person keeps a collection; cards it has too few of are marked." : "The person keeps no collection here: nothing is known of which cards they own.");
         b.append("\n\n").append(DeckWords.list(deck(registry), registry, this::lacking));

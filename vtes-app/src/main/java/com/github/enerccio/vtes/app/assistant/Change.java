@@ -117,7 +117,7 @@ public record Change(Map<Integer, Integer> in, Map<Integer, Integer> out) {
 
     /** What would be illegal about the deck with the change. */
     public List<String> problems(Cards deck, CardRegistry registry) {
-        return DeckRules.check(on(deck, registry).deck("", registry), registry).stream().map(DeckRules.Problem::text).toList();
+        return DeckRules.check(on(deck, registry).whole(""), registry).stream().map(DeckRules.Problem::text).toList();
     }
 
     /** "+2 Villein, -2 Blood Doll"; crypt cards with their group. */

@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.app.ui.play;
 
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.vtes.app.ui.AiPicker;
+import com.github.enerccio.vtes.app.play.ClaudeAccess;
 import com.github.enerccio.vtes.app.play.Models;
 import com.github.enerccio.vtes.app.play.PlatformModels;
 import com.github.enerccio.vtes.app.play.GameRunner;
@@ -39,7 +40,9 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -97,6 +100,9 @@ public class PlayView extends VerticalLayout {
     @Autowired
     private InferenceServices inference;
 
+    @Autowired
+    private ClaudeAccess claude;
+
     private final Select<Integer> players = new Select<>();
     private final List<Select<DeckOption>> decks = new ArrayList<>();
     private final List<Select<Role>> roles = new ArrayList<>();
@@ -130,6 +136,7 @@ public class PlayView extends VerticalLayout {
         setSpacing(true);
 
         List<DeckOption> options = shelf.options();
+        boolean mayUseClaude = claude.allowed();
         List<DeckOption> playable = replays.library().decks().stream().filter(DeckOption::playable).toList(); // to begin with, the bundled ones
         for (int i = 0; i < MAX_SEATS; i++) {
             Select<DeckOption> d = new Select<>();
@@ -145,7 +152,11 @@ public class PlayView extends VerticalLayout {
             Select<Role> r = new Select<>();
             r.setLabel("Played by");
             r.setItems(Role.values());
-            r.setItemLabelGenerator(x -> x.label);
+            r.setItemLabelGenerator(x -> x == Role.CLAUDE && !mayUseClaude ? x.label + " (administrators only)" : x.label);
+            r.setItemEnabledProvider(x -> x != Role.CLAUDE || mayUseClaude);
+            if (!mayUseClaude) {
+                r.setTooltipText(ClaudeAccess.WHY);
+            }
             r.setValue(i == 0 ? Role.YOU : Role.RULES);
             r.setWidth("10em");
             int seat = i;
@@ -307,6 +318,9 @@ public class PlayView extends VerticalLayout {
         try {
             resumed = background(save.human(), save.bots()) ? LiveGame.restore(replays.library(), save, saves.chat(save.id()), models(save.bots()))
                     : LiveGame.resume(replays.library(), save, saves.chat(save.id()));
+        } catch (SecurityException e) {
+            error("Claude plays a seat of this game. " + e.getMessage() + " The game stays saved: it can be replayed, and an administrator can carry it on.");
+            return;
         } catch (RuntimeException e) {
             log.warn("The saved game {} can't be resumed", save.id(), e);
             String changed = replays.library().registry().version().equals(save.version()) ? ""
@@ -359,6 +373,9 @@ public class PlayView extends VerticalLayout {
         try {
             started = background(human, bots) ? LiveGame.prepare(replays.library(), chosen, bots, human, s, models(bots), traitors.getValue())
                     : LiveGame.start(replays.library(), chosen, bots, human, s);
+        } catch (SecurityException e) {
+            error(e.getMessage());
+            return;
         } catch (RuntimeException e) {
             log.error("The game failed to start", e);
             error("The game failed: " + e.getMessage());
@@ -373,16 +390,20 @@ public class PlayView extends VerticalLayout {
         return human < 0 || bots.stream().anyMatch(b -> b != null && b.model());
     }
 
-    /** What plays the seats of the local model, null when there is none; made here for the user of the page. */
-    private Models models(List<Bot> bots) {
-        if (!bots.contains(Bot.LOCAL)) {
-            return null;
+    /** What plays the seats of models; made here for the user of the page, who may not be allowed to use Claude. */
+    private Map<Bot, Models> models(List<Bot> bots) {
+        Map<Bot, Models> out = new EnumMap<>(Bot.class);
+        if (bots.contains(Bot.CLAUDE)) {
+            out.put(Bot.CLAUDE, claude.models());
         }
-        if (model.value() == null) {
-            model.needed(true);
-            throw new IllegalArgumentException("choose the AI that plays the local model's seats");
+        if (bots.contains(Bot.LOCAL)) {
+            if (model.value() == null) {
+                model.needed(true);
+                throw new IllegalArgumentException("choose the AI that plays the local model's seats");
+            }
+            out.put(Bot.LOCAL, new PlatformModels(inference, model.value()));
         }
-        return new PlatformModels(inference, model.value());
+        return out;
     }
 
     /** The choice of the AI is there when a seat needs it. */

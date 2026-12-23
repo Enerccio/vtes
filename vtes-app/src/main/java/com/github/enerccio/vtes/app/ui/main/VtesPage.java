@@ -123,6 +123,7 @@ public abstract class VtesPage extends LoginCheckRoute {
         nav.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         nav.addClassName("vtes-nav");
         Span who = new Span(user.getFullName() == null || user.getFullName().isBlank() ? user.getLogin() : user.getFullName());
+        who.addClassName("vtes-who");
         Button exit = new Button("Log out", VaadinIcon.SIGN_OUT.create(), e -> logout());
         exit.addThemeVariants(ButtonVariant.TERTIARY);
         HorizontalLayout header = new HorizontalLayout(nav, who, exit);

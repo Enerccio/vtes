@@ -5,6 +5,7 @@ import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.app.play.Prompt.Choice;
 import com.github.enerccio.vtes.app.play.Prompt.Mode;
 import com.github.enerccio.vtes.app.replay.Bot;
+import com.github.enerccio.vtes.app.replay.BotPlan;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.TableSnapshot;
@@ -96,8 +97,10 @@ public final class LiveGame {
     /** The log as shown: the engine's lines and, in an automatic game, the models' reasons between them. */
     private final List<String> shown = new ArrayList<>();
     private int logged;
-    /** The models of the seats of {@link Bot#LOCAL}, null when there is none. */
-    private Models local;
+    /** What the seats of models get theirs from, by the kind of the seat's bot. */
+    private Map<Bot, Models> models;
+    /** The plan each seat's bot plays its deck to, null for none. */
+    private List<BotPlan> plans = List.of();
     /** What tells the game from others, for the models' caches: made of its seed and decks, so it is the same when carried on. */
     private String key;
     /** What passed between the game and its models, in order; added to on the game's thread, read by the page that saves. */
@@ -126,26 +129,34 @@ public final class LiveGame {
 
     /** A game that has not begun: its steps are for a {@link GameRunner} to play. {@code human} is -1 for an automatic game. */
     public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
-        return prepare(library, decks, bots, human, seed, null);
+        return prepare(library, decks, bots, human, seed, Map.of());
     }
 
-    /** @param local the models of the seats of {@link Bot#LOCAL}, null when there is none */
-    public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed, Models local) {
-        return prepare(library, decks, bots, human, seed, local, false);
+    /** @param models where the seats of {@link Bot#CLAUDE} and {@link Bot#LOCAL} get theirs; a game with such a seat needs its */
+    public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed, Map<Bot, Models> models) {
+        return prepare(library, decks, bots, human, seed, models, false);
     }
 
     /** @param traitors the models' seats may break their promises */
-    public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed, Models local,
+    public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed, Map<Bot, Models> models,
                                    boolean traitors) {
-        LiveGame live = create(library, decks, bots, human, seed, true, true, traitors, local); // new games strike bargains
+        List<BotPlan> plans = new ArrayList<>();
+        for (int i = 0; i < decks.size(); i++) {
+            plans.add(i == human || bots.get(i) == null || bots.get(i).model() ? null : library.botPlan(decks.get(i)));
+        }
+        LiveGame live = create(library, decks, bots, human, seed, true, true, traitors, models, plans); // new games strike bargains
         live.publish(null);
         return live;
     }
 
     private static LiveGame create(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed,
-                                   boolean bargains, boolean pleas, boolean traitors, Models local) {
-        if (local == null && bots.contains(Bot.LOCAL)) {
+                                   boolean bargains, boolean pleas, boolean traitors, Map<Bot, Models> models,
+                                   List<BotPlan> plans) {
+        if (bots.contains(Bot.LOCAL) && !models.containsKey(Bot.LOCAL)) {
             throw new IllegalArgumentException("Choose the AI the local model's seats are played by.");
+        }
+        if (bots.contains(Bot.CLAUDE) && !models.containsKey(Bot.CLAUDE)) {
+            throw new IllegalArgumentException("Claude plays a seat of the game, and it is not there to be asked.");
         }
         String game = hash(seed + decks.stream().map(LiveGame::hash).toList().toString());
         Game g = Game.start(library.registry(), decks, seed);
@@ -159,14 +170,16 @@ public final class LiveGame {
             Bot b = i == human ? null : bots.get(i);
             Deck deck = decks.get(i);
             seats.add(b);
-            Models from = b == Bot.LOCAL ? local : Models.CLAUDE;
+            Models from = b == null ? null : models.get(b);
             Models.Seat seat = new Models.Seat(game, i, hash(deck));
             agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1,
                     name -> library.modelPlan(deck, from.notes(), (system, tools) -> from.strategist(seat, system, tools)),
-                    (system, tools) -> from.client(seat, system, tools), traitors);
+                    (system, tools) -> from.client(seat, system, tools), traitors,
+                    library.plans(deck, i < plans.size() ? plans.get(i) : null));
         }
         LiveGame live = new LiveGame(g, human, agents, decks, seats, seed);
-        live.local = local;
+        live.models = models;
+        live.plans = plans;
         live.key = game;
         for (int i = 0; i < agents.length; i++) {
             if (agents[i] instanceof LlmAgent a) {
@@ -194,7 +207,7 @@ public final class LiveGame {
     }
 
     private Models models(int seat) {
-        return bots.get(seat) == Bot.LOCAL ? local : Models.CLAUDE;
+        return models.get(bots.get(seat));
     }
 
     private Models.Seat seat(int seat) {
@@ -239,11 +252,11 @@ public final class LiveGame {
 
     /** @param chat the models' chat kept with the save: they remember from it what they were after */
     public static LiveGame restore(CardLibrary library, SavedGame save, List<Chat.Entry> chat) {
-        return restore(library, save, chat, null);
+        return restore(library, save, chat, Map.of());
     }
 
-    /** @param local as in {@link #prepare(CardLibrary, List, List, int, long, Models)} */
-    public static LiveGame restore(CardLibrary library, SavedGame save, List<Chat.Entry> chat, Models local) {
+    /** @param models as in {@link #prepare(CardLibrary, List, List, int, long, Map)} */
+    public static LiveGame restore(CardLibrary library, SavedGame save, List<Chat.Entry> chat, Map<Bot, Models> models) {
         if (save.human() >= save.decks().size()) {
             throw new IllegalArgumentException("The saved game has no seat " + save.human() + ".");
         }
@@ -252,7 +265,7 @@ public final class LiveGame {
             bots.add(i == save.human() ? null : save.bot(i));
         }
         LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
-                save.traitors(), local);
+                save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList());
         Game g = live.g;
         live.chat.addAll(chat);
         java.util.Map<Integer, String> reasons = new java.util.HashMap<>();
@@ -297,7 +310,7 @@ public final class LiveGame {
      */
     public SavedGame toSave(String id, String title, String scripts) {
         return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
-                bargains, pleas, traitors);
+                bargains, pleas, traitors, plans);
     }
 
     /** What passed between the game and its models so far. */

@@ -29,7 +29,8 @@ public class DeckShelf {
         this.decks = decks;
         library.storedDecks(name -> {
             StoredDeck d = decks.named(name);
-            return d == null ? null : new CardLibrary.About(d.getDescription(), d.getPlan());
+            return d == null ? null : new CardLibrary.About(d.getDescription(), d.getPlan(),
+                    () -> decks.lists(d).stream().map(c -> c.deck(name, library.registry())).toList());
         });
     }
 

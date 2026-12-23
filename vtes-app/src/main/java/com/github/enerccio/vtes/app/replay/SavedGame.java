@@ -18,20 +18,27 @@ import java.util.List;
  * @param bargains the table could strike bargains (docs/design.md, Bots → Bargains); off for games saved before them
  * @param pleas    rescues could be asked for across the table; off for games saved before that
  * @param traitors the models' seats may break their promises (docs/llm-player-prompt.md, Traitors)
+ * @param plans    the plan each seat's bot played its deck to, null for none; empty for a game whose bots had none (saved before they did)
  */
 public record SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks,
                         List<Bot> bots, List<String> answers, String result, boolean bargains, boolean pleas,
-                        boolean traitors) {
+                        boolean traitors, List<BotPlan> plans) {
 
     public SavedGame {
         decks = List.copyOf(decks);
         bots = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(bots));
         answers = List.copyOf(answers);
+        plans = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(plans));
     }
 
     /** A game that hasn't ended: it can be carried on in the play page. */
     public boolean resumable() {
         return result == null;
+    }
+
+    /** The plan of a seat's bot, or null. */
+    public BotPlan plan(int seat) {
+        return seat < plans.size() ? plans.get(seat) : null;
     }
 
     /** The bot of a seat other than the person's; a save that doesn't say had the rule bot (the play page's default). */

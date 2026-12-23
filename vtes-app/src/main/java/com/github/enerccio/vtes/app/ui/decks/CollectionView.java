@@ -11,6 +11,7 @@ import com.github.enerccio.vtes.engine.CardSets;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
@@ -36,6 +37,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Map;
 
 /** The cards the user owns: counted card by card, imported, or added a deck at a time. */
 @Configurable(preConstruction = true)
@@ -52,12 +54,15 @@ public class CollectionView extends VerticalLayout implements CardFinder.Host {
     @Autowired
     private DeckService decks;
 
+    private Parts parts;
     private final Span summary = new Span();
     private final Div unknown = new Div();
     private final CardPanel card = new CardPanel();
     private final Button undo = new Button("Undo", VaadinIcon.ARROW_BACKWARD.create(), e -> undo());
     private final Deque<Cards> past = new ArrayDeque<>();
     private CardFinder finder;
+    /** Whether the cards without a script are listed. */
+    private boolean open;
     private Cards cards = Cards.NONE;
 
     public CollectionView() {
@@ -86,17 +91,19 @@ public class CollectionView extends VerticalLayout implements CardFinder.Host {
         Button remove = new Button("Remove all", VaadinIcon.TRASH.create(), e -> set(Cards.NONE));
         HorizontalLayout buttons = new HorizontalLayout(add, new Button("Add a deck or precon", VaadinIcon.PLUS.create(), e -> addDeck()), export, undo, remove);
         buttons.setWrap(true);
-        buttons.addClassName("deck-buttons");
+        buttons.addClassNames("deck-buttons", "deck-actions");
         HorizontalLayout head = new HorizontalLayout(title, summary);
         head.setWrap(true);
         head.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         finder = new CardFinder(replays.library().search(), "Owned", p -> cards.count(p.id()), this);
         finder.condition("Only cards I own", p -> cards.count(p.id()) > 0);
         card.setSizeFull();
-        SplitLayout split = new SplitLayout(finder, card);
+        parts = new Parts(this);
+        SplitLayout split = new SplitLayout(parts.part(Parts.Part.FIND, "Cards", finder), parts.part(Parts.Part.BESIDE, "Card", card));
         split.setSizeFull();
         split.setSplitterPosition(66);
-        add(head, buttons, unknown, split);
+        unknown.addClassName("deck-actions");
+        add(head, parts, buttons, unknown, split);
         expand(split);
         tell();
     }
@@ -109,6 +116,24 @@ public class CollectionView extends VerticalLayout implements CardFinder.Host {
         for (String line : cards.missing()) {
             unknown.add(DeckView.unknown(line, () -> set(cards.without(line))));
         }
+        Map<CardSets.Official, Integer> others = cards.unscripted(replays.library().registry());
+        if (others.isEmpty()) {
+            return;
+        }
+        Details unscripted = new Details(others.size() == 1 ? "1 card has no script yet: it can't be played" : others.size() + " cards have no script yet: they can't be played");
+        unscripted.setWidthFull();
+        unscripted.setOpened(open);
+        unscripted.addOpenedChangeListener(e -> open = e.isOpened());
+        unknown.add(unscripted);
+        others.forEach((o, n) -> {
+            Div row = new Div(CardFinder.buttons(o.name(), n, by -> set(cards.with(o.id(), by))), new Span(o.name()));
+            row.addClassName("deck-row");
+            row.addClickListener(e -> {
+                card.show(o);
+                parts.show(Parts.Part.BESIDE);
+            });
+            unscripted.add(row);
+        });
     }
 
     private void set(Cards now) {
@@ -146,6 +171,12 @@ public class CollectionView extends VerticalLayout implements CardFinder.Host {
     }
 
     @Override
+    public void open(Ir.CardProgram p) {
+        card.show(p);
+        parts.show(Parts.Part.BESIDE);
+    }
+
+    @Override
     public void change(Ir.CardProgram p, int by) {
         set(cards.with(p, by));
     }
@@ -155,14 +186,10 @@ public class CollectionView extends VerticalLayout implements CardFinder.Host {
 
     private void addDeck() {
         List<Box> boxes = new ArrayList<>();
-        var registry = replays.library().registry();
         for (CardSets.Precon p : CardSets.precons().reversed()) {
             Cards c = Cards.NONE;
             for (var e : p.cards().entrySet()) {
-                var known = registry.find(e.getKey());
-                if (known.isPresent()) {
-                    c = c.with(known.get(), e.getValue());
-                }
+                c = c.with(e.getKey(), e.getValue());
             }
             boxes.add(new Box("Precon: " + p.label(), c));
         }
