@@ -181,6 +181,10 @@ changes is the prompt: an honest seat is told to keep every promise (`llm/honest
 frees it from its own and what a promise breaker's word is worth. A question whose answer could break one of the seat's promises says so, and the table
 lists every broken promise to the end of the game. The rule bot behind a seat keeps its word either way.
 
+Left to themselves they hardly do it: in a game with five traitors (one Opus seat, four Sonnets) nine truces were struck and all were kept. `-Dllm.betray=<turn>`
+stages one, to see what the others make of it: from that turn on the first seat that could bleed its prey against its promise does, remembering it
+as its own decision, and the game ends three rounds later.
+
 ## What it keeps between games
 
 A folder holds two Markdown files for each deck (`DeckNotes`; in the app `deck-notes` in the data folder, or

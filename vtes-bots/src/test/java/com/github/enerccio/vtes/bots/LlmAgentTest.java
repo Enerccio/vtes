@@ -171,6 +171,43 @@ class LlmAgentTest {
         assertTrue(s.contains("[obf]: effect: stealth(") && s.contains("[OBF]: effect: stealth("), s);
     }
 
+    /** A referendum cancelled by Delaying Tactics, its card back in a hand the others can't see, can still be described. */
+    @Test
+    void aCancelledReferendumIsDescribed() {
+        int kine = id("Kine Resources Contested");
+        int delay = id("Delaying Tactics");
+        List<Deck> decks = TournamentTest.decks(List.of("v5-ventrue.txt", "v5-tremere.txt", "v5-toreador.txt")).stream().map(d -> {
+            List<Integer> library = new ArrayList<>();
+            for (int i = 0; i < 60; i++) {
+                library.add(i % 2 == 0 ? kine : delay);
+            }
+            return new Deck(d.name(), d.crypt(), library);
+        }).toList();
+        Game g = Game.start(BotGamesTest.REGISTRY, decks, 3);
+        g.turnLimit(24);
+        RuleBot[] bots = {new RuleBot(1), new RuleBot(2), new RuleBot(3)};
+        PlayerTools t = new PlayerTools(null);
+        int[] cancelled = {0};
+        g.play(s -> (v, q) -> {
+            for (int seat = 0; seat < v.players(); seat++) { // whoever is asked next
+                t.open(g.view(seat), new Question(seat, "x", "x", List.of(Question.Option.pass("pass")), false));
+                if (t.action().contains("cancelled, its card is back in hand")) {
+                    cancelled[0]++;
+                }
+                t.close();
+            }
+            return q.options().stream().filter(o -> o.label().contains("Delaying Tactics") && o.id().startsWith("play:")
+                    && v.referendum() != null && v.referendum().callerSeat() != v.seat()).map(Question.Option::id).findFirst()
+                    .orElseGet(() -> bots[s].choose(v, q));
+        }, 200_000);
+        assertTrue(g.log().contains("the referendum is cancelled"));
+        assertTrue(cancelled[0] > 0);
+    }
+
+    private static int id(String name) {
+        return BotGamesTest.REGISTRY.cards().stream().filter(c -> c.name().equals(name)).findFirst().orElseThrow().id();
+    }
+
     /** Nothing a seat reads names a card it can't see: the others' hands and uncontrolled regions. */
     @Test
     void theTableHidesWhatIsHidden() {

@@ -466,7 +466,8 @@ public final class PlayerTools implements Toolbox {
         }
         PlayerView.ReferendumInfo r = view.referendum();
         if (r != null) {
-            b.append(b.isEmpty() ? "" : "\n").append("Referendum: ").append(r.card() < 0 ? "a blood hunt or an ability's" : view.cardName(r.card()))
+            b.append(b.isEmpty() ? "" : "\n").append("Referendum: ").append(r.card() < 0 ? "a blood hunt or an ability's"
+                            : view.sees(r.card()) ? view.cardName(r.card()) : "cancelled, its card is back in hand")
                     .append(r.callerSeat() < 0 ? "" : ", called by " + who(r.callerSeat())).append("; ").append(r.votesFor()).append(" for, ")
                     .append(r.votesAgainst()).append(" against so far");
             if (r.allocation() != null) {

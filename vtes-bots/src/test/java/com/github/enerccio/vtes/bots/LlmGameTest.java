@@ -30,7 +30,9 @@ import java.util.Map;
  * {@code llm} names who plays each seat ({@code llm}, {@code llm:<model id>} for a seat with a model of its own, or any bot of {@link TournamentTest#bot}); {@code llm.decks} the
  * decks, separated by commas (the first of {@link TournamentTest#DECKS} by default); {@code llm.seed} (1), {@code llm.rounds}
  * (12), {@code llm.model} (sonnet), {@code llm.effort} (low), {@code llm.traitor} the seats that may break their promises
- * ({@code all}, or their numbers from 1: {@code 1,3}; none). Every decision and the log go to {@code llm.out}
+ * ({@code all}, or their numbers from 1: {@code 1,3}; none). {@code llm.betray=<turn>}
+ * stages one betrayal, to see what the others make of it: from that turn on, the first seat that could bleed its prey against its
+ * promise does, and the game ends three rounds later. Every decision and the log go to {@code llm.out}
  * ({@code target/llm-game.txt}).
  */
 class LlmGameTest {
@@ -88,10 +90,22 @@ class LlmGameTest {
                 }
             }
             int[] logged = {0};
+            int[] betray = {Integer.getInteger("llm.betray", -1)};
             g.play(s -> (PlayerView v, Question q) -> {
                 List<String> log = g.log();
                 log.subList(logged[0], log.size()).forEach(w::println);
                 logged[0] = log.size();
+                String staged = betray[0] < 0 || v.turnNumber() < betray[0] ? null : betrayal(v, q);
+                if (staged != null) { // the seat remembers it as its own decision
+                    betray[0] = -1;
+                    String reason = "BETRAYAL: their pool is worth more to me now than their trust; I bleed them although I promised not to.";
+                    w.println("    [" + g.seatName(s) + "] STAGED " + q.kind() + " -> " + q.option(staged).label());
+                    if (agents[s] instanceof LlmAgent a) {
+                        a.skip(v, q, staged, reason, turn -> null);
+                    }
+                    g.turnLimit(Math.min(Integer.getInteger("llm.rounds", 12) * who.length, v.turnNumber() + 3 * who.length));
+                    return staged;
+                }
                 return agents[s].choose(v, q);
             }, 200_000);
             g.log().subList(logged[0], g.log().size()).forEach(w::println);
@@ -156,6 +170,15 @@ class LlmGameTest {
                 System.out.println(done.get());
             }
         }
+    }
+
+    /** A bleed of the prey that breaks the seat's promise not to, or null. */
+    private static String betrayal(PlayerView v, Question q) {
+        if (!q.kind().equals("minion.action") || !v.promised(v.seat(), com.github.enerccio.vtes.engine.Bargains.NO_BLEED, v.prey(v.seat()))) {
+            return null;
+        }
+        return q.options().stream().filter(o -> o.id().startsWith("bleed:") && o.label().contains(v.name(v.prey(v.seat()))))
+                .map(Question.Option::id).findFirst().orElse(null);
     }
 
     private static void count(Map<String, com.github.enerccio.vtes.bots.llm.LlmClient.Usage> written, String what,
