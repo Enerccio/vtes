@@ -91,11 +91,12 @@ public abstract class VtesPage extends LoginCheckRoute {
         Span title = new Span("VTES");
         title.addClassName("vtes-title");
         RouterLink home = new RouterLink("Home", Main.class);
+        RouterLink decks = new RouterLink("Decks", DecksPage.class);
         RouterLink play = new RouterLink("Play", PlayPage.class);
         RouterLink replay = new RouterLink("Replay", ReplayPage.class);
         RouterLink strategy = new RouterLink("Strategy", StrategyPage.class);
         home.setHighlightCondition((link, event) -> event.getLocation().getPath().isEmpty());
-        HorizontalLayout nav = new HorizontalLayout(title, home, play, replay, strategy);
+        HorizontalLayout nav = new HorizontalLayout(title, home, decks, play, replay, strategy);
         nav.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         nav.addClassName("vtes-nav");
         Span who = new Span(user.getFullName() == null || user.getFullName().isBlank() ? user.getLogin() : user.getFullName());

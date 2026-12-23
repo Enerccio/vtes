@@ -1,0 +1,70 @@
+package com.github.enerccio.vtes.app.decks;
+
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaOwnedRepository;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
+
+public class JpaDeckRepository extends JpaOwnedRepository<StoredDeck> implements DeckRepository {
+
+    @Override
+    protected Class<StoredDeck> getEntityClass() {
+        return StoredDeck.class;
+    }
+
+    @Override
+    public List<StoredDeck> findShared(User except) throws Exception {
+        return getEntityManager().createQuery("SELECT d FROM StoredDeck d WHERE d.deleted = false AND d.shared = true AND d.owner.deleted = false"
+                + " AND d.owner.id <> :user", StoredDeck.class).setParameter("user", except.getId()).getResultList();
+    }
+
+    @Override
+    public StoredDeck findVisible(String uuid, User user) throws Exception {
+        return first(getEntityManager().createQuery("SELECT d FROM StoredDeck d WHERE d.uuid = :uuid AND d.deleted = false AND d.owner.deleted = false"
+                + " AND (d.owner.id = :user OR d.shared = true)", StoredDeck.class).setParameter("uuid", uuid).setParameter("user", user.getId())
+                .setMaxResults(1).getResultList());
+    }
+
+    @Override
+    public StoredDeck findByLogin(String login, String name) throws Exception {
+        return first(getEntityManager().createQuery("SELECT d FROM StoredDeck d WHERE d.deleted = false AND d.owner.login = :login AND d.name = :name",
+                StoredDeck.class).setParameter("login", login).setParameter("name", name).setMaxResults(1).getResultList());
+    }
+
+    @Override
+    public List<StoredDeckVersion> versions(StoredDeck deck) throws Exception {
+        return getEntityManager().createQuery("SELECT v FROM StoredDeckVersion v WHERE v.deck.id = :deck ORDER BY v.number DESC",
+                StoredDeckVersion.class).setParameter("deck", deck.getId()).getResultList();
+    }
+
+    @Override
+    public List<StoredDeckVersion> current(Collection<StoredDeck> decks) throws Exception {
+        List<StoredDeckVersion> out = new ArrayList<>();
+        for (List<Long> ids : chunks(decks.stream().map(StoredDeck::getId).toList())) {
+            out.addAll(getEntityManager().createQuery("SELECT v FROM StoredDeckVersion v WHERE v.deck.id IN :decks AND v.number ="
+                    + " (SELECT MAX(w.number) FROM StoredDeckVersion w WHERE w.deck.id = v.deck.id)", StoredDeckVersion.class)
+                    .setParameter("decks", ids).getResultList());
+        }
+        return out;
+    }
+
+    @Override
+    public StoredDeckVersion saveVersion(StoredDeckVersion version) throws Exception {
+        if (version.getId() == null) {
+            version.setUuid(UUID.randomUUID().toString());
+            version.setCreation(new Date());
+            version.setModification(version.getCreation());
+            getEntityManager().persist(version);
+            return version;
+        }
+        return getEntityManager().merge(version);
+    }
+
+    private static <E> E first(List<E> found) {
+        return found.isEmpty() ? null : found.getFirst();
+    }
+}

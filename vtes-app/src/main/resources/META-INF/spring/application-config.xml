@@ -289,5 +289,16 @@
     <bean class="com.github.enerccio.vtes.app.replay.ReplayService">
         <constructor-arg index="0" ref="cardLibrary" />
     </bean>
+    <!-- the users' decks, and all decks a user can choose -->
+    <bean id="deckRepository" class="com.github.enerccio.vtes.app.decks.JpaDeckRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="deckService" class="com.github.enerccio.vtes.app.decks.DeckServiceImpl">
+        <property name="repository" ref="deckRepository" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.decks.DeckShelf">
+        <constructor-arg index="0" ref="cardLibrary" />
+        <constructor-arg index="1" ref="deckService" />
+    </bean>
 
 </beans>

@@ -18,6 +18,7 @@ public final class CardRegistry {
     private final List<Ir.CardProgram> cards;
     private final Map<Integer, Ir.CardProgram> byId = new HashMap<>();
     private final Map<String, List<Ir.CardProgram>> byName = new HashMap<>();
+    private final CardNames names;
 
     public CardRegistry(Ir.ScriptSet scripts) {
         this.scripts = scripts;
@@ -29,6 +30,12 @@ public final class CardRegistry {
             byName.computeIfAbsent(p.name(), k -> new java.util.ArrayList<>()).add(p);
         }
         cards = List.copyOf(all);
+        names = new CardNames(this);
+    }
+
+    /** The cards by name as deck lists write them. */
+    public CardNames names() {
+        return names;
     }
 
     /**

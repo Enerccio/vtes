@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.app.ui.replay;
 
 import com.github.enerccio.vtes.bots.llm.Chat;
 import com.github.enerccio.vtes.app.replay.Bot;
+import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.Replay;
 import com.github.enerccio.vtes.app.replay.ReplayService;
@@ -48,6 +49,9 @@ public class ReplayView extends VerticalLayout {
     private ReplayService replays;
 
     @Autowired
+    private DeckShelf shelf;
+
+    @Autowired
     private SavedGames saves;
 
     static final int MAX_SEATS = 5;
@@ -91,8 +95,8 @@ public class ReplayView extends VerticalLayout {
         setPadding(true);
         setSpacing(true);
 
-        List<DeckOption> options = replays.library().decks();
-        List<DeckOption> playable = options.stream().filter(DeckOption::playable).toList();
+        List<DeckOption> options = shelf.options();
+        List<DeckOption> playable = replays.library().decks().stream().filter(DeckOption::playable).toList(); // to begin with, the bundled ones
         for (int i = 0; i < MAX_SEATS; i++) {
             Select<DeckOption> d = deckSelect(i == 0 ? "Seat 1 (goes first)" : "Seat " + (i + 1));
             d.setItems(options);

@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor;
 import com.github.enerccio.vtes.app.play.Models;
 import com.github.enerccio.vtes.app.play.PlatformModels;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.ui.AiPicker;
@@ -64,6 +65,9 @@ public class StrategyView extends VerticalLayout {
     private ReplayService replays;
 
     @Autowired
+    private DeckShelf shelf;
+
+    @Autowired
     private InferenceServices inference;
 
     private final ComboBox<DeckOption> deck = new ComboBox<>("Deck");
@@ -100,7 +104,7 @@ public class StrategyView extends VerticalLayout {
 
     public StrategyView() {
         setSizeFull();
-        List<DeckOption> playable = replays.library().decks().stream().filter(DeckOption::playable).toList();
+        List<DeckOption> playable = shelf.options().stream().filter(DeckOption::playable).toList();
         deck.setItems(playable);
         deck.setItemLabelGenerator(DeckOption::name);
         deck.setWidth("26em");

@@ -29,6 +29,8 @@
         <class>com.github.enerccio.llm.commons.domain.model.impl.settings.NotificationSettings</class>
         <!-- the app's user settings (the platform reads BaseUserSetting) -->
         <class>com.github.enerccio.vtes.app.domain.VtesUserSetting</class>
+        <class>com.github.enerccio.vtes.app.decks.StoredDeck</class>
+        <class>com.github.enerccio.vtes.app.decks.StoredDeckVersion</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

@@ -1,0 +1,62 @@
+# Other names of cards (the CSVs' Aka column): old spellings, and names older lists write. DeckListTest compares it with the CSVs.
+200084	Andrei Puxton
+200181	Beatrice "Oracle171" Tremblay
+200240	Camille Devereux
+200240	Raven
+200259	Célèste Lamontagne
+200439	Etienne Fauberge
+200479	Francois "Warden" Loehr
+200800	L'Epuisette
+201257	Sébastian Goulet
+201258	Sébastian Goulet
+100033	Akhenaten, The Sun Pharaoh (Mummy)
+100042	Amam the Devourer (Bane Mummy)
+100044	Ambrosius, The Ferryman (Wraith)
+100130	Bang Nakh -- Tiger's Claws
+100202	Bloodhunt
+100254	Brigitte Gebauer (Wraith)
+100298	Carlton Van Wyk (Hunter)
+100500	Dauntain Black Magician (Changeling)
+100573	Kine Dominance
+100579	Draeven Softfoot (Changeling)
+100609	Eco Terrorists
+100719	Felix "Fix" Hessian (Wraith)
+100727	Fifth Tradition: Hospitality, The
+100737	First Tradition: The Masquerade, The
+100742	Flame Thrower
+100782	Fourth Tradition: The Accounting, The
+100804	Gangrel De-evolution
+100833	Guiseppe, Gravedigger
+100852	Grave Robbing
+100908	Heidelburg Castle, Germany
+100911	Hell Hound
+101019	Jake Washington (Hunter)
+101047	Kherebutu (Bane Mummy)
+101127	Louvre, Paris, Le
+101182	Masquer (Wraith)
+101194	Mehemet of the Ahl-i-Batin (Mage)
+101261	Mylan Horseed (Goblin)
+101270	Neighborhood Watch Commander (Hunter)
+101272	Nephandus (Mage)
+101385	Pere Lachaise, France
+101509	Physchic Projection
+101215	Mind Rape
+101519	Puppeteer (Wraith)
+101527	Qetu the Evil Doer (Bane Mummy)
+101588	Rego Motus
+101602	Renagade Garou
+101660	Ruins of Villars Abbey, Belgium
+101665	Saatet-ta (Bane Mummy)
+101670	Sacre-Cour Cathedral, France
+101706	Second Tradition: Domain, The
+101737	Shadow Court Satyr (Changeling)
+101788	Sixth Tradition: Destruction, The
+101937	Tara, The Hollow One (Mage)
+101963	Thadius Zho, Mage
+101973	Third Tradition: Progeny, The
+102048	Tutu the Doubly Evil One (Bane Mummy)
+102103	Veneficti (Mage)
+102111	Venture Justicar
+102267	Vozhd of Sofia
+102173	Wendell Delburton (Hunter)
+102192	Stake

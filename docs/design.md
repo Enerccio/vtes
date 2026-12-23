@@ -2158,7 +2158,7 @@ vtes/
   services and entities, the platform's two test migrations folded into the app's first one (`vtes-migration/V1__platform.sql`), and
   `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `vtes.data` names another folder.
   Packages: `ui.main` (the bootstrap: initializer, servlets, app shell, and the pages, each a `VtesPage` behind the
-  platform's login with the header: `/`, `/play`, `/replay` and `/strategy`), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
+  platform's login with the header: `/`, `/decks`, `/decks/<id>`, `/play`, `/replay` and `/strategy`), `ui.decks` (the deck pages), `decks` (the users' decks), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
   replay view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
   `images` (the card images), `domain` (entities).
   - **Home (`/`)**: what the app has (scripted cards, playable decks, the ways to `/play` and `/replay`) and, for administrators, the
@@ -2232,6 +2232,18 @@ vtes/
     What the models of a game were sent and answered is kept beside it (`<game>.chat.gz`, `llm.Chat`). `/replay` shows it in a *Model
     chat* tab (`ui.replay.ChatPanel`): a row for each decision, the step's rows marked, a click opening the whole text and
     what was looked up, with a button to go to that moment of the game.
+  - **The users' decks** (`/decks`, `/decks/<id>`; package `decks`, tables `decks` and `deck_versions`): a deck is what is written about it
+    (`StoredDeck`: name, author, description, tags, shared, the bots' plan) and its cards at every save (`StoredDeckVersion`, card ids
+    with counts). A version's cards never change; restoring an old one saves it again as the newest. A deck is private until its owner shares it
+    with every user; others then look at it, copy and play it, and only the owner changes it (`DeckServiceTest`). The bundled lists stay files,
+    shown read-only; `DeckShelf` puts all three kinds together for the seats of `/play`, `/replay` and `/strategy`.
+    At the table and in the models' notes an own deck is called `<name> (<login>)`, so its notes are apart from a bundled deck's; a copy and a
+    renamed deck take the notes along.
+    **Import**: pasted text, text files or a ZIP of them, several decks in each (`DeckImport`, `DeckList.readAll`), with a preview before
+    anything is kept. A line that names no card is shown with the nearest names to choose from; left alone, it is kept with the deck as an unknown
+    card (such a deck can be looked at and exported, not played). **Export** is VDB's text. Card names are matched without accents, punctuation
+    and the article, and by the CSVs' other names (`also.txt`); legality is `DeckRules` (Rulebook p. 3, `banned.txt`). `DeckListTest` holds
+    both files to the CSVs.
   - **The strategy page** (`/strategy`, `ui.strategy.StrategyView`): has a model work out the strategy it plays a deck by
     (`DeckStudy`, `docs/llm-player-prompt.md` → Working out a strategy), on a thread of its own, with every tool call shown as it is made. The
     result is a draft in the editor until it is kept (`DeckNotes.keep`); the lessons of the deck's games are on a tab beside it. Claude's

@@ -1,0 +1,28 @@
+package com.github.enerccio.vtes.app.decks;
+
+import com.github.enerccio.llm.commons.domain.repository.OwnedRepository;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+
+import java.util.Collection;
+import java.util.List;
+
+/** The repository of the users' decks and their versions. */
+public interface DeckRepository extends OwnedRepository<StoredDeck> {
+
+    /** The decks other users share, not deleted. */
+    List<StoredDeck> findShared(User except) throws Exception;
+
+    /** A deck by its uuid that the user owns or somebody shares, not deleted; null when there is none. */
+    StoredDeck findVisible(String uuid, User user) throws Exception;
+
+    /** The deck of the user with that login and name, null when there is none. */
+    StoredDeck findByLogin(String login, String name) throws Exception;
+
+    /** The versions of a deck, the last one first. */
+    List<StoredDeckVersion> versions(StoredDeck deck) throws Exception;
+
+    /** The last version of each of the decks. */
+    List<StoredDeckVersion> current(Collection<StoredDeck> decks) throws Exception;
+
+    StoredDeckVersion saveVersion(StoredDeckVersion version) throws Exception;
+}

@@ -1,0 +1,21 @@
+# The cards the VEKN bans: card id, name (from the Banned column of the CSVs; DeckListTest reports a difference)
+201343 Tarbaby Jack
+201391 Tsigane
+100074 Anthelios, The Red Star
+100481 Cunctator Motion
+100583 Dramatic Upheaval
+100612 Edge Explosion
+100875 Gypsies
+100928 High Stakes
+101052 Kindred Restructure
+101108 Lilith's Blessing
+101140 Madness of the Bard
+101198 Memories of Mortality
+101403 Playing for Keeps
+101499 Protect Thine Own
+101620 Return to Innocence, The
+101650 Rom Gypsy
+101713 Seeds of Corruption
+101893 Succubus Club
+101955 Temptation of Greater Power
+101961 Terrorists

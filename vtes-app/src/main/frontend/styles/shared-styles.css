@@ -95,3 +95,148 @@ vaadin-grid::part(current-step) {
 .vtes-tile h3 {
     margin-top: 0;
 }
+
+/* The decks (ui.decks) */
+.deck-grid {
+    cursor: pointer;
+}
+
+.deck-name {
+    margin: 0;
+}
+
+.deck-tags {
+    opacity: 0.7;
+    font-style: italic;
+}
+
+.deck-about {
+    white-space: pre-wrap;
+    max-height: 7em;
+    overflow-y: auto;
+    width: 100%;
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+.deck-problem {
+    color: var(--lumo-error-text-color);
+}
+
+.deck-legal {
+    color: var(--lumo-success-text-color);
+    font-weight: bold;
+}
+
+.deck-cards {
+    overflow-y: auto;
+    padding-inline-end: var(--lumo-space-m);
+    box-sizing: border-box;
+}
+
+.deck-section {
+    margin: var(--lumo-space-m) 0 var(--lumo-space-xs);
+    font-size: var(--lumo-font-size-m);
+}
+
+.deck-rows {
+    columns: 22em auto;
+}
+
+.deck-row {
+    break-inside: avoid;
+    padding: 2px var(--lumo-space-xs);
+    cursor: default;
+}
+
+.deck-row:hover {
+    background: var(--lumo-primary-color-10pct);
+}
+
+.deck-count {
+    display: inline-block;
+    min-width: 2.2em;
+    font-weight: bold;
+}
+
+.deck-facts {
+    margin-inline-start: var(--lumo-space-s);
+    font-size: var(--lumo-font-size-xs);
+    opacity: 0.7;
+}
+
+.deck-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: var(--lumo-space-s);
+}
+
+/* the shape of a card, also when its image is not there and its name stands instead */
+.deck-picture, .card-picture {
+    position: relative;
+    aspect-ratio: 358 / 500;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-radius: var(--lumo-border-radius-m);
+    background: var(--lumo-contrast-10pct);
+}
+
+.card-picture {
+    max-width: 320px;
+}
+
+.deck-buttons {
+    gap: var(--lumo-space-s);
+}
+
+.deck-picture .deck-count {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    min-width: 0;
+    padding: 0 6px;
+    border-radius: var(--lumo-border-radius-m);
+    background: rgba(0, 0, 0, 0.75);
+    color: white;
+}
+
+.card-image {
+    width: 100%;
+}
+
+.card-panel {
+    padding: var(--lumo-space-m);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.card-facts {
+    opacity: 0.8;
+    margin-bottom: var(--lumo-space-s);
+}
+
+.card-text {
+    white-space: pre-wrap;
+}
+
+.card-rulings {
+    margin-top: var(--lumo-space-m);
+    font-size: var(--lumo-font-size-s);
+}
+
+.card-rulings > span {
+    font-weight: bold;
+}
+
+.card-rulings > div {
+    margin-top: var(--lumo-space-xs);
+}
+
+.import-deck {
+    width: 100%;
+    padding: var(--lumo-space-s) 0;
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}

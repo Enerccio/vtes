@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.app.play.PlatformModels;
 import com.github.enerccio.vtes.app.play.GameRunner;
 import com.github.enerccio.vtes.app.play.LiveGame;
 import com.github.enerccio.vtes.app.replay.Bot;
+import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
@@ -88,6 +89,9 @@ public class PlayView extends VerticalLayout {
     private ReplayService replays;
 
     @Autowired
+    private DeckShelf shelf;
+
+    @Autowired
     private SavedGames saves;
 
     @Autowired
@@ -125,8 +129,8 @@ public class PlayView extends VerticalLayout {
         setPadding(true);
         setSpacing(true);
 
-        List<DeckOption> options = replays.library().decks();
-        List<DeckOption> playable = options.stream().filter(DeckOption::playable).toList();
+        List<DeckOption> options = shelf.options();
+        List<DeckOption> playable = replays.library().decks().stream().filter(DeckOption::playable).toList(); // to begin with, the bundled ones
         for (int i = 0; i < MAX_SEATS; i++) {
             Select<DeckOption> d = new Select<>();
             d.setLabel(i == 0 ? "Seat 1 (goes first)" : "Seat " + (i + 1));
@@ -260,6 +264,22 @@ public class PlayView extends VerticalLayout {
         expand(split);
         Shortcuts.addShortcutListener(this, table::pass, Key.KEY_N).listenOn(this);
         refresh();
+    }
+
+    /** Puts the deck of a link on the person's seat ({@code /play?deck=<id>}). */
+    public void choose(String id) {
+        int seat = 0;
+        for (int i = 0; i < roles.size(); i++) {
+            if (roles.get(i).getValue() == Role.YOU) {
+                seat = i;
+            }
+        }
+        DeckOption d = DeckShelf.find(shelf.options(), id);
+        if (d == null || !d.playable()) {
+            error("That deck can't be played" + (d == null ? "." : ": " + d.problem() + "."));
+            return;
+        }
+        decks.get(seat).setValue(d);
     }
 
     /** Carries on the saved game with that id ({@code /play?resume=<id>}). */

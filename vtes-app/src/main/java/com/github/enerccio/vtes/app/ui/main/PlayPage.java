@@ -18,6 +18,7 @@ public class PlayPage extends VtesPage implements BeforeEnterObserver {
 
     private PlayView view;
     private String resume;
+    private String deck;
 
     @Override
     protected Component content() {
@@ -25,20 +26,24 @@ public class PlayPage extends VtesPage implements BeforeEnterObserver {
         if (resume != null) {
             view.resume(resume);
             resume = null;
+        } else if (deck != null) {
+            view.choose(deck);
+            deck = null;
         }
         return view;
     }
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        String id = event.getLocation().getQueryParameters().getSingleParameter("resume").orElse(null);
-        if (id == null) {
-            return;
-        }
-        if (view != null) {
-            view.resume(id);
-        } else {
-            resume = id;
+        var asked = event.getLocation().getQueryParameters();
+        resume = asked.getSingleParameter("resume").orElse(null);
+        deck = asked.getSingleParameter("deck").orElse(null);
+        if (view != null && resume != null) {
+            view.resume(resume);
+            resume = null;
+        } else if (view != null && deck != null) {
+            view.choose(deck);
+            deck = null;
         }
     }
 }

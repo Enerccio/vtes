@@ -1,7 +1,8 @@
 # Web app roadmap
 
 What `vtes-app` still needs around the game: decks of your own, an editor, analysis, suggestions and an assistant to build
-decks with. Playing (`/play`), replays (`/replay`), the models' strategies for the decks (`/strategy`) and the card images exist. Nothing else on this page is built yet. The
+decks with. Playing (`/play`), replays (`/replay`), the models' strategies for the decks (`/strategy`), the card images and the decks themselves
+(`/decks`, steps 1 to 3) exist. The
 sizes are relative: S, M, L.
 
 ## The idea
@@ -22,8 +23,9 @@ The same page without the left part is the deck viewer. On a phone the three par
 
 | Piece | Where | Missing |
 |---|---|---|
-| Reading deck lists | `Deck.parse`: the precon format and VDB's text export | Amaranth, TWDA and Lackey lists; near names for a line it can't resolve; writing a list |
-| Cards | `CardRegistry`: 4,209 scripted cards | Banned cards and sets are only in the CSVs, not in the scripts |
+| Deck lists read and written, legality | `DeckList` (VDB, Amaranth, the tournament archive, Lackey, JOL, the precons), `CardNames`, `DeckRules` | |
+| Decks with versions | `decks` in the app: `DeckService`, `DeckShelf` | Changing single cards (step 4) |
+| Cards | `CardRegistry`: 4,209 scripted cards | Sets are only in the CSVs, not in the scripts |
 | Card text as the engine plays it | `CardRules` | |
 | Draw chances | `DeckCount.chance` | |
 | Simulation | `Tournament` | Compares bots, not decks: it needs a run for one deck against a field, with pool, ousts and unplayed cards |
@@ -38,7 +40,7 @@ The same page without the left part is the deck viewer. On a phone the three par
 
 1.1.0 is on the library's `master`, still under "Unreleased" and without a tag; Vaadin stays at 25.2.3.
 
-- `V3` migration of the app: the platform's `V5__gpu_card_arbiter.sql` and `V6__webhooks.sql`; the new entities in
+- The next migration of the app: the platform's `V5__gpu_card_arbiter.sql` and `V6__webhooks.sql`; the new entities in
   `vtes-persistence.xml`.
 - Declare `VaadinSessionScope`: the live game and the assistant both push from worker threads, where session beans
   otherwise don't resolve.
@@ -47,29 +49,13 @@ The same page without the left part is the deck viewer. On a phone the three par
 - Leave out webhooks, the OAuth login of clients and the GPU parts until something needs them.
 - Check: log in with an existing `~/.vtes` copy, play, replay, image download.
 
-### 1. Decks in the database (M)
+### 1 to 3. Decks: kept, imported and exported, looked at (built)
 
-- `Deck`: owner, name, author, description, tags, and whether it is shared. `DeckVersion`: the cards at each save, so an
-  edit can be compared and undone. Both hold VEKN card ids.
-- The bundled decks stay files, shown read-only with "Copy to my decks".
-- `/play` and `/replay` choose from both. A saved game keeps the list it was played with, so a later edit doesn't change a
-  replay.
-- Bot plans (`data/decks/plans`) attach to a deck in the same way.
+`/decks` and `/decks/<id>`; how they work is in `docs/design.md` → Technology and modules → The users' decks. Left for later:
 
-### 2. Import and export (S to M)
-
-- Paste text or upload a file; the format is recognised. First VDB and the precon format, then Amaranth, TWDA and Lackey,
-  each with real samples as tests.
-- A preview before saving: what was read, and each unknown line with the nearest card names to pick from. Nothing is dropped
-  silently.
-- Several decks in one upload.
-- Export as text that VDB reads back.
-- Later: import from a VDB or Amaranth link. To check first: whether their addresses may be called by another site's server.
-
-### 3. Deck viewer (S)
-
-Crypt and library with images or as a list, grouped by type, the card's text and rulings on hover, legality, and whether
-the engine can play it. Export, copy, and "Play this deck". This is the middle and right part of the deck page.
+- Import from a VDB or Amaranth link. To check first: whether their addresses may be called by another site's server.
+- What changed between two versions of a deck, card by card (with the editor).
+- A page for the trash: a deleted deck is brought back by "Undo" only.
 
 ### 4. Editor and collection (L)
 
@@ -126,15 +112,13 @@ A chat in the deck page that sees the deck as it is now.
 
 ## Order
 
-0 → 1 → 2 → 3 gives a first useful release: bring a deck, look at it, play it. Then 4, and the instant part of 5. After
+Next is 4, and the instant part of 5; 0 before anything that pushes from worker threads (7). After
 that 6 and 7 can go in either order; the assistant gets better with every tool that exists before it.
 
 ## Open decisions
 
 | Question | Suggested |
 |---|---|
-| Who sees a deck? | Private, with a switch to share it with every user |
-| Edited decks: every save a version, or named versions? | Every save, with names for the ones that matter |
 | May the assistant run simulations by itself? | Yes, within a budget of games per conversation |
 | Where does the shared chat belong? | Built in the app first; moved to the platform when a second application wants it |
 

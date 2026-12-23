@@ -8,6 +8,7 @@ import com.github.enerccio.vtes.bots.llm.Toolbox;
 import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
+import com.github.enerccio.vtes.engine.DeckList;
 import com.github.enerccio.vtes.scripts.CardScriptSources;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +48,13 @@ public final class CardLibrary {
 
     private final Path folder;
     private final CardRegistry registry;
+
+    /** What is kept about a deck that is none of the lists, by its name; null when it isn't known. */
+    private java.util.function.Function<String, About> stored = name -> null;
+
+    /** What a deck's author says about it, and the bots' plan for it; either may be null. */
+    public record About(String comments, String plan) {
+    }
 
     /** Where the models' notes on the decks are kept, null for none. */
     private Supplier<Path> notesFolder;
@@ -112,7 +120,9 @@ public final class CardLibrary {
     /** The plan of a deck by the deck's name ({@code plans/<deck>.yaml} among the deck lists), as written, or null. */
     public String plan(String deck) {
         try {
-            return read("plans/" + deck.replaceFirst("\\.txt$", "") + ".yaml");
+            String plan = read("plans/" + deck.replaceFirst("\\.txt$", "") + ".yaml");
+            About about = plan == null ? stored.apply(deck) : null;
+            return about == null ? plan : about.plan();
         } catch (IOException e) {
             log.warn("The plan of {} could not be read: {}", deck, e.toString());
             return null;
@@ -123,10 +133,50 @@ public final class CardLibrary {
     public String comments(String deck) {
         try {
             String text = read(deck.endsWith(".txt") ? deck : deck + ".txt");
-            return text == null ? null : DeckNotes.comments(text.lines().toList());
+            if (text == null) {
+                About about = stored.apply(deck);
+                return about == null ? null : about.comments();
+            }
+            return DeckNotes.comments(text.lines().toList());
         } catch (IOException e) {
             log.warn("The list of {} could not be read: {}", deck, e.toString());
             return null;
+        }
+    }
+
+    /** Where {@link #comments} and {@link #plan} look for the decks that are none of the lists (the users' decks). */
+    public void storedDecks(java.util.function.Function<String, About> stored) {
+        this.stored = stored;
+    }
+
+    /** The author a bundled deck list names, or null. */
+    public String author(String deck) {
+        try {
+            String text = read(deck.endsWith(".txt") ? deck : deck + ".txt");
+            return text == null ? null : DeckList.read(deck, text.lines().toList(), registry).author();
+        } catch (IOException e) {
+            log.warn("The list of {} could not be read: {}", deck, e.toString());
+            return null;
+        }
+    }
+
+    /** Gives a deck what every kind of models knows about another one (its copy, or the deck under its old name), unless it has notes. */
+    public void copyNotes(String from, String to) {
+        if (notesFolder == null || from.equals(to) || !Files.isDirectory(notesFolder.get())) {
+            return;
+        }
+        List<Path> folders = new ArrayList<>(List.of(notesFolder.get()));
+        try (var all = Files.list(notesFolder.get())) {
+            all.filter(Files::isDirectory).forEach(folders::add);
+        } catch (IOException e) {
+            log.warn("The notes on the decks could not be read: {}", e.toString());
+        }
+        for (Path f : folders) {
+            DeckNotes n = new DeckNotes(f);
+            if (n.plan(to) == null && n.lessons(to) == null && (n.plan(from) != null || n.lessons(from) != null)) {
+                n.keep(to, n.plan(from));
+                n.keepLessons(to, n.lessons(from));
+            }
         }
     }
 
