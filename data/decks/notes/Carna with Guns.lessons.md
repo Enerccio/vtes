@@ -1,0 +1,12 @@
+- (3 games) Bounces are the strongest tool: each saves pool and drains my prey, often better than my own bleeds. Against stealth, bounce rather than pile intercept, and keep answers for every attacker.
+- (2 games) With prey nearly dead, spend My Enemy's Enemy's fixed-target bounce on smaller bleeds; save Deflection or Telepathic Misdirection to aim at prey for the oust.
+- (3 games) Smiling Jack drains me too. Early at high pool it still speeds my decline; under about 10, hold or discard it unless it ousts someone soon.
+- (2 games) Vampires run dry fast. Keep 4+ blood when using Villein on blockers, put The Rack on the neediest, and hunt before every vampire is empty. Redirection still bounces for free.
+- (2 games) Villein on full vampires restores pool well (7 to 15 once); use it before pool gets critical. Powerbase: Montreal plus superior Govern rebuilds vampires, and small Auspex ones defend usefully.
+- (2 games) Fetch Heart of Nizchetus early, even onto a spare vampire. When Eyes of Argus clogs the hand, superior Eyes on locked vampires cycles spares during any action.
+- (2 games) Against 1-bleed swarms (Nephandus), block from the first bleed while vampires have blood; fetch Ponticulus early, who blocks them free. Fights with near-empty vampires lose them.
+- (1 game) When a swarm player sits beyond my predator, keep that predator alive; if ousted, the swarm inherits me with 6 more pool.
+- (1 game) Three players left: my predator is my prey's prey. Don't destroy all their defenders, or my prey ousts them, gains 6 pool, and bounces go dead.
+- (1 game) Ponticulus, Carna, Eagle's Sight and Eyes of Argus together stop stealthed pool votes. At low pool, save wakes for the biggest threat, not 1-point bleeds (swarms excepted).
+- (2 games) Direct Intervention earns its cost on big referendums, decisive stealth cards, or saving Carna from a torporing card, not only on bounces.
+- (1 game) Magic of the Smith for Ivory Bow on Carna works well; a truce that stops prey blocking is a cheap window to equip.

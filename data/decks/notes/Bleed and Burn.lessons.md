@@ -1,0 +1,3 @@
+- (1 game) When your only vampire is blocked bleeding for the Edge, spend the second stealth card rather than fight. Counting on Roundhouse plus Disarm against a blood-stealing blocker cost Frank Litzpar, who never returned.
+- (1 game) One vampire in torpor stalls the whole pair engine, and begged rescues may never come. Protect the first vampire until a second is ready.
+- (1 game) A truce "I don't bleed you, you don't block me" with your prey leaves Inside Dirt free: take the Edge by Night Moving your predator, then burn the prey's 3.

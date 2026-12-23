@@ -1,0 +1,12 @@
+- (2 games) Lead each turn with the smallest bleeder (Cassandra, Marta or Eddie) to take the Edge and draw blocks, wakes and bounces; let superior Kindred Spirits follow with boosts.
+- (2 games) Hold Confusion, Eyes of Chaos and Leverage until blocks are declined, then boost. A bounce can still follow, so check unlocked minions and wakes, or draw it out with a small bleed.
+- (2 games) Against a blocker, spend free Deny before Mind Tricks, then superior Confusion for stealth; this keeps small vampires' blood and gets through +2 intercept.
+- (2 games) Shutting down the prey's only ready minion (Pentex Subversion, Misdirection or Anarch Troublemaker) lets every bleed through; use it when it opens the whole turn.
+- (1 game) Before the oust turn, add up all bleeds including Pentex Loves You! and Leverage, and keep one boost spare; exact counting ousted the prey while saving cards.
+- (1 game) After an oust, keep bleeding with the remaining unlocked vampires; the new prey is often already softened, and two ousts in one turn happen.
+- (1 game) After an oust, spend some of the gain on spare vampires, especially near a combat predator; I stopped at five, later had none ready, and rebuilding one took several turns.
+- (1 game) When a lone, drained vampire is pressed in combat, basic Deny or Direct Intervention can stop the extra round and save it from torpor and diablerie.
+- (1 game) Before boosting a bleed, check who could receive a bounce: ousting a low grand-prey or cross-table player can hand my prey a VP and 6 pool.
+- (1 game) Direct Intervention can cancel more than bounces, such as an escape that stops a low player from blocking, to control who gets ousted and when.
+- (1 game) Save Wash or Sudden Reversal for Villein when the prey is near oust range; cancelling the refill kept them reachable.
+- (1 game) Four bleeders were plenty for the first prey: cash in Wider View for 2 pool once no further crypt draw is needed.

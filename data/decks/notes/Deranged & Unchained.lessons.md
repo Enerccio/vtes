@@ -1,0 +1,5 @@
+- (1 game) Dementia works on natural Malkavians without Derange: steal one holding 5 blood and Villein it (trifle), then Villein your own vampire. That swung 7 pool to 17.
+- (1 game) Against a swarm or heavy-bleed predator, don't start Lutz by trickling transfers below about 15 pool. The stranded blood never got him out, and I had to take it back.
+- (1 game) Truces with the pool clause are cheap when you won't bleed anyway: they get Derange or Political Stranglehold past your prey's blockers. Stranglehold works well when only you have 8+ vampires.
+- (1 game) With Pentex on Unmada she can't block, so Eyes of Argus and waking are useless. Keep acting with her (Derange, votes, The Rack) since she loses nothing.
+- (1 game) An opponent's The Rack, once stolen on an unblockable turn, gives Unmada blood that Villein turns into pool. This is worth more than a Derange when pool is short.

@@ -1,0 +1,8 @@
+- (1 game) Move a filled uncontrolled Horde to the ready region that same influence phase. It costs nothing, and leaving two full Hordes waiting wasted blockers, bleeders and +1 bleed locks while the predator swarmed.
+- (1 game) Against a swarm predator, watch pool from turn 30: pool-paid unlocks, Psalm [pre], Hell's Fury and Direct Intervention add up fast. Spend only for an oust or a needed block.
+- (1 game) The unnamed blocking with Sense the Sin, then striking 2R aggravated, stops key actions and removes enemy vampires early. Do it whenever intercept reaches the stealth.
+- (1 game) Homunculus at [PRO] plus superior Instantaneous Transformation worked well: The unnamed bleeds, gains pool and still guards through other turns.
+- (1 game) Hell's Fury is a strong single block against a low-blood big bleeder: it torpored him and stopped the bleed.
+- (1 game) Two Maleficia on The unnamed gave Evil Eye to cancel an aggravated strike card in combat, saving it from torpor. Keep one in hand before blocking or bleeding into fighters.
+- (1 game) Golconda: Inner Peace on your own The unnamed turned 2 pool into 12 and survived a turn cycle; it needs ready or paid-up Hordes to carry on afterwards.
+- (1 game) Before adding bleed to a bounced bleed, check who now gets it: ousting your prey's prey hands your prey 6 pool.

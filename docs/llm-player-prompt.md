@@ -184,6 +184,10 @@ A folder holds two Markdown files for each deck (`DeckNotes`; in the app `deck-n
   end of the log, and rewrites its list of at most 12 lessons (`llm/lessons-prompt.md`), each with the number of games it held in. One
   game is weak evidence, and the prompt says so. A game left before its end teaches nothing.
 
+`data/decks/notes/` holds the strategies and lessons of 26 decks, written by Opus 5.6 and by the players of their games. A game with
+`-Dllm.notes=<absolute path of the folder>` reads them and rewrites the lessons there; the app takes them with `-Dvtes.notes=<folder>`.
+They are the models' opinions: checked in places, not card by card.
+
 ### Working out a strategy
 
 `DeckStudy` gives the model the rules and the deck (the player's system prompt), `llm/study-prompt.md`, and tools for a deck outside a game

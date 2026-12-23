@@ -1,0 +1,12 @@
+- (1 game) The duel is the weak spot: from 35 pool against 19, one stealthy bleeder that gained pool per bleed took me to 1. Bounces are dead there, so bring a fast finish.
+- (1 game) In a duel, call Reins and Uprising while well ahead on pool. I held them as a finisher for about 9 prey pool, then fell too low to survive calling them.
+- (1 game) In a duel, plain bleeds of 1 and 2 barely outpace a prey that regains pool. Save Govern, Conditioning, Kine and Neonate Breach for it when the previous prey falls without them.
+- (1 game) Heavy cycling emptied the library around turn 53 of a five-player game. Once two players remain, stop spending cards just to draw.
+- (1 game) Entombment was discarded early as a spare. Consider keeping it if the final opponent may rely on one big vampire: it is a rare answer when that vampire fights.
+- (1 game) Count the oust a turn ahead: Kine for 3 plus deflected bleeds brought the prey to 7, exactly Gratiano's Govern plus Conditioning. Keep 2 blood on him for it.
+- (1 game) Neonate Breach finishes a prey who has a capacity 4 or less vampire: 4 pool through votes. It ousted when a Govern bleed had been blocked.
+- (1 game) Political Stranglehold with three big vampires gave me 9 pool, the predator 3 and the prey 0. Call it before the duel, when the prey has no big vampire.
+- (1 game) With Monçada nearly ready, 4 transfers or superior Govern finish Gratiano. A second Valley at 12 to 14 pool is too dear; discard it to dig for Villein and Deflection.
+- (1 game) Villein on Monçada and Gratiano, then votes with Voter Captivation or Amici Noctis, refills both pool and blood. Leave Gratiano enough for Govern, Conditioning and one Deflection.
+- (1 game) Leaving Gratiano at 0 blood after his big bleed cost his next turn and the guard. Use The Coven or Amici Noctis on him, or keep 1 blood for Deflection.
+- (1 game) Blocking at 0 intercept rarely stopped a stealth deck, even with three guards unlocked. Racing with spare bleeders while ahead is probably better than holding them home late.

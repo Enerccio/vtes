@@ -1,0 +1,12 @@
+- (2 games) Once Enkil Cog is on the unnamed, use it in other Methuselahs' minion phases whenever he is unlocked, ideally while the prey's blockers are locked or in torpor. Skipped bleeds cost finishes.
+- (2 games) Check the table that Enkil Cog is really on the unnamed before counting +1 bleed or discarding spares. A second copy on him is wasted.
+- (1 game) Homunculus works in any Methuselah's unlock phase; use it in the very next one, then Cog-bleed. Before spending the unnamed's unlocked state employing it, check whether a Cog bleed is worth more.
+- (2 games) A Convert brought out before the unnamed and kept as a bleeder leaves the unnamed without Anarch and Platinum. Keep it unless the extra body clearly ousts sooner.
+- (2 games) Ministry first (Jenny Silver or Crystal Lynn with Platinum), then the unnamed, worked well. Villein on a full Ministry vampire can fund the unnamed; Anarch Railroad beats single blockers.
+- (2 games) Superior Form of Mist carries a blocked action through, bleeds included. Keep it for the lethal bleed: it beat a blocker that four stealth cards couldn't.
+- (1 game) Auspex intercept decks (On the Qui Vive, Eagle's Sight, Eyes of Argus, My Enemy's Enemy) stack intercept. Bleed with every minion to lock blockers, keeping spare stealth for the finisher.
+- (2 games) Visions of Zapathasura protects the pool needed to finish; basic Visions cancels a 2-3 bleed while keeping the unnamed unlocked for the Cog.
+- (2 games) Superior Revelation of the Serpent with corruption from Platinum often unlocks the bleeder, giving a free blocker or another Cog-ready state.
+- (2 games) Ousting the prey comes before cheap defence or holding minions back: bleed with everyone when blockers are locked or absent, and count lethal across the Cog bleed and your own turn.
+- (1 game) Against swarms of small bleeders (Nephandus), 1-point bleeds add up to an oust. Block them early with an otherwise idle vampire, when the fight is safe.
+- (1 game) Against Baba Yaga's aggravated strike, Rötschreck or Earth Meld matters: don't cycle Rötschreck early against such a deck, and don't leave a small vampire facing her without a combat-ends strike.

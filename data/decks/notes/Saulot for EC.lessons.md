@@ -1,0 +1,12 @@
+- (2 games) Spirit Marionette [OBE] on the prey's only unlocked minion, then its bleed, Freak Drive and Saulot's own bleed, hits hard and leaves no blocker. It worked as early as Saulot's first turn.
+- (1 game) When the prey's minions are all locked, Spirit Marionette [obe] bleeding for 3 finishes it. Count this before spending cards on a theft.
+- (1 game) Neutral Guard [OBE] makes Saulot's theft or bleed unblockable by decks of younger vampires. Use it when the action decides an oust.
+- (2 games) Telepathic Misdirection into the prey both defends and pressures; in a nearly dead prey it makes the oust. Keep Direct Intervention for their answering bounce or reaction.
+- (1 game) With Fame on Saulot, don't block combat minions with him unless holding Anesthetic Touch, whatever his blood. One such block sent him back to torpor and Fame ousted me.
+- (1 game) Fighting decks with ranged aggravated damage and Fame beat this deck in combat. Keep Saulot out of blocks against them; bounce bleeds instead, and put Pentex or theft on their fighter.
+- (2 games) Saulot's spare blood plus Giant's Blood, Dreams of the Sphinx, Powerbase: Montreal or Information Highway brings out Neighbor John and small vampires almost free.
+- (1 game) Effective Management on turn 1 found Saulot and he was ready on my fourth turn. Dig that way, then put every transfer on him.
+- (1 game) Against several bleeders or fighters, one woken Saulot can't hold: keep two or three unlocked defenders.
+- (1 game) After an oust, the next opponent may have five ready minions. Spend that turn keeping every minion unlocked unless an action wins points; don't rescue into their unlocked blocker.
+- (2 games) Offer the no-bleed, no-pool-vote truce when a free turn matters, but aggressive predators usually decline, so keep a bounce and blockers regardless.
+- (1 game) Banu Haqim with Haqim's Law: Retribution turns discards into bleeds of 4; keep bounces for those.

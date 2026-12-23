@@ -1,0 +1,10 @@
+- (2 games) Forced March or Instantaneous Transformation lets Stanislava bleed and call a vote in one turn; with Parity Shift or Kine Resources Contested this is the deck's real pressure.
+- (2 games) Superior Form of Mist on a blocked action, paying 1 blood to continue, pushes through bleeds and Parity Shift alike; save it for that rather than spending it on minor fights.
+- (1 game) Superior Earth Meld lets a lone Stanislava block, unlock and block again; at very low pool this stopped repeated bleeds. Keep Melds for that.
+- (2 games) One vampire alone is too thin. Plan the second (Ingrid or Mark) early while pool allows; Govern on Ingrid plus Information Highway finishes her quickly.
+- (1 game) Legendary Vampire's 6 votes on Stanislava, plus Ingrid, defeated hostile referendums without spending cards, and made Parity Shift pass easily.
+- (1 game) Watch Stanislava's blood after Villein: bounces, stealth and combat cards drain her fast. Hunt or refill before she reaches 1 blood and must risk a fight.
+- (1 game) Before committing to an all-in oust turn, count stealth against the prey's possible intercept; a blocked bleed wrecks the whole bleed-plus-vote line, especially with drained vampires.
+- (1 game) Blood parked on an unfinished uncontrolled vampire is an emergency pool reserve: 2 transfers return 1 pool, and Information Highway makes that much faster.
+- (1 game) Stealth-bleed Dementation swarms (Kindred Spirits, Confusion, Eyes of Chaos) outlast a single big blocker; keep Deflection, preserve pool and get more vampires instead of relying on blocks.
+- (1 game) At very low pool, a no-bleed, no-block truce with the predator is well worth offering, giving up blocks that would hardly succeed anyway.

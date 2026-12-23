@@ -1,0 +1,12 @@
+- (2 games) Drain and drop works from the first fight: a prince with superior Hunger of Marduk plus Blur or Quickness empties a low-blood vampire, then a hand strike torpors it, also when blocking with Second Tradition.
+- (2 games) Infernal Pursuit first in combat, then Hunger of Marduk. At long range (Resist Earth's Grasp, Swallowed by the Night) Hunger still steals while hand strikes can't reach.
+- (2 games) Torpor the prey's last blockers, then bleed: three Haqim's Laws make each bleed 4, so two vampires took 8 pool in one turn. Save five or six combat cards for that turn.
+- (1 game) Anathema plus Priority Contract on a 1-blood prey vampire, then Hunter's Mark with Hunger, burned her for a big pool swing. Bring Quickness: she may gain blood before the fight.
+- (1 game) Parthenon plus trifle Villein on Kassandra right after a winning fight funds Warmaksan early; she steals the blood back later.
+- (1 game) Against Baba Yaga (aggravated hand strikes, wakes), a "locked" blocker isn't safe: hold a ranged Hunger of Marduk and a maneuver for each bleeder, or lose them to torpor.
+- (1 game) Don't count on a rival's self-damage (Smiling Jack) to finish a weak prey: they can burn it. Keep attacking, and bring the next bleeder while pool still allows.
+- (2 games) Once both princes are empty or in torpor, Second Tradition is dead and small bleeders run free. Before the final duel, refill them; don't Villein a prince down to 1 blood.
+- (1 game) Nephandus swarm (Antonio d'Erlette adds one each turn): hand strikes do nothing, Hunger steals their life and burns them. Save Hungers for them and torpor Antonio early, not in the endgame.
+- (1 game) Two vampires with 20 pool lost the duel to a swarm grown all game. While ousting others, spare Hunter's Marks and Priority Contract should go on the predator's engine vampire.
+- (1 game) Digging hard empties the library by the last duel. Play Ashur Tablets steadily from midgame instead of putting them back, so the third refills Hungers before the princes run dry.
+- (1 game) Withdrawing fails with any pool loss, so it's no escape from many small bleeders. With the third Tablets, recover Hungers and Second Traditions while a fighter is still ready.

@@ -1,0 +1,7 @@
+- (1 game) Enkil Cog bleeds: don't wait for every prey minion to lock. If they hold back or self-unlock, the chance never comes. Bleed with Psychomachia or stealth in hand, especially against a low prey.
+- (1 game) The Horde's idle bleed matters: missing the oust by 1 pool followed turns where it stayed home "to block". With prey under 10, bleed with it unless a real threat needs blocking.
+- (1 game) Under a time limit, count every turn: when the prey's pool is within two rounds of your bleeds, take each possible bleed, including Cog bleeds in their turn, before defending against 1-2 pool bleeds.
+- (1 game) Cog plus Homunculus works very well: use Homunculus in the prey's unlock phase, then Cog-bleed after their minions act. It gains 2 pool and takes 2-3 more each round.
+- (1 game) Unleash Hell's Fury blocking a predator's bleeder, then The unnamed blocking its leave-torpor with Form of the Bat, left the predator helpless. Look for this lock.
+- (1 game) Psychomachia and Form of the Bat's -1 intercept reliably got bleeds past younger blockers; Form of the Bat costs no blood, so use it first when it suffices.
+- (1 game) The Horde can play basic Visions of Zapathasura, cancelling a 2-bleed while The unnamed stays unlocked for the Cog.

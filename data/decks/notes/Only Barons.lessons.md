@@ -1,0 +1,9 @@
+- (1 game) Organized Resistance plus a .44 baron (Atiena) dominated swarm decks: unlock, block Embraces, burn attempts and bleeds, shoot low-blood vampires from long range into torpor.
+- (1 game) Equip the first .44 early on an unlocked baron. It turns every later Organized Resistance or wake into board control, not just a saved action.
+- (1 game) Bait and Switch won the mid-game: keep two or three unlocked or wakeable barons, accept predator bleeds, and bounce them onto a low prey.
+- (1 game) With only two Methuselahs left, Bait and Switch has no target. Discard it at once and dig for Organized Resistance, On the Qui Vive and Illegalism.
+- (1 game) Childe of the Revolution bodies win games: when prey blockers are locked, many bleeds of 1 oust. Lead with a Childe to draw blocks, keeping Monkey Wrench for a baron.
+- (1 game) An expendable Childe can diablerize a torpored rival vampire while its allies are locked; three or four barons' votes easily defeat the blood hunt.
+- (1 game) Smiling Jack, Concealed Weapon and a fourth baron drained pool to 5. Count Jack's upkeep and hold a Villein before buying more.
+- (1 game) Baron votes matter: vote down a swarm predator's boons, even during a no-block truce, since voting doesn't break it.
+- (1 game) A truce not to block Clown Car cost little when holding no Bait and Switch and facing four or more unlocked bleeders.

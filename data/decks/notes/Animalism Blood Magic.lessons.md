@@ -1,0 +1,9 @@
+- (1 game) Keep both large vampires at 4+ blood. Puppet Master bleeds, Governs and low-blood fights left Gabrielle and Dee drained, and both ended in torpor at once.
+- (1 game) Carrion Crows [ANI] plus Theft of Vitae, or Crows plus a Voracious Vermin dodge, reliably torpors a vampire with 4 or less blood. Keep Second Tradition to force that fight.
+- (1 game) Diablerise torpid enemy vampires when Gabrielle and Dee can vote: five or more votes beat every blood hunt. Removing the prey's and predator's main minions won control of the table.
+- (1 game) Second Tradition blocking a torpid vampire's leave-torpor action lets the blocker diablerise it with no combat.
+- (1 game) Chantry recovered both large vampires from torpor, paid with another Tremere's blood. Keep it even late, when pool is very low.
+- (1 game) Ponticulus is an excellent free blocker against weak minions' bleeds and steals, keeping vampires and Second Tradition for real threats.
+- (1 game) At 2–6 pool, Villein, a pool-clause truce and keeping every blocker home kept me alive until the predator collapsed.
+- (1 game) Keep a Govern and a Conditioning for the finish. I bottomed or discarded them while defending, then could only bleed for 1 and never ousted a weakened, empty-handed prey.
+- (1 game) With Heart of Nizchetus and a long game the library empties. Bottom dead cards (Zillah's Valley, spare Villein), never the last bleed cards.

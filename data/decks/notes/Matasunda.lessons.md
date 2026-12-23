@@ -1,0 +1,12 @@
+- (1 game) Matasuntha out on her third turn, with a Convert removed to make her Anarch, worked well. Heart of Nizchetus plus a free unlock that same game stage gave steady card selection.
+- (1 game) Enkil Cog wins games: keep her unlocked, or unlock her by discarding an Anarch card to Powerbase: Los Angeles, then bleed or rush in the prey's own turn. It finished one prey.
+- (1 game) Rush locked or nearly empty vampires first, then bleed with everyone. Against blood-spending decks, blocking the hunts of empty vampires with Organized Resistance or Guardian Vigil keeps them in torpor.
+- (1 game) A vampire with Fame at 0 blood is the best rush target: each trip to torpor cost the prey 3 pool. Repeat it in their turn too.
+- (1 game) Carrion Crows damage ignores dodges and repeats every round. Against Animalism decks, enter fights with 5+ blood and a Diversion for prevention; Trap hurt her when she was low.
+- (1 game) I lost Matasuntha twice by fighting or bleeding into blockers at about 4 blood or less. With 30 pool banked, refill her first; don't Villein her before a turn of several fights.
+- (1 game) A replacement Matasuntha isn't Anarch. Bring a spare Convert out and remove him at once; I left one waiting while Guardian Vigils and Deep Ecologies went to waste.
+- (1 game) The library ran out in the endgame because of Heart digging and Diversions spent just to cycle. Once ahead, save Diversion, Taste of Vitae and unlock cards for the last opponent.
+- (1 game) Block the recruiting of a damage-immune ally like Ponticulus when a wake is in hand. I let him in with that prey at 4 pool, and he then blocked my bleeds.
+- (1 game) Against Ponticulus, act first with the Convert to make him block and lock, then use the real attacker. Don't spend combat cards on him.
+- (1 game) Bait and Switch with an unlocked baron sent a bleed of 6 into a prey whose vampires were locked. With two players left it is dead: use it as Powerbase: Los Angeles fodder.
+- (1 game) With an empty library and the VP lead, announce withdrawal, then take no actions and avoid blocks: any combat, even the Convert's, cancels it. I wasted one attempt that way.

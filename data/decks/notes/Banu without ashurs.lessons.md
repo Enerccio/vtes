@@ -1,0 +1,12 @@
+- (1 game) Several Haqim's Laws in play stack: each allows its own discard on the same bleed, and discards redraw. With three out, ordinary vampires bled for 4 each, taking 9 pool in one turn.
+- (1 game) Play every Haqim's Law drawn, even the second and third; the final oust came from them. Earlier turns with one Law and few bleeders left the prey alive for several extra turns.
+- (1 game) Hold Haqim's discards until blockers and wakes have shown: two cards spent on a bleed were lost when a waking vampire then blocked it with an intercept card.
+- (1 game) Against bouncers, bleed first with the weakest vampire at 1 to draw out the wake or bounce, and boost the later bleeds. Check whether a bounced bleed would oust someone for the prey.
+- (1 game) Two Haqim-boosted bleeds of 2 loaded Alamut with 4 votes; with two or three titled vampires that beat a prey holding 8 votes, and Iron Fist took 4 pool.
+- (1 game) Bleed or call votes when the prey's blockers are locked from their own turn; check this before spending stealth or Hunter's Mark.
+- (1 game) Locked princes with Second Tradition acted every turn and still blocked. Keep one or two in hand, and 2 blood on each prince.
+- (1 game) Blocking the predator's first bleeder with Hunger, Quickness and a press put it in torpor early; the crippled predator then left me free to press forward all game.
+- (1 game) A vampire at 0 blood needs only a plain hand strike at close range for torpor: save Hunger. Priority Contract on such a target pays 3 pool at once.
+- (1 game) Hungers without an extra strike or press only empty a blocker, who stays ready. Keep one Blur, Quickness, Pursuit or Resist beside them before attacking or blocking to remove someone.
+- (1 game) Villein on fresh, full vampires kept pool near 20 and funded a fourth and fifth vampire; those extra bleeders made the last oust possible. Drained vampires had to hunt or avoid fights.
+- (1 game) A slow second oust let the next prey take two VPs and 12 pool from weak neighbours. When others sit under 5 pool, hurry, and rescue-block to keep the prey's bouncers in torpor.

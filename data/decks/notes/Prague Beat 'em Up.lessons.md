@@ -1,0 +1,10 @@
+- (1 game) Paying 10 for Jaroslav and 4 for Allison left 13 pool, then 8 a round later. Without Villein in hand, consider delaying the second vampire while the predator already bleeds hard.
+- (1 game) No Villein turned up in time, and from 8 pool every master, equip and transfer became unaffordable. Dig for Villein from the first discards, before pool falls to about 12.
+- (1 game) Jaroslav bled on his first active turn and armed only on the next. With Bundi and an unlock card in hand, equip first, then unlock and bleed.
+- (1 game) Torn Signpost plus Immortal Grapple let unarmed Jaroslav block and beat a low-blood swarm engine vampire on arrival. Worth doing early against Embrace-style decks.
+- (1 game) Jaroslav was lost after blocking a predator vampire with only Bundi and Pursuits in hand. Before he fights, hold Immortal Grapple, Taste of Vitae or a combat-ends, since losing him ends the game plan.
+- (1 game) With Jaroslav gone and pool at 8, one 4-cap could neither defend nor threaten. Protecting Jaroslav matters more than stopping one bleed the pool can absorb.
+- (1 game) Jaroslav's 3 votes twice helped defeat a prey's pool-gain Boon referendum. Keep him ready, and keep the Edge as a spare vote, against vote-based pool gain.
+- (1 game) Channel 10 and Dreams of the Sphinx are common: another copy contested Channel 10 and the prey's Dreams blocked mine. Play Dreams early, and yield a contested location when pool is low.
+- (1 game) With one real blocker and no Second Tradition, a predator with three or four bleeders wins the race. Rush its bleeders while pool is above 12, instead of sitting unlocked at 8.
+- (1 game) Truce offers made at 8 pool with one blocker didn't save me. Offer them earlier, while Jaroslav's block is still a real threat.

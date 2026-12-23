@@ -1,0 +1,6 @@
+- (2 games) Bare-handed, Beast hits for only 2. Use his free rush on vampires with 0–1 blood, or with Grapple plus Decapitate, Soulgrinder or Disarm; otherwise it just drains blood.
+- (2 games) Play Fame only when that vampire can be torpored this turn. Fame on a 1-blood vampire rushed at once by Beast drained the prey every turn, very strongly.
+- (2 games) Don't count on 15 pool as safe after building two vampires: it fell to 5 or less by mid-game. Use Vessel every turn and keep a blocker unlocked before rushing.
+- (1 game) Rushing the prey's vampires while they are empty, with Tension in the Ranks out, kept their board empty. Then bleed with whoever isn't needed to block the predator.
+- (1 game) Sense the Savage Way used to unlock gives no intercept, and one vampire can't play it twice in an action. Against stealth 1 or more, that wake alone won't block.
+- (1 game) Against a Saulot deck with Spirit Marionette, your own vampire can be borrowed to bleed you. At very low pool, count its bleed as part of theirs.

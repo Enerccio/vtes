@@ -1,0 +1,6 @@
+- (1 game) Count Boon votes before acting: vote-heavy tables (Anarch or Baron titles) can outvote nine Ravnos votes late. Call Boons early, while rivals' titled vampires are locked or few.
+- (1 game) Pool slid from 17 to 8 in ten turns despite one Boon. Keep the second Boon moving, and slow transfers and master spending before the slide starts.
+- (1 game) Week of Nightmares stops normal hunting. Before playing it, check your sires' blood; hunt the empty ones first if the game will continue past this turn.
+- (1 game) On the Week turn, count whether all unlocked Ravnos bleeding can oust. Embracing first spends a bleeder's action, and a prey left at 5 with blockers may never fall.
+- (1 game) Change of Target on a blocked Boon or action against a fighting deck saves the vampire; Lázár then acted again with a stealth rescue.
+- (1 game) At very low pool, block plain bleeds with spare Ravnos, and use Direct Intervention on the stealth of a lethal bleed so the block succeeds.

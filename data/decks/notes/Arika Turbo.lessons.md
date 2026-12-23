@@ -1,0 +1,10 @@
+- (2 games) Influencing one Arika to 11 and stopping there left enough pool to reach the loop; never paid for a second copy.
+- (1 game) The Gem, Freak Drive, Praxis opening works. A no-block truce with the prey on that turn secures it; superior Awe needed only X=3 to carry the vote.
+- (1 game) Force of Will is a bleed, so it can't follow a plain bleed that turn. Lock her with Praxis, Distraction or equip first; don't count two bleeds toward an oust.
+- (1 game) Before planning an oust over two actions, check both can be taken; if only one bleed is available, hold pieces or dig rather than spend them on a non-lethal one.
+- (1 game) Superior Elder Impersonation against the prey's only ready unlocked blocker, then Conditioning, lands a big bleed cleanly.
+- (1 game) After becoming prince, plain bleeds with Conditioning (6) pile up too slowly when the finishing pieces are missing; use Distraction early to dig for them.
+- (1 game) Distraction into Freak Drive while the prey's minions are locked gives a free dig plus a 6 bleed the same turn.
+- (1 game) Don't discard spare Awe or Soul Gem before checking they aren't the best remaining pieces for the chain.
+- (1 game) With one Arika against several small bleeders, superior Majesty lets her block twice; keep one once pool drops under 10.
+- (1 game) Against Malkavian stealth bleed (Kindred Spirits, Confusion, Eyes of Chaos), the deck has no answer and the prey grows by ousting others; race early rather than turtle.

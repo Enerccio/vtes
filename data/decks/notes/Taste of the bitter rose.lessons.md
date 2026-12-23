@@ -1,0 +1,12 @@
+- (2 games) Obedient Flesh is the best stealth for the oust. Split the prey's last pool into exact small bleeds, lead with the smallest, and save one stealth card per needed bleed.
+- (2 games) With the prey's minions locked, bleed with every spare vampire, lesser bleed first to draw reactions. Delaying let prey or rivals gain pool and recover.
+- (2 games) Donnybrook, Thoughts Betrayed and Amaranth on the predator's or prey's key bleeder wins. One With the Land into Donnybrook, Amaranth and Ritual worked; vote down the hunt with barons.
+- (2 games) Bouncing even a 1-2 point bleed into my prey with Bait and Switch pays, especially with my turn next. Keep a baron unlocked for it; tapping both barons left me open.
+- (2 games) Play a location early or Govern out others before Neserian. Superior Govern onto a second baron or Neserian, finished with transfers, builds the board cheaply.
+- (2 games) Don't run barons empty or bleed them out with Villein before a fight-heavy opponent; 0-1 blood vampires can't block, pay for Thoughts Betrayed or survive ranged damage. Hunt early.
+- (2 games) Against guns or ranged allies (.44 Magnum, Nephandus), Donnybrook only works at close range. Block those without maneuvers, or with Obedient Flesh's maneuver and 2+ blood.
+- (1 game) Against many small bleeders, don't keep letting 1-point bleeds through with an unlocked baron and spare Organized Resistance. Block the weak ones from about 10 pool, before it is desperate.
+- (1 game) Against ally decks, discard Amaranth, Ritual and Lay Low early and dig for stealth, Govern and bounces; contest recruits while barons are healthy.
+- (1 game) Selling a no-bleed truce to the prey on turns when I only Govern at superior got each Govern through unblocked; both sides kept it.
+- (1 game) Form of Mist, combat ends or Museum-style effects let bleeders escape Donnybrook. Keep a second blocker or bounce; Thoughts Betrayed only stops strike cards, not locations or weapons.
+- (2 games) Below about 10 pool, stop spending on masters that won't repay quickly. Carfax, Vessel, Dreams and crypt draws cost pool needed against late small bleeds.

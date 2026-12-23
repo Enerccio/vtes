@@ -1,0 +1,4 @@
+- (1 game) Make the second vampire a baron, even if expensive. I built Nathan, Indira, then Kamile, had no baron reactions, and couldn't stop a big bleed.
+- (1 game) After Nathan or Indira, put transfers on the baron (Kuyén, Casey, Massimiliano) before finishing Kamile; an extra bleeder didn't make up for having no Bait and Switch or Organized Resistance.
+- (1 game) Without a baron, Deep Ecology unlocking a blocker doesn't help against stealth actions. Keep pool well above the predator's largest possible bleed; allies like The unnamed can bleed for 7.
+- (1 game) Form of Mist superior on a blocked bleed works well: burn 1 blood, continue at +1 stealth. With Earth Control and bleeds ordered smallest first, it got through a two-blocker prey.

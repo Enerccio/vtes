@@ -1,0 +1,12 @@
+- (2 games) Superior Mirror Walk is excellent on key referendums, Fanchon's search, big bleeds and Govern: it adds stealth, and any later blocker is locked without a fight. Save it for what matters most.
+- (2 games) Against a predator with many minions, don't finish an expensive second vampire that leaves you near 4 pool. Stop transferring around 10 pool, or build it much earlier.
+- (1 game) Ancient Influence is superb early when the prey has no ready vampire and Fanchon is out: prey loses 5, I net +6, and her votes nearly carry it alone.
+- (1 game) Superior Deflection from an unlocked Gabrielle can push a lethal bleed onto the prey, keeping her unlocked. Let smaller bleeds through to keep it for the lethal one, if pool allows.
+- (1 game) Against a swarm of small bleeding allies or minions, fetch Anarchist Uprising or Ancilla Empowerment with Fanchon's search once the predator has 5+, while pool is still above 10.
+- (1 game) Obedience and Murmur of the False Will don't work on allies. Against ally decks discard them early, and dig for mass pool burn, Deflection and wakes.
+- (1 game) Calling referendums with both vampires left everything locked against a wide predator, and one Eyes of Argus wasn't enough. Below about 12 pool, keep one vampire unlocked.
+- (1 game) Against a swarm, count its total bleed per turn, not the largest, before letting 1-point bleeds through to save Deflection.
+- (1 game) Send the less important referendum first as bait for the blocker, then call Parity Shift with Mirror Walk. Being behind on pool makes Parity Shift a strong swing against the predator.
+- (1 game) Truces with a swarm predator spared bleeds but let it build unblocked. Use the turn gained to fetch an answer, not just to continue the normal plan.
+- (1 game) Repeated truces with the prey meant little pressure on it and no VP. Fetch Helicopter early for bleed plus vote, and trade away the bleed only for a decisive referendum.
+- (1 game) Leave the defending vampire at least 2 blood after Villein: a cost-raising event made Deflection cost 2, and Troius at 1 blood couldn't play it when it mattered.

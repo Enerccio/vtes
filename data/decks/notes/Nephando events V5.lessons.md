@@ -1,0 +1,12 @@
+- (2 games) Nephandus blocks beat low-blood vampires: 1R plus the optional press empties them past hand strikes; another Nephandus burns them in torpor. This dismantles a predator, then the prey.
+- (3 games) Antonio out first, fetch a Nephandus every influence phase while pool stays comfortably above 10. Past three, stop at low pool unless it finishes the prey. The Shard often makes them free.
+- (2 games) With prey's blockers locked or absent, send spare Nephandi to bleed, 1-life ones first; keep one or two home. Hoarding blockers at low pool lets someone else take the prey.
+- (2 games) Keep Antonio out of bleeds and steals while any enemy vampire is unlocked or could wake; let a Nephandus do it. Antonio in torpor or blocked stalls the engine.
+- (2 games) Antonio's blood limits Deflection and Thirst eats it. Hunt on a safe turn, or steal a blood-giving location like The Rack with a Nephandus while enemy blockers are locked.
+- (2 games) Direct Intervention is worth 1 pool against Conditioning, an ousting vote, a card that would cripple Antonio, or stealth that saves an empty vampire from a Nephandus block.
+- (2 games) Ashur Tablets sets come round repeatedly. When recovering, take Nephandi, protection and the event that completes the starvation lock; keep the library concentrated.
+- (2 games) Thirst plus later Gehenna events and Restricted Vitae starve small-blood vampires; block their forced hunts with Nephandi. Keep playing an event every discard phase.
+- (2 games) Cycle duplicates of Wormwood, Unmasking, Parthenon and Dreams. Deflections beyond two, and all of them heads-up, are dead cards.
+- (2 games) Truce with the pool-vote clause works when your blockers can't usefully block, or Antonio is locked against several bleeders. Refuse it when starved enemy vampires must hunt.
+- (1 game) Spare Nephandi stop vote decks by blocking political actions; Delaying Tactics, paid by an Anarch Convert, covers stealthy ones.
+- (1 game) Anarch Convert can rescue or clear a torpid Antonio so a fresh one restarts the engine the same turn.

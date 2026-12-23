@@ -1,0 +1,10 @@
+- (2 games) Don't Villein your fighting vampire before she fights; leave about 3-4 blood for Freak Drive and Hands. Villeining the non-fighter (Aisata) instead worked well.
+- (2 games) Once your big vampires are at 0-1 blood, Hands, Freak Drive and Sense-then-fight stall. Use Taste of Vitae, Vessel or a hunt to refill before they're empty.
+- (1 game) Fame on the prey's key vampire, then superior Deep Song with Devil-Channel: Hands while it is locked, took a prey from healthy to ousted. Look for this early.
+- (1 game) With prey low and its blockers locked or torpored, basic Deep Song for 3 is surer than another fight. Bleed with the second vampire first to draw out blockers.
+- (1 game) The third Ashur Tablets at low pool (+3 pool, Sense recovered) bought many turns. Play each copy promptly.
+- (1 game) Remove Anarch Convert as planned; don't keep him or bring a later one out as a spare body. He drew an opposing Fame, draining 3 pool and then 1 each unlock.
+- (1 game) Before leaving an opposing Tension in the Ranks in play, count my own torpor risk: it punishes my lone big vampire and weak extras too.
+- (1 game) With one big vampire in torpor, the whole board stalls. Keep its 2 blood to leave torpor in mind; begging cross-table for rescue never worked.
+- (2 games) Against stealth bleeds and votes, one Sense plus Raven Spy stops only 1 stealth, and a vampire can't repeat it. Keep pool high rather than relying on late blocks.
+- (1 game) A cheap small vampire with Invoking the Beast blocked 0-stealth bleeds and, with Carrion Crows, could torpor a low-blood attacker. Worth bringing out when both big vampires are locked.

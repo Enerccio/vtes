@@ -1,0 +1,10 @@
+- (2 games) Erlik's arrival seeding 5 blood onto a second Harbinger (Agaitas, or Egothha) worked very well. Put every transfer and Dreams blood on Erlik first.
+- (2 games) Fill the ash heap with Slaughterhouses, Lupine Assault and dumped prey cards: at 40 cards, superior Inevitability took a prey from 13 pool to 2 in one turn.
+- (1 game) Before a bleed, count to the next ten in the prey's ash heap: discarding a drawn prey card or cycling through Barrens can add +1 to the next Inevitability.
+- (1 game) With two weak preys in line, each vampire still bleeds only once a turn. Freak Drive adds no bleed, so assign every bleeder to a prey before the first bleed.
+- (1 game) Freak Drives spent just to stay unlocked left every vampire at 0 blood: forced hunts, no bounces, torpor. Keep 2 blood on each; Spiritual Intervention costs none.
+- (1 game) Fame on an empty Erlik was crippling: torpor, two rescue actions, pool lost. Hunt him before he runs dry, and keep a full vampire or ally unlocked to block for him.
+- (1 game) Keeping a vampire back against a predator, with Eyes of Argus and superior Spiritual Intervention, held well and ended dangerous combats without loss.
+- (1 game) Against Dementation stealth bleed (Bedlam, Kindred Spirits), Eyes of Argus's +2 is often beaten. Hold Telepathic Misdirection and a ready unlocked vampire with blood for the bounce.
+- (1 game) A cross-table stealth bleed deck that ousts others snowballs on 6-pool gains. Once it becomes your predator, keep pool above its two or three bleeds (about 12).
+- (1 game) When the prey is nearly ousted, count guaranteed damage each turn and push it that turn; holding Daring the Dawn or a bleed for next turn can be too late.

@@ -1,0 +1,12 @@
+- (1 game) Baba arrived only on my third turn, and one stealthy bleed of 6 left me at 7 pool. Dig for Telepathic Misdirection and Raptor before that; Eagle's Sight alone didn't stop it.
+- (1 game) Bring the second Anarch Convert or Andre right after Baba, while pool allows. I kept postponing, dropped to 7 pool, then never could; another seat's Anarch Convert also made mine a contest risk.
+- (1 game) Baba bleeds only once a turn, so a prey at 4 pool escaped, ousted its own prey and climbed to 16. A second bleeder such as Andre would help finish it.
+- (1 game) Don't play Smiling Jack at 5 pool or less: he cost me my last pool and an action to burn him. Play him early or not at all.
+- (1 game) Blocking with Baba and paying 1 blood for aggravated hands sent five bleeders to torpor. Against bleeders without combat ends, this beats bouncing small bleeds; keep blood for it.
+- (1 game) With three players left, crippling my predator also cripples my prey's prey. Keeping its last vampire in torpor gave my prey the oust, 6 pool and the endgame; press the prey instead.
+- (1 game) Form of Mist in Protean decks ends combat and lets the blocked bleed continue. A successful block doesn't save you at 1 pool; keep a pool margin and remove that bleeder earlier.
+- (1 game) Rutor's Hand worked every turn: bleed while the prey's minions are locked, unlock, then hunt, diablerize or stay up as blocker. Setting it up under a no-block truce was safe.
+- (1 game) Superior Eyes of Argus plus one Raptor blocks a vampire leaving torpor, without combat. When no seat has votes, diablerizing it refills Baba; this worked twice.
+- (1 game) Make the Misere at [obf][pot] gave two combats in a row, so the second one killed a target that ended the first with a combat ends strike.
+- (1 game) Direct Intervention on a Deflection ousted my dangerous predator at 2 pool, but its predator took the VP and pressed me next with four bleeders. It bought time only.
+- (1 game) Diversion [for] during a block costs nothing and replaces itself: play it even to prevent 1 damage, to dig for wakes and bounces.
