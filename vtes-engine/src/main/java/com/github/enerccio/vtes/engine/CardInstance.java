@@ -191,6 +191,13 @@ public final class CardInstance {
     int playedBy = -1;
     /** The Methuselah who last played the card, -1 if none (Shadow of Taint: "a card played by another Methuselah"). */
     int playedSeat = -1;
+    /**
+     * The primitives its statics can give ({@link Statics}), null while not read; what it was merged with and whether it was a
+     * placeholder then, which change its program.
+     */
+    java.util.Set<String> gives;
+    int givesMerged;
+    boolean givesPlaceholder;
     /** The pool burned for the scarce penalty as the vampire was influenced (The Path of Tears). */
     int scarcePaid;
     /** The clan and sect imprinted on the card as it was played (Derange, LSJ 20070707); null if none. */
@@ -336,6 +343,9 @@ public final class CardInstance {
         c.asAllyAction = asAllyAction;
         c.markedSeats = markedSeats;
         c.playedBy = playedBy;
+        c.gives = gives;
+        c.givesMerged = givesMerged;
+        c.givesPlaceholder = givesPlaceholder;
         c.playedSeat = playedSeat;
         c.scarcePaid = scarcePaid;
         c.imprintClan = imprintClan;
@@ -373,6 +383,11 @@ public final class CardInstance {
 
     public boolean locked() {
         return locked;
+    }
+
+    /** The Methuselah who last played the card, -1 when nobody did. */
+    public int playedSeat() {
+        return playedSeat;
     }
 
     public int counters() {

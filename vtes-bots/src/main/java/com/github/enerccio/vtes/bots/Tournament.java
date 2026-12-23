@@ -8,6 +8,7 @@ import com.github.enerccio.vtes.engine.PlayerState;
 import com.github.enerccio.vtes.engine.Vp;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -234,6 +235,29 @@ public final class Tournament {
         return false;
     }
 
+    /** The victory points of the seats at the end of a game, the most of them, how many have that many, and whether anyone won. */
+    record Score(double[] vps, double best, long top, boolean decided) {
+        boolean won(int seat) {
+            return decided && top == 1 && vps[seat] == best;
+        }
+    }
+
+    /** @param done the game came to its end or its turn limit, it didn't get stuck */
+    static Score score(Game g, boolean done, Scoring scoring) {
+        double[] vps = new double[g.players().size()];
+        for (PlayerState p : g.players()) {
+            Vp v = p.vp();
+            vps[p.seat()] = (double) v.num() / v.den();
+            if (scoring == Scoring.TOURNAMENT && done && !g.over() && !p.ousted()) {
+                vps[p.seat()] += 0.5; // 3.7.2: 1/2 victory point to each Methuselah still in the game at the time limit
+            }
+        }
+        double best = Arrays.stream(vps).max().orElse(0);
+        long top = Arrays.stream(vps).filter(v -> v == best).count();
+        // 3.7.1: a game win needs at least 2 victory points and more than anyone else
+        return new Score(vps, best, top, scoring == Scoring.RULEBOOK || top == 1 && best >= 2);
+    }
+
     private static Game1 one(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
                              int i, long seed, int turnLimit, Scoring scoring, Deck candidateDeck) {
         int seat = i % players;
@@ -279,24 +303,11 @@ public final class Tournament {
                     "game " + i + " (seed " + gameSeed + ", candidate in seat " + seat + ", decks "
                             + table.stream().map(Deck::name).toList() + ", turn " + g.turnNumber() + "): " + e);
         }
-        double[] vps = new double[players];
-        for (PlayerState p : g.players()) {
-            Vp v = p.vp();
-            vps[p.seat()] = (double) v.num() / v.den();
-        }
-        boolean timedOut = done && !g.over();
-        if (scoring == Scoring.TOURNAMENT && timedOut) {
-            // 3.7.2: 1/2 victory point to each Methuselah still in the game at the time limit
-            for (PlayerState p : g.players()) {
-                if (!p.ousted()) {
-                    vps[p.seat()] += 0.5;
-                }
-            }
-        }
-        double best = IntStream.range(0, players).mapToDouble(s -> vps[s]).max().orElse(0);
-        long top = IntStream.range(0, players).filter(s -> vps[s] == best).count();
-        // 3.7.1: a game win needs at least 2 victory points and more than anyone else
-        boolean decided = scoring == Scoring.RULEBOOK || top == 1 && best >= 2;
+        Score score = score(g, done, scoring);
+        double[] vps = score.vps;
+        double best = score.best;
+        long top = score.top;
+        boolean decided = score.decided;
         boolean won = vps[seat] == best && top == 1 && decided;
         boolean tie = vps[seat] == best && top > 1;
         double othersVp = players < 2 ? 0

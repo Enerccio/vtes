@@ -5,8 +5,10 @@ import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Continuous effects of cards in play ({@code static} blocks), read whenever a value is read, never written into the
@@ -14,6 +16,9 @@ import java.util.Map;
  * cannot_be_blocked, does_not_unlock and cost_change. Other statics are not applied yet; their cards still play.
  */
 final class Statics {
+
+    /** Where a card's statics are read. */
+    private static final List<Zone> ZONES = List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.INCAPACITATED);
 
     /** One static contribution, already evaluated. */
     record Effect(String primitive, int minion, int amount, String cardName, int player, int target, String except, String by,
@@ -131,10 +136,79 @@ final class Statics {
         }
     }
 
+    /**
+     * Whether a card in play or a lasting effect could give an effect of that primitive, whatever its conditions: without one
+     * there is nothing to evaluate, which is so for most of what the engine asks at every step.
+     */
+    private static boolean possible(Game g, String primitive) {
+        for (PlayerState p : g.players) {
+            for (Zone z : ZONES) {
+                for (int iid : p.zone(z)) {
+                    if (gives(g, iid, primitive)) {
+                        return true;
+                    }
+                    for (int on : g.card(iid).attached) {
+                        if (gives(g, on, primitive)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        for (Game.LastingEffect l : g.lasting) {
+            Set<String> gives = new HashSet<>();
+            gives(l.body(), gives);
+            if (gives.contains(primitive)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean gives(Game g, int iid, String primitive) {
+        CardInstance c = g.card(iid);
+        if (c.gives == null || c.givesMerged != c.merged || c.givesPlaceholder != c.placeholder) {
+            Set<String> gives = new HashSet<>();
+            g.find(iid).ifPresent(p -> p.modes().forEach(m -> m.statics().forEach(s -> gives(s.body(), gives))));
+            c.gives = Set.copyOf(gives);
+            c.givesMerged = c.merged;
+            c.givesPlaceholder = c.placeholder;
+        }
+        return !c.gives.isEmpty() && c.gives.contains(primitive);
+    }
+
+    /** The primitives of the effects that {@link #walk} can make of a body. */
+    private static void gives(Ir.Effect e, Set<String> out) {
+        switch (e) {
+            case Ir.Seq s -> s.steps().forEach(x -> gives(x, out));
+            case Ir.Together t -> t.parts().forEach(x -> gives(x, out));
+            case Ir.If i -> {
+                gives(i.then(), out);
+                gives(i.otherwise(), out);
+            }
+            case Ir.ForEach f -> gives(f.body(), out);
+            case Ir.Invoke inv -> {
+                String name = inv.primitive().name();
+                out.add(name);
+                // those that invoke() turns into effects of another name
+                switch (name) {
+                    case "additional_strike_each_round" -> out.add("optional_additional_strike");
+                    case "face_down" -> out.add("unusable_equipment");
+                    case "tag_targeting_cost" -> out.add("targeting_cost");
+                    case "tag_pool_cost" -> out.add("tag_blood_cost");
+                    default -> {
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
     private static List<Effect> collectAll(Game g) {
         List<Effect> out = new ArrayList<>();
         for (PlayerState p : g.players) {
-            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.INCAPACITATED)) {
+            for (Zone z : ZONES) {
                 for (int iid : p.zone(z)) {
                     collect(g, iid, out);
                     for (int on : g.card(iid).attached) {
@@ -916,7 +990,7 @@ final class Statics {
         if (primitive.equals("cannot_diablerise") && g.bloodCurseLifted && g.clans(minion).contains("Assamite")) {
             return false;
         }
-        return all(g).stream().anyMatch(e -> e.primitive().equals(primitive) && e.minion() == minion);
+        return possible(g, primitive) && all(g).stream().anyMatch(e -> e.primitive().equals(primitive) && e.minion() == minion);
     }
 
     /** The Blood Brother circle of a minion, chosen (New Blood) or printed; null when it has none (its own circle, p. 41). */
@@ -949,7 +1023,7 @@ final class Statics {
 
     /** The statics of that primitive. */
     static List<Effect> of(Game g, String primitive) {
-        return all(g).stream().filter(e -> e.primitive().equals(primitive)).toList();
+        return possible(g, primitive) ? all(g).stream().filter(e -> e.primitive().equals(primitive)).toList() : List.of();
     }
 
     /** "This vampire cannot bleed you" (Minor Boon): no bleed of that Methuselah, nor one redirected to them (PIB 20130711). */
@@ -967,7 +1041,7 @@ final class Statics {
     }
 
     static boolean cannotBlock(Game g, int minion) {
-        return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_block") && e.minion() == minion);
+        return possible(g, "cannot_block") && all(g).stream().anyMatch(e -> e.primitive().equals("cannot_block") && e.minion() == minion);
     }
 
     /** Blood the minion burns to unlock (Whispers of the Nictuku), copies adding up. */
@@ -977,7 +1051,7 @@ final class Statics {
     }
 
     static boolean doesNotUnlock(Game g, int minion) {
-        return all(g).stream().anyMatch(e -> e.primitive().equals("does_not_unlock") && e.minion() == minion);
+        return possible(g, "does_not_unlock") && all(g).stream().anyMatch(e -> e.primitive().equals("does_not_unlock") && e.minion() == minion);
     }
 
     /** A lasting "cannot perform the same action again" on the minion (Change of Target). */

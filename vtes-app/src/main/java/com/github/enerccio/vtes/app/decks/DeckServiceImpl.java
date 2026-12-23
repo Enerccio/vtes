@@ -97,8 +97,8 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
         StoredDeck deck = own(uuid);
         List<StoredDeckVersion> versions = getRepository().versions(deck);
         StoredDeckVersion last = versions.getFirst();
-        // a version somebody named, or that another window saved since, stays as it is
-        boolean goesOn = open != null && open == last.getNumber() && last.getLabel() == null;
+        // a version somebody named or tested, or that another window saved since, stays as it is
+        boolean goesOn = open != null && open == last.getNumber() && last.getLabel() == null && !getRepository().tested(last);
         if (last.cards().equals(cards)) {
             return new Edit(last, goesOn ? open : null);
         }

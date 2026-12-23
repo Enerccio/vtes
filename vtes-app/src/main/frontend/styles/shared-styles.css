@@ -507,6 +507,170 @@ vaadin-grid::part(current-step) {
     text-align: right;
 }
 
+/* the test of a deck */
+.analysis.trial {
+    padding-top: var(--lumo-space-s);
+}
+
+.trial-setup {
+    margin-top: var(--lumo-space-s);
+}
+
+.trial-setup > summary {
+    font-weight: bold;
+}
+
+.trial .trial-setup > summary {
+    list-style: revert;
+}
+
+.trial-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-s);
+    align-items: end;
+}
+
+.trial-form > vaadin-button {
+    margin-bottom: var(--lumo-space-xs);
+}
+
+.trial-earlier {
+    flex: 1 1 9em;
+    min-width: 0;
+}
+
+.trial-state > * {
+    margin-top: var(--lumo-space-xs);
+}
+
+.trial-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.trial-stale {
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    border-inline-start: 3px solid var(--lumo-contrast-50pct);
+    background: var(--lumo-contrast-5pct);
+}
+
+.trial-verdict {
+    font-weight: bold;
+}
+
+.trial-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s) var(--lumo-space-xl);
+}
+
+.trial-value {
+    font-size: var(--lumo-font-size-xxl);
+    line-height: 1.1;
+    margin-inline-end: var(--lumo-space-xs);
+}
+
+.trial-table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    gap: 2px var(--lumo-space-s);
+}
+
+.trial-table > :not(:nth-child(4n + 1)) {
+    text-align: right;
+}
+
+.trial-chart {
+    display: block;
+    width: 100%;
+    max-width: 34em;
+}
+
+.trial-axis {
+    font-size: 9px;
+    fill: var(--lumo-secondary-text-color);
+}
+
+.trial-grid {
+    stroke: var(--lumo-contrast-10pct);
+}
+
+.trial-base {
+    stroke: var(--lumo-contrast-40pct);
+}
+
+.trial-band {
+    fill: var(--lumo-primary-color);
+    opacity: 0.15;
+}
+
+polyline.trial-own, polyline.trial-others {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+polyline.trial-own {
+    stroke: var(--lumo-primary-color);
+}
+
+polyline.trial-others {
+    stroke: var(--lumo-contrast-60pct);
+    stroke-dasharray: 4 3;
+}
+
+circle.trial-own, rect.trial-made {
+    fill: var(--lumo-primary-color);
+}
+
+circle.trial-others, rect.trial-lost {
+    fill: var(--lumo-contrast-60pct);
+}
+
+.trial-hover {
+    fill: transparent;
+}
+
+.trial-hover:hover {
+    fill: var(--lumo-contrast-10pct);
+}
+
+.trial-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-m);
+    font-size: var(--lumo-font-size-xs);
+}
+
+.trial-key {
+    display: inline-block;
+    width: 1.4em;
+    height: 0.6em;
+    margin-inline-end: var(--lumo-space-xs);
+}
+
+.trial-key.trial-own {
+    height: 0;
+    border-top: 2px solid var(--lumo-primary-color);
+    vertical-align: middle;
+}
+
+.trial-key.trial-others {
+    height: 0;
+    border-top: 2px dashed var(--lumo-contrast-60pct);
+    vertical-align: middle;
+}
+
+.trial-key.trial-made {
+    background: var(--lumo-primary-color);
+}
+
+.trial-key.trial-lost {
+    background: var(--lumo-contrast-60pct);
+}
+
 .analysis-role-cards {
     padding: 0 0 var(--lumo-space-xs) var(--lumo-space-m);
 }

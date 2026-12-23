@@ -145,6 +145,11 @@ public final class PlayerState {
         return ousted;
     }
 
+    /** Has withdrawn from the game: {@link #ousted} too, but by no one. */
+    public boolean withdrawn() {
+        return withdrawn;
+    }
+
     public List<Integer> cards(Zone z) {
         return List.copyOf(zones.get(z));
     }

@@ -177,13 +177,31 @@ public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> grou
      * @throws IllegalArgumentException listing every mistake found
      */
     public static DeckPlan parse(String text, String source, CardRegistry registry, Deck deck) {
-        Object root;
+        return new Reader(source, registry, deck).read(yaml(text, source));
+    }
+
+    /**
+     * Parses a plan for a deck that has changed since, or has another name now: its cards may be of any of the versions, and
+     * the name it gives is not compared.
+     *
+     * @throws IllegalArgumentException as {@link #parse}
+     */
+    public static DeckPlan parse(String text, String source, CardRegistry registry, List<Deck> versions) {
+        List<Integer> crypt = new ArrayList<>();
+        List<Integer> library = new ArrayList<>();
+        versions.forEach(d -> {
+            crypt.addAll(d.crypt());
+            library.addAll(d.library());
+        });
+        return new Reader(source, registry, new Deck(null, crypt, library)).read(yaml(text, source));
+    }
+
+    private static Object yaml(String text, String source) {
         try {
-            root = new Yaml(new LoaderOptions()).load(text);
+            return new Yaml(new LoaderOptions()).load(text);
         } catch (RuntimeException e) {
             throw new IllegalArgumentException(source + ": not YAML: " + e.getMessage(), e);
         }
-        return new Reader(source, registry, deck).read(root);
     }
 
     /** Reads one plan, collecting its mistakes. */
@@ -217,7 +235,7 @@ public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> grou
                 }
             }
             String name = string(top.get("deck"), "deck");
-            String deckName = deck.name().endsWith(".txt") ? deck.name().substring(0, deck.name().length() - 4) : deck.name();
+            String deckName = deck.name() == null ? name : deck.name().endsWith(".txt") ? deck.name().substring(0, deck.name().length() - 4) : deck.name();
             if (name != null && !name.equals(deckName)) {
                 errors.add("the plan is for deck '" + name + "', not '" + deckName + "'");
             }

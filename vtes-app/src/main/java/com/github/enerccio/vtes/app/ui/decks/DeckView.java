@@ -112,6 +112,11 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         cards.setSizeFull();
         AnalysisPanel analysis = new AnalysisPanel(this);
         tabs.add("Analysis", analysis, analysis::show);
+        TrialPanel trial = new TrialPanel(this);
+        tabs.add("Test", trial, (deck, registry) -> run("shown", () -> {
+            List<StoredDeckVersion> versions = stored == null ? List.of() : decks.versions(id);
+            trial.show(new TrialPanel.Shown(id, stored == null ? 0 : older ? version.getNumber() : versions.getFirst().getNumber(), current, versions));
+        }));
     }
 
     private CardRegistry registry() {

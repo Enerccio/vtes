@@ -26,5 +26,8 @@ public interface DeckRepository extends OwnedRepository<StoredDeck> {
 
     StoredDeckVersion saveVersion(StoredDeckVersion version) throws Exception;
 
+    /** Whether anyone has tested the version ({@code trials.StoredTrial}): then its cards stay as they were played. */
+    boolean tested(StoredDeckVersion version) throws Exception;
+
     void removeVersion(StoredDeckVersion version) throws Exception;
 }

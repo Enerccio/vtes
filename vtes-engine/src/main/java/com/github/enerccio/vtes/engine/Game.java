@@ -665,6 +665,15 @@ public final class Game {
      * uncontrolled region. Seat 0 takes the first turn; the caller chooses the seating and the first Methuselah.
      */
     public static Game start(CardRegistry registry, List<Deck> decks, long seed) {
+        return start(registry, decks, seed, null);
+    }
+
+    /** How a deck lies on the table: places in its crypt and library lists, the top card first. */
+    public record Order(List<Integer> crypt, List<Integer> library) {
+    }
+
+    /** As {@link #start(CardRegistry, List, long)}, each seat's deck lying in the order given instead of being shuffled. */
+    public static Game start(CardRegistry registry, List<Deck> decks, long seed, List<Order> orders) {
         Game g = table(registry, decks.stream().map(Deck::name).toList(), seed);
         for (int s = 0; s < decks.size(); s++) {
             Deck d = decks.get(s);
@@ -674,8 +683,15 @@ public final class Game {
             for (int id : d.library()) {
                 g.newCard(id, s, Zone.LIBRARY);
             }
-            g.rng.shuffle(g.players.get(s).zone(Zone.CRYPT));
-            g.rng.shuffle(g.players.get(s).zone(Zone.LIBRARY));
+            List<Integer> crypt = g.players.get(s).zone(Zone.CRYPT);
+            List<Integer> library = g.players.get(s).zone(Zone.LIBRARY);
+            if (orders == null) {
+                g.rng.shuffle(crypt);
+                g.rng.shuffle(library);
+            } else {
+                lay(crypt, orders.get(s).crypt());
+                lay(library, orders.get(s).library());
+            }
             for (int i = 0; i < 7; i++) {
                 g.draw(s);
             }
@@ -686,6 +702,16 @@ public final class Game {
         g.handRule = true;
         g.beginTurn(0, Phase.UNLOCK);
         return g;
+    }
+
+    private static void lay(List<Integer> pile, List<Integer> order) {
+        if (order.size() != pile.size() || order.stream().distinct().count() != order.size()) {
+            throw new IllegalArgumentException("an order of " + order.size() + " places for " + pile.size() + " cards");
+        }
+        List<Integer> cards = List.copyOf(pile);
+        for (int i = 0; i < cards.size(); i++) {
+            pile.set(i, cards.get(order.get(i)));
+        }
     }
 
     public Game copy() {

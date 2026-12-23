@@ -2278,6 +2278,15 @@ vtes/
     `CardRoles` says **what a card is for** (pool, bleed, stealth, votes, intercept, wakes, bounce ...) from the primitives its script calls, never from its text.
     The tabs beside a deck are `ui.decks.DeckTabs`: one is added with a name, a component and what to do when the deck changes, which is done only
     while the tab is in front. Pointing at a card never changes the tab; clicking one opens *Card*.
+  - **The tests of a deck** (the *Test* tab, `ui.decks.TrialPanel` and `TrialResult`): the bots play the deck against the precons, the tournament
+    decks or the user's own decks, alone or against another version of it (`bots.DeckTrial`, → Bots: deck trials). `trials.Trials` plays them in the background, on half of the
+    machine's cores at the lowest priority (`-Dvtes.trial-threads=N`), shared by all users a game each in turn; a user's tests go one after the
+    other, at most 5 open. While it is open a test is a run of the platform (`Runs`), so `RunCorner` shows it on every page with Open and Stop, and deleting the deck stops
+    it. The platform's `Jobs` are about model requests, and it has neither a queue nor a place for such results, so those are the app's own. A stopped test keeps the games it
+    has, and so does one the app is shut down in; one it was killed in is dropped at the next start.
+    A `StoredTrial` (table `deck_trials`) belongs to who ran it and to the deck: others who see a shared deck don't see it, it is hidden with a deck in the trash and purged with
+    it. It names the version it played, which is not changed any more (an edit begins the next one), and holds the fingerprint of its cards, by which the page says that it is not of
+    the cards shown. Bundled decks can be tested too.
   - **The strategy page** (`/strategy`, `ui.strategy.StrategyView`): has a model work out the strategy it plays a deck by
     (`DeckStudy`, `docs/llm-player-prompt.md` → Working out a strategy), on a thread of its own, with every tool call shown as it is made. The
     result is a draft in the editor until it is kept (`DeckNotes.keep`); the lessons of the deck's games are on a tab beside it. Claude's
@@ -2655,6 +2664,19 @@ decisions go to its RuleBot, which also keeps what both remember (a block alread
 again). With 2 samples it beats RuleBot 9 games to 3 over 12 precon games (`BotGamesTest.searchBeatsRules`), a game
 taking well under a second. Not yet: the known-facts log (a revealed card can be dealt elsewhere in a sample), tuned
 weights (CMA-ES), deeper search (ISMCTS).
+
+**Built: deck trials** (`DeckTrial`, its results `TrialReport`; plain Java, used by the app's *Test* tab). They measure a deck where the
+tournament harness measures a bot: the same bot in all five seats (RuleBot, or SearchBot looking ahead), each deck with its plan, 12
+rounds scored as a tournament round. The deck goes round the seats, and the four others are drawn from the field by the seed, never two that would
+contest a star vampire while the field has others. A round is five turns, whoever is still in.
+- **Two versions play the same games:** the same seat, opponents, bots' seeds and order of every deck. Each card of a list has a key drawn
+  from the seed, so two versions lie in the same order but for the cards that differ, whatever their number. The difference is that of the pairs, with its own error; a deck
+  against itself gives exactly 0. Measured over 400 pairs: with one card changed about two thirds of the games go the same way and a difference of 0.2 victory
+  points shows in 100 to 150 pairs, with 4 cards in 200 to 400, with 12 in 360 to 620; two trials apart would need 540 to 1370.
+- **What is reported** is of the games up to the first unfinished one, so a trial says the same whatever the threads, and a stopped one says what a shorter
+  one would. A game that throws is counted and named, and is in no number.
+- **Speed:** 14 to 20 five-seat rule bot games a second on 5 threads, 1 to 2 with the lookahead bot. Reading the standing effects
+  (`Statics`) is the engine's hot spot: `Statics.possible` passes over the cards whose script never gives the effect asked for.
 
 **Built: the tournament harness** (`Tournament`, run by hand through `TournamentTest`, see its class comment). It
 measures a candidate bot against a baseline: each game seats the candidate in one seat and the baseline in the others,

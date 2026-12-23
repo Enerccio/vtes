@@ -65,6 +65,12 @@ public class JpaDeckRepository extends JpaOwnedRepository<StoredDeck> implements
     }
 
     @Override
+    public boolean tested(StoredDeckVersion version) throws Exception {
+        return getEntityManager().createQuery("SELECT COUNT(t) FROM StoredTrial t WHERE t.deck.id = :deck AND (t.version = :number OR t.against = :number)", Long.class)
+                .setParameter("deck", version.getDeck().getId()).setParameter("number", version.getNumber()).getSingleResult() > 0;
+    }
+
+    @Override
     public void removeVersion(StoredDeckVersion version) throws Exception {
         getEntityManager().remove(getEntityManager().contains(version) ? version : getEntityManager().merge(version));
         getEntityManager().flush();

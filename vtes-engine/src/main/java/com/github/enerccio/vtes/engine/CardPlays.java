@@ -1316,7 +1316,7 @@ final class CardPlays {
         // "Cancel a minion card that would change the target of the bleed as it is played (no cost is paid)"
         // (Contingency Planning): such a card is not offered while it is in effect, which comes to the same
         if (g.action != null && g.action.kind.equals("bleed") && mode.play() != null && Prims.contains(mode.play().effect(), "change_target")
-                && Statics.all(g).stream().anyMatch(e -> e.primitive().equals("no_target_change"))) {
+                && !Statics.of(g, "no_target_change").isEmpty()) {
             return false;
         }
         if (g.mirrorOpen() && !g.mirror.own() && g.mirror.minion() == minion && g.card(g.mirror.card()).cardId == program.id()) {

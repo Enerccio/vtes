@@ -308,5 +308,16 @@
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" ref="deckService" />
     </bean>
+    <!-- the trials of decks: what is kept of them, and their games, vtes.trial-threads at a time (half of the cores when not set) -->
+    <bean id="trialRepository" class="com.github.enerccio.vtes.app.trials.JpaTrialRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="trialService" class="com.github.enerccio.vtes.app.trials.TrialServiceImpl">
+        <property name="repository" ref="trialRepository" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.trials.Trials">
+        <constructor-arg index="0" ref="cardLibrary" />
+        <constructor-arg index="1" value="${vtes.trial-threads:}" />
+    </bean>
 
 </beans>

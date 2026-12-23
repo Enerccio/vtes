@@ -111,6 +111,17 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
         return missing.isEmpty() ? text : text + "\n" + String.join("\n", missing) + "\n";
     }
 
+    /** The same for the same cards only: by it something known of a deck is told from what was known before a change. */
+    public String fingerprint() {
+        try {
+            byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest((text(crypt) + "|" + text(library)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(hash, 0, 16);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Why the deck can't be played, or null when it can. */
     public String problem(CardRegistry registry) {
         long unscripted = java.util.stream.Stream.concat(crypt.keySet().stream(), library.keySet().stream())

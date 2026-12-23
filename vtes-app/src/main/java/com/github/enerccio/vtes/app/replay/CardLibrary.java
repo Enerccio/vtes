@@ -128,6 +128,11 @@ public final class CardLibrary {
         return out;
     }
 
+    /** Whether a bundled deck is one that was sold so: their files begin with the product ({@code v5-toreador}, {@code sw-lasombra}). */
+    public static boolean precon(String deck) {
+        return deck.matches("[a-z]{1,2}\\d?[a-z]?-.+");
+    }
+
     /** The plan of a deck by the deck's name ({@code plans/<deck>.yaml} among the deck lists), as written, or null. */
     public String plan(String deck) {
         try {

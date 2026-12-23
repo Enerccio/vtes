@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.app.ui.main;
 
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.ui.components.RunCorner;
 import com.github.enerccio.llm.commons.ui.main.LoginCheckRoute;
 import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.llm.commons.utils.BuildInfo;
@@ -26,7 +27,7 @@ import java.util.Map;
  * A page of the app behind the platform's login (or the first user's dialog): once someone is logged in, the header
  * (the app's name, the pages, who is logged in, log out) and the page's own content under it. A reload or another page
  * in the same session skips the login. An open dialog is a step of the browser: Back closes it. A content that is a
- * {@link PageHistory.View} has steps of its own.
+ * {@link PageHistory.View} has steps of its own. The user's long work (trials of decks) is in the corner of every page.
  */
 @Configurable(preConstruction = true)
 public abstract class VtesPage extends LoginCheckRoute {
@@ -86,7 +87,7 @@ public abstract class VtesPage extends LoginCheckRoute {
             page.setPadding(false);
             page.setSpacing(false);
             page.expand(content);
-            add(page);
+            add(page, new RunCorner());
             PageHistory.of(UI.getCurrent()).start(content instanceof PageHistory.View view ? view : new OnePlace(), content);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
