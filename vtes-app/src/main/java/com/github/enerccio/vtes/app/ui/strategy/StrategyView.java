@@ -224,7 +224,9 @@ public class StrategyView extends VerticalLayout {
             }
             DeckStudy.Result r = result;
             String f = failure;
-            ui.access(() -> done(mine, r, f));
+            if (!mine.stopped) { // the page may be gone
+                ui.access(() -> done(mine, r, f));
+            }
         });
     }
 

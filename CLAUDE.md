@@ -93,7 +93,9 @@ cd vtes-app && mvn jetty:run                  # the app on http://localhost:8080
                                               # -Dvtes.data=target/dev-data for a throwaway one; the decks and
                                               # images of data/ (-Ddecks.dir=..., -Dimages.dir=... for others)
 ```
-The app needs `llm-vaadin-commons` (1.0.0) in the local Maven repository (`mvn install -DskipTests` in `../llm-vaadin-commons`). The WAR runs in
+The app needs `llm-vaadin-commons` 1.1.0 and its `llm-vaadin-commons-protocol` in the local Maven repository. 1.1.0 is the library's `master` (no tag yet; `dev`,
+where `../llm-vaadin-commons` may stand, is another version). From a checkout of `master` (`git clone -b master https://github.com/Enerccio/llm-vaadin-commons.git <folder>`),
+the protocol first: `mvn install -DskipTests -f <folder>/protocol/pom.xml && mvn install -DskipTests -f <folder>/pom.xml`. The WAR runs in
 any servlet container (Tomcat too): the deck lists of `data/decks` are bundled in it, named in `data/decks/index.txt` (add a line there for a new deck), and
 `-Dvtes.decks=<folder>` reads a folder instead (`jetty:run` sets it to `data/decks`). Resources are read by index files
 (`cards/index.txt`, written by the vtes-scripts build; `data/decks/index.txt`, committed), never by scanning a folder or the classpath. Vaadin's

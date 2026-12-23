@@ -511,6 +511,9 @@ public class PlayView extends VerticalLayout {
     }
 
     /** Saves the game as it stands (to the same file as before); {@code tell}: say where it went. */
+    /** The page is going: its lists are not filled again. */
+    private boolean leaving;
+
     private void save(boolean tell) {
         if (live == null) {
             return;
@@ -518,7 +521,9 @@ public class PlayView extends VerticalLayout {
         try {
             saves.save(live.toSave(saveId, saveTitle, replays.library().registry().version()));
             saves.saveChat(saveId, live.chat());
-            refreshResumable();
+            if (!leaving) {
+                refreshResumable();
+            }
             if (tell) {
                 Notification n = Notification.show("Saved: it can be replayed in the replay page.", 4000, Notification.Position.BOTTOM_START);
                 n.addThemeVariants(NotificationVariant.SUCCESS);
@@ -538,6 +543,7 @@ public class PlayView extends VerticalLayout {
 
     @Override
     protected void onDetach(DetachEvent detachEvent) {
+        leaving = true;
         if (live != null) {
             save(false); // leaving the page keeps the game
             stop();

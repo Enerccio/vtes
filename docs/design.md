@@ -2143,7 +2143,7 @@ vtes/
   1.9.1 at the time of the decision; module `../marginalia/marginalia/platform`). It provides users/login, settings, AI model config,
   OpenAI-compatible inference, the Vaadin UI shell (workspace, dialogs, jobs, notifications), and `MockLLMServer`/`PlatformTestBase` for tests,
   so VTES doesn't build auth or LLM plumbing. Accepted cost: VTES follows marginalia's release cycle (pin the version, bump deliberately).
-  **Moved (2026-11-29) to `llm-vaadin-commons`** (`io.github.enerccio:llm-vaadin-commons` 1.0.0, `../llm-vaadin-commons`): the
+  **Moved (2026-11-29) to `llm-vaadin-commons`** (`io.github.enerccio:llm-vaadin-commons`, now 1.1.0, `../llm-vaadin-commons`): the
   same platform split out of Marginalia as a library of its own, packages `com.github.enerccio.llm.commons.*`, naming no
   application. VTES names itself in `META-INF/build-info/build-info.properties` (`application-name=VTES`,
   `application-id=vtes`): the id prefixes the platform's settings (`vtes.data`, `VTES_DATA`, `vtes.session-cookie`), the
@@ -2151,6 +2151,11 @@ vtes/
   is the app's (`VtesPage.getAppAdditionalInformation`: name and version). The library's `Resource` gained two columns,
   copied as the app's `V2__resource_extended.sql`. Existing logins are asked again (the cookie names changed); the stored
   data holds no platform class names, so nothing else moves. VTES now follows the library's release cycle instead.
+  **1.1.0:** `V5__platform_1_1.sql` has the platform's new columns and tables (the card arbiter of a GPU, webhooks). Hibernate checks
+  the tables of every entity, so the webhooks have their entities and tables, but no beans: the app offers no webhooks, no
+  login of clients and no card arbiter. `VaadinSessionScope` is declared: a `ui.access` task runs on whichever thread unlocks the
+  session, often a game's or a model's, and there too the session beans (`user`) are those of the page. `MigrationTest` starts the
+  app on a database of version 4 with a user, a deck and a collection.
   **Only `vtes-app` (and the LLM agents in `vtes-bots`, behind an interface) may depend on it.** `vtes-cards`, `vtes-dsl` and `vtes-engine` stay
   platform-free, so the engine remains plain, fast Java for bulk simulation.
 - **Built: `vtes-app`, a first view** (a WAR, `mvn jetty:run` in `vtes-app/`). Its Spring XML, persistence unit and
@@ -2232,6 +2237,10 @@ vtes/
     What the models of a game were sent and answered is kept beside it (`<game>.chat.gz`, `llm.Chat`). `/replay` shows it in a *Model
     chat* tab (`ui.replay.ChatPanel`): a row for each decision, the step's rows marked, a click opening the whole text and
     what was looked up, with a button to go to that moment of the game.
+  - **Back and Forward** (the platform's `PageHistory`, started by `VtesPage` for every page): an open dialog is a step of the
+    browser, so Back closes it as Esc does. A page's content that is a `PageHistory.View` has places of its own: on `/decks/<id>` the
+    edit (`?edit`) and an older version (`?version=2`), so Back leaves the edit or returns to the version looked at before, and a
+    reload comes back to the same place. The other pages stay at the address they were opened with (`/play?deck=...`).
   - **The users' decks** (`/decks`, `/decks/<id>`; package `decks`, tables `decks` and `deck_versions`): a deck is what is written about it
     (`StoredDeck`: name, author, description, tags, shared, the bots' plan) and its cards at every save (`StoredDeckVersion`, card ids
     with counts). A version's cards change only during the edit that began it; restoring an old one saves it again as the newest. A deck is private until its owner shares it

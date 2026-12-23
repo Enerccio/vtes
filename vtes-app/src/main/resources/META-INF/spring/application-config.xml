@@ -49,6 +49,8 @@
     </bean>
     <bean name="applicationPoint" class="com.github.enerccio.llm.commons.bound.ApplicationPoint" />
     <bean name="sessionManager" class="com.github.enerccio.llm.commons.bound.SessionManager" />
+    <!-- the session beans in ui.access tasks, which run on whichever thread unlocks the session -->
+    <bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />
     <bean name="sessionPoint" class="com.github.enerccio.llm.commons.bound.SessionPoint" scope="session">
         <aop:scoped-proxy />
     </bean>

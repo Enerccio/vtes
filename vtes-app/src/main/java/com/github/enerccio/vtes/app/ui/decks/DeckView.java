@@ -1,6 +1,8 @@
 package com.github.enerccio.vtes.app.ui.decks;
 
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory.Change;
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.CollectionService;
 import com.github.enerccio.vtes.app.decks.DeckService;
@@ -53,9 +55,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 
-/** One deck: its cards as a list or as images, the card pointed at, whether it is legal, and what can be done with it. */
+/**
+ * One deck: its cards as a list or as images, the card pointed at, whether it is legal, and what can be done with it. The edit
+ * ({@code ?edit}) and an older version ({@code ?version=2}) are places of the page that the browser's Back leaves.
+ */
 @Configurable(preConstruction = true)
-public class DeckView extends VerticalLayout implements CardFinder.Host {
+public class DeckView extends VerticalLayout implements CardFinder.Host, PageHistory.View {
 
     private static final Logger log = LoggerFactory.getLogger(DeckView.class);
 
@@ -82,6 +87,8 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
     private DeckService.Shelved stored;
     /** The version shown, the last one at first; null for a bundled deck. */
     private StoredDeckVersion version;
+    /** Whether a newer version than the one shown exists. */
+    private boolean older;
     private boolean images;
 
     // ---- the edit, while there is one
@@ -111,11 +118,25 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
         return replays.library().registry();
     }
 
-    /** @param edit begin to edit it at once, when it is the user's */
-    public void show(String id, boolean edit) {
+    /** @param place where in the page, {@link #location}; an edit begins only when the deck is the user's */
+    public void show(String id, Map<String, String> place) {
         this.id = id;
-        this.version = null;
-        editing(edit);
+        show(place);
+    }
+
+    @Override
+    public Map<String, String> location() {
+        return editing ? Map.of("edit", "") : older ? Map.of("version", String.valueOf(version.getNumber())) : Map.of();
+    }
+
+    @Override
+    public void show(Map<String, String> place) {
+        editing(place.containsKey("edit"));
+        version = null;
+        if (!editing && place.containsKey("version")) {
+            run("shown", () -> version = decks.versions(id).stream()
+                    .filter(v -> String.valueOf(v.getNumber()).equals(place.get("version"))).findFirst().orElse(null));
+        }
         load();
     }
 
@@ -130,6 +151,8 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
     private void load() {
         removeAll();
         finder = null;
+        older = false;
+        PageHistory.changed(Change.OPEN);
         try {
             DeckOption bundled = shelf.bundled(id);
             stored = bundled != null ? null : decks.visible(id);
@@ -151,6 +174,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
             if (version == null) {
                 version = versions.getFirst();
             }
+            older = version.getNumber() != versions.getFirst().getNumber();
             show(stored.deck().getName(), stored.deck().getAuthor(), stored.deck().getDescription(), stored.deck().getTags(), version.cards());
         } catch (Exception e) {
             log.error("The deck {} could not be shown", id, e);
@@ -251,8 +275,8 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
         Button done = new Button("Done", VaadinIcon.CHECK.create(), e -> {
             editing(false);
             version = null;
-            UI.getCurrent().getPage().getHistory().replaceState(null, "decks/" + id); // without "?edit"
             load();
+            PageHistory.changed(Change.BACK);
         });
         done.addThemeVariants(ButtonVariant.PRIMARY);
         state.addClassName("deck-tags");
@@ -372,13 +396,11 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
         b.addClassName("deck-buttons");
         b.setWrap(true);
         b.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
-        boolean last = stored == null || version.getNumber() == decks.versions(id).getFirst().getNumber();
-
         Button play = new Button("Play this deck", VaadinIcon.PLAY_CIRCLE.create(),
                 e -> UI.getCurrent().getPage().setLocation("play?deck=" + URLEncoder.encode(id, StandardCharsets.UTF_8)));
         play.addThemeVariants(ButtonVariant.PRIMARY);
-        play.setEnabled(last && c.problem(registry()) == null);
-        play.setTooltipText(last ? "You play it, against the bots" : "Only the last version is played: restore this one first");
+        play.setEnabled(!older && c.problem(registry()) == null);
+        play.setTooltipText(older ? "Only the last version is played: restore this one first" : "You play it, against the bots");
         Button look = new Button(images ? "As a list" : "As images", (images ? VaadinIcon.LIST : VaadinIcon.PICTURE).create(), e -> {
             images = !images;
             load();
@@ -397,7 +419,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
             b.add(new Button("Copy to my decks", VaadinIcon.PLUS.create(), e -> run("copied", () -> DecksView.open(shelf.copy(id).deck().getUuid()))));
             return b;
         }
-        if (last) {
+        if (!older) {
             b.add(new Button("Edit the cards", VaadinIcon.GRID_SMALL.create(), e -> {
                 editing(true);
                 load();
@@ -431,7 +453,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host {
                 b.add(since);
             }
         }
-        if (!last) {
+        if (older) {
             Button restore = new Button("Restore this version", VaadinIcon.ROTATE_LEFT.create(), e -> run("restored", () -> {
                 decks.addVersion(id, version.cards(), "version " + version.getNumber() + " again");
                 version = null;

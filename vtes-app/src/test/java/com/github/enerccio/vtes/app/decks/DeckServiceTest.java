@@ -8,8 +8,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.context.support.GenericXmlApplicationContext;
-import org.springframework.context.support.SimpleThreadScope;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,7 +27,7 @@ class DeckServiceTest {
     @TempDir
     static Path data;
 
-    private static GenericXmlApplicationContext context;
+    private static AppContext context;
     private static DeckService decks;
     private static DeckShelf shelf;
     private static User anna;
@@ -37,15 +35,9 @@ class DeckServiceTest {
 
     @BeforeAll
     static void start() throws Exception {
-        System.setProperty("vtes.data", data.toString());
-        context = new GenericXmlApplicationContext();
-        for (String scope : List.of("session", "request")) {
-            context.getBeanFactory().registerScope(scope, new SimpleThreadScope());
-        }
-        context.load("classpath:META-INF/spring/application-config.xml");
-        context.refresh();
-        decks = context.getBean(DeckService.class);
-        shelf = context.getBean(DeckShelf.class);
+        context = new AppContext(data);
+        decks = context.bean(DeckService.class);
+        shelf = context.bean(DeckShelf.class);
         anna = user("anna");
         as(anna);
         bob = user("bob");
@@ -53,7 +45,6 @@ class DeckServiceTest {
 
     @AfterAll
     static void stop() {
-        System.clearProperty("vtes.data");
         if (context != null) {
             context.close();
         }
@@ -63,14 +54,12 @@ class DeckServiceTest {
         User u = new User();
         u.setLogin(login);
         u.setAdmin(login.equals("anna")); // the first user makes the others
-        return context.getBean(UserService.class).create(u, "a-Test-password-1");
+        return context.bean(UserService.class).create(u, "a-Test-password-1");
     }
 
     /** The session is this user's from here on. */
     private static void as(User u) {
-        User session = context.getBean("user", User.class);
-        session.setId(u.getId());
-        session.setLogin(u.getLogin());
+        context.as(u);
     }
 
     private static Cards cards(int villeins) {
@@ -142,7 +131,7 @@ class DeckServiceTest {
     @Test
     void aCopyTakesTheNotesAlong() throws Exception {
         as(anna);
-        CardLibrary library = context.getBean(CardLibrary.class);
+        CardLibrary library = context.bean(CardLibrary.class);
         DeckOption banu = library.decks().stream().filter(d -> d.name().equals("Banu")).findFirst().orElseThrow();
         library.notes("").keep("Banu", "Ashur Tablets first.");
         DeckService.Shelved copy = shelf.copy(DeckShelf.id(banu));
@@ -189,7 +178,7 @@ class DeckServiceTest {
 
     @Test
     void theCollectionAndTheDecksBuiltWithIt() throws Exception {
-        CollectionService collection = context.getBean(CollectionService.class);
+        CollectionService collection = context.bean(CollectionService.class);
         as(bob);
         assertFalse(collection.holdings(null).kept());
         collection.set(cards(5));
@@ -208,7 +197,7 @@ class DeckServiceTest {
 
     @Test
     void whatChangedBetweenTwoLists() {
-        CardLibrary library = context.getBean(CardLibrary.class);
+        CardLibrary library = context.bean(CardLibrary.class);
         var villein = library.registry().byName("Villein");
         var doll = library.registry().byName("Blood Doll");
         Cards before = Cards.NONE.with(villein, 2).with(doll, 1);
@@ -219,7 +208,7 @@ class DeckServiceTest {
     @Test
     void aCopyHasTheBotsPlan() throws Exception {
         as(anna);
-        CardLibrary library = context.getBean(CardLibrary.class);
+        CardLibrary library = context.bean(CardLibrary.class);
         assertNotNull(library.plan("Arika Turbo"));
         shelf.copy("bundled:Arika Turbo");
         assertEquals(library.plan("Arika Turbo"), library.plan("Arika Turbo (anna)"));
@@ -229,7 +218,7 @@ class DeckServiceTest {
     /** Unknown cards are in the exported list too, and come back from it. */
     @Test
     void theExportKeepsUnknownCards() {
-        CardLibrary library = context.getBean(CardLibrary.class);
+        CardLibrary library = context.bean(CardLibrary.class);
         Cards c = new Cards(Map.of(200107, 12), Map.of(library.registry().byName("Villein").id(), 4), List.of("2x Monocle of Clarity"));
         String text = c.text("Unknown", "Me", "About it", library.registry());
         var back = DeckImport.read("x.txt", text, library.registry()).getFirst();

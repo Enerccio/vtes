@@ -2,10 +2,12 @@ package com.github.enerccio.vtes.app.ui.main;
 
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.ui.main.LoginCheckRoute;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.llm.commons.utils.BuildInfo;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasSize;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Span;
@@ -18,10 +20,13 @@ import com.vaadin.flow.server.VaadinSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.Map;
+
 /**
  * A page of the app behind the platform's login (or the first user's dialog): once someone is logged in, the header
  * (the app's name, the pages, who is logged in, log out) and the page's own content under it. A reload or another page
- * in the same session skips the login.
+ * in the same session skips the login. An open dialog is a step of the browser: Back closes it. A content that is a
+ * {@link PageHistory.View} has steps of its own.
  */
 @Configurable(preConstruction = true)
 public abstract class VtesPage extends LoginCheckRoute {
@@ -82,8 +87,24 @@ public abstract class VtesPage extends LoginCheckRoute {
             page.setSpacing(false);
             page.expand(content);
             add(page);
+            PageHistory.of(UI.getCurrent()).start(content instanceof PageHistory.View view ? view : new OnePlace(), content);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** A page that is always at the address it was opened with. */
+    private static final class OnePlace implements PageHistory.View {
+        private Map<String, String> at = Map.of();
+
+        @Override
+        public Map<String, String> location() {
+            return at;
+        }
+
+        @Override
+        public void show(Map<String, String> location) {
+            at = location;
         }
     }
 

@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.ui.main;
 
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.vtes.app.ui.decks.DeckView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -9,6 +10,8 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 /** {@code /decks/<id>}: one deck ({@link com.github.enerccio.vtes.app.decks.DeckShelf} says what its id is). */
 @Route("decks/:deck")
@@ -17,13 +20,13 @@ public class DeckPage extends VtesPage implements BeforeEnterObserver {
 
     private DeckView view;
     private String id;
-    private boolean edit;
+    private Map<String, String> place = Map.of();
 
     @Override
     protected Component content() {
         view = new DeckView();
         if (id != null) {
-            view.show(id, edit);
+            view.show(id, place);
         }
         return view;
     }
@@ -31,9 +34,11 @@ public class DeckPage extends VtesPage implements BeforeEnterObserver {
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         id = event.getRouteParameters().get("deck").map(DeckPage::decoded).orElse(null);
-        edit = event.getLocation().getQueryParameters().getSingleParameter("edit").isPresent();
+        place = new HashMap<>();
+        event.getLocation().getQueryParameters().getParameters().forEach((k, v) -> place.put(k, v.isEmpty() ? "" : v.getFirst()));
         if (view != null && id != null) {
-            view.show(id, edit);
+            view.show(id, place);
+            PageHistory.of(event.getUI()).start(view, view); // another deck has another address
         }
     }
 

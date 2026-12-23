@@ -2,7 +2,7 @@
 
 What `vtes-app` still needs around the game: decks of your own, an editor, analysis, suggestions and an assistant to build
 decks with. Playing (`/play`), replays (`/replay`), the models' strategies for the decks (`/strategy`), the card images and the decks themselves
-(`/decks`, `/collection`, steps 1 to 4, and the instant part of 5) exist. The
+(`/decks`, `/collection`, steps 0 to 4, and the instant part of 5) exist. The
 sizes are relative: S, M, L.
 
 ## The idea
@@ -38,18 +38,14 @@ The same page without the left part is the deck viewer. On a phone the three par
 
 ## Steps
 
-### 0. Platform 1.0.0 to 1.1.0 (S)
+### 0. Platform 1.1.0 (built)
 
-1.1.0 is on the library's `master`, still under "Unreleased" and without a tag; Vaadin stays at 25.2.3.
+The app is on the library's 1.1.0: the migration `V5__platform_1_1.sql`, the session beans on worker threads, and the
+browser's Back and Forward on the pages; how it works is in `docs/design.md` → Technology and modules. Left for later:
 
-- The next migration of the app: the platform's `V5__gpu_card_arbiter.sql` and `V6__webhooks.sql`; the new entities in
-  `vtes-persistence.xml`.
-- Declare `VaadinSessionScope`: the live game and the assistant both push from worker threads, where session beans
-  otherwise don't resolve.
-- Use `PageHistory` (Back and Forward inside the deck page), `UIUpdateThrottle` (streamed answers) and pausable runs (long
-  simulations).
-- Leave out webhooks, the OAuth login of clients and the GPU parts until something needs them.
-- Check: log in with an existing `~/.vtes` copy, play, replay, image download.
+- `UIUpdateThrottle` for streamed answers (step 7: nothing in the app streams text yet) and pausable runs for long
+  simulations (step 5).
+- Webhooks, the login of clients and the card arbiter of a GPU, until something needs them.
 
 ### 1 to 3. Decks: kept, imported and exported, looked at (built)
 
@@ -103,8 +99,7 @@ A chat in the deck page that sees the deck as it is now.
 
 ## Order
 
-Next is the simulation of 5; 0 before anything that pushes from worker threads (7). After
-that 6 and 7 can go in either order; the assistant gets better with every tool that exists before it.
+Next is the simulation of 5. After that 6 and 7 can go in either order; the assistant gets better with every tool that exists before it.
 
 ## Open decisions
 
