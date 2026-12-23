@@ -1,0 +1,393 @@
+# Custom cards (design, not built)
+
+A user designs a card in the web app, writes how it works in the card language, sees it drawn as a real card, and plays it. The engine
+needs no new rules for this: it only ever runs compiled scripts (`dsl.md`), and a custom card is one more script. What has to be built
+is where the scripts are kept, a card registry that differs from game to game, limits on what a user's script can cost the server, the
+drawing, and the pages.
+
+The frames, icons and fonts come from the person's own card maker, **pyvtesmaker** ("the maker" below; Python, Pillow and Qt). Most of them
+belong to Paradox, Monotype, Emigre and Bitstream. **None of them goes into this repository or the WAR**, nor does an image drawn with
+them: the app reads them from a folder on the server, like the card images.
+
+## Decisions in short
+
+| Question | Decision |
+|---|---|
+| What is a card? | Its script. The form writes the script's `traits`; the text and look that the script has no place for are kept beside it |
+| Id | `1000000 + n` from a counter of its own, given once, kept over all versions, never used again |
+| Versions | A draft that changes, and published versions that never do. Decks hold the id and play the last published version; a saved game carries the scripts it was played with |
+| Registry | One per set of custom cards, laid over the official one; a game's holds only the cards of its decks |
+| Trust | The language has no reflection and no I/O. Extra checks for custom scripts, and a work limit in the engine that ends the game, not the server |
+| Drawing | On the server with Java2D: about 3 ms a card, the same picture everywhere, fonts never sent to a browser |
+| Art | Cropped and re-encoded on the server, kept as a file per card version |
+| Sharing | As decks: every user may see and use a shared card. A deck with private cards can't be shared |
+
+## Data model
+
+Migration V10 (each table with its `_SEQ`, entities listed in `META-INF/vtes-persistence.xml`):
+
+**`custom_cards`** (`cards.CustomCard`, an `OwnedEntity` as `StoredDeck`)
+
+| Column | |
+|---|---|
+| `number` | the card id, unique, from `1000000` up. Not the row id |
+| `name`, `crypt` | as in the script; `crypt` never changes after the first published version, since a deck keeps the two sides apart |
+| `shared` | every user may see, copy and use it |
+| `draft`, `draftLook`, `draftArt` | the script and look being edited (saved as one types), the art file |
+| `notes` | the designer's own words |
+| `copiedFrom` | the number of the card it was copied from (custom or official), or null |
+
+**`custom_card_versions`** (`cards.CustomCardVersion`): `cardId` (nullable, as V9 made `deck_versions.deckId`, so that the platform's purge
+works), `number` from 1, `script`, `hash` (`Ir.CardProgram.version()`), `look`, `art`, `label`, `creation`. A row never changes but for its label.
+
+**The script is the truth.** `traits` has type, clan, disciplines, capacity, group, costs, title, sect, city, path, life, strength, bleed and the text, and
+the form edits exactly that block. The script holds the id in its first line; the app writes it, and refuses another one.
+
+**The look** is what only the picture needs, one JSON text: frame, crop (x, y, width, height as fractions of the art), flavour text,
+artist, copyright line, border colour, text size (`auto` or a number), text alignment (`auto`, left, centre), name size. The defaults give a
+card that looks official, so a user who never opens that section loses nothing.
+
+**The id range.** VEKN ids are 1xxxxx for the library and 2xxxxx for the crypt; tests use 999xxx. Custom ids run from 1,000,000 to
+8,388,607: `WinningDecks` packs an id and a count into one int (`id << 8`), which is right only below 2^23. The parser accepts any int
+there, so the check belongs to the service. An id means something on this server only: an exported card gets a new id where it is imported.
+
+**Names.** A custom card may not have the name of an official card (compared by `CardNames.key`): a deck list would be ambiguous,
+and two unique cards of one name contest. The exception is an advanced version of an official vampire, which has to share the name and may
+exist once per group. Two custom cards of different users may share a name; a text export then writes `2x Name (custom 1000012)`, always, and
+the import reads the number. VDB can't read such lines; the export says so.
+
+### Decks and games
+
+- `Cards` keeps its form (`id:count`). `Cards.with(int, int)`, `Cards.problem`, `since` and `DeckRules` ask `CardSets.card(id)` when the registry has no
+  such card; for an id from 1,000,000 they ask the custom cards instead: "Blood Tithe is not shared any more", "Blood Tithe was deleted".
+- A deck plays the **last published version** of its cards. A changed card changes the deck's play without a new deck version, so the
+  deck's page says "2 cards changed since this version", and `Cards.fingerprint` (what a trial or a conversation was about) adds the hashes of
+  the custom cards. Without custom cards the fingerprint is as today, so old trials stay valid.
+- A card whose newest published version no longer compiles (the language moved on) makes the deck unplayable, with the reason. The card's page
+  shows the errors.
+- **Deleting** puts a card in the trash, as decks; decks that hold it can't be played until it comes back. Removing it for good leaves a
+  row with number and name only, so that decks still name it and the id stays taken. The dialog lists the user's decks that hold the card and
+  says how many other users' decks do.
+- **Unsharing** a card stops other users' decks that hold it. The owner is told how many before it happens. A user who wants to be
+  safe copies the card.
+- A **saved game** gets one line per custom card, `card<TAB>id<TAB>hash<TAB>script` (escaped as the plans are), and is replayed with
+  those scripts, whatever happened to the card since. `version` stays the official script set's version. `SavedGames.read` fails on a line it doesn't
+  know, which is right: an older app can't replay such a game. Saved games are one folder for all users, so a private card played in a saved
+  game can be read there; the save dialog says so when the game holds one.
+- `DeckRules`: a deck with custom cards gets the note "not legal in tournaments: 3 custom cards". It is a note, not a reason to refuse the game.
+- Custom cards stay out of the collection, the set filter, `DeckGenerator`, the winning decks and the suggestions. The analysis, plans,
+  trials, the assistant's own card tools and the bots take them like any card, as they read programs only.
+
+## The registry
+
+`CardRegistry` is built once in `CardLibrary` and read through `library.registry()` in about forty places. Building it anew takes 11 to 18 ms with 4207 cards
+(the names are most of it), `CardSearch` another 25 to 30 ms, and compiling one custom card under 1 ms once warm.
+
+```java
+/** This registry with more cards: shares everything of this one, and looks in its own first. */
+public CardRegistry with(List<Ir.CardProgram> extra)
+```
+
+It keeps the base, a small map of its own, `cards()` as both lists, and a `CardNames` over the base's. `version()` is the base's for no extra
+cards, else the base's with a hash over the extra ones. An extra id that the base has is an error. Making one costs microseconds.
+
+`app.cards.CustomCards` hands them out, cached by the set of (id, hash):
+
+| Asks | Gets |
+|---|---|
+| `CustomCards.mine()` | official + the user's own + the shared ones: the deck pages, import, search. In a view, by the current user |
+| `CustomCards.of(Collection<Cards>)` | official + the custom cards those decks hold: games, trials, plans, the assistant. Takes the cards, not the user, as these run on worker threads |
+| `CustomCards.of(SavedGame)` | official + the save's scripts, compiled again |
+
+`library.registry()` stays, for what is about official cards only (home page, winning decks, bundled lists). Each caller is moved to one of the three; the ones that need care:
+
+- `ReplayService.play/replay`, `LiveGame` (start, `learn`): the game's registry, kept in the game object. `TableSnapshot` already asks `g.registry()`.
+- `Trials` (its worker), `DeckShelf.option` and the supplier it gives `CardLibrary.storedDecks`, `CardLibrary.botPlan/plans/modelPlan`, `Assistant`, `AssistantTools`,
+  `StrategyView`: today the library's own registry; they take one as a parameter.
+- `CardLibrary.search()` is one object. A second small `CardSearch` over the custom cards alone, its hits put before the official ones, avoids 30 ms per change.
+
+**Static caches keyed by card id** give a wrong answer as soon as one id has two scripts (two versions, two games). There are four:
+
+| Cache | Key today | Key to use |
+|---|---|---|
+| `Game.MERGED` | `adv id:base id` | both ids with both versions |
+| `Game.PLACEHOLDERS` | id | id and version |
+| `GainWindow.TIMED` | id | id and version |
+| `CardSense.CALLS` (bots) | id | id and version |
+
+`CardProgram.version()` is a hash of the card's source, so a small record `(id, version)` is enough. `CardSets`, `DeckRules.BANNED` and
+`CardNames.Officials` are static too, but about official cards only.
+
+## Trust
+
+A script comes from a user of the server and runs in the server's process. The language is data: no reflection, no files, no
+network. `native "id"` is only stored in the IR (`nativeId`); nothing in the engine runs it. Scripts were tried against the compiler and
+the engine to see what gives:
+
+| Script | What happens | Answer |
+|---|---|---|
+| 20,000 nested parentheses, a sum of 20,000 terms, 3,000 nested `if` | `StackOverflowError` from the parser | limits before parsing; compile in a thread of its own and catch it |
+| `gain_pool(you, 99999999999999)` | `NumberFormatException` from `AstBuilder` | a diagnostic at that place (a fix for every script) |
+| `gain_pool(you, 2000000000)` twice, `99*99*99*99*99` | pool overflows to −294,967,266 | literals up to 999 in custom scripts; `Eval` arithmetic kept within ±1,000,000 |
+| `draw(you, 2000000000)` | **the loop goes on: 41 s in one step** | stop at an empty library; the work limit below |
+| `1 / (you.pool - you.pool)` | `ArithmeticException` ends the game | `Unsupported`, so the card isn't offered or the statement is skipped |
+| two triggers that feed each other | stopped by the kernel: 2,000,000 steps or 10,000 tasks (here after 0.1 s) | keep; a lower limit for tables with custom cards |
+| `choose x: int where x <= 2000000000` | 0 to 30 are offered (`Choices.MAX_INT`) | fine |
+| `tags combine_modes` with n modes | the registry makes 2^n modes | at most 4 modes with that tag |
+| `native`, no card in the file, two cards | compile without an error | refused |
+| nested `for each` over cards | the product of the sizes, inside one step (not run) | at most 3 nested; the work limit |
+
+**`CustomChecks`** (in `vtes-dsl`, run after `ScriptChecks` for custom cards only), as diagnostics with their place:
+
+- before parsing: at most 20,000 characters, 40 levels of brackets, no single expression of more than 200 operators, name up to 60 characters;
+- exactly one card, with its own id; `type` as the draft was begun (crypt or library);
+- no `native`, no `ruling`; at most 12 modes (4 with `combine_modes`), 20 abilities, triggers and statics together, 300 statements;
+- literals up to 999, `for each` and `choose` nested at most 3 deep;
+- printed values that keep the game sane: capacity 1 to 11, costs up to 20, life and strength up to 20.
+
+**The work limit** is the one that covers what no check foresees. `Game` counts evaluations (`Eval`) and primitive calls since the last question,
+and throws `TooMuchWork` past a limit set per game. A count, not a time, so that a replay stops at the same place. Set it from measurement:
+run the random deck fuzzer on the official cards, take the most work between two questions, and allow ten times that. Bots search copies of
+the game, so `SearchBot` (which catches nothing today) has to take it from a sample as a line that is worth nothing.
+
+**Failing in a game.** `Unsupported` is caught where moves are listed, triggers and statics are read, and in combat, but not while an effect
+resolves; another `RuntimeException` ends the game (`GameRunner` shows "The game failed"), as does an `Error`, which it doesn't catch. For the effects
+of a card with a custom id `EffectTask` catches a `RuntimeException` of a statement, logs "Blood Tithe: this part could not be run (division by zero)" and goes on after that
+statement. The message goes to the card's page as well. `TooMuchWork` ends the game with the card named, and `GameRunner` catches `StackOverflowError` as `DeckTrial` does.
+The game up to there is kept and can be saved.
+
+**Text.** Name, text and flavour are shown through `Span`, `Div` and the canvas, never as HTML; `vtes-table.js` and the trial's SVG put no names into
+markup. `SafeMarkdown` shows model answers without raw HTML. New: control characters and bidirectional marks are refused in names. Images are given by number, never by a name
+or path from a user.
+
+**Models.** A shared card's text becomes part of what a model at the table or the deck assistant reads, so it can try to give orders. These models have the
+game's and the deck's tools only, and the assistant only proposes. No tool may be added there that acts without the user.
+
+**Uploads.** JPEG and PNG, up to 10 MB; the size is read from the header before decoding, up to 24 megapixels; the picture is decoded, cropped
+to what the frame needs at twice the size and written anew as JPEG, which drops metadata and whatever else the file held. The original isn't kept unless
+smaller than that (so the crop can be moved later: keep a copy of at most 2000 pixels on the longer side).
+
+## Drawing
+
+**On the server, with Java2D.** Compared with drawing in the browser:
+
+- The picture is needed as a file anyway: the table's canvas, `CardPanel`, saved games and an export all read `card-image/<id>.jpg`.
+- The fonts would have to be sent to every browser. Their licences allow a server's own use at most; Quorum Black BT is even marked against embedding.
+- One implementation gives one picture; text on a canvas breaks its lines differently in each browser.
+- It is fast enough to draw while typing (below). The browser keeps only the crop rectangle.
+
+The prototype draws an action card and a vampire with the maker's numbers, against the maker's own output of the same cards. Art, frame and
+icons agree to within 2 of 255 on average; the text sits on the same lines with the same breaks and differs in antialiasing only.
+
+| | Pillow (the maker) | Java2D |
+|---|---|---|
+| Loading | 1.0 s, 104 MB of templates on disk, all of them opened | on demand: 0.1 to 0.6 s for the first card, 17 MB of memory for the 22 images it uses |
+| One card, warm | 34 to 51 ms | 3 ms |
+| Scaled to 358×500 (own Lanczos code) | | 20 ms |
+| JPEG, quality 0.9, 752×1050 | | 14 to 17 ms, 160 to 215 KB |
+
+Measured on the development Mac; headless Linux needs fontconfig and freetype installed for Java2D, which the server's install notes must say.
+Draw text as glyph outlines (`GlyphVector.getOutline`, filled with antialiasing), not with `drawString`: it needs no hinting and is the same on both systems.
+
+### The assets folder
+
+`card-assets` in the app's data folder, or the setting `vtes.card-assets`, with an **import** in the administration (administrators only): it names the
+maker's folder on the server, copies the files of the list below by name, scales the frames and icons to their final size, and says what is missing. It
+never follows a link out of the folder and never writes there. `.gitignore` names the folder. Without assets the app draws a plain card (a rectangle, the
+JDK's own font, disciplines as `[dom]`), so everything else works on any server and tests need no graphics.
+
+| Needed for the modern frame (the maker's "Classic" variant) | Size |
+|---|---|
+| `Classic Vampire/Alt*Frame.png`: 14 clans and `AltClanFrame` for any other | 10.2 MB |
+| `Custom/Classic Vampire/*.png`: 22 older clans, the clan's icon drawn into the frame | 13.0 MB |
+| `Classic Minion/Alt*Frame.png`: 21 (19 used; `ActionAlly` and `ActionRetainer` are not) | 13.5 MB |
+| `Discipline Icons` (68), `Vampire/*Icon.png` (35), `Advanced`, `Capacity`, `Text Box Icons` | 2.0 MB |
+| `Minion/`: type icons, type words, `Blood`, `Pool` (without its frames) | 0.1 MB |
+| `Border/`: background, foreground, edge | 0.1 MB |
+| `Fonts/Latin`: the 7 below | 0.7 MB |
+
+Together 40 MB. The maker's `Old`, `FullBleed` and `Alternate` variants need the frames in `Old Vampire`, `Vampire` and `Minion` too (about 14 MB).
+
+| Font | Used for | Says about itself |
+|---|---|---|
+| Matrix-Bold.ttf | name | "Copr. 1990 Emigre Graphics", no licence text. **No Czech, Polish letters: ě ů č ď ň ř ť ž ł** |
+| quorum_black_bt.ttf | capacity, costs | Bitstream 1990–1999, no licence text, `fsType` 6 (embedding restricted) |
+| Gill Sans Medium, Bold, Italic, Bold Italic .otf | text, group (Bold), flavour (Italic) | Adobe and Monotype, "monotypeimaging.com … license.h", all Latin letters |
+| GillSans Condensed.otf | artist, copyright | as above |
+
+All commercial, none may be passed on. The Chinese (43 MB, Microsoft and ZhongYi) and Cyrillic fonts (two under the SIL OFL, Manrope and Piazzolla; the others of
+unclear origin) are not needed. A letter that the name's font lacks is drawn from Gill Sans Bold, the whole name then, not the one letter.
+A free set that could be shipped would be a choice of its own (open decisions).
+
+**What has no picture:** the disciplines Maleficia, Striga and the imbued's seven virtues; the creeds; Osebo, Akunanse and Abomination frames (Abomination has an icon);
+Osebo, Akunanse, Ishtarri, Gargoyle and True Brujah icons (the last three have a frame that shows it); the card types Power and Conviction. They are drawn as a small box with the abbreviation, on `AltClanFrame` or the event's frame.
+Names differ between the maker and the app and need a table: Assamite and Banu Haqim → `BanuHaquim`, Follower of Set and Ministry → `Ministry`, Thaumaturgy →
+`BloodSorcery` (both exist, the app uses the current one), Daimoinon → `Daimonion`, Melpominee → `Melopomine`; `Cathari` and the other paths → `ACathari` and so on; "antitribu" → `<clan>Anti` frames, `A<clan>Icon`.
+
+### Layout of the modern frame
+
+All in pixels of the full picture, 752×1050, black background with the border image over everything; frame images at (30, 30), 692×990. A text's y is
+the top of its font's ascender, so the baseline is y + ascent. Sizes are pixels per em. Resizing is Lanczos with premultiplied alpha.
+
+Order: background, art, frame, clan icon or type icons, name, costs, capacity, disciplines, flavour, text, artist and copyright, edge, edge highlights.
+
+| Element | Minion card (every library card) | Vampire |
+|---|---|---|
+| Art | (150, 100), 572×495 | (155, 110), 542×710, seen through the frame's oval |
+| Text box in the frame | about (163, 655) to (695, 980) | about (155, 830) to (703, 980) |
+| Name | (50, 58), Matrix Bold 52, smaller until it is at most 646 wide, then y + (52 − size)/2; white, 1 px black outline | the same |
+| Clan | icon at (table below), y 366 | y 144 |
+| Capacity | an imbued or an ally that has one: icon 64×64 at (645, 932), number as right | Quorum 44, white, centred on x 677, y 936 (the frame has the drop) |
+| Group | | (152, 800), Gill Sans Bold 36, white, 1 px outline |
+| Blood cost | drop 51×96 at (52, 858), Quorum 44, white, centred on x 78, y 896 | |
+| Pool cost | gem 84×162 at (36, 818), Quorum 36, black with a 2 px white outline, centred on x 78, y 906 | |
+| Advanced | | icon 30×50 at (67, 255) |
+| Artist | (137, 998), Gill Sans Condensed 23, white, 1 px outline, "Illus: " before the name | the same |
+| Copyright | (434, 998), the same font | the same |
+
+Clan icon: x and size (on a vampire; a library card has the same but Lasombra x 39 and Tzimisce x 38):
+
+| Clan | x | size | Clan | x | size |
+|---|---|---|---|---|---|
+| Banu Haqim, Brujah, Ravnos, Toreador, Tremere, Ventrue | 38 | 90×90 | Ministry | 30 | 110×56 |
+| Gangrel | 35 | 95×84 | Nosferatu | 50 | 67×100 |
+| Hecata | 35 | 99×88 | Salubri | 38 | 85×70 |
+| Lasombra | 44 | 77×66 | Tzimisce | 43 | 77×77 |
+| Malkavian | 54 | 56×110 | Daughters of Cacophony (library) | 38 | 85×47 |
+| the older clans and antitribu (library) | 38 | 80×80 | Nagaraja (library) | 38 | 80×60 |
+
+**Card types** (left column): icon 64×64 at (51, 138), its word image under it, words 70×20 at x 48 (`Modifier`, `Reaction` and `Political` are 80×20 at x 43).
+
+| Types | Icons and words |
+|---|---|
+| action, combat | icon (51, 138), word y 205 |
+| action modifier, reaction | the same, word at x 43 |
+| two types (action/combat, action/reaction, modifier/combat, modifier/reaction, combat/reaction) | first as above; second icon (51, 228), word y 295 |
+| ally, retainer, equipment | action icon (51, 138), the type's icon (51, 212), "recruit", "employ" or "equip" y 279, "action" y 299 |
+| political action | action icon (51, 138), political icon (51, 212), "political" (43, 279), "action" (48, 299), "1 vote" (48, 319) |
+| event | icon 64×96 at (48, 138), word y 237 |
+| master | the word at (48, 205) only |
+
+**Disciplines.** On a library card: 64×64 at x 50, the first at y 471, each next 74 lower, sorted: path, disciplines by name, Flight, burn option (y − 13). A library
+card shows its requirement as the basic (square) icon. A path stands above them: Caine 60×82
+at (51, 372), Cathari 80×67 (41, 384), Death and the Soul 73×81 (46, 381), Power and the Inner Voice 72×82 (46, 381); on a card with a clan too, path and disciplines move 74 down.
+On a vampire they stand in a column from the bottom up at x 47: basic ones above superior ones, each group by name, the last at y 858. A superior
+icon is 70×70 and takes 74 (Presence is 72×72 in the maker, a slip); a basic one is 56×56 at x 53 and takes 67; the first basic one above a superior one is 10 lower, and the lowest icon is 6 lower when it is basic. A path is at the top: Caine
+78×107 at (44, 269), Cathari 90×75 (36, 281), Death and the Soul 80×88 (43, 278), Power and the Inner Voice 78×89 (43, 278). More than 9 disciplines
+run into the clan icon (the maker doesn't look): shrink the column's step.
+
+**The text.** The card text of `traits` is turned into runs: `[dom]`, `[DOM]` and `(D)` become icons, `[MERGED]` the merged icon, `[ACTION MODIFIER]` and the like the
+type icon; `{…}` loses its braces. Bold: a line that begins with a superior discipline, and on a crypt card everything up to the first colon (the whole text when it is sect and title only). A line of the text is a paragraph.
+
+| | The maker | To build ("fitted") |
+|---|---|---|
+| Area, library | x 168 to 688, y 664, 350 high | the same with 8 px inside each edge |
+| Area, vampire | x 157 to 696, wrapped at 544 px, y 835, 158 high | the same; the last lines keep clear of the capacity drop (x from 650, y from 915) |
+| Size | starts at 44, one down until it fits; no lower limit | starts at 34, down to 14 in halves; then an error "the text is too long" |
+| Line step | size + ceil(size × 2/19) | the same |
+| Height test | ceil(size × (lines + breaks × 4/19)) + lines | lines × step, plus 6/19 of the size between paragraphs |
+| Across | left; centred only for lines marked `[C]` | library centred, crypt left, as on official cards |
+| Down | from the top | centred in the area |
+| Icon | superior 35/32 of the size, basic 1 × the size, up by 6/32 and 5/32 of it, 4 px left, taking the width of 3 or 4 spaces | the same sizes; it takes its own width and 0.12 em |
+| Justification, hyphens | none | none |
+
+The fitted numbers were read off the official cards' renders (`data/images`, 358×500, scale 2.1): text of 33 to 34 px at a step of 31 to 36, centred in the box both ways. The maker's 44 px
+start gives short texts that are far too large for a real card; both looks were compared side by side in the prototype.
+Flavour text goes below the card text, Gill Sans Italic 20, step 22, centred, wrapped at 458 px; the text's area gets shorter by it. On vampires official cards of today have none.
+
+### What is wrong in the maker
+
+To know when porting, since the numbers above come from there:
+
+- **Flavour text** measures `textbbox(...)[0]`, the left edge, not the width: it is never wrapped, shrunk or centred. Longer lines run out of the box.
+- A blank line should open a block (`Newblock`, more space), but a list of 4 values is compared with one of 5: it never happens.
+- The list of icon codes has `"THA"  "VIC"` with a comma missing, so both take four spaces, and `[D]` takes four instead of two through a chain of `if` that ends in `else`. `[THA]` has two branches; the second is dead.
+- `card.variant in "Classic" in card.variant and …` works by luck. In `computeRubberband`, `variant == "Classic" or "Old" in …` is always true for minions of other variants.
+- `drawMinion` draws the frame, icons and words twice (visible on the see-through parts), the choice of the font for one locale stays for the next, and Chinese is overwritten by the `else` of the Russian test.
+- `border_type` is read, `border_sharp` written, so a sharp border is lost on loading; `status()` fails on the border.
+- An advanced vampire is compared with `True`, but the default is the text `"False"`; a JSON file may hold either.
+- The basic discipline icons are scaled down to 56×56 at the start and up again to 64×64 for a library card, which blurs them.
+- Slow: all four variants' templates (over 200 images) are loaded and resized at the start; the icons in the text are opened from disk and resized again for each use, and the fonts for each size tried; `drawDisciplines` is
+  2,300 lines of one branch per discipline that a table of names replaces, with sorting inside the loop; the art is resized from the original at every key pressed.
+
+## The pages
+
+**`/cards`** (menu: Cards): own cards and shared ones, with picture, type, state (draft, published, has errors), and the number of decks that hold it. New
+card: *library*, *crypt*, or *start from a card* (a `CardFinder` over the official cards: the script is copied with a new id, "A copy of …" as name, the text kept). Trash, export
+and import (a `.vtes` file, with art and look in a zip).
+
+**`/cards/<uuid>`**, three columns on a wide screen, tabs on a phone:
+
+1. **Form.** Name; type (one or two for a library card); and what the type has: crypt: clan, capacity, group, disciplines (each off, basic, superior), sect, title, city,
+   path, advanced; library: disciplines needed (all or any of them), clan, pool, blood or conviction cost, burn option, life, strength and bleed for an ally or retainer. The text, with buttons for the icons. Then *Look*: frame, art and crop,
+   artist, copyright, flavour, sizes. Which fields a type has is asked of `TraitCompiler.SPECS`, not written down again.
+2. **Script.** The whole script, its `traits` block written by the form. The form writes only that block: the block is replaced as text (`Ast.Pos` holds where it begins; its end has to be added), so comments elsewhere stay. An edit of the block in the script goes back to the
+   form when it parses; while it doesn't, the form is locked with "fix the traits first". New modes: when the text has `[dom]` lines without a mode, a button writes the empty modes, as `ImportCards` does (its skeleton writer moves to `vtes-dsl`).
+   Errors stand under the editor with line and column, a click goes there, and warnings apart; compiled 400 ms after the last key, on the server.
+3. **Picture**, drawn 300 ms after the last change at 752×1050 and shown at 358, and below it *Check* and *Try*.
+
+*Save* keeps the draft whatever state it is in. *Publish* needs a script without errors and a passed check, and makes the version that decks use.
+
+**The editor component.** First a `TextArea` in a fixed-width font: it is enough for errors by line, and nothing depends on more. Then CodeMirror 6 as a web component like `vtes-table.js` (npm packages are declared with `@NpmPackage`, as the platform does for its
+Markdown editor), with highlighting, marks at the errors, and completion from the catalog.
+
+**Help** beside the editor: a page of the language for people who design cards (written for them, shorter than `dsl.md`), the vocabulary with search from `Catalog` (what `CatalogExport` writes: primitives, properties, timings, tags, each with its doc
+sentence), and **examples**: every official script is one. "Cards that use `prevent`" searches the programs by primitive, timing or tag; the text search finds "card texts like this one". This is the best teacher of the language and costs a list and a dialog.
+
+**Pictures.** `CardImageServlet` gives `card-image/<id>.jpg` for ids from 1,000,000 from `CustomCardImages`: the last published version, for the owner or when shared, else 404 (the table then draws the card's name, as for any missing image).
+Official images are cached for a day; custom ones are sent with an `ETag` of the version and `no-cache`. A draft's picture is at `card-image/draft/<uuid>.jpg`, for its owner only. Files: `custom-cards/<number>/<version>.jpg` in the data folder,
+drawn at publishing at 752×1050 (the table scales). They can be drawn again from version and art, so a new assets folder or layout only empties that folder.
+
+## Trying a card
+
+Four steps, each quicker than the next one:
+
+1. **It compiles** (at once): the compiler, `ScriptChecks`, `CustomChecks`. `ScriptChecks` compares the script with the text (modes and markers, tags for keywords, "Do not replace until", a limit for "During"), which is as useful for a new card as for an official one.
+2. **It does something** (under a second): the *check*. The card is put in a prepared table of four and the engine is asked what it offers: is it ever playable, by whom, which modes; then each offered play is carried out once with the rule bot answering, and the log lines and the change of the table (pool, blood, cards,
+   zones) are listed. "[DOM]: played by Ayelech, the action succeeded: 3 blood added to …". A mode never offered, or one that changes nothing, is a warning with what the engine missed. The table is made to fit: a vampire with the disciplines, clan and capacity the card needs; for a combat card a combat; for a reaction a bleed against its player; for a vampire himself as ready.
+   This needs a public way to prepare a table: `Scenario` is a test class of the engine using package-private state. Its table building moves to a small public `TableSetup` in the engine, which `Scenario` then uses.
+3. **A bot game** (seconds, in the replay): *Try in a game* deals five rule bots; one has a precon that fits the card's discipline or clan, with 6 of its library cards replaced by this one, and the opening hand holds it. `Game.start(..., orders)` already lays decks in a given order, so this needs no change of the kernel. For a
+   vampire: he is one of the four in the opening uncontrolled region. The result is the replay page at the first time the card is played, or "never played in 12 rounds", with how often it could have been. *Play it myself* opens `/play` with the same deal.
+4. **What it is worth** (minutes): the deck tests take a deck that holds the card, against the version without it. Nothing new.
+
+A user can write **examples** later: a few lines in the scenario language kept with the card and run at publishing. Not in the first version.
+
+## A model that writes the script (optional)
+
+*Draft from the text*: a model gets the card's traits and text, and writes the rest. It is the same loop as the deck assistant (`Toolbox` over a platform AI, or Claude for administrators), with these tools: `language(topic)` (sections of `dsl.md`), `vocabulary(query)`
+(the catalog), `similar_cards(query)` (official texts with their scripts: with 4,207 worked examples this matters most), `compile(script)` (the diagnostics) and `check(script)` (step 2 above). The language is too large to put into the prompt whole (`dsl.md` is 801 lines); the overview goes in,
+the rest is looked up. At most 12 rounds. The result is shown as a difference to the script, with what the model could not express, and is taken over by the user; nothing is published by a model.
+
+It can be measured before it is offered: take official cards away from the examples, have them written from their text, and compare what compiles and passes the check. Only after step 6 below, since both tools come from there.
+
+## Steps
+
+Each is one session, ends with a green build and is useful alone. Tests are against the real behaviour, as `DeckServiceTest` does it.
+
+| # | Step | Done when |
+|---|---|---|
+| 1 | **Registry over the registry.** `CardRegistry.with`, `CardNames` over a base, the four static caches by id and version | An engine test plays two games at the same time with two scripts of one custom id (a vampire that merges, a placeholder, a gain window), each by its own script; the engine and bots suites pass; `with` for 100 cards takes under 1 ms |
+| 2 | **Limits.** `CustomChecks`; a diagnostic for too large numbers; `Eval` arithmetic, division by zero, `draw`; the work limit, measured by the fuzzer; a custom card's failing statement | Every script of the table under Trust gives a diagnostic or ends its game within 2 s with the card named; the official scripts compile and every engine test passes unchanged; the fuzzer's numbers are in this document |
+| 3 | **Cards in the database.** V10, entities, `CustomCardService` (create, draft, publish, share, trash, remove, copy), ids, names, `CustomCards` with its three registries | Service tests with two users: rights, versions, a number never given twice, the trash and a real purge, refused names |
+| 4 | **Drawing.** The assets folder and its import, the name tables, `CardPainter` with the plain fallback, `CustomCardImages`, the servlet | Tests of line breaking and fitting with a font of the JDK, no graphics needed; the plain card in a test; by hand: one card of each type and clan beside its official image, listed in a page of the administration; under 50 ms from change to JPEG |
+| 5 | **The pages.** `/cards`, the card's page with form, script in a text area, errors, art and crop, live picture, publishing | A library card and a vampire are made from nothing in the running app, and a card copied from an official one; form and script stay in step (tests of the traits block's rewriting on all official scripts: written back unchanged, they compile to the same program) |
+| 6 | **Trying.** `TableSetup`, the check, *Try in a game* | The check run over all official cards as a test of itself: the share offered and carried out is written down and explained; a card that does nothing is told so |
+| 7 | **In decks and games.** Every caller of `library.registry()`, search, import and export, saved games with scripts, deck and trial fingerprints, notes in the deck's page, sharing rules | A deck with a custom vampire and a custom action is built, analysed, tested, played by a person and by bots, saved, the card changed, and the save replays as it was; the same deck seen by a second user |
+| 8 | **Help and editor.** Vocabulary and examples, the designers' page of the language, CodeMirror | Someone who knows the game and not the language makes a "+1 bleed action" from the help alone |
+| 9 | **A model's draft** (optional) | Measured on 30 official cards taken out of the examples |
+
+Steps 1 to 4 don't depend on the pages; 4 can be done first or at the same time as 2 and 3. If time is short, 1, 2, 3, 5 and 7 with the plain picture are a complete feature, and 4 makes it look right.
+
+## Open decisions
+
+| Question | Suggested |
+|---|---|
+| May every user write cards that run on the server, or only those an administrator allows? | Every user, once step 2 is done: users are people the administrator has let in. A permission of the platform can be added if a server is ever open to strangers |
+| Does a deck follow a card's new version by itself? | Yes: cards are changed because one plays them. The deck says what changed. The other way (each deck names a version) makes every correction a round of edits |
+| Which frames? | The modern one. Full-art, `Alternate` and the old vampire frame later as choices of the look: other numbers, no other code |
+| The maker's text size or the fitted one? | Fitted, with a size and alignment one can set by hand. The maker's look remains reachable by that |
+| What stands on the copyright line? | "Custom card, not official" with the designer's name. The maker writes "© Paradox Interactive", which is wrong for a home-made card. Its Dark Pack mark can be offered as a switch, after its terms are read |
+| Ship free fonts so that cards look good without the import? | Later. Fonts under the OFL near to these exist; the choice is a matter of taste and the licences go into the WAR with them |
+| Print sheets (3×3 with bleed), as the maker makes them? | Later: the pictures are 752×1050, which is a card at 300 dpi with its black border; a bleed has to be added |
+| Import the maker's own JSON cards? | Later, small: name, clan, disciplines, costs, text, art path and crop map one to one to the form |
+| Custom cards in the shared game folder | Accept: one line in the save dialog. Saves of one user only is a question for the games, not for the cards |

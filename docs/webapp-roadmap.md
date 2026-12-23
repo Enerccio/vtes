@@ -95,7 +95,7 @@ loop of its own beside it. The loop in `PlatformModels.Client` stays, with the r
 
 ## Later
 
-Custom cards in decks (`docs/design.md`, Technology and modules), a statistics page over the saved games of a deck, and
+Custom cards (designed in `docs/custom-cards.md`), a statistics page over the saved games of a deck, and
 decks shared by link.
 
 **Player entities:** a computer player with a name, a model and a memory of its own, seated at a table like a person. It keeps the notes
