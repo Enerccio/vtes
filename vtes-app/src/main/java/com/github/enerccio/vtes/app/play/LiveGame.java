@@ -82,6 +82,7 @@ public final class LiveGame {
     private int graceMs = 5000;
     private boolean bargains;
     private boolean pleas;
+    private boolean traitors;
 
     private Question question;
     private Prompt prompt;
@@ -130,13 +131,19 @@ public final class LiveGame {
 
     /** @param local the models of the seats of {@link Bot#LOCAL}, null when there is none */
     public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed, Models local) {
-        LiveGame live = create(library, decks, bots, human, seed, true, true, local); // new games strike bargains
+        return prepare(library, decks, bots, human, seed, local, false);
+    }
+
+    /** @param traitors the models' seats may break their promises */
+    public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed, Models local,
+                                   boolean traitors) {
+        LiveGame live = create(library, decks, bots, human, seed, true, true, traitors, local); // new games strike bargains
         live.publish(null);
         return live;
     }
 
     private static LiveGame create(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed,
-                                   boolean bargains, boolean pleas, Models local) {
+                                   boolean bargains, boolean pleas, boolean traitors, Models local) {
         if (local == null && bots.contains(Bot.LOCAL)) {
             throw new IllegalArgumentException("Choose the AI the local model's seats are played by.");
         }
@@ -156,7 +163,7 @@ public final class LiveGame {
             Models.Seat seat = new Models.Seat(game, i, hash(deck));
             agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1,
                     name -> library.modelPlan(deck, from.notes(), (system, tools) -> from.strategist(seat, system, tools)),
-                    (system, tools) -> from.client(seat, system, tools));
+                    (system, tools) -> from.client(seat, system, tools), traitors);
         }
         LiveGame live = new LiveGame(g, human, agents, decks, seats, seed);
         live.local = local;
@@ -182,6 +189,7 @@ public final class LiveGame {
         }
         live.bargains = bargains;
         live.pleas = pleas;
+        live.traitors = traitors;
         return live;
     }
 
@@ -243,7 +251,8 @@ public final class LiveGame {
         for (int i = 0; i < save.decks().size(); i++) {
             bots.add(i == save.human() ? null : save.bot(i));
         }
-        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(), local);
+        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
+                save.traitors(), local);
         Game g = live.g;
         live.chat.addAll(chat);
         java.util.Map<Integer, String> reasons = new java.util.HashMap<>();
@@ -288,7 +297,7 @@ public final class LiveGame {
      */
     public SavedGame toSave(String id, String title, String scripts) {
         return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
-                bargains, pleas);
+                bargains, pleas, traitors);
     }
 
     /** What passed between the game and its models so far. */

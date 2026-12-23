@@ -68,6 +68,9 @@ public class SavedGames {
         if (game.pleas()) {
             b.append("pleas\ttrue\n");
         }
+        if (game.traitors()) {
+            b.append("traitors\ttrue\n");
+        }
         b.append("result\t").append(game.result() == null ? "" : one(game.result())).append('\n');
         for (Deck d : game.decks()) {
             b.append("deck\t").append(one(d.name())).append('\t').append(csv(d.crypt())).append('\t')
@@ -141,6 +144,7 @@ public class SavedGames {
         int human = -1;
         boolean bargains = false;
         boolean pleas = false;
+        boolean traitors = false;
         List<Deck> decks = new ArrayList<>();
         List<Bot> bots = new ArrayList<>();
         List<String> answers = new ArrayList<>();
@@ -165,6 +169,7 @@ public class SavedGames {
                 case "result" -> result = f[1].isEmpty() ? null : f[1];
                 case "bargains" -> bargains = Boolean.parseBoolean(f[1]);
                 case "pleas" -> pleas = Boolean.parseBoolean(f[1]);
+                case "traitors" -> traitors = Boolean.parseBoolean(f[1]);
                 case "deck" -> decks.add(new Deck(f[1], ids(f[2]), ids(f[3])));
                 case "answers" -> inAnswers = true;
                 default -> throw new IOException("unknown line " + f[0]);
@@ -172,7 +177,7 @@ public class SavedGames {
         }
         String name = file.getFileName().toString();
         return new SavedGame(name.substring(0, name.length() - EXT.length()), title, saved, version, seed, human, decks, bots,
-                answers, result, bargains, pleas);
+                answers, result, bargains, pleas, traitors);
     }
 
     private static String one(String s) {

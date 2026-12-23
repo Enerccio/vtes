@@ -19,6 +19,7 @@ import com.vaadin.flow.component.Shortcuts;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -96,6 +97,7 @@ public class PlayView extends VerticalLayout {
     private final List<Select<DeckOption>> decks = new ArrayList<>();
     private final List<Select<Role>> roles = new ArrayList<>();
     private final AiPicker model = new AiPicker("AI of the local model's seats");
+    private final Checkbox traitors = new Checkbox("Models may break their promises");
     private final HorizontalLayout seatRow = new HorizontalLayout();
     private final TextField seed = new TextField("Seed");
     private final Select<Grace> grace = new Select<>();
@@ -204,9 +206,12 @@ public class PlayView extends VerticalLayout {
         seatRow.setWrap(true);
         seatRow.setWidthFull();
         showSeats();
+        traitors.setVisible(false); // for models only
+        traitors.setTooltipText("Table deals are not binding: with this, a model may break one when it decides something, though never lightly");
         Button setupToggle = new Button("Setup", VaadinIcon.COG.create(), e -> {
             seatRow.setVisible(!seatRow.isVisible());
             model.setVisible(false);
+            traitors.setVisible(false);
             if (seatRow.isVisible()) {
                 showModel();
             }
@@ -229,7 +234,7 @@ public class PlayView extends VerticalLayout {
         HorizontalLayout top = new HorizontalLayout(players, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
-        VerticalLayout setup = new VerticalLayout(top, seatRow);
+        VerticalLayout setup = new VerticalLayout(top, seatRow, traitors);
         setup.addComponentAtIndex(2, model);
         setup.setPadding(false);
         setup.setSpacing(false);
@@ -332,7 +337,7 @@ public class PlayView extends VerticalLayout {
         }
         LiveGame started;
         try {
-            started = background(human, bots) ? LiveGame.prepare(replays.library(), chosen, bots, human, s, models(bots))
+            started = background(human, bots) ? LiveGame.prepare(replays.library(), chosen, bots, human, s, models(bots), traitors.getValue())
                     : LiveGame.start(replays.library(), chosen, bots, human, s);
         } catch (RuntimeException e) {
             log.error("The game failed to start", e);
@@ -364,6 +369,8 @@ public class PlayView extends VerticalLayout {
     private void showModel() {
         boolean needed = roles.stream().limit(players.getValue() == null ? 0 : players.getValue()).anyMatch(r -> r.getValue() == Role.LOCAL);
         model.needed(needed);
+        traitors.setVisible(roles.stream().limit(players.getValue() == null ? 0 : players.getValue())
+                .anyMatch(r -> r.getValue() != null && r.getValue().bot != null && r.getValue().bot.model()));
     }
 
     private void begin(LiveGame game, String id, String title) {
@@ -379,6 +386,7 @@ public class PlayView extends VerticalLayout {
         save.setEnabled(true);
         seatRow.setVisible(false); // the table needs the room
         model.setVisible(false);
+        traitors.setVisible(false);
         boolean automatic = live.automatic();
         grace.setVisible(!automatic);
         pace.setVisible(automatic);

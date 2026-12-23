@@ -180,6 +180,7 @@ changes is the prompt: an honest seat is told to keep every promise (`llm/honest
 (`llm/traitor-prompt.md`: it decides something, it has been counted, and it is worth an enemy), and to begin its reason with BETRAYAL. Every seat is told that a promise broken to it
 frees it from its own and what a promise breaker's word is worth. A question whose answer could break one of the seat's promises says so, and the table
 lists every broken promise to the end of the game. The rule bot behind a seat keeps its word either way.
+In the app, "Models may break their promises" on the play page (shown when a model plays a seat, off by default) sets it for every model of the game; a saved game keeps it.
 
 Left to themselves they hardly do it: in a game with five traitors (one Opus seat, four Sonnets) nine truces were struck and all were kept. `-Dllm.betray=<turn>`
 stages one, to see what the others make of it: from that turn on the first seat that could bleed its prey against its promise does, remembering it

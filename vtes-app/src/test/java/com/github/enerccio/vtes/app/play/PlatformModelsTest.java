@@ -10,6 +10,8 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.app.replay.SavedGame;
+import com.github.enerccio.vtes.app.replay.SavedGames;
 import com.github.enerccio.vtes.bots.llm.Chat;
 import com.github.enerccio.vtes.engine.Deck;
 import org.junit.jupiter.api.Test;
@@ -142,6 +144,40 @@ class PlatformModelsTest {
         Matcher m = Pattern.compile("(?m)^- (\\S+) = ").matcher(q);
         assertTrue(m.find(), q);
         return m.group(1);
+    }
+
+    /** The models of a game with traitors are told they may break their word, also once it is saved and carried on. */
+    @Test
+    void traitorsStayTraitors(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        List<Deck> decks = List.of(deck("v5-toreador"), deck("v5-tremere"));
+        for (boolean traitors : new boolean[]{true, false}) {
+            List<Request> requests = new ArrayList<>();
+            InferenceServices services = services(requests, r -> call("answer", "{\"option_id\":\"?\"}"));
+            LiveGame live = LiveGame.prepare(LIBRARY, decks, List.of(Bot.LOCAL, Bot.RULES), -1, 7, models(services), traitors);
+            for (int i = 0; i < 30 && live.step(() -> true); i++) {
+                // on it goes
+            }
+            SavedGames saves = new SavedGames(dir.resolve(String.valueOf(traitors)).toString(), null);
+            saves.save(live.toSave(saves.newId(), "t", LIBRARY.registry().version()));
+            live.close();
+            assertEquals(traitors, told(requests), "a new game");
+            SavedGame saved = saves.list().getFirst();
+            assertEquals(traitors, saved.traitors());
+            requests.clear();
+            LiveGame again = LiveGame.restore(LIBRARY, saved, List.of(), models(services));
+            for (int i = 0; i < 60 && again.step(() -> true); i++) {
+                // carried on
+            }
+            again.close();
+            assertEquals(traitors, told(requests), "carried on");
+        }
+    }
+
+    private static boolean told(List<Request> requests) {
+        List<String> systems = requests.stream().filter(r -> r.session().kind().equals(PlatformModels.PLAYING))
+                .map(r -> r.messages().getFirst().getContent()).toList();
+        assertTrue(!systems.isEmpty(), "the model was asked");
+        return systems.stream().allMatch(x -> x.contains("## Breaking your word"));
     }
 
     @Test

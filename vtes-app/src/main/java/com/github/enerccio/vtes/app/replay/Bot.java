@@ -45,11 +45,17 @@ public enum Bot {
      * @param clients makes the client of a model's seat from its system prompt and tools; not used for the other bots
      */
     public Agent create(long seed, Function<String, String> plans, BiFunction<String, Toolbox, LlmClient> clients) {
+        return create(seed, plans, clients, false);
+    }
+
+    /** @param traitor a model's seat may break its promises when that decides something; the other bots always keep theirs */
+    public Agent create(long seed, Function<String, String> plans, BiFunction<String, Toolbox, LlmClient> clients, boolean traitor) {
         return switch (this) {
             case RULES -> new RuleBot(seed);
             case SEARCH -> new SearchBot(seed, 2);
             case LOOKAHEAD -> new SearchBot(seed, SearchBot.Config.lookahead(4, SearchBot.ACTION));
-            case CLAUDE, LOCAL -> new LlmAgent(LlmAgent.Config.STORY, (system, tools) -> clients.apply(system, tools), plans, new RuleBot(seed));
+            case CLAUDE, LOCAL -> new LlmAgent(LlmAgent.Config.STORY.traitor(traitor), (system, tools) -> clients.apply(system, tools), plans,
+                    new RuleBot(seed));
         };
     }
 }

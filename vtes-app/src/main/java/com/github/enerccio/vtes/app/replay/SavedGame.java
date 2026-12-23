@@ -17,9 +17,11 @@ import java.util.List;
  * @param result how it ended, null when it was saved in the middle
  * @param bargains the table could strike bargains (docs/design.md, Bots → Bargains); off for games saved before them
  * @param pleas    rescues could be asked for across the table; off for games saved before that
+ * @param traitors the models' seats may break their promises (docs/llm-player-prompt.md, Traitors)
  */
 public record SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks,
-                        List<Bot> bots, List<String> answers, String result, boolean bargains, boolean pleas) {
+                        List<Bot> bots, List<String> answers, String result, boolean bargains, boolean pleas,
+                        boolean traitors) {
 
     public SavedGame {
         decks = List.copyOf(decks);
