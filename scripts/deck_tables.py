@@ -2,7 +2,8 @@
 """Mixes tables of five from the decks of data/decks so that no two decks at a table bring the same star vampire.
 
 A star is a vampire a deck holds in two or more copies, or any with capacity 8 or more; two decks clash when a star of one is in the
-other's crypt, too (they would contest it). Anarch Convert and the other non-unique ones never clash.
+other's crypt, too (they would contest it). Anarch Convert and New Blood don't count: they are
+unique too, but they mostly leave play as they enter.
 
 Usage: scripts/deck_tables.py [--precons] [--seed N] [--any]
 Prints the clashing pairs, how many tables of five are possible, and a mix where every deck plays once (as few decks as

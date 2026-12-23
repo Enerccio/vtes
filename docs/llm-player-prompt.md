@@ -163,6 +163,12 @@ Unnamed with snakes won again with 3 VP, Opus's seat was the first out, on turn 
 decisions; the Opus seat $6.24 for 116, twice Sonnet's price a decision. The engine of this game had intercept from the blocker's other minions and the truce's
 clause on votes, the third game's did not, so the two compare loosely; one game each way proves nothing about the models.
 
+Seven more games with one Opus seat among four Sonnets, every strategy but four written by Opus (the first: Magebabes at the same table; the others: six
+tables mixed by `scripts/deck_tables.py`, 26 decks, one game each, 12 rounds, story memory): 44 to 60 turns, 558 to 1,123 questions, 36 to 67
+minutes, $20 to $38 a game at the API's prices with the lessons and summaries, no failed answer. A decision by Opus cost $0.054, one by Sonnet
+$0.025; a game took 16 to 26% of a 5-hour window of the Max plan. At the six tables the Opus seats took 9 VP (1.5 a seat), the Sonnet seats 17
+(0.7 a seat), too few games to tell the player from the deck. 2 of 32 pleas for a rescue were granted, and none of 25 truces was broken.
+
 Most of it is the way `claude -p` works: it writes every question to the cache whole, and adds about 800 tokens of its own. A client of the
 API's own could cache the system prompt for an hour and the story up to its last line, and send the rest as plain input. Computed from the same game's chat
 (an estimate, no such client exists): about $12 a game, about $16 with only the system prompt cached, and about $48 with no cache.
