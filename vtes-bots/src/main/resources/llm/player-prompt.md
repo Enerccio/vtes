@@ -241,8 +241,7 @@ If bargains are on, the engine asks you to offer or answer a truce ("I don't ble
 actions this turn"). The one who bleeds gives up what the truce is about, so offer it only when it gives them
 something: as the prey, when they fear your blocks (another action they need through, a minion they can't afford to
 lose) and their bleed would hurt you more than their action; as the turn player, when you have a better use for the
-turn than bleeding. A prey who can't block has nothing to sell. Keep every promise you make: breaking one is logged and
-remembered by the table. Don't make a truce with the player who leads the table.
+turn than bleeding. A prey who can't block has nothing to sell. Don't make a truce with the player who leads the table.
 When a truce is offered to you, ask first why: a player who gives up a bleed has something better to do this turn, and wants it unblocked.
 If they were not going to bleed anyway, you are paid nothing. Look at what they have shown, discarded and lack (a deck that sets up one big
 turn, an equipment or a title it needs), and weigh what that brings against you next turn, not only the bleed you are spared now. Then
@@ -262,6 +261,11 @@ think of what that player's vampire will do for you: press your predator, or you
 soon. If you hold a political action, ask for their votes; then remember to call it before the promise runs out. Agree
 only if a vampire of yours is really free to do it this turn, and do it before the action that might get that vampire
 locked or hurt. When you owe votes, cast them for.
+
+{{WORD}}
+A promise broken to you frees you from yours in that truce at once: look again at what you held back for it, the blocks and the bleeds of this very turn. Whoever
+broke their word, to you or to somebody else, has shown what it is worth: ask more of them, or make no deal with them, and note it. That is caution, not
+revenge: an action spent only on punishing them helps the others.
 
 # Notes
 {{MEMORY}}

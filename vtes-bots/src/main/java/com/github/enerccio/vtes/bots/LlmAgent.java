@@ -46,10 +46,15 @@ public final class LlmAgent implements Agent, AutoCloseable {
      * @param story   every question is a conversation of its own that tells the {@link Story} so far; else a turn's questions
      *                are one conversation, and only notes go from turn to turn
      */
-    public record Config(Set<String> routine, int perTurn, boolean story) {
+    public record Config(Set<String> routine, int perTurn, boolean story, boolean traitor) {
         public static final Config DEFAULT = new Config(Set.of("play.reduce", "replace", "replace.extra", "rescue.cost",
-                "trophy.search", "trophy.move", "diablerie.equipment"), 60, false);
-        public static final Config STORY = new Config(DEFAULT.routine(), DEFAULT.perTurn(), true);
+                "trophy.search", "trophy.move", "diablerie.equipment"), 60, false, false);
+        public static final Config STORY = new Config(DEFAULT.routine(), DEFAULT.perTurn(), true, false);
+
+        /** The same for a seat that may break its promises (its prompt says when that is worth it), or may not. */
+        public Config traitor(boolean on) {
+            return new Config(routine, perTurn, story, on);
+        }
     }
 
     /** One decision, for the record: who made it ("model", "rules", "then", "pass", "only") and why. */
@@ -325,7 +330,8 @@ public final class LlmAgent implements Agent, AutoCloseable {
                 String plan = plans.apply(v.name(v.seat()));
                 tools = new PlayerTools(plan);
                 deck = v.deck().keySet();
-                String system = system(v, plan).replace(MEMORY, config.story() ? BY_STORY : BY_NOTES);
+                String system = system(v, plan).replace(MEMORY, config.story() ? BY_STORY : BY_NOTES)
+                        .replace(WORD, config.traitor() ? TRAITOR : HONEST);
                 client = clients.apply(system, tools);
                 record(Chat.Kind.SYSTEM, v, "", system, List.of(), "", "", System.nanoTime());
             }
@@ -487,7 +493,7 @@ public final class LlmAgent implements Agent, AutoCloseable {
         Map<Integer, Integer> cards = new java.util.LinkedHashMap<>();
         deck.crypt().forEach(c -> cards.merge(c, 1, Integer::sum));
         deck.library().forEach(c -> cards.merge(c, 1, Integer::sum));
-        return system(registry, cards, plan).replace(MEMORY, "");
+        return system(registry, cards, plan).replace(MEMORY, "").replace(WORD, HONEST);
     }
 
     private static String system(com.github.enerccio.vtes.engine.CardRegistry registry, Map<Integer, Integer> deck, String plan) {
@@ -515,12 +521,16 @@ public final class LlmAgent implements Agent, AutoCloseable {
 
     /** Stands in the prompt for what the model remembers between questions. */
     private static final String MEMORY = "{{MEMORY}}";
+    /** Stands in the prompt for what the seat makes of its promises ({@link Config#traitor}). */
+    private static final String WORD = "{{WORD}}";
     private static final String BY_NOTES = "The conversation starts afresh each turn, so what you don't note is forgotten.";
     private static final String BY_STORY = "Every question is a conversation of its own. It begins with your summaries of earlier rounds and the story"
             + " since your\nlast turn began, with your decisions and reasons in it, so write reasons that will tell you later what you were after.";
 
     private static final String PROMPT = prompt("player-prompt.md");
     private static final String SUMMARY = prompt("summary-prompt.md");
+    private static final String HONEST = prompt("honest-prompt.md").strip();
+    private static final String TRAITOR = prompt("traitor-prompt.md").strip();
 
     private static String prompt(String name) {
         try (InputStream in = LlmAgent.class.getResourceAsStream("/llm/" + name)) {

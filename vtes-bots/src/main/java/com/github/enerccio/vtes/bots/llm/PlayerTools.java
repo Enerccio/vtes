@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.Bargains;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.CardInstance;
 import com.github.enerccio.vtes.engine.PlayerView;
@@ -251,7 +252,27 @@ public final class PlayerTools implements Toolbox {
     public synchronized String question() {
         String owed = question.kind().equals("referendum.polling") && view.owesVote()
                 ? "\n(You promised your votes for this referendum.)" : "";
-        return question.kind() + ": " + question.prompt() + owed + "\n" + options();
+        return question.kind() + ": " + question.prompt() + owed + word() + "\n" + options();
+    }
+
+    /** The seat's own promises that an answer to the question could break. */
+    private String word() {
+        int me = view.seat();
+        StringBuilder b = new StringBuilder();
+        if (question.kind().equals("action.block") && view.action() != null
+                && view.promised(me, Bargains.NO_BLOCK, view.action().actingSeat())) {
+            b.append("\n(You promised ").append(view.name(view.action().actingSeat())).append(" not to block this turn: a block breaks it.)");
+        }
+        if (question.kind().equals("minion.action") || question.kind().equals("minion.take_action")) {
+            int prey = view.prey(me);
+            if (view.promised(me, Bargains.NO_BLEED, prey)) {
+                b.append("\n(You promised ").append(view.name(prey)).append(" not to bleed them this turn: a bleed of them breaks it.)");
+            }
+            if (view.promised(me, Bargains.NO_POOL, prey)) {
+                b.append("\n(You promised ").append(view.name(prey)).append(" no political action that costs them pool this turn: one breaks it.)");
+            }
+        }
+        return b.toString();
     }
 
     private String options() {
@@ -319,8 +340,13 @@ public final class PlayerTools implements Toolbox {
             var promises = view.promises();
             if (!promises.isEmpty()) {
                 b.append("\n\nPromises made:");
-                promises.subList(Math.max(0, promises.size() - 6), promises.size())
-                        .forEach(p -> b.append("\n- ").append(view.promiseText(p)));
+                // the last ones, and every broken one: a grudge isn't forgotten
+                for (int i = 0; i < promises.size(); i++) {
+                    if (i >= promises.size() - 6 || promises.get(i).broken()) {
+                        b.append("\n- ").append(view.promiseText(promises.get(i))).append(promises.get(i).broken()
+                                ? " (turn " + promises.get(i).turn() + ")" : "");
+                    }
+                }
             }
         }
         return b.toString();

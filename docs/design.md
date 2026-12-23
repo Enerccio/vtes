@@ -2896,8 +2896,8 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
       only to send it to torpor again.
   - Not yet: other bargains ("never block me with that ally", offered before a block, bluffs included; votes sold for
     something else than a rescue; Parity Shift against a cross-table Methuselah), bargains asked of a person by name in the app (they get
-    the truce as any question: an answer waits for them, an offer passes on the window's timer), and a bot that breaks
-    its word when it pays and risks the grudge.
+    the truce as any question: an answer waits for them, an offer passes on the window's timer), and a rule bot that
+    breaks its word when it pays and risks the grudge (a model's seat may, `LlmAgent.Config.traitor`, docs/llm-player-prompt.md, Traitors).
 **Built: random decks** (`DeckGenerator` in `vtes-engine`, `RandomDecksTest` in `vtes-bots`). A deck from a pool of
 cards, the scripted cards of a set (`DeckGenerator.pool(db, "Jyhad")`: the CSV's Set column, now on `Card.sets()`),
 weighted by rarity (common 4, uncommon 2, rare and vampire 1, times the number after the letter: "U2" twice "U"). Legal by

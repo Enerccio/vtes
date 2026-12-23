@@ -421,6 +421,60 @@ class LlmAgentTest {
         assertTrue(asked[0] > 0);
     }
 
+    /**
+     * A traitor's prompt tells it when it may break its word, the others' to keep it; both are told by the question which of
+     * their promises an answer would break, and a broken one stays on the table.
+     */
+    @Test
+    void aTraitorMayBreakItsWord() {
+        for (boolean traitor : new boolean[]{true, false}) {
+            Game g = Game.start(BotGamesTest.REGISTRY, TournamentTest.decks(List.of("v5-ventrue.txt", "v5-tremere.txt", "v5-toreador.txt",
+                    "v5a-brujah.txt", "v5-nosferatu.txt")), 4);
+            g.bargains(true);
+            g.turnLimit(30);
+            List<String> systems = new ArrayList<>();
+            int[] warned = {0};
+            boolean[] remembered = {false};
+            Agent[] seats = new Agent[5];
+            for (int i = 0; i < 5; i++) {
+                PlayerView[] view = {null};
+                Question[] now = {null};
+                RuleBot rules = new RuleBot(i);
+                LlmAgent a = new LlmAgent(LlmAgent.Config.DEFAULT.traitor(traitor), (system, tools) -> {
+                    systems.add(system);
+                    return new Scripted(tools, s -> {
+                        PlayerView v = view[0];
+                        Question q = now[0];
+                        String asked = tools.question();
+                        if (asked.contains("breaks it.)")) {
+                            warned[0]++;
+                        }
+                        remembered[0] |= tools.table().contains("BROKEN (turn ");
+                        // breaks its word whenever it can: the engine lets it
+                        String id = asked.contains("not to bleed them this turn") ? q.options().stream().map(Question.Option::id)
+                                .filter(o -> o.startsWith("bleed:")).findFirst().orElse(null) : null;
+                        s.answer(id != null ? id : rules.choose(v, q), "");
+                    });
+                }, d -> null, rules);
+                seats[i] = (v, q) -> {
+                    view[0] = v;
+                    now[0] = q;
+                    return a.choose(v, q);
+                };
+            }
+            g.play(i -> seats[i], 200_000);
+            assertTrue(warned[0] > 0);
+            assertTrue(g.log().stream().anyMatch(l -> l.contains("breaks the bargain with")));
+            assertTrue(remembered[0]);
+            assertFalse(systems.isEmpty());
+            for (String s : systems) {
+                assertEquals(traitor, s.contains("## Breaking your word"));
+                assertEquals(!traitor, s.contains("Keep every promise you make"));
+                assertFalse(s.contains("{{"), "a placeholder left");
+            }
+        }
+    }
+
     /** Rule bots ask for rescues across the table, do the ones they promised, and pay with their votes. */
     @Test
     void ruleBotsDealInRescues() {

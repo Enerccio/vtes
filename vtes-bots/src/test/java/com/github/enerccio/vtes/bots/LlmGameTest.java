@@ -29,7 +29,8 @@ import java.util.Map;
  * </pre>
  * {@code llm} names who plays each seat ({@code llm}, {@code llm:<model id>} for a seat with a model of its own, or any bot of {@link TournamentTest#bot}); {@code llm.decks} the
  * decks, separated by commas (the first of {@link TournamentTest#DECKS} by default); {@code llm.seed} (1), {@code llm.rounds}
- * (12), {@code llm.model} (sonnet), {@code llm.effort} (low). Every decision and the log go to {@code llm.out}
+ * (12), {@code llm.model} (sonnet), {@code llm.effort} (low), {@code llm.traitor} the seats that may break their promises
+ * ({@code all}, or their numbers from 1: {@code 1,3}; none). Every decision and the log go to {@code llm.out}
  * ({@code target/llm-game.txt}).
  */
 class LlmGameTest {
@@ -43,6 +44,7 @@ class LlmGameTest {
                 : Arrays.stream(files.split(",")).map(f -> f.endsWith(".txt") ? f : f + ".txt").toList());
         long seed = Long.getLong("llm.seed", 1);
         boolean story = Boolean.getBoolean("llm.story");
+        String traitors = System.getProperty("llm.traitor", "");
         ClaudeCli.Config[] configs = Arrays.stream(who).map(x -> new ClaudeCli.Config("claude",
                 x.startsWith("llm:") ? x.substring(4) : System.getProperty("llm.model", ClaudeCli.Config.SONNET.model()),
                 System.getProperty("llm.effort", "low"), Duration.ofMinutes(4), Duration.ofSeconds(story ? 0 : 45))).toArray(ClaudeCli.Config[]::new);
@@ -63,7 +65,8 @@ class LlmGameTest {
                 if (who[i].equals("llm") || who[i].startsWith("llm:")) {
                     ClaudeCli.Config config = configs[i];
                     String name = decks.get(i).name();
-                    LlmAgent a = new LlmAgent(story ? LlmAgent.Config.STORY : LlmAgent.Config.DEFAULT, (system, tools) -> new ClaudeCli(config, system, tools),
+                    LlmAgent a = new LlmAgent((story ? LlmAgent.Config.STORY : LlmAgent.Config.DEFAULT)
+                            .traitor(traitors.equals("all") || List.of(traitors.split(",")).contains(Integer.toString(i + 1))), (system, tools) -> new ClaudeCli(config, system, tools),
                             d -> notes == null ? plan(d) : notes.text(d, LlmGameTest::plan), new RuleBot(seed * 31 + i, RuleBot.Params.DEFAULT, plans))
                             .recorder(e -> chat.add(e.at(g.answers().size())))
                             .summaries((system, message) -> {

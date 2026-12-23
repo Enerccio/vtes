@@ -173,6 +173,14 @@ Most of it is the way `claude -p` works: it writes every question to the cache w
 API's own could cache the system prompt for an hour and the story up to its last line, and send the rest as plain input. Computed from the same game's chat
 (an estimate, no such client exists): about $12 a game, about $16 with only the system prompt cached, and about $48 with no cache.
 
+## Traitors
+
+`LlmAgent.Config.traitor(true)` lets a seat break its promises (`-Dllm.traitor=all`, or the seats' numbers from 1). The engine never stops anybody from doing so; what
+changes is the prompt: an honest seat is told to keep every promise (`llm/honest-prompt.md`), a traitor when breaking one is worth it, which is rarely
+(`llm/traitor-prompt.md`: it decides something, it has been counted, and it is worth an enemy), and to begin its reason with BETRAYAL. Every seat is told that a promise broken to it
+frees it from its own and what a promise breaker's word is worth. A question whose answer could break one of the seat's promises says so, and the table
+lists every broken promise to the end of the game. The rule bot behind a seat keeps its word either way.
+
 ## What it keeps between games
 
 A folder holds two Markdown files for each deck (`DeckNotes`; in the app `deck-notes` in the data folder, or
