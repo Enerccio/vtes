@@ -79,6 +79,15 @@ vaadin-grid::part(current-step) {
 }
 
 /* The home page (ui.home) */
+/* the page itself doesn't scroll, so what is on it does */
+.vtes-home {
+    overflow-y: auto;
+}
+
+.vtes-home > * {
+    flex: none;
+}
+
 .vtes-tiles {
     gap: var(--lumo-space-m);
 }
@@ -673,4 +682,73 @@ circle.trial-others, rect.trial-lost {
 
 .analysis-role-cards {
     padding: 0 0 var(--lumo-space-xs) var(--lumo-space-m);
+}
+
+/* the suggestions for a deck */
+.analysis.suggestions {
+    padding-top: var(--lumo-space-s);
+}
+
+.suggestion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lumo-space-s);
+    padding: 1px 0;
+}
+
+.suggestion > div {
+    min-width: 0;
+}
+
+.suggestion > vaadin-button {
+    flex: none;
+    margin: 0;
+}
+
+.suggestion .analysis-less {
+    font-size: var(--lumo-font-size-xs);
+}
+
+.suggestion-gap {
+    margin-top: var(--lumo-space-s);
+    padding-inline-start: var(--lumo-space-s);
+    border-inline-start: 3px solid var(--lumo-contrast-30pct);
+}
+
+.suggestion-what {
+    font-weight: bold;
+}
+
+.suggestion-form {
+    padding: 0 var(--lumo-space-s) var(--lumo-space-s);
+    background: var(--lumo-contrast-5pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.suggestion-which {
+    margin-top: var(--lumo-space-xs);
+}
+
+.analysis .suggestion-which > summary {
+    list-style: revert;
+}
+
+.suggestion-decks > div {
+    padding: 2px 0;
+}
+
+.suggestion-decks > div > span {
+    display: block;
+}
+
+.suggestion-decks .analysis-less {
+    font-size: var(--lumo-font-size-xs);
+}
+
+/* what the source of some data asks to be written beside it */
+.vtes-credit {
+    margin-top: var(--lumo-space-m);
+    font-size: var(--lumo-font-size-xs);
+    opacity: 0.8;
 }

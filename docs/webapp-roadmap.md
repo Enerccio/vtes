@@ -2,7 +2,7 @@
 
 What `vtes-app` still needs around the game: decks of your own, an editor, analysis, suggestions and an assistant to build
 decks with. Playing (`/play`), replays (`/replay`), the models' strategies for the decks (`/strategy`), the card images and the decks themselves
-(`/decks`, `/collection`, steps 0 to 5) exist. The
+(`/decks`, `/collection`, steps 0 to 6) exist. The
 sizes are relative: S, M, L.
 
 ## The idea
@@ -30,7 +30,8 @@ The same page without the left part is the deck viewer. On a phone the three par
 | Card text as the engine plays it | `CardRules` | |
 | Draw chances | `DeckCount.chance` | |
 | The numbers of a deck, who can play what, what the cards are for | `DeckAnalysis` (records, no UI) | As tools of the assistant (step 7) |
-| Simulation of a deck, comparison of two versions | `DeckTrial`, `TrialReport` (no UI); `Trials` in the app | As a tool of the assistant (step 7) and "Test this swap" (step 6) |
+| Simulation of a deck, comparison of two versions, or of a version with an unsaved change | `DeckTrial`, `TrialReport` (no UI); `Trials` in the app | As a tool of the assistant (step 7) |
+| Suggestions with their reasons, the archive of winning decks | `DeckAdvisor`, `Suggestions`, `WinningDecks` (records, no UI); `WinningDeckArchive` in the app | As tools of the assistant (step 7) |
 | Tools for a model | `PlayerTools`, `McpToolServer`, `ClaudeCli` | The server and the client take only the player's tools |
 | The evaluator's prompt and tools, designed | `docs/llm-deck-evaluator-prompt.md` | All of the code |
 | Users, permissions, trash, tags, jobs, AI settings, charts, model calls | the platform | |
@@ -66,18 +67,16 @@ The *Analysis* and *Test* tabs of a deck's page; how they work is in `docs/desig
 deck. Left for later:
 
 - Whom a card can be put on ("Put this card on a Toreador") is not checked against the crypt.
-- A test is of kept versions: cards tried out without saving them can be tested by `DeckTrial`, but not from the page yet (step 6 needs it).
 - The field is a group of decks (the precons, the tournament decks, your own), not a list of decks picked one by one.
 
-### 6. Suggestions (M)
+### 6. Suggestions (built)
 
-In order of cost, each with its reason written next to it:
+The *Suggestions* tab of a deck's page; how it works is in `docs/design.md` → The suggestions for a deck. Left for later:
 
-1. **Fit:** cards the crypt can play, for a gap the analysis found (little pool gain, no wakes, few ways to block).
-2. **Played together:** cards that tournament winning decks with a similar crypt play and this deck doesn't. Source: KRCG's
-   copy of the winning deck archive (`static.krcg.org/data/twda.json`, about 30 MB), downloaded from the administration
-   like the images.
-3. **Measured:** "Test this swap" runs the comparison of step 5. Only this one may claim an improvement.
+- Each suggestion is a swap of one card for one other. Two cards that need each other (a combo, a Discipline with its masters) are not suggested as a package.
+- The archive says how often a card is played, not why: the bots' test is the only measure, and it knows no deals and few combos.
+- The archive is downloaded by hand; nothing says that a newer one exists.
+- A test of a swap is against the precons; the *Test* tab can choose the decks, but only for kept versions.
 
 ### 7. The assistant (L)
 
@@ -98,7 +97,7 @@ A chat in the deck page that sees the deck as it is now.
 
 ## Order
 
-6 and 7 are left. They can go in either order; the assistant gets better with every tool that exists before it.
+7 is left.
 
 ## Open decisions
 

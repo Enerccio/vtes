@@ -139,6 +139,12 @@ final class CryptFit {
         return new CryptFit(crypt, library).all();
     }
 
+    /** Every library card with who can play it as printed, nothing looked for that may give what is missing. */
+    static List<Fit> asPrinted(Map<Ir.CardProgram, Integer> crypt, Collection<Ir.CardProgram> library) {
+        CryptFit fit = new CryptFit(crypt, library);
+        return library.stream().map(c -> fit.printed(c, new LinkedHashMap<>())).toList();
+    }
+
     private List<Fit> all() {
         Map<Ir.CardProgram, Fit> out = new LinkedHashMap<>();
         Map<Ir.CardProgram, List<Way>> open = new LinkedHashMap<>();

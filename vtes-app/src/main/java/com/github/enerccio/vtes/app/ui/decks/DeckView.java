@@ -80,6 +80,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
     /** What stands beside the deck; the tab in front stays there when the deck is loaded again. */
     private final DeckTabs tabs = new DeckTabs();
     private final Tab cardTab = tabs.add("Card", card, null);
+    private Tab testTab;
     private final Div cards = new Div();
 
     private String id;
@@ -113,7 +114,13 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         AnalysisPanel analysis = new AnalysisPanel(this);
         tabs.add("Analysis", analysis, analysis::show);
         TrialPanel trial = new TrialPanel(this);
-        tabs.add("Test", trial, (deck, registry) -> run("shown", () -> {
+        SuggestionPanel suggestions = new SuggestionPanel(this, this::apply, test -> {
+            tabs.setSelectedTab(testTab);
+            trial.choose(test);
+        });
+        tabs.add("Suggestions", suggestions, (deck, registry) -> run("shown", () -> suggestions.show(new SuggestionPanel.Shown(id,
+                older ? version.getNumber() : null, current, holdings, stored != null && !older && decks.mine(stored.deck())))));
+        testTab = tabs.add("Test", trial, (deck, registry) -> run("shown", () -> {
             List<StoredDeckVersion> versions = stored == null ? List.of() : decks.versions(id);
             trial.show(new TrialPanel.Shown(id, stored == null ? 0 : older ? version.getNumber() : versions.getFirst().getNumber(), current, versions));
         }));
@@ -305,6 +312,17 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
     @Override
     public void change(Ir.CardProgram p, int by) {
         change(current.with(p, by));
+    }
+
+    /** A change the page proposed: in the deck at once, as a step of the edit, which it begins when there is none. */
+    private void apply(Cards now) {
+        if (!editing) {
+            editing(true);
+            load();
+        }
+        if (editing) {
+            change(now);
+        }
     }
 
     private void change(Cards now) {

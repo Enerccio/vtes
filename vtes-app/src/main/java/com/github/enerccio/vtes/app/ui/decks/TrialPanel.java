@@ -151,6 +151,7 @@ class TrialPanel extends Div {
     private static String label(Test t) {
         StoredTrial s = t.stored();
         return (s.getVersion() == 0 ? "" : "Version " + s.getVersion() + (s.getAgainst() == null ? "" : " against " + s.getAgainst()) + " · ")
+                + (s.getProposal() == null ? "" : s.getProposal() + " · ")
                 + DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault()).format(s.getCreation().toInstant())
                 + (t.job() != null ? " · open" : "");
     }
@@ -208,7 +209,7 @@ class TrialPanel extends Div {
         }
         StoredTrial s = t.stored();
         Job j = t.job();
-        boolean pairs = s.getAgainst() != null;
+        boolean pairs = s.pairs();
         if (j != null) {
             ProgressBar bar = new ProgressBar(0, s.getGames(), Math.min(j.finished(), s.getGames()));
             long left = j.secondsLeft();
@@ -239,6 +240,12 @@ class TrialPanel extends Div {
             result.clear();
             state.add(new Div("This test can't be shown."));
         }
+    }
+
+    /** Shows the test with that id, when it is still there. */
+    void choose(String id) {
+        earlier.getListDataView().getItems().filter(t -> t.id().equals(id)).findFirst().ifPresent(earlier::setValue);
+        setup.setOpen(false);
     }
 
     private int perGame() {

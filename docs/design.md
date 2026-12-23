@@ -2165,7 +2165,7 @@ vtes/
   Packages: `ui.main` (the bootstrap: initializer, servlets, app shell, and the pages, each a `VtesPage` behind the
   platform's login with the header: `/`, `/decks`, `/decks/<id>`, `/play`, `/replay` and `/strategy`), `ui.decks` (the deck pages), `decks` (the users' decks), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
   replay view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
-  `images` (the card images), `domain` (entities).
+  `images` (the card images), `suggestions` (the archive of winning decks), `domain` (entities).
   - **Home (`/`)**: what the app has (scripted cards, playable decks, the ways to `/play` and `/replay`) and, for administrators, the
     administration. Its first part is **card images**: how many of the scripted cards' images are on disk, and a download
     of the missing ones. The download reads KRCG's card data (`static.krcg.org/data/vtes.json`, about 10 MB, streamed for
@@ -2287,6 +2287,30 @@ vtes/
     A `StoredTrial` (table `deck_trials`) belongs to who ran it and to the deck: others who see a shared deck don't see it, it is hidden with a deck in the trash and purged with
     it. It names the version it played, which is not changed any more (an edit begins the next one), and holds the fingerprint of its cards, by which the page says that it is not of
     the cards shown. Bundled decks can be tested too.
+    A test can also be of a change nobody has saved (`Trials.Request.proposed`, "Test this swap"): the changed list against the version it is of, at the same
+    tables. No version is made; the test keeps what was changed in words (`StoredTrial.proposal`).
+  - **The suggestions for a deck** (the *Suggestions* tab, `ui.decks.SuggestionPanel`; about 20 ms a deck, on every edit while the tab is in front).
+    They come from `bots.DeckAdvisor.suggest(deck, free)`, plain records (`Suggestions`) with the reason of each in words, so that the assistant reads the same ones.
+    All of it is a comparison with other decks and is said so; the words "better" and "worse" belong to a test alone.
+    - *The archive.* `suggestions.WinningDeckArchive` keeps KRCG's copy of the VEKN's tournament winning deck archive (`static.krcg.org/data/twda.json`, about 30 MB)
+      as `twda.json` in the data folder, never bundled or committed; an administrator downloads it on the home page. A file that breaks off, is no JSON or has
+      under 100 decks leaves the one before in place. `bots.WinningDecks` reads it as a stream in about 0.15 s, when a page first asks: 4,736 decks take about 1.5 MB, a card
+      and its count in one `int`, with the deck's name, event and date (no player). An entry that reads otherwise than expected is passed over, a card without a script left out.
+      The site puts its files under the Dark Pack agreement and names Paradox Interactive's copyright; `AdminPanel.credit` writes both on the page wherever the archive speaks.
+    - *Alike decks.* `Likeness` of two crypts: half of it is the part that is the same cards, a quarter the clans, a quarter the Disciplines (a superior one counts twice).
+      The decks with 0.45 or more are alike, up to 40 of them; the library has a say in which come first, since one crypt is played in several ways. When the libraries have little in
+      common all the same (under 22%), the page says that the deck plays the crypt in another way. The deck itself (nine tenths of both parts the same) doesn't count.
+      With fewer than 8 alike decks the gaps are measured against the whole archive, and nothing is said of what is played together; without an
+      archive against the tournament decks of `data/decks`.
+    - *Gaps.* For each purpose (`CardRoles`), each type and each Discipline of the crypt that no card uses: how many cards the deck has, against the middle half of the
+      others at the deck's library size. Little is under their lower quarter, by 2 cards at least (5 for a type), and only of what they have at least 3 of. Types
+      are compared with alike decks only, and those can have too much too. A card nobody in the crypt can play is a gap of its own. What fills a gap: cards the others play
+      (a tenth of them at least) and more than a quarter of the crypt can play as printed, the most played first.
+    - *Played together:* cards in at least a quarter of the alike decks that this one doesn't have, crypt cards too. The reverse are the cards that none of them
+      plays, the rarest in the archive first.
+    - Never a banned card, one that nobody can play, a vampire who breaks the group rule, or more than 90 library cards: a swap has a card to go out,
+      chosen for a start (what nobody can play, then what the others play least, not the cards for a gap or the many copies a deck is built on). "Only cards I have free" keeps to `Holdings`.
+    - *Apply* is a step of the edit, which it begins on a viewer. *Test this swap* plays 200 to 2000 pairs of games against the precons.
   - **The strategy page** (`/strategy`, `ui.strategy.StrategyView`): has a model work out the strategy it plays a deck by
     (`DeckStudy`, `docs/llm-player-prompt.md` → Working out a strategy), on a thread of its own, with every tool call shown as it is made. The
     result is a draft in the editor until it is kept (`DeckNotes.keep`); the lessons of the deck's games are on a tab beside it. Claude's

@@ -283,6 +283,11 @@
         <constructor-arg index="0" value="${vtes.images:}" />
         <constructor-arg index="1" ref="configuration" />
     </bean>
+    <!-- the decks that won tournaments (twda.json in the data folder, downloaded by an administrator) and what they suggest for a deck -->
+    <bean class="com.github.enerccio.vtes.app.suggestions.WinningDeckArchive" depends-on="configuration">
+        <constructor-arg index="0" ref="cardLibrary" />
+        <constructor-arg index="1" ref="configuration" />
+    </bean>
     <!-- the saved games: games in the data folder, or the folder vtes.games (-Dvtes.games=...) -->
     <bean class="com.github.enerccio.vtes.app.replay.SavedGames" depends-on="configuration">
         <constructor-arg index="0" value="${vtes.games:}" />

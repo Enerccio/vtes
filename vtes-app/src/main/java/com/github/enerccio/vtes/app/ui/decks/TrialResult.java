@@ -55,7 +55,7 @@ class TrialResult extends Div {
             compared(t, r, open);
         }
         TrialReport.Result a = r.tested();
-        title(r.difference() == null ? "Result" : "Version " + t.getVersion(), null);
+        title(r.difference() == null ? "Result" : tested(t), null);
         points(a, r.games(), open);
         line("Against: " + t.getField() + ". Played by the " + TrialPanel.name(t.getBot()).toLowerCase(Locale.ROOT) + ", " + r.games() + " games.").addClassName("analysis-less");
         endings(a.endings(), r.games());
@@ -93,19 +93,16 @@ class TrialResult extends Div {
 
     private void compared(StoredTrial t, TrialReport r, boolean open) {
         TrialReport.Difference d = r.difference();
-        String tested = "Version " + t.getVersion();
-        String other = "version " + t.getAgainst();
-        title(tested + " against " + other, "Both played every game at the same table, in the same seat, against the same decks in the same order");
-        Div verdict = line((open ? "So far: " : "") + switch (d.verdict()) {
-            case SAME -> "No difference: every game went the same way.";
-            case BETTER -> tested + " does better: chance alone rarely makes so large a difference.";
-            case WORSE -> tested + " does worse: chance alone rarely makes so large a difference.";
-            case TOO_SMALL -> "Too small to tell: chance alone makes differences of this size.";
-            case TOO_FEW -> "Too few games that went differently to tell.";
-        });
+        String tested = tested(t);
+        title(t.getProposal() != null ? "The change against " + (t.getVersion() == 0 ? "the deck" : "version " + t.getVersion()) + " as it is"
+                : tested + " against version " + t.getAgainst(), "Both played every game at the same table, in the same seat, against the same decks in the same order");
+        if (t.getProposal() != null) {
+            line(t.getProposal());
+        }
+        Div verdict = line((open ? "So far: " : "") + verdict(d, tested));
         verdict.addClassName("trial-verdict");
-        Div table = table("trial-compare", "", "v" + t.getVersion(), "v" + t.getAgainst(), "Difference");
-        cells(table, "Victory points", number(r.tested().vp().value(), 2), number(r.other().vp().value(), 2), signed(d.vp().value(), 2) + " ± " + number(d.vp().margin(), 2));
+        Div table = table("trial-compare", "", t.getProposal() != null ? "Changed" : "v" + t.getVersion(), t.getProposal() != null ? "As it is" : "v" + t.getAgainst(), "Difference");
+        cells(table, "Victory points", number(r.tested().vp().value(), 2), number(r.other().vp().value(), 2), points(d));
         cells(table, "Games won", percent(r.tested().wins().value()), percent(r.other().wins().value()),
                 signed(100 * d.wins().value(), 0) + " ± " + number(100 * d.wins().margin(), 0) + " points");
         add(table);
@@ -116,6 +113,26 @@ class TrialResult extends Div {
                     : " A difference of 0.2 victory points would most likely have shown.");
         }
         line(more.toString()).addClassName("analysis-less");
+    }
+
+    private static String tested(StoredTrial t) {
+        return t.getProposal() != null ? "The changed deck" : "Version " + t.getVersion();
+    }
+
+    /** What the difference allows to say of the first of the two. */
+    static String verdict(TrialReport.Difference d, String tested) {
+        return switch (d.verdict()) {
+            case SAME -> "No difference: every game went the same way.";
+            case BETTER -> tested + " does better: chance alone rarely makes so large a difference.";
+            case WORSE -> tested + " does worse: chance alone rarely makes so large a difference.";
+            case TOO_SMALL -> "Too small to tell: chance alone makes differences of this size.";
+            case TOO_FEW -> "Too few games that went differently to tell.";
+        };
+    }
+
+    /** "+0.12 ± 0.20". */
+    static String points(TrialReport.Difference d) {
+        return signed(d.vp().value(), 2) + " ± " + number(d.vp().margin(), 2);
     }
 
     /** To two figures: it is an estimate. */

@@ -52,6 +52,8 @@ public class Trials implements InitializingBean, DisposableBean {
     public static final int MOST_GAMES = 5000;
     /** The most trials of a user that are open at a time. */
     static final int MOST_OPEN = 5;
+    /** What is kept of the words for a change. */
+    private static final int MOST_WORDS = 2000;
     private static final long TELL_NANOS = TimeUnit.MILLISECONDS.toNanos(700);
     private static final long RELABEL_NANOS = TimeUnit.SECONDS.toNanos(3);
 
@@ -78,8 +80,19 @@ public class Trials implements InitializingBean, DisposableBean {
      * @param deck    the deck's id, as in {@link DeckShelf}
      * @param version the version of it, null for the last one
      * @param against the version to compare it with, or null
+     * @param proposed the version's cards with a change nobody has saved, to be compared with the version as it is; or null
      */
-    public record Request(String deck, Integer version, Integer against, Set<Field> field, int games, DeckTrial.Bot bot) {
+    public record Request(String deck, Integer version, Integer against, Cards proposed, Set<Field> field, int games, DeckTrial.Bot bot) {
+
+        public Request {
+            if (against != null && proposed != null) {
+                throw new IllegalArgumentException("a change is compared with the version it is of");
+            }
+        }
+
+        public Request(String deck, Integer version, Integer against, Set<Field> field, int games, DeckTrial.Bot bot) {
+            this(deck, version, against, null, field, games, bot);
+        }
     }
 
     /** A trial that is not over. */
@@ -288,7 +301,14 @@ public class Trials implements InitializingBean, DisposableBean {
             name = bundled.name();
             t.setBundled(name);
             t.setCards(Cards.of(bundled.deck(), List.of()).fingerprint());
-            tested = new DeckTrial.Entrant(bundled.deck(), plan(library.plan(name), List.of(bundled.deck())));
+            Cards cards = Cards.of(bundled.deck(), List.of());
+            Deck changed = r.proposed() == null ? null : proposed(t, cards, r.proposed(), name);
+            DeckPlan plan = plan(library.plan(name), changed == null ? List.of(bundled.deck()) : List.of(bundled.deck(), changed));
+            tested = new DeckTrial.Entrant(bundled.deck(), plan);
+            if (changed != null) {
+                other = tested;
+                tested = new DeckTrial.Entrant(changed, plan);
+            }
         } else {
             DeckService.Shelved s = decks.visible(r.deck());
             if (s == null) {
@@ -300,13 +320,22 @@ public class Trials implements InitializingBean, DisposableBean {
             StoredDeckVersion v = version(versions, r.version() == null ? versions.getFirst().getNumber() : r.version());
             StoredDeckVersion w = r.against() == null ? null : version(versions, r.against());
             // the plan knows the cards of every version, so it goes on after an edit and serves both sides of a comparison
-            DeckPlan plan = plan(held.getPlan(), versions.stream().map(x -> x.cards().deck(held(s), library.registry())).toList());
+            List<Deck> lists = new ArrayList<>(versions.stream().map(x -> x.cards().deck(held(s), library.registry())).toList());
+            Deck changed = r.proposed() == null ? null : proposed(t, v.cards(), r.proposed(), held(s));
+            if (changed != null) {
+                lists.add(changed);
+            }
+            DeckPlan plan = plan(held.getPlan(), lists);
             t.setDeck(held);
             t.setVersion(v.getNumber());
             t.setAgainst(w == null ? null : w.getNumber());
             t.setCards(v.cards().fingerprint());
             tested = new DeckTrial.Entrant(playable(v, held(s)), plan);
             other = w == null ? null : new DeckTrial.Entrant(playable(w, held(s)), plan);
+            if (changed != null) {
+                other = tested;
+                tested = new DeckTrial.Entrant(changed, plan);
+            }
         }
         List<DeckTrial.Entrant> field = new ArrayList<>();
         for (Field f : Field.values()) {
@@ -340,6 +369,21 @@ public class Trials implements InitializingBean, DisposableBean {
     private static StoredDeckVersion version(List<StoredDeckVersion> of, int number) {
         return of.stream().filter(v -> v.getNumber() == number).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("the deck has no version " + number));
+    }
+
+    /** The changed list as a deck; what it changes is kept with the trial. */
+    private Deck proposed(StoredTrial t, Cards before, Cards after, String name) {
+        String problem = after.problem(library.registry());
+        if (problem != null) {
+            throw new IllegalArgumentException("the change can't be played: " + problem);
+        }
+        List<String> change = after.since(before, library.registry());
+        if (change.isEmpty()) {
+            throw new IllegalArgumentException("the change changes nothing");
+        }
+        String text = String.join(", ", change);
+        t.setProposal(text.length() <= MOST_WORDS ? text : text.substring(0, MOST_WORDS));
+        return after.deck(name, library.registry());
     }
 
     private Deck playable(StoredDeckVersion v, String name) {

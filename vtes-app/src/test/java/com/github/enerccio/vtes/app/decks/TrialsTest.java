@@ -13,6 +13,7 @@ import com.github.enerccio.vtes.app.trials.Trials.Job;
 import com.github.enerccio.vtes.app.trials.Trials.Request;
 import com.github.enerccio.vtes.bots.DeckTrial;
 import com.github.enerccio.vtes.bots.TrialReport;
+import com.github.enerccio.vtes.engine.CardRegistry;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -145,6 +146,43 @@ class TrialsTest {
         assertEquals(List.of(), kept.ended("bundled:v5-ventrue"));
         assertThrows(IllegalArgumentException.class, () -> trials.start(request("bundled:Nothing", null, 5)));
         assertThrows(IllegalArgumentException.class, () -> trials.start(request("bundled:v5-ventrue", null, Trials.MOST_GAMES + 1)));
+    }
+
+    /** A change nobody has saved is played against the version it is of, which stays as it is; only of a deck the user may see. */
+    @Test
+    void aSwapThatIsNotSaved() throws Exception {
+        context.as(anna);
+        String id = shelf.copy("bundled:v5-toreador").deck().getUuid();
+        Cards cards = decks.visible(id).cards();
+        CardRegistry registry = context.bean(CardLibrary.class).registry();
+        Cards swapped = cards.with(registry.byName("Telepathic Misdirection"), 2).with(registry.byName("Change of Target"), -2);
+        end(trials.start(swap(id, swapped)));
+        StoredTrial t = kept.ended(id).getFirst();
+        assertEquals("+2 Telepathic Misdirection, \u22122 Change of Target", t.getProposal());
+        assertTrue(t.pairs());
+        assertNull(t.getAgainst());
+        assertEquals(1, t.getVersion());
+        assertEquals(cards.fingerprint(), t.getCards());
+        TrialReport r = t.report();
+        assertNotNull(r.difference());
+        int in = registry.byName("Telepathic Misdirection").id();
+        assertTrue(r.tested().library().stream().anyMatch(c -> c.card() == in), "the first is the one with the swap");
+        assertTrue(r.other().library().stream().noneMatch(c -> c.card() == in));
+        assertEquals(1, decks.versions(id).size());
+        assertEquals(cards, decks.visible(id).cards());
+        assertEquals(2, decks.edit(id, null, swapped).version().getNumber());
+
+        assertThrows(IllegalArgumentException.class, () -> trials.start(swap(id, decks.visible(id).cards())), "no change");
+        assertThrows(IllegalArgumentException.class, () -> trials.start(swap(id, new Cards(cards.crypt(), java.util.Map.of(), List.of()))), "no library");
+        assertThrows(IllegalArgumentException.class, () -> new Request(id, null, 1, swapped, Set.of(Field.PRECONS), 5, DeckTrial.Bot.RULES));
+        context.as(bob);
+        assertThrows(IllegalArgumentException.class, () -> trials.start(swap(id, cards)), "a private deck of hers");
+        end(trials.start(swap("bundled:v5-toreador", swapped)));
+        assertEquals(t.getProposal(), kept.ended("bundled:v5-toreador").getFirst().getProposal());
+    }
+
+    private static Request swap(String deck, Cards changed) {
+        return new Request(deck, null, null, changed, Set.of(Field.PRECONS), 5, DeckTrial.Bot.RULES);
     }
 
     /** A user's trials go one after the other, another user's beside them; a stopped one keeps what it found. */

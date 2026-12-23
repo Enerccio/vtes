@@ -51,7 +51,11 @@ public class StoredTrial extends OwnedEntity {
     @Column
     private Integer against;
 
-    /** {@link com.github.enerccio.vtes.app.decks.Cards#fingerprint} of the cards that were played. */
+    /** Of a trial of a change nobody has saved: what it changes in the version, for people; its first deck has the change, its other hasn't. */
+    @Column(length = 2000)
+    private String proposal;
+
+    /** {@link com.github.enerccio.vtes.app.decks.Cards#fingerprint} of the version's cards. */
     @Column(nullable = false)
     private String cards;
 
@@ -108,6 +112,19 @@ public class StoredTrial extends OwnedEntity {
 
     public void setAgainst(Integer against) {
         this.against = against;
+    }
+
+    public String getProposal() {
+        return proposal;
+    }
+
+    public void setProposal(String proposal) {
+        this.proposal = proposal;
+    }
+
+    /** Whether two lists were played against each other. */
+    public boolean pairs() {
+        return against != null || proposal != null;
     }
 
     public String getCards() {
