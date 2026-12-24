@@ -16,6 +16,8 @@ import com.github.enerccio.vtes.bots.llm.LlmClient;
 import com.github.enerccio.vtes.bots.llm.LlmClient.LlmException;
 import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.dsl.Diagnostic;
+import com.github.enerccio.vtes.dsl.catalog.Catalog;
+import com.github.enerccio.vtes.dsl.catalog.Primitive;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.shared.Registration;
 import org.slf4j.Logger;
@@ -386,7 +388,7 @@ public class CardWriter implements DisposableBean {
                     .map(w -> "- `" + w.sign() + "`: " + w.doc() + "\n").distinct().forEach(b::append);
             b.append("\n# THE WORDS USED MOST\nThere are many more: find_words knows them all. `x: int?` may be left out.\n");
             words(b, "Effects", Kind.EFFECT, 45);
-            words(b, "Modifiers (in act, static, lasting, or an effect: then for the action)", Kind.MODIFIER, 30);
+            words(b, "Modifiers (in act, static, lasting, or an effect: then for the action; some only in static)", Kind.MODIFIER, 30);
             words(b, "Values", Kind.QUERY, 20);
             words(b, "Properties", Kind.PROPERTY, 50);
             words(b, "Times (for when and on)", Kind.TIMING, 40);
@@ -396,7 +398,7 @@ public class CardWriter implements DisposableBean {
     }
 
     private void words(StringBuilder b, String title, Kind kind, int most) {
-        b.append("\n").append(title).append(": ").append(help.common(kind, most).stream().map(w -> "`" + w.sign() + "`").collect(Collectors.joining(", "))).append('\n');
+        b.append("\n").append(title).append(": ").append(help.common(kind, most).stream().map(w -> "`" + w.sign() + "`" + (kind == Kind.MODIFIER ? Catalog.primitive(w.name()).filter(p -> !p.where().isEmpty()).map(p -> p.places().contains(Primitive.Place.STATIC) ? " (only in static)" : " (not in static)").orElse("") : "")).collect(Collectors.joining(", "))).append('\n');
     }
 
     private static String resource(String name) {

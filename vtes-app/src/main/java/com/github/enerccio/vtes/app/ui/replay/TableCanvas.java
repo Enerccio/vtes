@@ -30,6 +30,16 @@ public class TableCanvas extends Component implements HasSize {
         getElement().setProperty("flip", flip);
     }
 
+    /** The table is what the page is there for: on a small window a finger moves the table, not the page. */
+    public void fills(boolean fills) {
+        getElement().setProperty("fills", fills);
+    }
+
+    /** On a small window that the table fills, the seats lie one by one instead of around the middle; a wide window always has them around it. */
+    public void seatBySeat(boolean seatBySeat) {
+        getElement().setProperty("seatBySeat", seatBySeat);
+    }
+
     /** What the game asks the player: its options are written on the cards (null: nothing is asked). */
     public void prompt(Prompt prompt) {
         getElement().setProperty("prompt", prompt == null ? null : prompt.toJson());

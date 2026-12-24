@@ -110,13 +110,44 @@ final class Messages {
                 : ": did you mean " + Near.or(near.stream().map(n -> "'" + n + "'").toList()) + "?");
     }
 
-    /** @param modifiers only those are allowed there */
-    static String unknownEffect(String name, boolean modifiers) {
+    /** @param place only the modifiers that work there are allowed, null for everything */
+    static String unknownEffect(String name, Primitive.Place place) {
         if (Catalog.timing(name).isPresent()) {
             return "'" + name + "' is a moment, not an effect: it stands after " + where(Catalog.timing(name).orElseThrow());
         }
-        List<String> fit = Catalog.primitives().values().stream().filter(p -> modifiers ? p.kind() == Primitive.Kind.MODIFIER : p.kind() != Primitive.Kind.QUERY).map(Primitive::name).toList();
+        List<String> fit = Catalog.primitives().values().stream().filter(p -> place != null ? p.kind() == Primitive.Kind.MODIFIER && p.places().contains(place) : p.kind() != Primitive.Kind.QUERY).map(Primitive::name).toList();
         return "unknown primitive '" + name + "'" + Near.question(name, fit);
+    }
+
+    /** A modifier where the engine doesn't look for it. */
+    static String wrongPlace(Primitive p, Primitive.Place at) {
+        String it = p.name() + (p.params().isEmpty() ? "()" : "(\u2026)");
+        if (!p.places().contains(Primitive.Place.EFFECT)) {
+            return "'" + p.name() + "' holds as long as a card is in play, not for a time: write static { " + it + " } on the card itself, outside of its effect";
+        }
+        return p.places().contains(Primitive.Place.LASTING)
+                ? "'" + p.name() + "' is given by an effect: write effect { " + it + " } for the action under way, or lasting turn { " + it + " } in the effect, not static"
+                : "'" + p.name() + "' is for what is under way: write it straight in the effect (or in act), " + it + ", not in " + (at == Primitive.Place.STATIC ? "static" : "lasting");
+    }
+
+    /** An event that is not told where it stands: which ones are, the nearest of them first. */
+    static String notTold(Timing t, Compiler.Event at) {
+        String it = "'" + t.name() + "'";
+        return switch (at) {
+            case CARD -> it + " is told inside an effect only: write on " + t.name() + " { \u2026 } in the effect that waits for it";
+            case AWAITED -> "an effect can't wait for " + it + ", only for " + oneOf(Catalog.AWAITED) + "; on the card itself, outside of its effects, on " + t.name() + " { \u2026 } works while the card is in play";
+            case RELEASE -> "'replace until' can't wait for " + it + ", only for " + oneOf(Catalog.RELEASES);
+        };
+    }
+
+    static String oneOf(Collection<String> words) {
+        return Near.or(words.stream().sorted().toList());
+    }
+
+    /** What asks for a phase where its moment can't stand. */
+    static String phaseInstead(String timing) {
+        String phase = phase(timing);
+        return phase == null ? "" : "; for the phase write static if in_phase(\"" + phase + "\", you) { \u2026 }";
     }
 
     static String properties(Type of, String name) {

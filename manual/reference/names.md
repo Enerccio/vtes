@@ -29,8 +29,8 @@ What stands behind the colon in `amount: int`, and behind `target`, `choose` and
 | `strike` | a strike |  |
 | `damage` | damage |  |
 | `clan` | a clan | yes |
-| `sect` | a sect | yes |
-| `title` | a title | yes |
+| `sect` | a sect |  |
+| `title` | a title |  |
 | `discipline` | a Discipline, as [aus] or [AUS] |  |
 | `tag` | a tag, as #gun |  |
 | `action_kind` | a kind of action |  |

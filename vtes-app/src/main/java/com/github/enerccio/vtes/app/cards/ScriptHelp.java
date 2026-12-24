@@ -311,7 +311,7 @@ public final class ScriptHelp {
                 case MODIFIER -> Kind.MODIFIER;
                 case QUERY -> Kind.QUERY;
             };
-            out.add(new Word(p.name(), kind, p.name() + brackets(p.params()), p.doc() + (p.costable() ? " It can be a cost." : ""), Signature.of(p).params()));
+            out.add(new Word(p.name(), kind, p.name() + brackets(p.params()), p.doc() + (p.costable() ? " It can be a cost." : "") + (p.where().isEmpty() ? "" : " " + p.where()), Signature.of(p).params()));
         }
         for (Property p : Catalog.properties()) {
             out.add(new Word(p.name(), Kind.PROPERTY, p.owner().dslName() + "." + p.name() + (p.callable() ? brackets(p.params()) : ""), p.doc(), Signature.of(p).params()));

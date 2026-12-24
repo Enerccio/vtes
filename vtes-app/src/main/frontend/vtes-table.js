@@ -13,12 +13,22 @@
 // onto the table to play it. Options that are not about a card are buttons in the bar under the table. The highlight is
 // steady when the game waits (orange: it must be answered, gold: the player's own move or a decision) and flashes lightly
 // when it does not (a `window`: it passes by itself after `graceMs`). The answer goes out as the `vtes-answer` event.
+//
+// Touch: a tap on a card with options opens them; on another card, or a finger held on any, it shows the card large. Two
+// fingers zoom and move the table, one moves it once it is zoomed in (before that the page scrolls). Where the table is the
+// page (`fills`) and the window is small, one finger always moves the table, and the seats lie one by one, upright and as
+// wide as the window (`seatBySeat`), instead of around the middle.
 
 const KIND = {
   vampire: '#6b1d24', imbued: '#6b4a1d', ally: '#25502f', retainer: '#2f4f4f', equipment: '#34455e',
   master: '#4a2f63', event: '#5e3a2a', political_action: '#6a5a1c', action: '#4f3a28',
   action_modifier: '#3d3d55', reaction: '#28485a', combat: '#5a2a2a', card: '#3a3a3a',
 };
+
+// a phone or a small tablet; the style sheet (shared-styles.css, "compact pages") has the same numbers
+const SMALL = '(max-width: 900px), (max-height: 500px) and (pointer: coarse)';
+const LINE = 40; // the height of the line with the turn over the seats that lie one by one
+const HOLD_MS = 450; // a finger held this long on a card shows it
 
 class VtesTable extends HTMLElement {
   constructor() {
@@ -34,6 +44,10 @@ class VtesTable extends HTMLElement {
       + '.panel button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}'
       + '.grid{overflow:auto;padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:8px}'
       + '.grid img{position:static;display:block;width:130px;pointer-events:auto;box-shadow:none;border-radius:8px}'
+      + '.modal.whole{position:fixed;z-index:1000}.modal.whole .panel button{min-width:44px;min-height:44px}.modal .about{padding:0 14px 10px;color:#cfd8cf}'
+      + '.modal.whole .panel h3{align-items:center;padding:2px 4px 2px 14px}.modal.whole .panel.one .grid{padding:0 14px 14px;justify-content:center}'
+      + '.modal .grid img.large{width:min(340px,80vw,calc((100dvh - 130px)*.715))}'
+      + '@media (pointer:coarse){.menu button,.bar button{min-height:44px;font-size:15px}}'
       + '.menu{position:absolute;display:none;z-index:4;background:#102a18;border:1px solid #d8c070;border-radius:8px;padding:4px;min-width:170px;max-width:340px;max-height:60%;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.6);font:13px system-ui,sans-serif}'
       + '.menu .head{padding:3px 8px;color:#9fb8a4;font-size:11px;text-transform:uppercase;letter-spacing:.04em}'
       + '.menu button,.bar button{font:13px system-ui,sans-serif;color:#f2f6f2;background:#1d4a2c;border:1px solid #3f7a52;border-radius:6px;padding:4px 10px;cursor:pointer}'
@@ -50,7 +64,7 @@ class VtesTable extends HTMLElement {
       + '.bar button[disabled]{opacity:.5;cursor:default}'
       + '.bar .timer{position:absolute;left:0;bottom:0;height:3px;background:#8fd3ff;width:100%}'
       + '@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(143,211,255,0)}50%{box-shadow:0 0 8px 2px rgba(143,211,255,.7)}}'
-      + '</style><div class="stage"><canvas></canvas><img class="preview" alt=""><div class="modal"><div class="panel"><h3><span></span><button>✕</button></h3><div class="grid"></div></div></div><div class="menu"></div></div><div class="bar"></div>';
+      + '</style><div class="stage"><canvas></canvas><img class="preview" alt=""><div class="modal"><div class="panel"><h3><span></span><button>✕</button></h3><div class="about"></div><div class="grid"></div></div></div><div class="menu"></div></div><div class="bar"></div>';
     this.stage = root.querySelector('.stage');
     this.menu = root.querySelector('.menu');
     this.bar = root.querySelector('.bar');
@@ -83,6 +97,17 @@ class VtesTable extends HTMLElement {
     this.edgeHit = null;
     this.cam = { x: 0, y: 0, k: 1 }; // the viewport: the table is drawn scaled by k and moved by (x, y)
     this.drag = null;
+    this.small = window.matchMedia(SMALL);
+    this.onSmall = () => { this.home(); this.draw(); };
+    this._fills = false;
+    this._seatBySeat = true;
+    this.finger = null; // the finger on the table; `done`: what it began is over
+    this.pinch = null;
+    this.lastTap = 0;
+    this.canvas.addEventListener('touchstart', e => this.touchStart(e), { passive: false });
+    this.canvas.addEventListener('touchmove', e => this.touchMove(e), { passive: false });
+    this.canvas.addEventListener('touchend', e => this.touchEnd(e), { passive: false });
+    this.canvas.addEventListener('touchcancel', () => this.letGo());
     this.canvas.style.cursor = 'grab';
     this.canvas.addEventListener('mousemove', e => this.move(e));
     this.canvas.addEventListener('mousedown', e => this.press(e));
@@ -92,15 +117,17 @@ class VtesTable extends HTMLElement {
     this.canvas.addEventListener('mouseleave', () => { this.preview.style.display = 'none'; });
   }
 
-  connectedCallback() { this.resizer.observe(this.stage); window.addEventListener('mouseup', this.onUp); this.draw(); }
-  disconnectedCallback() { this.resizer.disconnect(); this.clearTimer(); this.stopFlash(); window.removeEventListener('mouseup', this.onUp); }
+  connectedCallback() { this.resizer.observe(this.stage); window.addEventListener('mouseup', this.onUp); this.small.addEventListener('change', this.onSmall); this.draw(); }
+  disconnectedCallback() { this.resizer.disconnect(); this.clearTimer(); this.stopFlash(); window.removeEventListener('mouseup', this.onUp); this.small.removeEventListener('change', this.onSmall); this.letGo(); }
 
   set state(json) {
     this._state = json ? JSON.parse(json) : null;
     this.draw();
   }
   set viewSeat(v) {
-    this._view = Number.isInteger(v) ? v : 0;
+    const seat = Number.isInteger(v) ? v : 0;
+    this.reveal ||= seat !== this._view;
+    this._view = seat;
     this.draw();
   }
   // `flip`: every seat keeps its place around the table but is drawn upright, facing the viewer
@@ -113,6 +140,20 @@ class VtesTable extends HTMLElement {
     this._upright = !!v;
     this.draw();
   }
+  // `fills`: the table is the page, so on a small window a finger moves it and not the page
+  set fills(v) {
+    this._fills = !!v;
+    this.home();
+    this.draw();
+  }
+  get fills() { return this._fills; }
+  // `seatBySeat`: on a small window that the table fills, the seats lie one by one
+  set seatBySeat(v) {
+    this._seatBySeat = !!v;
+    this.home();
+    this.draw();
+  }
+  get seatBySeat() { return this._seatBySeat; }
   get upright() { return this._upright; }
   get flip() { return this._flip; }
   get viewSeat() { return this._view; }
@@ -262,26 +303,164 @@ class VtesTable extends HTMLElement {
 
   // double click: a graveyard opens its cards in a panel, anywhere else the view is reset
   dbl(ev) {
-    const r = this.canvas.getBoundingClientRect();
-    const x = ev.clientX - r.left, y = ev.clientY - r.top;
-    for (const z of this.zones) {
-      const p = z.inv.transformPoint(new DOMPoint(x * this.dpr, y * this.dpr));
-      if (p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h) {
-        this.modal.querySelector('h3 span').textContent = `${z.title} (${z.list.length})`;
-        const grid = this.modal.querySelector('.grid');
-        grid.textContent = '';
-        for (const c of z.list) {
-          const im = document.createElement('img');
-          im.alt = c.name; im.title = c.name;
-          im.src = this.address(c.id);
-          grid.appendChild(im);
-        }
-        this.modal.style.display = 'flex';
-        return;
-      }
-    }
-    this.cam = { x: 0, y: 0, k: 1 };
+    const { x, y } = this.pointer(ev);
+    const pile = this.pileAt(x, y);
+    if (pile) { this.openPile(pile); return; }
+    this.home();
     this.draw();
+  }
+
+  // the graveyard under a point
+  pileAt(x, y) {
+    return this.zones.find(z => {
+      const p = z.inv.transformPoint(new DOMPoint(x * this.dpr, y * this.dpr));
+      return p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h;
+    });
+  }
+
+  // `whole`: over the whole window, for a finger; else over the table
+  openPile(z, whole) {
+    this.openModal(`${z.title} (${z.list.length})`, '', whole, z.list.map(c => {
+      const im = document.createElement('img');
+      im.alt = c.name; im.title = c.name;
+      im.src = this.address(c.id);
+      if (whole) im.addEventListener('click', () => im.classList.toggle('large'));
+      return im;
+    }));
+  }
+
+  // a card large, with what is on it and how it stands
+  openCard(hit) {
+    let card = null;
+    const look = list => { for (const c of list || []) { if (c.iid === hit.iid) card = c; look(c.attached); } };
+    for (const s of this._state ? this._state.seats : []) for (const list of [s.inPlay, s.ready, s.uncontrolled, s.torpor, s.hand]) look(list);
+    const about = [];
+    if (card) {
+      if (card.counters) about.push(`${card.counters} ${LIFE.has(card.kind) ? 'life' : card.kind === 'vampire' ? 'blood' : card.counters === 1 ? 'counter' : 'counters'}`);
+      if (card.locked) about.push('locked');
+      if ((card.attached || []).length) about.push('with ' + card.attached.map(c => c.back ? 'a card face down' : c.name).join(', '));
+    }
+    const shown = [];
+    if (hit.id && this.image(hit.id) !== false) {
+      const im = document.createElement('img');
+      im.alt = hit.name;
+      im.className = 'large';
+      im.src = this.address(hit.id);
+      shown.push(im);
+    }
+    this.openModal(hit.name, about.join(' \u00b7 '), true, shown);
+    this.modal.querySelector('.panel').classList.add('one');
+  }
+
+  openModal(title, about, whole, shown) {
+    this.modal.querySelector('h3 span').textContent = title;
+    this.modal.querySelector('.about').textContent = about;
+    this.modal.querySelector('.about').style.display = about ? '' : 'none';
+    this.modal.querySelector('.grid').replaceChildren(...shown);
+    this.modal.querySelector('.panel').classList.remove('one');
+    this.modal.classList.toggle('whole', !!whole);
+    this.modal.style.display = 'flex';
+  }
+
+  // ---- fingers ------------------------------------------------------------------------------------------------------
+
+  // whether the page can't be moved with a finger on the table
+  get whole() { return this._fills && this.small.matches; }
+  get listed() { return this.whole && this._seatBySeat; }
+
+  // back to the whole table, or to the seat that is looked at
+  home() {
+    this.cam = { x: 0, y: 0, k: 1 };
+    this.reveal = true;
+    this.canvas.style.touchAction = this.whole ? 'none' : 'pan-x pan-y';
+  }
+
+  letGo() {
+    if (this.finger) clearTimeout(this.finger.held);
+    this.finger = null;
+    this.pinch = null;
+    this.down = null;
+    this.drag = null;
+    if (this.ghost) { this.ghost = null; this.redraw(); }
+  }
+
+  touchStart(ev) {
+    if (ev.touches.length > 1) {
+      ev.preventDefault();
+      this.letGo();
+      this.finger = { done: true };
+      const a = this.pointer(ev.touches[0]), b = this.pointer(ev.touches[1]);
+      this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, cam: { ...this.cam } };
+      return;
+    }
+    const t = ev.touches[0];
+    const at = this.pointer(t);
+    const hit = this.hitAt(at.x, at.y);
+    const finger = { x: t.clientX, y: t.clientY, moved: false, done: this.menuOpen || !!hit && hit.kind === 'toggle' };
+    this.down = null;
+    this.press({ button: 0, clientX: t.clientX, clientY: t.clientY });
+    this.finger = finger;
+    if (!finger.done && hit && !hit.back) {
+      finger.held = setTimeout(() => {
+        this.down = null;
+        this.drag = null;
+        finger.done = true;
+        this.openCard(hit);
+      }, HOLD_MS);
+    }
+  }
+
+  touchMove(ev) {
+    if (this.pinch && ev.touches.length > 1) {
+      ev.preventDefault();
+      const a = this.pointer(ev.touches[0]), b = this.pointer(ev.touches[1]), p = this.pinch;
+      const k = Math.min(8, Math.max(this.whole ? 1 : 0.5, p.cam.k * Math.hypot(a.x - b.x, a.y - b.y) / p.d));
+      const f = k / p.cam.k;
+      this.cam = { k, x: (a.x + b.x) / 2 - (p.x - p.cam.x) * f, y: (a.y + b.y) / 2 - (p.y - p.cam.y) * f };
+      this.redraw();
+      return;
+    }
+    const f = this.finger, t = ev.touches[0];
+    if (!f) return;
+    if (f.done) { ev.preventDefault(); return; }
+    if (!f.moved && Math.hypot(t.clientX - f.x, t.clientY - f.y) <= 8) return;
+    f.moved = true;
+    clearTimeout(f.held);
+    const card = this.down && this.down.opts && this.down.opts.zone === 'hand';
+    if (!card && !this.whole && this.cam.k === 1) { this.letGo(); return; } // the page scrolls
+    ev.preventDefault();
+    this.move({ clientX: t.clientX, clientY: t.clientY });
+  }
+
+  touchEnd(ev) {
+    const f = this.finger;
+    if (!f) return;
+    if (ev.cancelable) ev.preventDefault(); // no click of a mouse comes after it
+    if (ev.touches.length) return;
+    clearTimeout(f.held);
+    const t = ev.changedTouches[0];
+    const options = this.down && this.down.opts;
+    this.pinch = null;
+    this.finger = null;
+    this.release({ clientX: t.clientX, clientY: t.clientY });
+    if (f.done || f.moved || options) return;
+    const { x, y } = this.pointer(t);
+    const pile = this.pileAt(x, y);
+    const hit = this.hitAt(x, y);
+    if (pile && pile.list.length > 1) this.openPile(pile, true);
+    else if (hit && !hit.back) this.openCard(hit);
+    else if (ev.timeStamp - this.lastTap < 350) { // twice beside the cards: near, and back
+      if (this.cam.k > 1) this.home(); else this.cam = { k: 2, x: this.cam.x * 2 - x, y: this.cam.y * 2 - y };
+      this.draw();
+    } else this.lastTap = ev.timeStamp;
+  }
+
+  // the table can't be moved out of the window that it fills
+  keepIn(w, h, wide, high) {
+    const c = this.cam;
+    c.k = Math.max(1, c.k);
+    c.x = Math.max(Math.min(0, w - wide * c.k), Math.min(0, c.x));
+    c.y = Math.max(Math.min(0, h - high * c.k), Math.min(0, c.y));
   }
 
   hover(ev) {
@@ -417,7 +596,7 @@ class VtesTable extends HTMLElement {
     this.deadline = performance.now() + p.graceMs;
     this.timerId = setInterval(() => {
       if (this._prompt !== p) { this.clearTimer(); return; } // that question is gone: never pass another one
-      if (this.menuOpen || this.ghost) { this.deadline += 100; return; }
+      if (this.menuOpen || this.ghost || this.modal.style.display === 'flex') { this.deadline += 100; return; }
       const left = this.deadline - performance.now();
       if (this.timerEl) this.timerEl.style.width = Math.max(0, 100 * left / p.graceMs) + '%';
       if (left <= 0) { this.clearTimer(); this.passNow(); }
@@ -507,6 +686,8 @@ class VtesTable extends HTMLElement {
     if (!w || !h) return;
     const dpr = window.devicePixelRatio || 1;
     this.dpr = dpr;
+    if (this.whole && this.size && this.size.w !== w) this.home(); // turned: the old place says nothing
+    this.size = { w, h };
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     const g = this.canvas.getContext('2d');
@@ -515,9 +696,14 @@ class VtesTable extends HTMLElement {
     g.fillRect(0, 0, w, h);
     const s = this._state;
     if (!s) {
-      text(g, 'Choose the decks and a seed, then press Play.', w / 2, h / 2, 16, '#cfd8cf', 'center');
+      text(g, 'Choose the decks and a seed, then press Play.', w / 2, h / 2, 16, '#cfd8cf', 'center', 'normal', w - 20);
       return;
     }
+    if (this.listed) {
+      this.drawList(g, s, w, h);
+      return;
+    }
+    if (this.whole) this.keepIn(w, h, w, h);
     g.save();
     g.translate(this.cam.x, this.cam.y);
     g.scale(this.cam.k, this.cam.k);
@@ -586,7 +772,7 @@ class VtesTable extends HTMLElement {
       });
     }
     g.restore();
-    if (s.stack) this.drawStack(g, s, s.stack, w, h);
+    if (s.stack) this.drawStack(g, s, s.stack, w, h, 0);
     if (this.ghost) {
       const gh = this.ghost, id = gh.hit && gh.hit.id, img = id ? this.image(id) : null;
       const gw = 78, gH = 109;
@@ -601,15 +787,59 @@ class VtesTable extends HTMLElement {
     }
   }
 
+  // the seats one by one, in their order: under each other on a window that is higher than wide (two beside each other on a
+  // tablet), beside each other on a low one. The turn is on a line that stays over them.
+  drawList(g, s, w, h) {
+    const n = s.seats.length, gap = 6;
+    const row = w > h;
+    const columns = row ? n : w >= 600 ? 2 : 1;
+    const sh = row ? h - LINE - 2 * gap : ((w - gap) / columns - gap) * SEAT / LISTED;
+    const sw = sh * LISTED / SEAT;
+    const at = i => ({ x: gap + (i % columns) * (sw + gap), y: LINE + gap + Math.floor(i / columns) * (sh + gap) });
+    const wide = columns * (sw + gap) + gap, high = LINE + gap + Math.ceil(n / columns) * (sh + gap);
+    const c = this.cam;
+    if (this.reveal && !this.finger) {
+      const p = at(Math.min(Math.max(0, this._view), n - 1));
+      // as little as it takes to have the whole seat in the window
+      if (sw * c.k > w - gap || p.x * c.k + c.x < 0) c.x = (gap - p.x) * c.k; else c.x = Math.min(c.x, w - (p.x + sw + gap) * c.k);
+      if (sh * c.k > h - LINE - gap || p.y * c.k + c.y < LINE) c.y = LINE + gap - p.y * c.k; else c.y = Math.min(c.y, h - (p.y + sh + gap) * c.k);
+      this.reveal = false;
+    }
+    this.keepIn(w, h, wide, high);
+    this.cardTurn = false;
+    this.large = true;
+    g.save();
+    g.translate(c.x, c.y);
+    g.scale(c.k, c.k);
+    s.seats.forEach((p, i) => {
+      const { x, y } = at(i);
+      g.save();
+      g.translate(x, y);
+      g.fillStyle = 'rgba(0,0,0,0.18)';
+      roundRect(g, 0, 0, sw, sh, 4);
+      g.fill();
+      this.drawSeat(g, s, p, sh, sw);
+      g.restore();
+    });
+    g.restore();
+    this.large = false;
+    if (s.stack) this.drawStack(g, s, s.stack, w, h, LINE);
+    g.fillStyle = '#0d2214';
+    g.fillRect(0, 0, w, LINE);
+    const turn = s.seats[s.turnPlayer] ? s.seats[s.turnPlayer].name : '?';
+    text(g, `Turn ${s.turn} \u00b7 ${s.phase}${s.over ? ' \u00b7 game over' : ''} \u00b7 ${turn}`, 8, s.action ? 12 : LINE / 2, 13, '#f2e6c9', 'left', 'bold', w - 16);
+    if (s.action) text(g, s.action, 8, 29, 12, '#ffd27a', 'left', 'normal', w - 16);
+  }
+
   // one Methuselah's half, top to bottom: the cards in play (masters, locations...); the minions (ready region); the
   // uncontrolled region and torpor; the hand, narrow and overlapped; a line with the Methuselah.
   // The seat is laid out at a fixed height (VH) and scaled to the space it has, so the rows keep their proportions
   // however short or wide the space is, and the cards get the room a row of that height gives them.
   drawSeat(g, s, p, hh, w) {
-    const VH = 520;
+    const VH = SEAT;
     const f = hh / VH;
     // the seat is only as wide as its cards need (at least BASE units), up to the space there is
-    const wl = Math.min(w / f, Math.max(BASE, this.seatNeed(p, VH)));
+    const wl = Math.min(w / f, Math.max(this.large ? LISTED : BASE, this.seatNeed(p, VH)));
     g.save();
     g.translate((w - wl * f) / 2, 0);
     g.scale(f, f);
@@ -631,7 +861,7 @@ class VtesTable extends HTMLElement {
   layoutSeat(g, s, p, hh, w) {
     const y0 = 0;
     const pad = 8;
-    const infoH = 22;
+    const infoH = this.large ? 32 : 22;
     const avail = hh - infoH;
     const shares = [0.2, 0.36, 0.2, 0.24];
     const ys = [];
@@ -653,7 +883,7 @@ class VtesTable extends HTMLElement {
     const bw = w - 2 * pad;
     const row = (i, name, list, x, width) => {
       this.ctx = { zone: name.toLowerCase(), seat: p.seat };
-      label(g, name + (list.length ? ` (${list.length})` : ''), x, ys[i] + 2);
+      label(g, name + (list.length ? ` (${list.length})` : ''), x, ys[i] + 2, this.large);
       this.cards(g, list, x, ys[i] + 16, width - 8, hs[i] - 20);
     };
     row(0, 'In play', p.inPlay, pad, bw);
@@ -664,7 +894,7 @@ class VtesTable extends HTMLElement {
     // the graveyard: the ash heap, only its top card shown; a double click opens all of it
     const ash = p.ash || [];
     this.ctx = { zone: 'ash', seat: p.seat };
-    label(g, 'Graveyard' + (ash.length ? ` (${ash.length})` : ''), gx, ys[2] + 2);
+    label(g, 'Graveyard' + (ash.length ? ` (${ash.length})` : ''), gx, ys[2] + 2, this.large);
     const gh = hs[2] - 20;
     if (ash.length) this.cards(g, [ash[ash.length - 1]], gx, ys[2] + 16, bw * SPLIT[2] - 8, gh);
     else { g.strokeStyle = 'rgba(255,255,255,0.15)'; g.strokeRect(gx, ys[2] + 16, gh * 0.72, gh); }
@@ -680,6 +910,15 @@ class VtesTable extends HTMLElement {
     this.regions[p.seat + ':hand'] = { m: g.getTransform(), x: pad, y: ys[3] + 16, w: bw * SPLIT[3], h: hs[3] - 20 };
     g.fillStyle = 'rgba(0,0,0,0.3)';
     g.fillRect(0, infoY, w, infoH);
+    if (this.large) { // the seats one by one: small, so what counts is written large
+      let left = pad;
+      if (s.edge === p.seat) { badge(g, 'EDGE', left, infoY + 7, '#c9302c'); left += 52; }
+      const stands = `${p.ousted ? 'OUSTED  ' : ''}pool ${p.pool} \u00b7 VP ${p.vp} \u00b7 library ${p.library} \u00b7 crypt ${p.crypt}`;
+      const room = measure(g, stands, 17, 'bold');
+      text(g, stands, w - pad, infoY + infoH / 2, 17, '#ffd27a', 'right', 'bold');
+      text(g, cut(g, `${p.name}${this._players[p.seat] ? ' \u00b7 ' + this._players[p.seat] : ''}`, 19, 'bold', w - 2 * pad - left - room), left, infoY + infoH / 2, 19, '#ffffff', 'left', 'bold');
+      return;
+    }
     let info = `${p.name}${this._players[p.seat] ? ' · ' + this._players[p.seat] : ''}   pool ${p.pool}   VP ${p.vp}`;
     if (p.ousted) info += '   OUSTED';
     text(g, info, pad, infoY + infoH / 2, 14, '#ffffff', 'left', 'bold');
@@ -717,7 +956,8 @@ class VtesTable extends HTMLElement {
   // the action running: the cards played in it beside the acting minion, in order (the action card first), and a curved
   // arrow from the action to each of its targets: a Methuselah's name line for a bleed, a minion or a card, or the
   // uncontrolled region or hand where the target is a card the viewer can't see. A "D" marks a directed action.
-  drawStack(g, s, st, w, h) {
+  // Nothing of it is above `top`.
+  drawStack(g, s, st, w, h, top) {
     this.stackHits = [];
     const hitOf = iid => this.hits.slice().reverse().find(x => x.iid === iid);
     const actor = hitOf(st.actor);
@@ -733,8 +973,9 @@ class VtesTable extends HTMLElement {
     const tabW = 74, tabH = 18;
     const wide = Math.max(boxW, tabW);
     let x0 = ac.x + half + 8;
-    if (x0 + wide > w - 4) x0 = Math.max(4, ac.x - half - 8 - wide);
-    const y0 = Math.min(Math.max(ac.y - ch / 2 - 8, tabH + 6), Math.max(tabH + 6, h - ch - 40));
+    if (x0 + wide > w - 4) x0 = Math.max(4, Math.min(w - 4 - wide, ac.x - half - 8 - wide));
+    if (x0 < 4) x0 = 4;
+    const y0 = Math.min(Math.max(ac.y - ch / 2 - 8, top + tabH + 6), Math.max(top + tabH + 6, h - ch - 40));
     const colours = { action: '#ffd27a', ability: '#ffd27a', modifier: '#8fd3ff', reaction: '#7fe0b0', combat: '#ff8f7a', strike: '#ff8f7a', card: '#cfd8cf' };
     let origin = ac;
     // combat: the two minions, joined by arrows both ways, with the round and the range between them
@@ -962,6 +1203,9 @@ class VtesTable extends HTMLElement {
 
 // a seat's minimum width in seat units, and how the uncontrolled / torpor / graveyard row and the hand share its width
 const BASE = 760;
+// a seat's height, and its minimum width where the seats lie one by one
+const SEAT = 520;
+const LISTED = 640;
 const SPLIT = [0.5, 0.3, 0.2, 0.6];
 
 // the width a row of cards takes at the size a box of height bh gives them
@@ -1015,7 +1259,15 @@ function measure(g, s, size, weight) {
   return g.measureText(s).width;
 }
 
-function label(g, s, x, y) { text(g, s.toUpperCase(), x, y + 6, 10, 'rgba(230,240,230,0.55)', 'left', 'bold'); }
+// as much of a text as fits
+function cut(g, s, size, weight, room) {
+  if (measure(g, s, size, weight) <= room) return s;
+  let n = s.length;
+  while (n > 0 && measure(g, s.slice(0, n) + '\u2026', size, weight) > room) n--;
+  return s.slice(0, n).trimEnd() + '\u2026';
+}
+
+function label(g, s, x, y, large) { text(g, s.toUpperCase(), x, y + 6, large ? 14 : 10, 'rgba(230,240,230,0.55)', 'left', 'bold'); }
 
 function badge(g, s, x, y, color) {
   g.fillStyle = color;

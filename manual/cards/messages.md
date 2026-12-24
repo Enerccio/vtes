@@ -113,6 +113,19 @@ ability "pool" {
 
 An event is something that happens; nobody chooses it, so it is `on successful_bleed { … }` without an `ability`. A window is a time in which a player can do something: `when`. The [moments](../reference/moments.md) say which is which.
 
+## Only while a card is in play
+
+<!-- wrong in ACTION effect -->
+```kotlin
+no_action_lock(this, kind: recruit)
+```
+
+```text
+'no_action_lock' holds as long as a card is in play, not for a time: write static { no_action_lock(…) } on the card itself, outside of its effect
+```
+
+Some of what makes something different works only in a `static`, a little of it only in an effect. The [reference](../reference/index.md) says so where it is the case.
+
 ## Quotes
 
 <!-- wrong in ACTION MODIFIER -->

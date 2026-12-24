@@ -121,6 +121,23 @@ class CardCheckTest {
         }
     }
 
+    /** The minion that took an action for its equipment or retainer is hurt with it, blocks and pays; an ally helps another minion. */
+    @Test
+    void aBearerFightsAndAnAllyHelps() {
+        for (String name : List.of("Flak Jacket", "Resplendent Protector", "Shaman", "Szlachta Assistant", "Draeven Softfoot", "Survivalist", "City Star Taxi")) {
+            CardCheck.Report r = check(name);
+            assertTrue(r.passed(), name + r);
+        }
+        CardCheck.Report copy = custom("""
+                traits { type: [EQUIPMENT] pool_cost: 1 text: \"""Equipment. The minion with this equipment may prevent 1 damage each combat.\""" }
+                ability "prevent" { when damage_prevention if damage.target == bearer limit 1 per combat effect { prevent(damage, 1) } }""");
+        assertTrue(copy.passed(), copy.toString());
+        copy = custom("""
+                traits { type: [EQUIPMENT] pool_cost: 1 text: \"""Equipment. The bearer gets 1 optional maneuver each combat.\""" }
+                ability "maneuver" { when maneuver if combat.involves(bearer) limit 1 per combat effect { maneuver() } }""");
+        assertTrue(copy.passed(), copy.toString());
+    }
+
     /** A card that only shows other cards, or gives one for a turn, does something. */
     @Test
     void whatLeavesNoTraceCounts() {
@@ -167,6 +184,10 @@ class CardCheckTest {
         StringBuilder b = new StringBuilder("seconds " + (System.nanoTime() - begun) / 1_000_000_000 + "\ntype\tcards\toffered\tworks\tpassed\tstopped\n");
         count.forEach((k, n) -> b.append(k).append('\t').append(n[0]).append('\t').append(n[1]).append('\t').append(n[2]).append('\t').append(n[3]).append('\t').append(n[4]).append('\n'));
         System.out.println(b);
+        if (System.getProperty("check.out") != null) {
+            Collections.sort(out);
+            Files.writeString(Path.of(System.getProperty("check.out")), b + String.join("\n", out));
+        }
         if (only.isEmpty()) {
             int[] library = new int[5];
             count.entrySet().stream().filter(e -> !e.getKey().equals("Vampire") && !e.getKey().equals("Imbued")).forEach(e -> java.util.Arrays.setAll(library, i -> library[i] + e.getValue()[i]));
@@ -174,10 +195,6 @@ class CardCheckTest {
             assertTrue(library[3] > 0.66 * library[0], "library cards seen at work in every part: " + b);
             assertTrue(count.get("Vampire")[3] > 0.76 * count.get("Vampire")[0], "vampires: " + b);
             assertEquals(0, count.values().stream().mapToInt(n -> n[4]).sum(), "games that stopped, or took too long: " + b);
-        }
-        if (System.getProperty("check.out") != null) {
-            Collections.sort(out);
-            Files.writeString(Path.of(System.getProperty("check.out")), b + String.join("\n", out));
         }
     }
 }

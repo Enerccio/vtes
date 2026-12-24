@@ -7,10 +7,12 @@ import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.Game;
 import com.github.enerccio.vtes.engine.GameStopped;
 import com.github.enerccio.vtes.engine.Question;
+import com.github.enerccio.vtes.engine.TableSetup;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.stream.LongStream;
 
@@ -110,6 +112,7 @@ class CustomCardGamesTest {
                 return false;
             }
             Ir.CardProgram p = r.scripts().cards().getFirst();
+            assertEquals(Optional.empty(), TableSetup.unsupported(p), "seed " + seed + ": it compiles, but can't be run");
             CardRegistry registry = BotGamesTest.REGISTRY.with(List.of(p));
             List<Deck> decks = decks(2, p.traits().crypt());
             Game g = Game.start(registry, decks, seed);

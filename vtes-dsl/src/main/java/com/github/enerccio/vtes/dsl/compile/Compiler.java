@@ -8,6 +8,7 @@ import com.github.enerccio.vtes.dsl.ast.Ast;
 import com.github.enerccio.vtes.dsl.catalog.Catalog;
 import com.github.enerccio.vtes.dsl.catalog.Param;
 import com.github.enerccio.vtes.dsl.catalog.Primitive;
+import com.github.enerccio.vtes.dsl.catalog.Primitive.Place;
 import com.github.enerccio.vtes.dsl.catalog.Property;
 import com.github.enerccio.vtes.dsl.catalog.Timing;
 import com.github.enerccio.vtes.dsl.catalog.Type;
@@ -23,6 +24,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * AST → IR for one card: resolves every name against the catalog and the scope, type-checks expressions and argument
@@ -42,7 +44,43 @@ public final class Compiler {
         /** {@code act}: the action's own modifiers, and its delayed triggers (Force of Will's damage "even if blocked"). */
         ACT,
         /** {@code lasting}: modifiers and grants. A delayed trigger stands beside it, and waits as long as its timing says. */
-        LASTING
+        LASTING,
+        /** {@code lasting referendum}: applied once, with the terms, so what an effect may say of the votes. */
+        REFERENDUM;
+
+        /** @return where the engine meets what stands in the block, null for a cost */
+        Place place() {
+            return switch (this) {
+                case EFFECT, ACT, REFERENDUM -> Place.EFFECT;
+                case MODIFIERS -> Place.STATIC;
+                case LASTING -> Place.LASTING;
+                case COST -> null;
+            };
+        }
+
+        boolean modifiers() {
+            return this != EFFECT && this != COST;
+        }
+    }
+
+    /** What an event is named for. */
+    enum Event {
+        /** {@code on} on the card itself or in a mode or ability of it. */
+        CARD(t -> !Catalog.ONLY_AWAITED.contains(t)),
+        /** {@code on} inside an effect. */
+        AWAITED(Catalog.AWAITED::contains),
+        /** {@code replace until}. */
+        RELEASE(Catalog.RELEASES::contains);
+
+        private final Predicate<String> runs;
+
+        Event(Predicate<String> runs) {
+            this.runs = runs;
+        }
+
+        boolean runs(Timing t) {
+            return t.usableAsEvent() && runs.test(t.name());
+        }
     }
 
     /** Where a member list sits: decides which members are allowed. */
@@ -262,7 +300,7 @@ public final class Compiler {
         Ir.TimingUse whenUse = null;
         Ir.Expr whenCond = null;
         if (when != null) {
-            whenUse = timing(when.timing(), true, play, play);
+            whenUse = timing(when.timing(), null, play, play);
             if (when.condition() != null) {
                 whenCond = bool(when.condition(), play, "when condition");
             }
@@ -329,7 +367,7 @@ public final class Compiler {
         }
 
         Ast.Replace replace = single(members, Ast.Replace.class, "replace");
-        Ir.TimingUse replaceUntil = replace == null ? null : timing(replace.until(), false, base, null);
+        Ir.TimingUse replaceUntil = replace == null ? null : timing(replace.until(), Event.RELEASE, base, null);
 
         List<Ir.Limit> limits = new ArrayList<>();
         for (Ast.Member m : members) {
@@ -346,11 +384,15 @@ public final class Compiler {
             switch (m) {
                 case Ast.Static s -> {
                     Scope ss = play.child();
-                    Ir.TimingUse during = s.during() == null ? null : timing(s.during(), true, ss, ss);
+                    Ir.TimingUse during = s.during() == null ? null : timing(s.during(), null, ss, ss);
+                    if (during != null && !Catalog.DURING.contains(during.timing().name())) {
+                        error(s.during().pos(), "'static during' can't look at '" + during.timing().name() + "', only at " + Messages.oneOf(Catalog.DURING)
+                                + Messages.phaseInstead(during.timing().name()));
+                    }
                     Ir.Expr cond = s.condition() == null ? null : bool(s.condition(), ss, "static condition");
                     statics.add(new Ir.StaticEffect(during, cond, block(s.block(), ss, Ctx.MODIFIERS)));
                 }
-                case Ast.Trigger t -> triggers.add(trigger(t.timing(), t.condition(), t.block(), play));
+                case Ast.Trigger t -> triggers.add(trigger(t.timing(), t.condition(), t.block(), play, Event.CARD));
                 case Ast.Ability a -> abilities.add(ability(a.label(), a.members(), base, a.pos(), Where.ABILITY));
                 case Ast.Strike s -> strikes.add(strike(s, play));
                 default -> {
@@ -415,9 +457,9 @@ public final class Compiler {
         return new Ir.Strike(s.label(), c.range, c.play, c.abilities);
     }
 
-    private Ir.Trigger trigger(Ast.TimingRef timing, Ast.Expr condition, Ast.Block block, Scope outer) {
+    private Ir.Trigger trigger(Ast.TimingRef timing, Ast.Expr condition, Ast.Block block, Scope outer, Event event) {
         Scope scope = outer.child();
-        Ir.TimingUse use = timing(timing, false, scope, scope);
+        Ir.TimingUse use = timing(timing, event, scope, scope);
         Ir.Expr cond = condition == null ? null : bool(condition, scope, "trigger condition");
         return new Ir.Trigger(use, cond, block(block, scope, Ctx.EFFECT));
     }
@@ -435,7 +477,8 @@ public final class Compiler {
     private Type choosable(String name, Ast.Pos pos) {
         Type type = Type.byName(name).orElse(null);
         if (type == null || !type.choosable()) {
-            error(pos, "'" + name + "' is not a type that can be chosen (vampire, minion, card, methuselah, clan, sect, title, int)");
+            error(pos, "'" + name + "' is not a type that can be chosen (vampire, minion, card, methuselah, clan, int)"
+                    + (type == Type.SECT || type == Type.TITLE ? "; let the player take one of several ways: either { \u2026 } or { \u2026 }" : ""));
             return Type.ANY;
         }
         return type;
@@ -457,9 +500,12 @@ public final class Compiler {
 
     /**
      * Resolves a timing. As a window ({@code when}, {@code static during}) it must be a window or phase; as an event
-     * ({@code on}, {@code replace until}) an event or phase. Its bindings go into {@code bindInto} (null: none).
+     * ({@code on}, {@code replace until}) an event or phase that is told there. Its bindings go into {@code bindInto} (null: none).
+     *
+     * @param event what for, null for a window
      */
-    private Ir.TimingUse timing(Ast.TimingRef ref, boolean asWindow, Scope argScope, Scope bindInto) {
+    private Ir.TimingUse timing(Ast.TimingRef ref, Event event, Scope argScope, Scope bindInto) {
+        boolean asWindow = event == null;
         Timing t = Catalog.timing(ref.name()).orElse(null);
         if (t == null) {
             error(ref.pos(), Messages.unknownTiming(ref, asWindow));
@@ -470,6 +516,8 @@ public final class Compiler {
         }
         if (!asWindow && !t.usableAsEvent()) {
             error(ref.pos(), "'" + t.name() + "' is a window, not an event: use it with 'when'");
+        } else if (!asWindow && !event.runs(t)) {
+            error(ref.pos(), Messages.notTold(t, event));
         }
         List<Ir.Expr> args = args(t.params(), ref.args(), argScope, ref.pos(), "timing " + t.name());
         if (bindInto != null) {
@@ -558,6 +606,9 @@ public final class Compiler {
                 return new Ir.ForEach(f.name(), type, zone, where, stmts(f.body().statements(), inner, ctx));
             }
             case Ast.Let l -> {
+                if (ctx == Ctx.MODIFIERS || ctx == Ctx.LASTING) {
+                    error(s.pos(), "'let' is for effects: here everything is read again all the time, so write the value where it is used");
+                }
                 Ir.Expr value = expr(l.value(), scope);
                 if (value.type() == Type.VOID) {
                     error(l.pos(), "let needs a value");
@@ -582,16 +633,24 @@ public final class Compiler {
                 if (!Catalog.LASTING_SCOPES.contains(l.scope())) {
                     error(l.pos(), "lasting scope must be one of " + sorted(Catalog.LASTING_SCOPES));
                 }
-                return new Ir.Lasting(l.scope(), block(l.block(), scope, Ctx.LASTING));
+                return new Ir.Lasting(l.scope(), block(l.block(), scope, l.scope().equals("referendum") ? Ctx.REFERENDUM : Ctx.LASTING));
             }
             case Ast.On o -> {
                 allowed(s, ctx, Ctx.EFFECT, Ctx.ACT);
-                Ir.Trigger t = trigger(o.timing(), o.condition(), o.block(), scope);
+                Ir.Trigger t = trigger(o.timing(), o.condition(), o.block(), scope, Event.AWAITED);
                 return new Ir.On(t.on(), t.condition(), t.body());
             }
             case Ast.Grant g -> {
-                allowed(s, ctx, Ctx.EFFECT, Ctx.LASTING);
-                return new Ir.Grant(ability(g.label(), g.members(), scope, g.pos(), Where.GRANT));
+                if (ctx == Ctx.EFFECT) {
+                    error(s.pos(), "'grant' needs a time: write lasting action { grant \u2026 }, or turn, combat \u2026 for as long as it holds");
+                } else {
+                    allowed(s, ctx, Ctx.LASTING);
+                }
+                Ir.Ability granted = ability(g.label(), g.members(), scope, g.pos(), Where.GRANT);
+                if (granted.play().act() != null) {
+                    error(s.pos(), "'grant' can't give an action: give the ability with a 'when', or put a card with the ability in play");
+                }
+                return new Ir.Grant(granted);
             }
         }
     }
@@ -599,13 +658,13 @@ public final class Compiler {
     private Ir.Effect invoke(Ast.Call call, Scope scope, Ctx ctx) {
         Primitive p = Catalog.primitive(call.name()).orElse(null);
         if (p == null) {
-            error(call.pos(), Messages.unknownEffect(call.name(), ctx == Ctx.MODIFIERS || ctx == Ctx.LASTING || ctx == Ctx.ACT));
+            error(call.pos(), Messages.unknownEffect(call.name(), ctx.modifiers() ? ctx.place() : null));
             return null;
         }
         switch (p.kind()) {
             case QUERY -> error(call.pos(), "'" + p.name() + "' is a query; use it in an expression or a let");
             case EFFECT -> {
-                if (ctx == Ctx.MODIFIERS || ctx == Ctx.LASTING || ctx == Ctx.ACT) {
+                if (ctx.modifiers()) {
                     error(call.pos(), "'" + p.name() + "' is a one-shot effect; only modifiers are allowed here");
                 } else if (ctx == Ctx.COST && !p.costable()) {
                     error(call.pos(), "'" + p.name() + "' cannot be a cost");
@@ -614,6 +673,8 @@ public final class Compiler {
             case MODIFIER -> {
                 if (ctx == Ctx.COST) {
                     error(call.pos(), "'" + p.name() + "' is a modifier, not a cost");
+                } else if (!p.places().contains(ctx.place())) {
+                    error(call.pos(), Messages.wrongPlace(p, ctx.place()));
                 }
             }
         }

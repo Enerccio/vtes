@@ -11,7 +11,22 @@ public final class PageWidth {
     /** Up to this many pixels a page is a phone's; the style sheet (shared-styles.css) has the same number. */
     public static final int PHONE = 640;
 
+    /** When a page has the layout of a phone or a small tablet ({@link Panels}); the style sheet and vtes-table.js have the same condition. */
+    private static final String COMPACT = "(max-width: 900px), (max-height: 500px) and (pointer: coarse)";
+
     private PageWidth() {
+    }
+
+    /** @param then run when the component is first shown, if the page has the layout of a small window then */
+    public static void compact(Component component, Runnable then) {
+        component.addAttachListener(e -> {
+            e.unregisterListener();
+            component.getElement().executeJs("return window.matchMedia($0).matches", COMPACT).then(Boolean.class, small -> {
+                if (small) {
+                    then.run();
+                }
+            });
+        });
     }
 
     /** @param width given the width when the component is shown and whenever the window changes */

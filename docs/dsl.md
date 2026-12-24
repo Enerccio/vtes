@@ -127,6 +127,12 @@ Where statements are allowed: `effect`, `terms`, `passes` and trigger bodies tak
 there lasts the current action); `cost` takes costable primitives, `choose`, `either`, `together`; `static` and `act`
 take modifiers only; `lasting` takes modifiers and `grant`.
 
+Not every modifier works in each of these places: most of those that the engine reads from cards in play stand only in a `static`, a few only in an effect or a `lasting`. The catalog says where (`Primitive.places()`, declared with
+`standing`, `passing`, `once` and `modifier` in `Catalog`; its documentation ends with "Only in static." and the like), and the compiler refuses the others with a message that names the right place: `no_action_lock` in an effect asks
+for a `static` on the card. In the same way it refuses an `on` within an effect for an event that no delayed trigger is told of (`Catalog.AWAITED`), a `replace until` for one that ends no such wait (`RELEASES`), and a `static during` a
+window other than combat, `during_action` and polling (`DURING`). `CatalogPlacesTest` holds the lists against the engine, and `CustomCardGamesTest` checks on scripts written at random that whatever compiles is something the engine can
+run. A new modifier says its places in the catalog.
+
 ## Expressions and names
 
 Literals: `2`, `+1`, `"Blood Doll"`, `true`, `[aus]` / `[AUS]` (a discipline level: `v.has([aus])` is any level,
@@ -767,7 +773,7 @@ Arguments: up to as many positional arguments as there are required parameters f
 (`stealth(+1, even_if_not_needed: true)`). A left-out optional argument is null in the IR, and the engine supplies the
 default (for `bleed`, `stealth`, `intercept`, `votes`: this minion).
 
-Types: `int bool string card minion vampire methuselah clan sect title` (choosable), and `action referendum combat strike
+Types: `int bool string card minion vampire methuselah clan` (choosable), and `sect title action referendum combat strike
 damage discipline tag zone allocation`. A vampire fits where a minion is expected, a minion where a card is.
 
 **Words that a parameter takes.** A parameter that is only ever given certain words has them in the catalog, each with what it means where that isn't plain (`Values`; `Catalog.values(param)`): the phase of `in_phase("master", you)`, the kind of

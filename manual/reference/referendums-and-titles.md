@@ -452,7 +452,7 @@ passes { yield_contests(yields) }
 
 ## Modifiers
 
-Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way.
+Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.
 
 ### ballots
 
@@ -492,7 +492,7 @@ static { blood_hunt_votes_against(2) }
 
 ### blood_hunt_votes_on
 
-A blood hunt referendum on the vampire gets that many votes in favor (Styles Margs).
+A blood hunt referendum on the vampire gets that many votes in favor (Styles Margs). Only in `static`.
 
 ```kotlin
 blood_hunt_votes_on(minion: minion, amount: int)
@@ -509,7 +509,7 @@ static { blood_hunt_votes_on(self, 2) }
 
 ### breaking_oath
 
-An action to steal the minion that is successful burns it instead, and the acting minion takes 1 unpreventable damage (Sound of a Breaking Oath).
+An action to steal the minion that is successful burns it instead, and the acting minion takes 1 unpreventable damage (Sound of a Breaking Oath). Only in `static`.
 
 ```kotlin
 breaking_oath(minion: minion)
@@ -535,7 +535,7 @@ static { breaking_oath(bearer) }
 
 ### burned_instead_of_contest
 
-The card cannot be contested: if a second copy would enter play, the first copy in play is burned instead (Jimmy Dunn, San Nicolás de los Servitas).
+The card cannot be contested: if a second copy would enter play, the first copy in play is burned instead (Jimmy Dunn, San Nicolás de los Servitas). Only in `static`.
 
 ```kotlin
 burned_instead_of_contest(card: card)
@@ -551,7 +551,7 @@ static { burned_instead_of_contest(self) }
 
 ### cannot_gain_title
 
-The vampire cannot receive any title (Lena Rowe): a title card can't be put on it, and a title card's title gives it nothing. `except_anarch`: Anarch titles still come (Persona Non Grata).
+The vampire cannot receive any title (Lena Rowe): a title card can't be put on it, and a title card's title gives it nothing. `except_anarch`: Anarch titles still come (Persona Non Grata). Only in `static`.
 
 ```kotlin
 cannot_gain_title(minion: minion, except_anarch: bool?)
@@ -606,7 +606,7 @@ static {
 
 ### contest_in_blood
 
-The Methuselah may pay a vampire's contest with blood from the contested vampire or from the minion, 1 blood for each pool (Olugbenga).
+The Methuselah may pay a vampire's contest with blood from the contested vampire or from the minion, 1 blood for each pool (Olugbenga). Only in `static`.
 
 ```kotlin
 contest_in_blood(player: methuselah, minion: minion)
@@ -624,7 +624,7 @@ static { contest_in_blood(you, self) }
 
 ### contest_paid_by
 
-The cost of going on contesting the card is paid by that Methuselah, its controller still deciding whether to yield (Thanks for the Donation).
+The cost of going on contesting the card is paid by that Methuselah, its controller still deciding whether to yield (Thanks for the Donation). Only in `static`.
 
 ```kotlin
 contest_paid_by(card: card, player: methuselah)
@@ -668,7 +668,7 @@ effect { lasting referendum { double_votes(action.acting) } }
 
 ### double_votes_of
 
-The votes of the Methuselah's vampires are doubled when the referendum is tallied (Orlando Oriundus).
+The votes of the Methuselah's vampires are doubled when the referendum is tallied (Orlando Oriundus). Only in `static`.
 
 ```kotlin
 double_votes_of(player: methuselah)
@@ -755,7 +755,7 @@ static { title(bearer, magaji) }
 
 ### loses_title_benefit
 
-The vampire keeps its title but has none of its benefits: no title votes, and it counts as untitled for cards (No Confidence: "a vampire with two No Confidence cards loses the benefit of his or her title").
+The vampire keeps its title but has none of its benefits: no title votes, and it counts as untitled for cards (No Confidence: "a vampire with two No Confidence cards loses the benefit of his or her title"). Only in `static`.
 
 ```kotlin
 loses_title_benefit(minion: minion)
@@ -798,7 +798,7 @@ static { no_blood_hunt(self) }
 
 ### no_cards_requiring_title
 
-Cards that require a title of another sect than `except_sect` cannot be played on the minion nor while it is acting (Hiding in the Open: "cards which require a non-Laibon title").
+Cards that require a title of another sect than `except_sect` cannot be played on the minion nor while it is acting (Hiding in the Open: "cards which require a non-Laibon title"). Only in `static`.
 
 ```kotlin
 no_cards_requiring_title(minion: minion, except_sect: sect?)
@@ -819,7 +819,7 @@ static { no_cards_requiring_title(bearer, except_sect: Laibon) }
 
 ### no_votes_against
 
-The vampire cannot cast votes or ballots against a referendum called by a vampire with that title (Samira: a prince).
+The vampire cannot cast votes or ballots against a referendum called by a vampire with that title (Samira: a prince). Only in `static`.
 
 ```kotlin
 no_votes_against(minion: minion, caller_title: title)
@@ -836,7 +836,7 @@ static { no_votes_against(self, prince) }
 
 ### no_votes_against_blood_hunt
 
-The vampire cannot cast votes or ballots against blood hunt referendums (Troius).
+The vampire cannot cast votes or ballots against blood hunt referendums (Troius). Only in `static`.
 
 ```kotlin
 no_votes_against_blood_hunt(minion: minion)
@@ -855,7 +855,7 @@ static {
 
 ### no_votes_against_with_counters
 
-In the current referendum, vampires with any counters of the kind cannot cast votes or ballots against it (Khay'tall: corruption counters).
+In the current referendum, vampires with any counters of the kind cannot cast votes or ballots against it (Khay'tall: corruption counters). Only in `static`.
 
 ```kotlin
 no_votes_against_with_counters(kind: string)
@@ -928,7 +928,7 @@ static { title(bearer, prince, city: "York") }
 
 ### title_votes
 
-Vampires with the title get amount votes in the current referendum (Maldavis: primogen).
+Vampires with the title get amount votes in the current referendum (Maldavis: primogen). Only in `static`.
 
 ```kotlin
 title_votes(title: title, amount: int)
@@ -946,7 +946,7 @@ static if self.merged { title(self, baron, city: "Chicago") }
 
 ### title_wins_contest
 
-Any vampire contesting the vampire's title yields it in its unlock phase instead of paying (Hardestadt, Rafael de Corazon: "any vampire contesting his title must yield during their unlock phase").
+Any vampire contesting the vampire's title yields it in its unlock phase instead of paying (Hardestadt, Rafael de Corazon: "any vampire contesting his title must yield during their unlock phase"). Only in `static`.
 
 ```kotlin
 title_wins_contest(minion: minion)
@@ -965,7 +965,7 @@ static {
 
 ### title_yields_contest
 
-The vampire's title, if it would be contested, is yielded at once (Victor Pelletier).
+The vampire's title, if it would be contested, is yielded at once (Victor Pelletier). Only in `static`.
 
 ```kotlin
 title_yields_contest(minion: minion)
@@ -999,7 +999,7 @@ static { torpor_instead_of_blood_hunt(self) }
 
 ### votes
 
-The vampire gets votes in the current referendum.
+The vampire gets votes in the current referendum. Only in an effect itself or in `act`, not in `static` or `lasting`.
 
 ```kotlin
 votes(minion: minion?, amount: int)
@@ -1038,7 +1038,7 @@ effect { lasting referendum { votes_for_blood(min_capacity: 5, double_above: 7) 
 
 ### votes_with
 
-When the results are tallied, every ready vampire of the clan that cast votes casts them the way the minion did, if it cast its own (Astrid Thomas: "any Tremere who are not abstaining cast votes and ballots with Astrid (unless Astrid abstains)").
+When the results are tallied, every ready vampire of the clan that cast votes casts them the way the minion did, if it cast its own (Astrid Thomas: "any Tremere who are not abstaining cast votes and ballots with Astrid (unless Astrid abstains)"). Only in `static`.
 
 ```kotlin
 votes_with(minion: minion, clan: clan)

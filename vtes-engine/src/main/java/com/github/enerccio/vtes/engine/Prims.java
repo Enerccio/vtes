@@ -66,7 +66,7 @@ final class Prims {
             "contested", "pick_seating", "pick_yields", "empty_crypts", "whose_turn", "acting_minion",
             "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters", "count_named", "red_list_count", "others_tagged");
     /** Properties {@link Eval} evaluates, of any owner type. */
-    static final Set<String> PROPERTIES = Set.of("blood_lost_by", "combat_ended_by", "reactions_unplayable", "cost_reduced", "targets_clan", "enslaved_to", "chose", "recruited", "recruited_by", "contests_with", "played_named", "used_shared_this_turn", "attached", "ready_unlocked_minions", "made_anarch", "follows", "path", "has_card_requiring_discipline", "printed_level", "targets_marked", "targets_tagged_of", "hunted_successfully_this_turn", "gained_blood_in_combat", "gained_blood_in_action", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by", 
+    static final Set<String> PROPERTIES = Set.of("fizzled", "may_steal_tagged", "blood_lost_by", "combat_ended_by", "reactions_unplayable", "cost_reduced", "targets_clan", "enslaved_to", "chose", "recruited", "recruited_by", "contests_with", "played_named", "used_shared_this_turn", "attached", "ready_unlocked_minions", "made_anarch", "follows", "path", "has_card_requiring_discipline", "printed_level", "targets_marked", "targets_tagged_of", "hunted_successfully_this_turn", "gained_blood_in_combat", "gained_blood_in_action", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by",
             "ready_minions", "locked_minions", "ready_imbued", "imbued_in_play", "ready_clans", "hunted_since_turn_of", "vampires_with_counters", "has_named", "has_tagged",
             "succeeded_this_turn", "actions_this_turn", "combat_opponent", "previous_range", "minion_of", "declares_title", "requires_any_discipline", "puts_itself_in_play",
             "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "chosen_clan", "modifier_requiring", "requires_title", "others_control_kind", "damage_dealt_by", "aggravated_dealt_by", "used_discipline", "remove_named_everywhere", "red_list_count", "count_named", "remove_named", "first_round_strikes", "lacks_discipline_for",
@@ -424,7 +424,7 @@ final class Prims {
         CombatState c = g.combat;
         return switch (inv.primitive().name()) {
             // close_only: only usable to get to close range, so only at long range (Dance with the Devil)
-            case "maneuver" -> c != null && c.step.equals("maneuver") && c.lastManeuver != c.side(thisMinion(env))
+            case "maneuver" -> c != null && c.step.equals("maneuver") && c.side(thisMinion(env)) >= 0 && c.lastManeuver != c.side(thisMinion(env))
                     && maneuverAllowed(g, c.side(thisMinion(env))) && restrictedSourceOk(g, thisMinion(env), env)
                     && !(inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env) && !c.longRange)
                     // long_only: only usable to get to long range, so only at close range (Amria [chi])
@@ -742,8 +742,9 @@ final class Prims {
         return inv.args().size() > 2 && inv.args().get(2) != null ? cardArg(g, inv.args().get(2), env) : thisMinion(env);
     }
 
+    /** The minion that does it: {@code this}, or for an ability of a card on a minion, which has none, the bearer; -1 when there is neither. */
     private static int thisMinion(Map<String, Object> env) {
-        return ((Eval.CardRef) env.get("this")).iid();
+        return env.getOrDefault("this", env.get("bearer")) instanceof Eval.CardRef r ? r.iid() : -1;
     }
 
     /** "If any effect does more than 2 damage to the Remnant, ignore the excess" (Remnant of the Endless Storm). */
@@ -1615,7 +1616,10 @@ final class Prims {
             }
             case "maneuver" -> {
                 g.combat.maneuverCard = env.get("self") instanceof Eval.CardRef r ? r.iid() : -1;
-                maneuver(g, g.combat.side(thisMinion(env)));
+                int side = g.combat == null ? -1 : g.combat.side(thisMinion(env));
+                if (side >= 0) {
+                    maneuver(g, side);
+                }
             }
             case "grant_optional_maneuver" -> {
                 int m = cardArg(g, a.get(0), env);

@@ -22,12 +22,7 @@ card 101281 "New Moon Sigil" {
       add_counters(self, 1, kind: "superior")
     }
   }
-  ability "maneuver" {
-    when maneuver if combat.involves(bearer)
-    by bearer.controller
-    limit 1 per combat
-    effect { maneuver() }
-  }
+  on combat_begins if combat.involves(bearer) { grant_optional_maneuver(bearer, 1) }
   ability "stealth" {
     when during_action if action.acting == bearer and self.counters_of("superior") >= 1
     by bearer.controller

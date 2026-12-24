@@ -498,7 +498,7 @@ strike "steal 2 blood or life" {
 
 ## Modifiers
 
-Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way.
+Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.
 
 ### cannot_gain_blood
 
@@ -544,7 +544,7 @@ effect {
 
 ### cannot_hunt
 
-The vampire cannot take the hunt action (Restricted Vitae: unless it must hunt).
+The vampire cannot take the hunt action (Restricted Vitae: unless it must hunt). Only in `static`.
 
 ```kotlin
 cannot_hunt(minion: minion)
@@ -566,7 +566,7 @@ ability "steal" {
 
 ### edge_from_bleed
 
-If the Methuselah's predator would get the Edge for successfully bleeding them, they get it instead (Edge Vitiation \[SER\]).
+If the Methuselah's predator would get the Edge for successfully bleeding them, they get it instead (Edge Vitiation \[SER\]). Only in `static`.
 
 ```kotlin
 edge_from_bleed(player: methuselah)
@@ -582,7 +582,7 @@ static if self.in_play { edge_from_bleed(you) }
 
 ### edge_pool_to
 
-The minion's controller, gaining pool from the Edge, may move it to the minion as 1 blood instead (Heather Florent).
+The minion's controller, gaining pool from the Edge, may move it to the minion as 1 blood instead (Heather Florent). Only in `static`.
 
 ```kotlin
 edge_pool_to(minion: minion)
@@ -616,7 +616,7 @@ effect { lasting combat { expiate(this) } }
 
 ### gambit
 
-If the Methuselah is ousted, the predator gains 1 more victory point; at the end of the game, if not ousted, the Methuselah gains 1 victory point (Gambit Accepted).
+If the Methuselah is ousted, the predator gains 1 more victory point; at the end of the game, if not ousted, the Methuselah gains 1 victory point (Gambit Accepted). Only in `static`.
 
 ```kotlin
 gambit(player: methuselah)
@@ -655,7 +655,7 @@ static { hunt_bonus(self, 1) }
 
 ### hunt_only
 
-The minion can take no action but hunting (Nosferatu Bestial).
+The minion can take no action but hunting (Nosferatu Bestial). Only in `static`.
 
 ```kotlin
 hunt_only(minion: minion)
@@ -739,7 +739,7 @@ for each w: vampire where w.counters_of("disease") >= 1 { no_hunt_blood(w) }
 
 ### no_pool_gain_own_turn
 
-A Methuselah cannot gain pool during their own turn unless they have the Edge or at least 1 victory point; the pool goes to the blood bank instead (The Rising).
+A Methuselah cannot gain pool during their own turn unless they have the Edge or at least 1 victory point; the pool goes to the blood bank instead (The Rising). Only in `static`.
 
 ```kotlin
 no_pool_gain_own_turn()
@@ -757,7 +757,7 @@ static { no_pool_gain_own_turn() }
 
 ### no_uncontrolled_transfers
 
-The Methuselah cannot use transfers to move counters to or from their uncontrolled minions (King's Rising).
+The Methuselah cannot use transfers to move counters to or from their uncontrolled minions (King's Rising). Only in `static`.
 
 ```kotlin
 no_uncontrolled_transfers(player: methuselah)
@@ -778,7 +778,7 @@ on unlock_phase(you) if you.has_edge { burn(self) }
 
 ### redirect_victory_points
 
-Victory points the from Methuselah would gain go to the to Methuselah instead, half points included, until to has gained amount from this card, which is then burned; not while to is being ousted (Life Boon, RTR 19991206, RTR 19951017).
+Victory points the from Methuselah would gain go to the to Methuselah instead, half points included, until to has gained amount from this card, which is then burned; not while to is being ousted (Life Boon, RTR 19991206, RTR 19951017). Only in `static`.
 
 ```kotlin
 redirect_victory_points(from: methuselah, to: methuselah, amount: int)
@@ -815,7 +815,7 @@ static { spent_blood_to_card(bearer, self, [cel], [qui]) }
 
 ### torpor_instead_of_hunt
 
-The vampire, when it must hunt, goes to torpor instead (Pulled Fangs: "cannot hunt; if they must hunt, they go to torpor instead").
+The vampire, when it must hunt, goes to torpor instead (Pulled Fangs: "cannot hunt; if they must hunt, they go to torpor instead"). Only in `static`.
 
 ```kotlin
 torpor_instead_of_hunt(minion: minion)

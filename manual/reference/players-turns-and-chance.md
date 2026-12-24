@@ -328,7 +328,7 @@ ability "trade" {
 
 ## Modifiers
 
-Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way.
+Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.
 
 ### last_stand
 

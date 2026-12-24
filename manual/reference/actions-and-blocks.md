@@ -404,7 +404,7 @@ effect { wake(this) }
 
 ## Modifiers
 
-Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way.
+Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.
 
 ### actions_stealth
 
@@ -450,7 +450,7 @@ static { bleed(self, +1) }
 
 ### bleed_against
 
-Vampires with capacity at most `capacity_at_most` get amount bleed against the Methuselah (Aranthebes). clan: only vampires of the clan (Hektor: "Baali get +1 bleed against you").
+Vampires with capacity at most `capacity_at_most` get amount bleed against the Methuselah (Aranthebes). clan: only vampires of the clan (Hektor: "Baali get +1 bleed against you"). Only in `static`.
 
 ```kotlin
 bleed_against(player: methuselah, capacity_at_most: int, amount: int, clan: clan?, titled: bool?)
@@ -519,7 +519,7 @@ on successful_bleed if action.acting.controller == you { burn(self) }
 
 ### bleed_cap
 
-"If more than N pool is bled with this action, ignore the excess": the current bleed burns at most that much pool, whatever its bleed amount (Cat Burglary, Night Moves). Written in the act block.
+"If more than N pool is bled with this action, ignore the excess": the current bleed burns at most that much pool, whatever its bleed amount (Cat Burglary, Night Moves). Written in the act block. Only in an effect itself or in `act`, not in `static` or `lasting`.
 
 ```kotlin
 bleed_cap(amount: int)
@@ -557,7 +557,7 @@ static { block_any_seat(self) }
 
 ### blocks_as_ally
 
-The vampire may block as an ally (Sonja Blue): "cannot be blocked by vampires" and the other restrictions on vampires blocking don't stop it.
+The vampire may block as an ally (Sonja Blue): "cannot be blocked by vampires" and the other restrictions on vampires blocking don't stop it. Only in `static`.
 
 ```kotlin
 blocks_as_ally(minion: minion)
@@ -573,7 +573,7 @@ static { blocks_as_ally(self) }
 
 ### blocks_as_vampire
 
-The card in play can attempt to block an action directed at its controller (or a card they control), locked or not, as a vampire of that capacity with that intercept and 0 blood during the attempt; it does not lock, and a successful block has no combat (Unleash Hell's Fury, LSJ 20100210).
+The card in play can attempt to block an action directed at its controller (or a card they control), locked or not, as a vampire of that capacity with that intercept and 0 blood during the attempt; it does not lock, and a successful block has no combat (Unleash Hell's Fury, LSJ 20100210). Only in `static`.
 
 ```kotlin
 blocks_as_vampire(card: card, capacity: int, intercept: int)
@@ -780,7 +780,7 @@ effect {
 
 ### cannot_block_minion
 
-The minion cannot block the actions of the other minion (Blood Bond: "cannot block this acting vampire").
+The minion cannot block the actions of the other minion (Blood Bond: "cannot block this acting vampire"). Only in `static`.
 
 ```kotlin
 cannot_block_minion(minion: minion, acting: minion)
@@ -797,7 +797,7 @@ static { for each v: vampire where v.name == "Hesha Ruhadze" { cannot_block_mini
 
 ### cannot_block_older
 
-The vampire cannot block older vampires (Kuta).
+The vampire cannot block older vampires (Kuta). Only in `static`.
 
 ```kotlin
 cannot_block_older(minion: minion)
@@ -851,7 +851,7 @@ on state_check if bearer.controller.pool < 6 { burn(self) }
 
 ### cannot_block_vampires
 
-The minion cannot block a vampire's action (Mylan Horseed).
+The minion cannot block a vampire's action (Mylan Horseed). Only in `static`.
 
 ```kotlin
 cannot_block_vampires(minion: minion)
@@ -877,7 +877,7 @@ ability "life" {
 
 ### cannot_employ
 
-The minion cannot employ retainers (Depravity; Beast: "cannot have ... retainers").
+The minion cannot employ retainers (Depravity; Beast: "cannot have ... retainers"). Only in `static`.
 
 ```kotlin
 cannot_employ(minion: minion)
@@ -942,7 +942,7 @@ effect {
 
 ### cannot_recruit
 
-The minion cannot recruit allies (Depravity).
+The minion cannot recruit allies (Depravity). Only in `static`.
 
 ```kotlin
 cannot_recruit(minion: minion)
@@ -981,7 +981,7 @@ effect {
 
 ### cannot_rescue
 
-The vampire cannot rescue other vampires from torpor (Boss Callihan).
+The vampire cannot rescue other vampires from torpor (Boss Callihan). Only in `static`.
 
 ```kotlin
 cannot_rescue(minion: minion)
@@ -1030,7 +1030,7 @@ static { cannot_take_political_actions(self) }
 
 ### cannot_take_undirected_actions
 
-The minion takes no undirected action but a hunt (Pariah).
+The minion takes no undirected action but a hunt (Pariah). Only in `static`.
 
 ```kotlin
 cannot_take_undirected_actions(minion: minion)
@@ -1086,7 +1086,7 @@ static { clan_intercept(self, Giovanni, +1) }
 
 ### conditional_bleed
 
-+X bleed (default: this minion) while the action's target has that much pool or less, read live: it counts against the limit only while it applies (Foreshadowing Destruction \[DOM\], PIB 20110817, ANK 20211019-2; ENGINE-CONV-014).
++X bleed (default: this minion) while the action's target has that much pool or less, read live: it counts against the limit only while it applies (Foreshadowing Destruction \[DOM\], PIB 20110817, ANK 20211019-2; ENGINE-CONV-014). Only in an effect itself or in `act`, not in `static` or `lasting`.
 
 ```kotlin
 conditional_bleed(amount: int, target_pool_at_most: int, minion: minion?)
@@ -1109,7 +1109,7 @@ mode [DOM] {
 
 ### directed_stealth
 
-Minions get that much stealth on directed actions (National Guard Support: -1).
+Minions get that much stealth on directed actions (National Guard Support: -1). Only in `static`.
 
 ```kotlin
 directed_stealth(amount: int)
@@ -1156,7 +1156,7 @@ on unlock_phase(you) { burn(self) }
 
 ### equip_stealth
 
-The action to equip with this card is at +X stealth (Unlicensed Taxicab).
+The action to equip with this card is at +X stealth (Unlicensed Taxicab). Only in `static`.
 
 ```kotlin
 equip_stealth(card: card, amount: int)
@@ -1180,7 +1180,7 @@ on blocked if action.acting == bearer and (action.blocker.title == prince or act
 
 ### guards_locations
 
-If a card played or controlled by another Methuselah would burn a location the minion's controller controls, they can burn the minion instead (Guardian Ghoul).
+If a card played or controlled by another Methuselah would burn a location the minion's controller controls, they can burn the minion instead (Guardian Ghoul). Only in `static`.
 
 ```kotlin
 guards_locations(minion: minion)
@@ -1234,7 +1234,7 @@ static { intercept(self, +1) }
 
 ### lock_failed_blockers
 
-For the rest of the action, minions whose block attempt fails become locked as the action resolves, unless it is blocked after all (Faceless Night \[OBF\], ANK 20190509, ANK 20171017).
+For the rest of the action, minions whose block attempt fails become locked as the action resolves, unless it is blocked after all (Faceless Night \[OBF\], ANK 20190509, ANK 20171017). Only in an effect itself or in `act`, not in `static` or `lasting`.
 
 ```kotlin
 lock_failed_blockers()
@@ -1256,7 +1256,7 @@ mode [OBF] {
 
 ### may_block_actions_on
 
-Unlocked minions of the clan may attempt to block an action aimed at the card, beside the normal blockers (Madness Network's burn action).
+Unlocked minions of the clan may attempt to block an action aimed at the card, beside the normal blockers (Madness Network's burn action). Only in `static`.
 
 ```kotlin
 may_block_actions_on(card: card, clan: clan)
@@ -1301,7 +1301,7 @@ static during during_action if action.acting == self and action.kind == bleed an
 
 ### must_take_card_action
 
-In its controller's minion phase the minion must take the action of the ability named "forced" of a card tagged `forced_action` on it, unless it must hunt (Lunatic Eruption); once it has taken one this turn, or with none it can take, it is free (LSJ 20090226).
+In its controller's minion phase the minion must take the action of the ability named "forced" of a card tagged `forced_action` on it, unless it must hunt (Lunatic Eruption); once it has taken one this turn, or with none it can take, it is free (LSJ 20090226). Only in `static`.
 
 ```kotlin
 must_take_card_action(minion: minion)
@@ -1317,7 +1317,7 @@ static { must_take_card_action(self) }
 
 ### no_action_lock
 
-The minion does not lock when it takes an action of that kind (Marlena: "does not lock when performing a recruit ally action").
+The minion does not lock when it takes an action of that kind (Marlena: "does not lock when performing a recruit ally action"). Only in `static`.
 
 ```kotlin
 no_action_lock(minion: minion, kind: action_kind)
@@ -1438,7 +1438,7 @@ effect {
 
 ### off_turn_actions
 
-Unlocked minions of the clan may take actions in any Methuselah's minion phase, ready or not (Madness Network, RTR 19950509; [design notes](https://github.com/Enerccio/vtes/blob/master/docs/design.md), Madness Network).
+Unlocked minions of the clan may take actions in any Methuselah's minion phase, ready or not (Madness Network, RTR 19950509; [design notes](https://github.com/Enerccio/vtes/blob/master/docs/design.md), Madness Network). Only in `static`.
 
 ```kotlin
 off_turn_actions(clan: clan)
@@ -1464,7 +1464,7 @@ ability "burn" {
 
 ### only_card_actions
 
-The minion cannot take actions but those the card gives (Reality \[chi\]: "cannot perform actions except to burn this card").
+The minion cannot take actions but those the card gives (Reality \[chi\]: "cannot perform actions except to burn this card"). Only in `static`.
 
 ```kotlin
 only_card_actions(minion: minion, card: card)
@@ -1481,7 +1481,7 @@ static { only_card_actions(bearer, self) }
 
 ### only_diablerie
 
-While a vampire in torpor the minion can diablerise is there, its only actions are diableries, none of them mandatory; if it must hunt, it may diablerise instead (Undying Thirst).
+While a vampire in torpor the minion can diablerise is there, its only actions are diableries, none of them mandatory; if it must hunt, it may diablerise instead (Undying Thirst). Only in `static`.
 
 ```kotlin
 only_diablerie(minion: minion)
@@ -1528,7 +1528,7 @@ mode [PRE] {
 
 ### player_cannot_repeat_action
 
-Minions the Methuselah controls cannot perform the same action again (Delaying Tactics).
+Minions the Methuselah controls cannot perform the same action again (Delaying Tactics). Only in an effect or in `lasting`, not in `static`.
 
 ```kotlin
 player_cannot_repeat_action(player: methuselah, action: action)
@@ -1553,7 +1553,7 @@ effect {
 
 ### recruit_as_if
 
-The minion may recruit allies of the kind as if it met their requirements (Petaniqua \[ADV\]: a werewolf).
+The minion may recruit allies of the kind as if it met their requirements (Petaniqua \[ADV\]: a werewolf). Only in `static`.
 
 ```kotlin
 recruit_as_if(minion: minion, kind: string)
@@ -1571,7 +1571,7 @@ static if self.ready { kind_cost(self, "changeling", -1, of: "pool", any_of_your
 
 ### sect_intercept
 
-Vampires of the sect get that much intercept (Priestess of Sekhmet: "while the employer is bleeding, Camarilla vampires get -1 intercept").
+Vampires of the sect get that much intercept (Priestess of Sekhmet: "while the employer is bleeding, Camarilla vampires get -1 intercept"). Only in `static`.
 
 ```kotlin
 sect_intercept(sect: sect, amount: int)
@@ -1613,7 +1613,7 @@ static { stealth(self, +1) }
 
 ### torpor_block
 
-In an act block: if the action is blocked there is no combat, and a blocking vampire that can commit diablerie may diablerise the acting vampire, as for the leave torpor action (Rapid Healing, Movement of the Slow Body; Rulebook p. 23).
+In an act block: if the action is blocked there is no combat, and a blocking vampire that can commit diablerie may diablerise the acting vampire, as for the leave torpor action (Rapid Healing, Movement of the Slow Body; Rulebook p. 23). Only in an effect itself or in `act`, not in `static` or `lasting`.
 
 ```kotlin
 torpor_block()
@@ -1630,7 +1630,7 @@ effect { move_to_ready(this) }
 
 ### treated_as_ally
 
-The vampire is a mortal ally for the scope (The Grandest Trick): its blood is its life, it cannot spend or burn blood or use Disciplines, aggravated damage is normal damage, at 0 life it burns. It has no starting life (LSJ 20011214-1). 'As if' requirement grants still work, as for an ally playing a card as a vampire (LSJ 20070301). Attributes that only vampires have are paused (ENGINE-CONV-010). No effect on a minion that is not a vampire.
+The vampire is a mortal ally for the scope (The Grandest Trick): its blood is its life, it cannot spend or burn blood or use Disciplines, aggravated damage is normal damage, at 0 life it burns. It has no starting life (LSJ 20011214-1). 'As if' requirement grants still work, as for an ally playing a card as a vampire (LSJ 20070301). Attributes that only vampires have are paused (ENGINE-CONV-010). No effect on a minion that is not a vampire. Only in an effect itself or in `act`, not in `static` or `lasting`.
 
 ```kotlin
 treated_as_ally(minion: minion)
@@ -1652,7 +1652,7 @@ effect {
 
 ### untargetable
 
-The minion cannot be the target of other Methuselahs' actions (Secure Haven). capacity: only of actions by allies and by vampires with that capacity or less (Veneficti: "a directed action performed by an ally or a vampire with capacity 6 or less"). requiring: only of action cards requiring that Discipline (True Faith: "directed actions requiring Dominate or Presence"); `requiring_clan`: cards requiring that clan (Martinelli's Ring); `master_cards`: only other Methuselahs' master cards (Mimir).
+The minion cannot be the target of other Methuselahs' actions (Secure Haven). capacity: only of actions by allies and by vampires with that capacity or less (Veneficti: "a directed action performed by an ally or a vampire with capacity 6 or less"). requiring: only of action cards requiring that Discipline (True Faith: "directed actions requiring Dominate or Presence"); `requiring_clan`: cards requiring that clan (Martinelli's Ring); `master_cards`: only other Methuselahs' master cards (Mimir). Only in `static`.
 
 ```kotlin
 untargetable(minion: minion, capacity: int?, requiring: discipline?, requiring_clan: clan?, master_cards: bool?)

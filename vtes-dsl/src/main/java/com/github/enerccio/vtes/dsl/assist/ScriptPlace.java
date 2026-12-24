@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 
 /**
  * Where a place in a script is, for the hints of an editor: in which call and at which of its parameters, and what fits there. It reads the
@@ -81,6 +82,8 @@ public record ScriptPlace(Kind kind, int from, int to, String typed, Signature c
 
     private static final Set<String> MOMENT = Set.of("when", "on", "during", "until");
     private static final Set<String> CHOICES = Set.of("target", "choose", "each", "at");
+    /** The blocks that are run as an effect. */
+    private static final Set<String> RUN = Set.of("effect", "passes", "terms", "on", "act");
     /** Words before a bracket that are no call. */
     private static final Set<String> NO_CALL = Set.of("if", "and", "or", "not", "where", "in", "by", "requires", "when", "on", "else");
 
@@ -163,9 +166,14 @@ public record ScriptPlace(Kind kind, int from, int to, String typed, Signature c
             if (c == null) {
                 Token b = last(1);
                 if (b != null && b.type() == T.WORD && MOMENT.contains(b.text())) {
-                    boolean window = !b.text().equals("until") && !b.text().equals("on");
+                    Predicate<Timing> fit = switch (b.text()) {
+                        case "during" -> t -> Catalog.DURING.contains(t.name());
+                        case "until" -> t -> Catalog.RELEASES.contains(t.name());
+                        case "on" -> inEffect() ? t -> Catalog.AWAITED.contains(t.name()) : t -> t.usableAsEvent() && !Catalog.ONLY_AWAITED.contains(t.name());
+                        default -> Timing::usableAsWindow;
+                    };
                     return new ScriptPlace(Kind.MOMENT, from, to, typed, null, null, List.of(), Catalog.timings().values().stream()
-                            .filter(t -> window ? t.usableAsWindow() : t.usableAsEvent()).map(t -> new Fit(t.name(), From.WORD, t.doc())).toList());
+                            .filter(fit).map(t -> new Fit(t.name(), From.WORD, t.doc())).toList());
                 }
                 if (behind(1, ":") && last(3) != null && CHOICES.contains(last(3).text())) {
                     return new ScriptPlace(Kind.TYPE, from, to, typed, null, null, List.of(), java.util.Arrays.stream(Type.values()).filter(Type::choosable)
@@ -178,6 +186,24 @@ public record ScriptPlace(Kind kind, int from, int to, String typed, Signature c
                 return new ScriptPlace(Kind.OTHER, from, to, typed, null, null, List.of(), fits(Type.ANY, List.of(), names).stream().filter(f -> f.from() == From.NAME).toList());
             }
             return new ScriptPlace(Kind.ARGUMENT, from, to, typed, call, param, unused, param == null ? List.of() : fits(param.type(), param.values(), names));
+        }
+
+        /** Whether the block around the place is run as an effect, or one around that. */
+        private boolean inEffect() {
+            int depth = 0;
+            for (int i = before - 1; i >= 0; i--) {
+                if (tokens.get(i).is("}")) {
+                    depth++;
+                } else if (tokens.get(i).is("{") && depth-- == 0) {
+                    depth = 0;
+                    for (int k = i - 1; k >= 0 && !tokens.get(k).is("{") && !tokens.get(k).is("}"); k--) {
+                        if (tokens.get(k).type() == T.WORD && RUN.contains(tokens.get(k).text())) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
         }
 
         /** The words that follow the one before the place. */

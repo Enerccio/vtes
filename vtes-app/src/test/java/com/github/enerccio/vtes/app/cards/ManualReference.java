@@ -248,11 +248,11 @@ final class ManualReference {
                 case QUERY -> "Values";
             }).append("\n\n").append(switch (k) {
                 case EFFECT -> "Something happens, once.";
-                case MODIFIER -> "Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way.";
+                case MODIFIER -> "Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.";
                 case QUERY -> "For conditions and numbers: they change nothing.";
             }).append('\n');
             for (Primitive p : of) {
-                entry(b, "###", p.name(), p.name() + brackets(p.params()), p.result(), k == Primitive.Kind.QUERY, p.doc() + (p.costable() ? " It can be a cost." : ""), Signature.of(p).params(), p, topic.file() + ".md");
+                entry(b, "###", p.name(), p.name() + brackets(p.params()), p.result(), k == Primitive.Kind.QUERY, p.doc() + (p.costable() ? " It can be a cost." : "") + (p.where().isEmpty() ? "" : " " + p.where().replaceAll("\\b(static|lasting|act)\\b", "`$1`")), Signature.of(p).params(), p, topic.file() + ".md");
                 index.add(new Entry(p.name(), switch (k) {
                     case EFFECT -> "effect";
                     case MODIFIER -> "modifier";

@@ -87,6 +87,11 @@ public final class CardCheck {
             return this == TURN || this == PAYING || this == BLEED || this == BLOCKED || this == VOTE || fight() || this == ROUND;
         }
 
+        /** A minion of yours acts, blocks or fights: a card in play may do something for it. */
+        boolean anothers() {
+            return this == BLEED || this == BLOCKED || this == BLOCKING || this == HUNTED || fight();
+        }
+
         /** A combat of your minion with your prey's, for the sake of the combat. */
         boolean fight() {
             return this == LONG || this == SECOND || this == RUSHED;
@@ -630,7 +635,12 @@ public final class CardCheck {
 
     /** @param buys what is paid for, null for nothing */
     private Game play(Game g, Situation s, int card, boolean use, Ir.CardProgram buys) {
-        Driver d = new Driver(s, actor(g, card));
+        return play(g, s, card, use, buys, actor(g, card));
+    }
+
+    /** @param actor the minion of yours that acts and blocks */
+    private Game play(Game g, Situation s, int card, boolean use, Ir.CardProgram buys, int actor) {
+        Driver d = new Driver(s, actor);
         d.buys = buys;
         d.begin(g);
         return go(g, d, use ? card : -1, false, null);
@@ -926,6 +936,10 @@ public final class CardCheck {
             } catch (RuntimeException e) {
                 return; // it is on something that goes with it
             }
+            // the minion that took the card's action is ready for the next one, as after its next unlock phase
+            int actor = actor(base, card);
+            new TableSetup(base).lock(actor, false);
+            new TableSetup(bare).lock(actor, false);
         }
         for (Change c : TableFacts.of(bare).to(TableFacts.of(base))) {
             if (c.card() != card || !c.what().equals("place")) {
@@ -962,7 +976,14 @@ public final class CardCheck {
             }
         }
         fired.stream().limit(3).forEach(always::add);
-        if (minion == null && !(uses.keySet().stream().filter(k -> k.startsWith("ability") && uses.get(k).does()).count() == abilities().size())) {
+        if (actor(base, card) != 0 && !allUsed()) { // what the card does for another minion of yours: that one acts, blocks and is hurt
+            for (Situation s : Situation.values()) {
+                if (s.anothers() && !allUsed()) {
+                    play(base.copy(), s, card, true, null, 0);
+                }
+            }
+        }
+        if (minion == null && !allUsed()) {
             // what the others may do with it, stealing it above all: it is your prey's
             Zone zone = stayed.card(card).zone() == Zone.ON_CARD ? Zone.ON_CARD : Zone.IN_PLAY;
             others = true;
@@ -971,6 +992,11 @@ public final class CardCheck {
         if (always.isEmpty()) {
             gives.forEach((what, when) -> always.add("It has an effect " + when + ": " + what));
         }
+    }
+
+    /** Every ability was seen and did something. */
+    private boolean allUsed() {
+        return uses.keySet().stream().filter(k -> k.startsWith("ability") && uses.get(k).does()).count() == abilities().size();
     }
 
     // ---- what is missing ----------------------------------------------------------------------------------------

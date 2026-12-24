@@ -73,7 +73,7 @@ static during during_action if action.acting == bearer and action.kind == bleed 
 static during combat if combat.involves(bearer) and combat.round == 1 { strength(bearer, +1) }
 ```
 
-In a `static` stand *modifiers*: what makes something different. *Effects*, which happen once, don't belong there. The [reference](../reference/index.md) lists the two apart.
+In a `static` stand *modifiers*: what makes something different. *Effects*, which happen once, don't belong there. The [reference](../reference/index.md) lists the two apart, and says which modifiers work only in a `static`.
 
 <!-- wrong in MASTER -->
 ```kotlin

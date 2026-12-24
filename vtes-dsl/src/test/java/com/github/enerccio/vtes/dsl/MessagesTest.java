@@ -95,6 +95,28 @@ class MessagesTest {
                 Catalog.values(Param.req("x", Type.RANGE)).names());
     }
 
+    /** What compiles can be run: a modifier, an event or a statement stands only where the engine looks for it. */
+    @Test
+    void whatDoesNotWorkThere() {
+        String still = "'no_action_lock' holds as long as a card is in play, not for a time: write static { no_action_lock(\u2026) } on the card itself";
+        says("target v: vampire effect { no_action_lock(v, kind: recruit) }", still);
+        says("target v: vampire effect { lasting turn { no_action_lock(v, kind: recruit) } }", still);
+        assertEquals("", said("static { for each m: minion in ready_region(you) { no_action_lock(m, kind: recruit) } }"));
+        says("static { votes(you, 1) }", "'votes' is for what is under way: write it straight in the effect (or in act), votes(\u2026), not in static");
+        says("target v: vampire effect { lasting turn { votes(you, 1) } }", "not in lasting");
+        assertEquals("", said("target v: vampire effect { lasting referendum { votes(v, 1) } }"));
+        says("static { player_cannot_repeat_action(you, kind: bleed) }", "'player_cannot_repeat_action' is given by an effect: write effect { player_cannot_repeat_action(\u2026) } for the action under way, or lasting turn");
+        says("effect { on leaves_play { gain_pool(you, 1) } }", "an effect can't wait for 'leaves_play', only for action_resolved, ");
+        assertEquals("", said("on leaves_play { gain_pool(you, 1) }"));
+        says("on action_resolving { gain_pool(you, 1) }", "'action_resolving' is told inside an effect only");
+        says("replace until edge_lost", "'replace until' can't wait for 'edge_lost', only for action_resolved, ");
+        says("static during master_phase(you) { hand_size(you, +1) }", "only at combat, during_action or polling; for the phase write static if in_phase(\"master\", you) { \u2026 }");
+        says("static { let n = you.pool hand_size(you, n) }", "'let' is for effects");
+        says("effect { grant \"g\" { when unlock_phase(you) effect { gain_pool(you, 1) } } }", "'grant' needs a time: write lasting action { grant \u2026 }");
+        says("effect { lasting turn { grant \"g\" { act other undirected effect { gain_pool(you, 1) } } } }", "'grant' can't give an action");
+        says("effect { choose t: title }", "'title' is not a type that can be chosen (vampire, minion, card, methuselah, clan, int); let the player take one of several ways");
+    }
+
     /** An ability that needs the card in play, on a card that never stays there. */
     @Test
     void whatIsNeverUsedIsSaid() {

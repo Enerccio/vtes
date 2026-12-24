@@ -10,6 +10,8 @@ import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.ui.AiPicker;
+import com.github.enerccio.vtes.app.ui.PageWidth;
+import com.github.enerccio.vtes.app.ui.Panels;
 import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.bots.llm.DeckStudy;
 import com.github.enerccio.vtes.bots.llm.LlmClient;
@@ -43,7 +45,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * The strategy a model plays a deck by: have one worked out ({@link DeckStudy}: the model reads the cards, asks who can play
  * what, counts the chances), with what you tell it about the deck, watch it work, and read, change and keep the result. A new
  * strategy is a draft until you keep it. The lessons the model drew from its games with the deck are beside it. Claude and the
- * local models each have their own.
+ * local models each have their own. On a small window the text has the page, and the choice of the deck and the model's work open over it
+ * ({@link Panels}).
  */
 @Configurable(preConstruction = true)
 public class StrategyView extends VerticalLayout {
@@ -89,6 +92,12 @@ public class StrategyView extends VerticalLayout {
     private final TextArea lessons = new TextArea();
     private final Div work = new Div();
     private final TabSheet tabs = new TabSheet();
+    private final Panels panels = new Panels(this);
+    /** Whose strategy it is, on a small window, where the choice of the deck is on a panel. */
+    private final Span whose = Panels.small(new Span());
+    private final Button edit = Panels.small(new Button("Edit", VaadinIcon.EDIT.create(), e -> turn()));
+    /** Beside the work on a small window, where the other one is on another panel. */
+    private final Button stopWork = Panels.small(new Button("Stop", VaadinIcon.STOP.create(), e -> stop()));
 
     /** The work under way; null when there is none. A work that is not this one any more has been stopped. */
     private Work running;
@@ -130,13 +139,26 @@ public class StrategyView extends VerticalLayout {
         lessons.setHelperText("One line each, beginning with \"- \"; the model rewrites them after every finished game");
         work.addClassName("replay-log");
         work.setSizeFull();
+        work.addClassName("panel-side");
+        PageWidth.compact(this, () -> strategy.setMode(MarkdownEditor.Mode.PREVIEW)); // no room for the text and how it looks side by side
 
         HorizontalLayout top = new HorizontalLayout(deck, writer, model, write, stop, improve);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         HorizontalLayout keeping = new HorizontalLayout(keep, discard, status);
         keeping.setWrap(true);
+        whose.addClassName("strategy-whose");
+        keeping.addComponentAsFirst(whose);
+        keeping.addComponentAtIndex(1, edit);
+        strategy.addModeChangeListener(this::mode);
         keeping.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        top.addClassNames("panel-choose", "strategy-choose");
+        wish.addClassName("panel-choose");
+        keeping.addClassName("strategy-keep");
+        Div bar = Panels.small(new Div(panels.button("choose", "Deck", VaadinIcon.COG, () -> {
+        }), panels.button("side", "Work", VaadinIcon.LINES, () -> {
+        }), stopWork));
+        bar.addClassName("compact-bar");
         tabs.add("Strategy", strategy);
         tabs.add("Lessons", lessons);
         tabs.setSizeFull();
@@ -146,8 +168,9 @@ public class StrategyView extends VerticalLayout {
         text.expand(tabs);
         SplitLayout split = new SplitLayout(text, work);
         split.setSizeFull();
+        split.addClassName("compact-split");
         split.setSplitterPosition(72);
-        add(top, wish, split);
+        add(top, wish, split, bar);
         expand(split);
 
         deck.addValueChangeListener(e -> {
@@ -165,6 +188,19 @@ public class StrategyView extends VerticalLayout {
         load();
     }
 
+    /** From reading the strategy to writing it, and back. */
+    private void turn() {
+        MarkdownEditor.Mode to = strategy.getMode() == MarkdownEditor.Mode.PREVIEW ? MarkdownEditor.Mode.EDIT : MarkdownEditor.Mode.PREVIEW;
+        strategy.setMode(to);
+        mode(to);
+    }
+
+    private void mode(MarkdownEditor.Mode mode) {
+        boolean reading = mode == MarkdownEditor.Mode.PREVIEW;
+        edit.setText(reading ? "Edit" : "Read");
+        edit.setIcon((reading ? VaadinIcon.EDIT : VaadinIcon.EYE).create());
+    }
+
     private DeckNotes notes() {
         return replays.library().notes(writer.getValue().folder);
     }
@@ -176,6 +212,7 @@ public class StrategyView extends VerticalLayout {
         String learnt = d == null ? null : notes().lessons(d.deck().name());
         strategy.setValue(plan == null ? "" : plan);
         lessons.setValue(learnt == null ? "" : learnt);
+        whose.setText(d == null ? "" : d.name() + " \u00b7 " + writer.getValue().label);
         improve.setValue(plan != null);
         improve.setEnabled(plan != null);
         status.setText(plan == null ? "No strategy yet: it is worked out when the model first plays the deck, or now." : "This is the strategy kept.");
@@ -191,6 +228,7 @@ public class StrategyView extends VerticalLayout {
         write.setTooltipText(may ? null : ClaudeAccess.WHY);
         writer.setHelperText(may ? "" : "Only administrators can have Claude work; what it wrote can be read");
         stop.setVisible(busy);
+        stopWork.setVisible(busy);
         keep.setEnabled(!busy && deck.getValue() != null);
         discard.setEnabled(!busy && deck.getValue() != null);
     }
@@ -221,6 +259,7 @@ public class StrategyView extends VerticalLayout {
         work.removeAll();
         status.setText("Working it out; this takes some minutes.");
         refresh();
+        panels.open("side");
         UI ui = UI.getCurrent();
         Thread.ofVirtual().name("vtes-strategy").start(() -> {
             DeckStudy.Result result = null;
@@ -262,6 +301,7 @@ public class StrategyView extends VerticalLayout {
             return;
         }
         running = null;
+        panels.close();
         if (result == null) {
             status.setText("No strategy: " + failure);
         } else {

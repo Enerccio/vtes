@@ -852,7 +852,7 @@ strike { effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, 
 
 ## Modifiers
 
-Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way.
+Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.
 
 ### additional_strike_each_round
 
@@ -997,7 +997,7 @@ on burned_in_combat if minion == self { gain_pool(combat.opponent_of(self).contr
 
 ### burned_over_combat_damage
 
-The minion is burned, without going to torpor, once it has taken more than that much damage in one combat (Franciscus), counted after prevention as each damage resolution's mend step comes.
+The minion is burned, without going to torpor, once it has taken more than that much damage in one combat (Franciscus), counted after prevention as each damage resolution's mend step comes. Only in `static`.
 
 ```kotlin
 burned_over_combat_damage(minion: minion, amount: int)
@@ -1081,7 +1081,7 @@ lasting turn { cannot_enter_combat(a) }
 
 ### cannot_enter_combat_with
 
-The minion cannot enter combat with the other one (The Oath: "cannot block or enter combat with this vampire"): no effect starts one between them.
+The minion cannot enter combat with the other one (The Oath: "cannot block or enter combat with this vampire"): no effect starts one between them. Only in `static`.
 
 ```kotlin
 cannot_enter_combat_with(minion: minion, other: minion)
@@ -1098,7 +1098,7 @@ cannot_enter_combat_with(t, bearer)
 
 ### cannot_have_ranged_weapons
 
-The minion cannot have a weapon with a ranged strike (LSJ 20060825), but the one named (Anachronism: "except the Ivory Bow").
+The minion cannot have a weapon with a ranged strike (LSJ 20060825), but the one named (Anachronism: "except the Ivory Bow"). Only in `static`.
 
 ```kotlin
 cannot_have_ranged_weapons(minion: minion, except: string?)
@@ -1362,7 +1362,7 @@ mode [OBF] {
 
 ### combat_acting_swapped
 
-While the minion is in combat, the opposing minion is considered the acting minion (Nar-Sheptha): it chooses first and is side 0 for the order of the steps.
+While the minion is in combat, the opposing minion is considered the acting minion (Nar-Sheptha): it chooses first and is side 0 for the order of the steps. Only in `static`.
 
 ```kotlin
 combat_acting_swapped(minion: minion)
@@ -1424,7 +1424,7 @@ static { damage_before_range(2, opposing: self, after_first: true) }
 
 ### damage_cap
 
-Damage from any one effect to the minion above the amount is ignored (Remnant of the Endless Storm: "if any effect does more than 2 damage ... ignore the excess").
+Damage from any one effect to the minion above the amount is ignored (Remnant of the Endless Storm: "if any effect does more than 2 damage ... ignore the excess"). Only in `static`.
 
 ```kotlin
 damage_cap(minion: minion, amount: int)
@@ -1511,7 +1511,7 @@ static { damage_reduction(self, 1) }
 
 ### damage_reduction_from_clan
 
-Damage minions of the clan inflict on the minion is reduced to 0 (Saulot: Baali).
+Damage minions of the clan inflict on the minion is reduced to 0 (Saulot: Baali). Only in `static`.
 
 ```kotlin
 damage_reduction_from_clan(minion: minion, clan: clan)
@@ -1691,7 +1691,7 @@ mode [DAI] {
 
 ### immune_to_damage_from
 
-The retainer takes no damage from that minion (Charnas the Imp: "immune to damage from the employer"; it doesn't stop the employer's effects, RTR 19941109).
+The retainer takes no damage from that minion (Charnas the Imp: "immune to damage from the employer"; it doesn't stop the employer's effects, RTR 19941109). Only in `static`.
 
 ```kotlin
 immune_to_damage_from(retainer: card, minion: minion)
@@ -1728,7 +1728,7 @@ static {
 
 ### immune_to_melee_weapons
 
-Damage from melee weapons (a weapon whose strike isn't ranged) does nothing to the minion (Werewolf Pack: "not affected by damage from melee weapons").
+Damage from melee weapons (a weapon whose strike isn't ranged) does nothing to the minion (Werewolf Pack: "not affected by damage from melee weapons"). Only in `static`.
 
 ```kotlin
 immune_to_melee_weapons(minion: minion)
@@ -1787,7 +1787,7 @@ immune_to_retainers(this)
 
 ### immune_to_weapons
 
-Damage from weapons, ranged or melee, does nothing to the minion (Mictlantecuhtli).
+Damage from weapons, ranged or melee, does nothing to the minion (Mictlantecuhtli). Only in `static`.
 
 ```kotlin
 immune_to_weapons(minion: minion)
@@ -1809,7 +1809,7 @@ on diablerie if diablerist == self {
 
 ### inflicts_no_damage
 
-The minion's strikes inflict no damage in combat (Ex Nihilo).
+The minion's strikes inflict no damage in combat (Ex Nihilo). Only in `static`.
 
 ```kotlin
 inflicts_no_damage(minion: minion)
@@ -1825,7 +1825,7 @@ inflicts_no_damage(bearer)
 
 ### life_steal_backlash
 
-A vampire that steals life from the minion takes 1 damage for each point stolen (Tunnel Runner).
+A vampire that steals life from the minion takes 1 damage for each point stolen (Tunnel Runner). Only in `static`.
 
 ```kotlin
 life_steal_backlash(minion: minion)
@@ -1925,7 +1925,7 @@ static { bleed(this, +3) }
 
 ### mend_aggravated
 
-In combat, at the mend step, the vampire may burn that much blood to mend each point of aggravated damage (Repair the Undead Flesh: 3, or 2 with \[FOR\]).
+In combat, at the mend step, the vampire may burn that much blood to mend each point of aggravated damage (Repair the Undead Flesh: 3, or 2 with \[FOR\]). Only in `static`.
 
 ```kotlin
 mend_aggravated(minion: minion, blood: int)
@@ -1954,7 +1954,7 @@ on goes_to_torpor if vampire == bearer { burn(self) }
 
 ### mends_two_per_blood
 
-At the mend step the vampire heals 2 non-aggravated damage for each blood it burns (Regenerative Blood), unpreventable damage too.
+At the mend step the vampire heals 2 non-aggravated damage for each blood it burns (Regenerative Blood), unpreventable damage too. Only in `static`.
 
 ```kotlin
 mends_two_per_blood(minion: minion)
@@ -2143,7 +2143,7 @@ mode [VIS] {
 
 ### prevention_bonus
 
-When the equipment prevents damage in combat, it prevents that many more points (Blood Tempering: "it can prevent 1 additional point").
+When the equipment prevents damage in combat, it prevents that many more points (Blood Tempering: "it can prevent 1 additional point"). Only in `static`.
 
 ```kotlin
 prevention_bonus(equipment: card, amount: int)
@@ -2275,7 +2275,7 @@ effect { lasting round { sets_range(this) } }
 
 ### steal_bonus
 
-When the minion steals blood with a strike from a card requiring the discipline, it steals that much more (Ardan Lane); `ranged_only`: with ranged strikes only (The Dracon).
+When the minion steals blood with a strike from a card requiring the discipline, it steals that much more (Ardan Lane); `ranged_only`: with ranged strikes only (The Dracon). Only in `static`.
 
 ```kotlin
 steal_bonus(minion: minion, amount: int, discipline: discipline?, ranged_only: bool?)
@@ -2386,7 +2386,7 @@ strike "steal 2 blood or life" {
 
 ### strikes_only_dodge_or_end
 
-The minion cannot strike except to dodge or end combat (Tanginé against a Salubri).
+The minion cannot strike except to dodge or end combat (Tanginé against a Salubri). Only in `static`.
 
 ```kotlin
 strikes_only_dodge_or_end(minion: minion)
@@ -2519,7 +2519,7 @@ effect {
 
 ### weapon_strikes_no_damage
 
-The minion's strikes with weapons inflict no damage (Bollix \[tha\]).
+The minion's strikes with weapons inflict no damage (Bollix \[tha\]). Only in an effect or in `lasting`, not in `static`.
 
 ```kotlin
 weapon_strikes_no_damage(minion: minion)

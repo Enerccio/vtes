@@ -37,7 +37,7 @@ ability "reduce" {
 
 ## Modifiers
 
-Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way.
+Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.
 
 ### acting_reaction_cost
 
@@ -63,7 +63,7 @@ static {
 
 ### action_cost
 
-The minion's actions cost more blood (Torpid Blood: vampires in torpor). kind: only actions of that kind (Marciana Giovanni: "bleed actions cost Marciana 1 additional blood"); directed: only its directed actions (Kaymakli Barrier, Talons of the Dead); `non_hunt`: every action but a hunt (Black Annis), with pool: paid in pool instead (Lorrie Dunsirn). Paid as the action succeeds.
+The minion's actions cost more blood (Torpid Blood: vampires in torpor). kind: only actions of that kind (Marciana Giovanni: "bleed actions cost Marciana 1 additional blood"); directed: only its directed actions (Kaymakli Barrier, Talons of the Dead); `non_hunt`: every action but a hunt (Black Annis), with pool: paid in pool instead (Lorrie Dunsirn). Paid as the action succeeds. Only in `static`.
 
 ```kotlin
 action_cost(minion: minion, blood: int, kind: action_kind?, directed: bool?, non_hunt: bool?, pool: bool?)
@@ -84,7 +84,7 @@ static { action_cost(self, -1, kind: leave_torpor) }
 
 ### announce_cost
 
-The minion burns that much blood as it announces an action ("burns 1 additional blood when attempting an action": Seeds of Corruption), paid even if the action is blocked, and can't announce one without it; kind: only actions of that kind; against: only directed at that Methuselah (Tainted Vitae); `except_hunt_and_combat`: not for hunts and actions to enter combat (Enrage \[PRE\]).
+The minion burns that much blood as it announces an action ("burns 1 additional blood when attempting an action": Seeds of Corruption), paid even if the action is blocked, and can't announce one without it; kind: only actions of that kind; against: only directed at that Methuselah (Tainted Vitae); `except_hunt_and_combat`: not for hunts and actions to enter combat (Enrage \[PRE\]). Only in `static`.
 
 ```kotlin
 announce_cost(minion: minion, blood: int, kind: action_kind?, against: methuselah?, except_hunt_and_combat: bool?)
@@ -110,7 +110,7 @@ static { announce_cost(bearer, 1, kind: bleed, against: self.controller) }
 
 ### become_anarch_cost
 
-The action to become Anarch costs the Methuselah's vampires that much blood (Brunhilde: 0), in place of the rulebook's 2, or 1 with another ready Anarch.
+The action to become Anarch costs the Methuselah's vampires that much blood (Brunhilde: 0), in place of the rulebook's 2, or 1 with another ready Anarch. Only in `static`.
 
 ```kotlin
 become_anarch_cost(player: methuselah, amount: int)
@@ -133,7 +133,7 @@ ability "enter combat" {
 
 ### bleed_reduce_cost
 
-In an act block: during the action, minion cards that reduce the bleed or change its target cost that much more blood or life (Suspension of Disbelief \[CHI\]).
+In an act block: during the action, minion cards that reduce the bleed or change its target cost that much more blood or life (Suspension of Disbelief \[CHI\]). Only in an effect itself or in `act`, not in `static` or `lasting`.
 
 ```kotlin
 bleed_reduce_cost(amount: int)
@@ -188,7 +188,7 @@ static { block_cost(self, 1, allies_too: true) }
 
 ### block_library_cost
 
-Minions must burn the top card of their Methuselah's library to attempt to block the minion; one whose library is empty cannot (Parijat, the Dark Oracle).
+Minions must burn the top card of their Methuselah's library to attempt to block the minion; one whose library is empty cannot (Parijat, the Dark Oracle). Only in `static`.
 
 ```kotlin
 block_library_cost(minion: minion)
@@ -258,7 +258,7 @@ static { blood_cost_change(self, -1, discipline: [obt]) }
 
 ### clan_blood_cost_change
 
-Cards requiring the Discipline cost vampires of the clan more or less blood (The Path of Bone: "cards requiring Necromancy cost Giovanni 1 fewer blood"); player: only those that Methuselah controls (Angelique: "Harbingers of Skulls you control").
+Cards requiring the Discipline cost vampires of the clan more or less blood (The Path of Bone: "cards requiring Necromancy cost Giovanni 1 fewer blood"); player: only those that Methuselah controls (Angelique: "Harbingers of Skulls you control"). Only in `static`.
 
 ```kotlin
 clan_blood_cost_change(clan: clan, amount: int, discipline: discipline?, player: methuselah?)
@@ -277,7 +277,7 @@ static if self.ready { clan_blood_cost_change(Harbinger_of_Skulls, -1, disciplin
 
 ### clan_requirement_cost
 
-Cards requiring the clan cost the minion that much more or fewer blood or pool, off each cost the card has (Chalcedony: "cards requiring a Gargoyle cost Chalcedony 1 fewer blood or pool", ENGINE-CONV-027). `or_discipline`: cards requiring the clan or that Discipline, once for both; `blood_only`: the blood cost only (Roger de Camden: "cards requiring Hecata and/or Oblivion cost Roger -1 blood").
+Cards requiring the clan cost the minion that much more or fewer blood or pool, off each cost the card has (Chalcedony: "cards requiring a Gargoyle cost Chalcedony 1 fewer blood or pool", ENGINE-CONV-027). `or_discipline`: cards requiring the clan or that Discipline, once for both; `blood_only`: the blood cost only (Roger de Camden: "cards requiring Hecata and/or Oblivion cost Roger -1 blood"). Only in `static`.
 
 ```kotlin
 clan_requirement_cost(minion: minion, clan: clan, amount: int, or_discipline: discipline?, blood_only: bool?)
@@ -304,7 +304,7 @@ ability "maneuver" {
 
 ### contest_cost
 
-A Methuselah contesting a card with the player pays that much more pool each unlock phase to go on contesting it (Democritus: 1 extra).
+A Methuselah contesting a card with the player pays that much more pool each unlock phase to go on contesting it (Democritus: 1 extra). Only in `static`.
 
 ```kotlin
 contest_cost(player: methuselah, amount: int)
@@ -322,7 +322,7 @@ static { bleed(self, +1) }
 
 ### cost_change
 
-Cards named `card_name` cost more or less pool to play (for player, or on target).
+Cards named `card_name` cost more or less pool to play (for player, or on target). Only in `static`.
 
 ```kotlin
 cost_change(card_name: string, pool: int, player: methuselah?, target: minion?, blood: int?)
@@ -345,7 +345,7 @@ static if self.ready {
 
 ### directed_action_cost
 
-Another Methuselah's directed actions that name the minion among their targets cost that much more pool, paid with the action's cost as it succeeds (Ambrosio Luis Monçada; an action of the minion's own controller is not directed at it, LSJ 20030214-2). blood: the cost is in blood, paid by the acting minion (Étienne Fauberge). `except_clan`: not for an acting vampire of that clan (Hazimel). `or_life`: blood or life, so an ally pays life (François "Warden" Loehr); `monsters_only`: only an acting monster pays (Lock). `younger_and_allies`: only an acting younger vampire or ally pays (Transcendent Laibon).
+Another Methuselah's directed actions that name the minion among their targets cost that much more pool, paid with the action's cost as it succeeds (Ambrosio Luis Monçada; an action of the minion's own controller is not directed at it, LSJ 20030214-2). blood: the cost is in blood, paid by the acting minion (Étienne Fauberge). `except_clan`: not for an acting vampire of that clan (Hazimel). `or_life`: blood or life, so an ally pays life (François "Warden" Loehr); `monsters_only`: only an acting monster pays (Lock). `younger_and_allies`: only an acting younger vampire or ally pays (Transcendent Laibon). Only in `static`.
 
 ```kotlin
 directed_action_cost(minion: minion, pool: int, blood: bool?, except_clan: clan?, or_life: bool?, monsters_only: bool?, younger_and_allies: bool?)
@@ -367,7 +367,7 @@ static { directed_action_cost(self, 1, blood: true) }
 
 ### discard_action_cost
 
-The Methuselah pays that much pool to discard a card as a discard phase action (Camarilla Threat).
+The Methuselah pays that much pool to discard a card as a discard phase action (Camarilla Threat). Only in `static`.
 
 ```kotlin
 discard_action_cost(player: methuselah, amount: int)
@@ -390,7 +390,7 @@ ability "burn" {
 
 ### discipline_card_cost
 
-Cards requiring a Discipline that the minion plays cost more blood; `superior_only`: only cards requiring a Discipline at the superior level (The Slow Withering).
+Cards requiring a Discipline that the minion plays cost more blood; `superior_only`: only cards requiring a Discipline at the superior level (The Slow Withering). Only in `static`.
 
 ```kotlin
 discipline_card_cost(minion: minion, blood: int, superior_only: bool?)
@@ -429,7 +429,7 @@ static if self.became_vampire { sterile(minion(self)); double_blood_costs(minion
 
 ### half_blood_cost
 
-Cards costing blood that the minion plays cost half as much blood, rounded down, applied before other cost changes (The Ankara Citadel, RTR 20070707); not cards of `except_card_type`.
+Cards costing blood that the minion plays cost half as much blood, rounded down, applied before other cost changes (The Ankara Citadel, RTR 20070707); not cards of `except_card_type`. Only in `static`.
 
 ```kotlin
 half_blood_cost(minion: minion, except_card_type: card_type?)
@@ -447,7 +447,7 @@ static { half_blood_cost(bearer, except_card_type: Action_Modifier) }
 
 ### hold_cost
 
-The cards with the name of a card stored on this card cost its controller's vampires 1 more blood (Chiram's Hold, Cold Amber's Hold, Elder Michaelis's Hold, Regarhagan's Hold).
+The cards with the name of a card stored on this card cost its controller's vampires 1 more blood (Chiram's Hold, Cold Amber's Hold, Elder Michaelis's Hold, Regarhagan's Hold). Only in `static`.
 
 ```kotlin
 hold_cost(card: card)
@@ -463,7 +463,7 @@ static { hold_cost(self) }
 
 ### influence_surcharge
 
-Moving a vampire from the uncontrolled region to the ready region costs that much more pool, burned as it moves (Masquerade Enforcement).
+Moving a vampire from the uncontrolled region to the ready region costs that much more pool, burned as it moves (Masquerade Enforcement). Only in `static`.
 
 ```kotlin
 influence_surcharge(amount: int)
@@ -486,7 +486,7 @@ ability "burn" {
 
 ### kind_cost
 
-Allies and retainers of the kind ("wraith", "mage") cost the minion more or less blood or pool (Erebus: -1, "blood or pool": off each of the two costs the card has, ENGINE-CONV-027); of: "pool" or "blood" when the card names one (Grimgroth: "2 fewer pool", so a blood cost stays); `actions_only`: only on a recruit or employ action, not on an ally or retainer put in play outside an action (Charisma, Erichtho: G00131); `any_of_yours`: every minion of the minion's controller (Winterlich: "changelings cost you 1 fewer pool").
+Allies and retainers of the kind ("wraith", "mage") cost the minion more or less blood or pool (Erebus: -1, "blood or pool": off each of the two costs the card has, ENGINE-CONV-027); of: "pool" or "blood" when the card names one (Grimgroth: "2 fewer pool", so a blood cost stays); `actions_only`: only on a recruit or employ action, not on an ally or retainer put in play outside an action (Charisma, Erichtho: G00131); `any_of_yours`: every minion of the minion's controller (Winterlich: "changelings cost you 1 fewer pool"). Only in `static`.
 
 ```kotlin
 kind_cost(minion: minion, kind: string, amount: int, of: string?, except_tag: tag?, actions_only: bool?, any_of_yours: bool?)
@@ -508,7 +508,7 @@ static { kind_cost(self, "animal", -1) }
 
 ### location_burn_cost
 
-Actions aimed at a location the Methuselah controls cost that much more blood, paid as the action succeeds (Hiram "Hide" DeVries: "actions to burn a location you control cost 1 additional blood").
+Actions aimed at a location the Methuselah controls cost that much more blood, paid as the action succeeds (Hiram "Hide" DeVries: "actions to burn a location you control cost 1 additional blood"). Only in `static`.
 
 ```kotlin
 location_burn_cost(player: methuselah, blood: int)
@@ -525,7 +525,7 @@ static if self.ready { location_burn_cost(you, 1) }
 
 ### master_cost
 
-Master cards cost the Methuselah more pool to play (Walks-With-Might).
+Master cards cost the Methuselah more pool to play (Walks-With-Might). Only in `static`.
 
 ```kotlin
 master_cost(player: methuselah, amount: int)
@@ -545,7 +545,7 @@ static { damage_reduction(self, 1) }
 
 ### master_disciplines_trifles
 
-Master: Discipline cards the Methuselah plays are trifles (Reiner Stoschka).
+Master: Discipline cards the Methuselah plays are trifles (Reiner Stoschka). Only in `static`.
 
 ```kotlin
 master_disciplines_trifles(player: methuselah)
@@ -561,7 +561,7 @@ static if self.ready { master_disciplines_trifles(you) }
 
 ### opposing_discipline_cost
 
-Cards requiring the discipline (or `or_discipline`) cost other minions more blood (life, for an ally) while the minion is acting, attempting to block or in combat (Libertas); not once its block attempt has failed (LSJ 20080818).
+Cards requiring the discipline (or `or_discipline`) cost other minions more blood (life, for an ally) while the minion is acting, attempting to block or in combat (Libertas); not once its block attempt has failed (LSJ 20080818). Only in `static`.
 
 ```kotlin
 opposing_discipline_cost(minion: minion, blood: int, discipline: discipline, or_discipline: discipline?)
@@ -586,7 +586,7 @@ static {
 
 ### own_title_contest_cost
 
-Contesting a title costs the vampire that much more blood (Vasily: "+1 blood unless you have the Edge").
+Contesting a title costs the vampire that much more blood (Vasily: "+1 blood unless you have the Edge"). Only in `static`.
 
 ```kotlin
 own_title_contest_cost(minion: minion, amount: int)
@@ -599,7 +599,7 @@ No official card uses it.
 
 ### plain_equipment_cost
 
-Non-electronic, non-vehicle, non-weapon equipment cards (by their type in hand, a location too: ANK 20220824) cost the Methuselah's minions that much more or less blood or pool to equip, never below 0 (The British Museum, London).
+Non-electronic, non-vehicle, non-weapon equipment cards (by their type in hand, a location too: ANK 20220824) cost the Methuselah's minions that much more or less blood or pool to equip, never below 0 (The British Museum, London). Only in `static`.
 
 ```kotlin
 plain_equipment_cost(player: methuselah, amount: int)
@@ -616,7 +616,7 @@ plain_equipment_cost(you, -1)
 
 ### press_cost
 
-The minion's presses, to continue or to end combat, cost it that much blood or life more (Decompose \[THN\]); it cannot press without it.
+The minion's presses, to continue or to end combat, cost it that much blood or life more (Decompose \[THN\]); it cannot press without it. Only in `static`.
 
 ```kotlin
 press_cost(minion: minion, amount: int)
@@ -633,7 +633,7 @@ static if self.counters_of("superior") >= 1 { press_cost(bearer, 1) }
 
 ### press_to_continue_cost
 
-A vampire burns that much blood after using a press to continue combat with the minion (Petra).
+A vampire burns that much blood after using a press to continue combat with the minion (Petra). Only in `static`.
 
 ```kotlin
 press_to_continue_cost(minion: minion, blood: int)
@@ -654,7 +654,7 @@ static { press_to_continue_cost(self, 1) }
 
 ### requirement_cost
 
-Allies and retainers requiring the clan or the Discipline cost the minion that much more or fewer blood or pool, off each cost the card has (Little Tailor of Prague, ENGINE-CONV-027). `clan_only`: the clan alone, the Discipline left out; `allies_only`: allies, not retainers (Inyanga: "allies requiring a Gangrel").
+Allies and retainers requiring the clan or the Discipline cost the minion that much more or fewer blood or pool, off each cost the card has (Little Tailor of Prague, ENGINE-CONV-027). `clan_only`: the clan alone, the Discipline left out; `allies_only`: allies, not retainers (Inyanga: "allies requiring a Gangrel"). Only in `static`.
 
 ```kotlin
 requirement_cost(minion: minion, clan: clan, discipline: discipline, amount: int, clan_only: bool?, allies_only: bool?)
@@ -677,7 +677,7 @@ static {
 
 ### rescue_cost
 
-Rescuing a vampire from torpor costs more blood; `older_only`: only rescuing a vampire older than the rescuer (Torpid Blood); rescuer: only for that rescuer (Frondator: 1 fewer, group G00075); rescued: only rescuing that vampire (Mitchell, The Headhunter); `non_tremere`: only rescuing a non-Tremere vampire (Saulot's Healing Touch).
+Rescuing a vampire from torpor costs more blood; `older_only`: only rescuing a vampire older than the rescuer (Torpid Blood); rescuer: only for that rescuer (Frondator: 1 fewer, group G00075); rescued: only rescuing that vampire (Mitchell, The Headhunter); `non_tremere`: only rescuing a non-Tremere vampire (Saulot's Healing Touch). Only in `static`.
 
 ```kotlin
 rescue_cost(blood: int, older_only: bool?, rescuer: minion?, rescued: minion?, non_tremere: bool?)
@@ -697,7 +697,7 @@ static { rescue_cost(-1, rescuer: self) }
 
 ### retarget_cost
 
-Minion cards that change the target of a bleed action cost more blood (life, for an ally): Narrow Minds.
+Minion cards that change the target of a bleed action cost more blood (life, for an ally): Narrow Minds. Only in `static`.
 
 ```kotlin
 retarget_cost(blood: int)
@@ -716,7 +716,7 @@ static { retarget_cost(1) }
 
 ### sect_requirement_cost
 
-Cards requiring the sect cost the Methuselah, and the vampires of that sect they control, that much more or fewer blood or pool, off each cost the card has (Salvador Garcia, ENGINE-CONV-027).
+Cards requiring the sect cost the Methuselah, and the vampires of that sect they control, that much more or fewer blood or pool, off each cost the card has (Salvador Garcia, ENGINE-CONV-027). Only in `static`.
 
 ```kotlin
 sect_requirement_cost(player: methuselah, sect: sect, amount: int)
@@ -781,7 +781,7 @@ effect {
 
 ### tag_pool_cost
 
-Cards with the tag cost every Methuselah that much more pool to play (Guarded Rubrics: Gehenna cards cost an additional pool while its bearer is ready). player: only that Methuselah (Therbold Realty: "locations cost you 1 less blood or pool"). blood: the blood cost changes too, each cost never below 0 (Therbold Realty on Palatial Estate, LSJ 20080107; ENGINE-CONV-027).
+Cards with the tag cost every Methuselah that much more pool to play (Guarded Rubrics: Gehenna cards cost an additional pool while its bearer is ready). player: only that Methuselah (Therbold Realty: "locations cost you 1 less blood or pool"). blood: the blood cost changes too, each cost never below 0 (Therbold Realty on Palatial Estate, LSJ 20080107; ENGINE-CONV-027). Only in `static`.
 
 ```kotlin
 tag_pool_cost(tag: tag, amount: int, player: methuselah?, blood: bool?)
@@ -801,7 +801,7 @@ static { tag_pool_cost(#location, -1, player: you, blood: true) }
 
 ### tag_targeting_cost
 
-Cards with the tag played on the minion cost more pool (Lord Aaron Wesley Wilkshire: "frenzy cards played on Aaron cost +1 blood or pool"; the pool is always offered).
+Cards with the tag played on the minion cost more pool (Lord Aaron Wesley Wilkshire: "frenzy cards played on Aaron cost +1 blood or pool"; the pool is always offered). Only in `static`.
 
 ```kotlin
 tag_targeting_cost(minion: minion, tag: tag, pool: int)
@@ -820,7 +820,7 @@ static { tag_targeting_cost(self, #frenzy, 1) }
 
 ### targeting_cost
 
-Cards of the type that target the minion cost more pool (Secure Haven: master cards, +1; the bleeding vampire counts, LSJ 20010817); player: only the cards that Methuselah plays (Walker Grimes: "cost you 1 additional pool", LSJ 20081124-1).
+Cards of the type that target the minion cost more pool (Secure Haven: master cards, +1; the bleeding vampire counts, LSJ 20010817); player: only the cards that Methuselah plays (Walker Grimes: "cost you 1 additional pool", LSJ 20081124-1). Only in `static`.
 
 ```kotlin
 targeting_cost(minion: minion, card_type: card_type, pool: int, player: methuselah?)
@@ -839,7 +839,7 @@ static { targeting_cost(self, Master, 1, player: you) }
 
 ### title_contest_cost
 
-Vampires contesting the minion's title pay that much more blood each unlock phase (Wilhelm Waldburg).
+Vampires contesting the minion's title pay that much more blood each unlock phase (Wilhelm Waldburg). Only in `static`.
 
 ```kotlin
 title_contest_cost(minion: minion, amount: int)
@@ -856,7 +856,7 @@ static { title_contest_cost(self, 1) }
 
 ### unlock_blood_cost
 
-The minion burns that much blood to unlock in its controller's unlock phase; one that can't stays locked (Whispers of the Nictuku: "every Nosferatu burns 1 additional blood to unlock").
+The minion burns that much blood to unlock in its controller's unlock phase; one that can't stays locked (Whispers of the Nictuku: "every Nosferatu burns 1 additional blood to unlock"). Only in `static`.
 
 ```kotlin
 unlock_blood_cost(minion: minion, blood: int)
@@ -912,7 +912,7 @@ ability "burn" {
 
 ### vampire_action_cost
 
-Action cards that put a vampire in play (`become_vampire`: The Embrace) cost the minion more or less blood (Azaneal: -1), never below 0.
+Action cards that put a vampire in play (`become_vampire`: The Embrace) cost the minion more or less blood (Azaneal: -1), never below 0. Only in `static`.
 
 ```kotlin
 vampire_action_cost(minion: minion, amount: int)
@@ -930,7 +930,7 @@ static { vampire_action_cost(self, -1) }
 
 ### votes_against_cost
 
-Vampires burn that much blood to cast votes and ballots against referendums the minion calls; one without the blood cannot vote against (De Sade). `younger_only`: only vampires younger than the minion (Mithras).
+Vampires burn that much blood to cast votes and ballots against referendums the minion calls; one without the blood cannot vote against (De Sade). `younger_only`: only vampires younger than the minion (Mithras). Only in `static`.
 
 ```kotlin
 votes_against_cost(minion: minion, blood: int, younger_only: bool?)
@@ -948,7 +948,7 @@ static { votes_against_cost(self, 1) }
 
 ### weapon_cost
 
-Weapons cost that much more pool (Centralized Background Check).
+Weapons cost that much more pool (Centralized Background Check). Only in `static`.
 
 ```kotlin
 weapon_cost(amount: int)
@@ -966,7 +966,7 @@ static { weapon_cost(1) }
 
 ### younger_reaction_cost
 
-Reaction cards cost vampires younger than the minion more blood while the minion is acting (Conrad Adoula).
+Reaction cards cost vampires younger than the minion more blood while the minion is acting (Conrad Adoula). Only in `static`.
 
 ```kotlin
 younger_reaction_cost(minion: minion, blood: int)

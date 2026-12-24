@@ -369,16 +369,16 @@ vaadin-grid::part(current-step) {
 
 /* on a phone its two sides stand under each other */
 @media (max-width: 640px) {
-    .page-fill:not(.parts) > vaadin-split-layout {
+    .page-fill:not(.parts):not(.compact-page) > vaadin-split-layout {
         flex: 0 0 40em !important;
         flex-direction: column;
     }
 
-    .page-fill:not(.parts) > vaadin-split-layout::part(splitter) {
+    .page-fill:not(.parts):not(.compact-page) > vaadin-split-layout::part(splitter) {
         display: none;
     }
 
-    .page-fill:not(.parts) > vaadin-split-layout > * {
+    .page-fill:not(.parts):not(.compact-page) > vaadin-split-layout > * {
         flex: 0 0 auto !important;
         width: 100% !important;
         height: 20em !important;
@@ -1728,4 +1728,369 @@ circle.trial-others, rect.trial-lost {
 .import-remarks {
     white-space: normal;
     font-size: var(--lumo-font-size-s);
+}
+
+/* Compact pages (ui.Panels; ui.replay.ReplayView, ui.strategy.StrategyView): on a phone or a small tablet the page doesn't scroll. Its main part
+   has the room, the controls are under it, and what stands around it on a wide window opens over it. vtes-table.js has the same condition. */
+.compact-only {
+    display: none !important;
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+    .vtes-nav {
+        flex: 1 1 0;
+        flex-wrap: wrap;
+        min-width: 0;
+        gap: 0 var(--lumo-space-m);
+        white-space: nowrap;
+    }
+}
+
+.setup-part {
+    display: contents;
+}
+
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
+    .compact-only {
+        display: flex !important;
+    }
+
+    .compact-only[hidden] {
+        display: none !important;
+    }
+
+    .page-fill.compact-page {
+        position: relative;
+        overflow: hidden;
+        padding: 0;
+        gap: 0;
+        --lumo-button-size: 44px;
+    }
+
+    .compact-page vaadin-button {
+        min-width: 44px;
+        height: 44px;
+        margin: 0;
+    }
+
+    .compact-page vaadin-checkbox {
+        min-height: 44px;
+        align-items: center;
+    }
+
+    .compact-page vaadin-select, .compact-page vaadin-combo-box, .compact-page vaadin-text-field {
+        --lumo-text-field-size: 44px;
+        max-width: 100%;
+    }
+
+    .compact-page > vaadin-split-layout.compact-split {
+        position: relative;
+        flex: 1 1 0 !important;
+        min-height: 0;
+        height: auto !important;
+    }
+
+    .compact-split::part(splitter) {
+        display: none;
+    }
+
+    .compact-split > * {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0;
+    }
+
+    /* the panel over the lower part of the main one, or beside it on a low window */
+    .compact-split > .panel-side {
+        display: none;
+        position: absolute;
+        inset: auto 0 0;
+        height: 60% !important;
+        z-index: 2;
+        box-sizing: border-box;
+        background: var(--lumo-base-color);
+        border-top: 1px solid var(--lumo-contrast-30pct);
+        box-shadow: var(--lumo-box-shadow-l);
+    }
+
+    .compact-page[panel-open="side"] .panel-side {
+        display: flex;
+    }
+
+    .compact-page[panel-open="side"] .panel-side.replay-log {
+        display: block;
+    }
+
+    .compact-bar {
+        gap: var(--lumo-space-xs);
+        width: 100%;
+    }
+
+    .compact-bar vaadin-button {
+        flex: 1 1 0;
+        padding: 0 var(--lumo-space-xs);
+    }
+
+    /* the replay */
+    .replay-page > .replay-setup {
+        display: none;
+    }
+
+    .replay-page[panel-open="game"] > .replay-setup {
+        display: flex;
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto;
+        padding: var(--lumo-space-s) var(--lumo-space-m);
+        box-sizing: border-box;
+    }
+
+    .replay-page[panel-open="game"] > .compact-split, .replay-page[panel-open="game"] .setup-look, .replay-page[panel-open="look"] .setup-game {
+        display: none;
+    }
+
+    .replay-page[panel-open="look"] > .replay-setup {
+        display: flex;
+        padding: var(--lumo-space-xs) var(--lumo-space-m);
+        box-sizing: border-box;
+        border-bottom: 1px solid var(--lumo-contrast-20pct);
+    }
+
+    .replay-setup > * {
+        flex-shrink: 0;
+        row-gap: var(--lumo-space-xs);
+    }
+
+    .replay-page:not([loaded]) .replay-controls, .replay-page:not([loaded]) .replay-jump {
+        display: none !important;
+    }
+
+    .setup-game > vaadin-select:first-child {
+        flex: 1 1 4em;
+    }
+
+    .setup-game > vaadin-select:not(:first-child), .setup-game.replay-seats > vaadin-select, .setup-look > vaadin-select {
+        flex: 1 1 12em;
+    }
+
+    .replay-page > .deck-facts, .replay-page > :first-child {
+        max-height: 6.5em;
+        overflow-y: auto;
+        padding: var(--lumo-space-xs) var(--lumo-space-s);
+        margin: 0;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .replay-foot {
+        flex-wrap: wrap;
+        gap: var(--lumo-space-xs);
+        padding: var(--lumo-space-xs) var(--lumo-space-s) max(var(--lumo-space-xs), env(safe-area-inset-bottom));
+        box-sizing: border-box;
+        border-top: 1px solid var(--lumo-contrast-20pct);
+    }
+
+    .replay-foot > .replay-controls {
+        flex: 1 1 100%;
+        justify-content: space-between;
+        gap: var(--lumo-space-xs);
+    }
+
+    .replay-controls > vaadin-button {
+        flex: 1 1 44px;
+        padding: 0;
+    }
+
+    .replay-position, .replay-result {
+        flex: 1 1 100%;
+        order: -1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--lumo-font-size-xs);
+    }
+
+    .replay-page:not([at-end]) .replay-result {
+        display: none;
+    }
+
+    .replay-jump {
+        flex: 1 1 100%;
+        align-items: center;
+        gap: var(--lumo-space-s);
+    }
+
+    .replay-jump > vaadin-select {
+        flex: 0 0 9em;
+        width: 9em;
+        padding: 0;
+    }
+
+    .replay-jump > input {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 44px;
+        margin: 0;
+        accent-color: var(--lumo-primary-color);
+    }
+
+    /* the strategy */
+    .strategy-page > .panel-choose, .strategy-page[panel-open="choose"] > .compact-split {
+        display: none;
+    }
+
+    .strategy-page[panel-open="choose"] {
+        overflow-y: auto;
+    }
+
+    .strategy-page[panel-open="choose"] > .panel-choose {
+        display: flex;
+        padding: var(--lumo-space-s) var(--lumo-space-m);
+        box-sizing: border-box;
+        max-height: none !important;
+        flex-shrink: 0;
+    }
+
+    .strategy-choose > vaadin-horizontal-layout {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    .strategy-choose > vaadin-combo-box, .strategy-choose > vaadin-select, .strategy-choose > vaadin-button {
+        flex: 1 1 14em;
+    }
+
+    .strategy-page > .compact-bar {
+        margin-top: auto;
+        padding: var(--lumo-space-xs) var(--lumo-space-s) max(var(--lumo-space-xs), env(safe-area-inset-bottom));
+        box-sizing: border-box;
+        position: sticky;
+        bottom: 0;
+        background: var(--lumo-base-color);
+        border-top: 1px solid var(--lumo-contrast-20pct);
+    }
+
+    .strategy-keep {
+        padding: var(--lumo-space-xs) var(--lumo-space-s);
+        gap: var(--lumo-space-xs) var(--lumo-space-s);
+        font-size: var(--lumo-font-size-s);
+    }
+
+    .strategy-page .compact-split > vaadin-vertical-layout {
+        gap: 0;
+    }
+
+    .strategy-page vaadin-tabsheet::part(content) {
+        padding: var(--lumo-space-xs) var(--lumo-space-s);
+    }
+
+    .strategy-whose {
+        flex: 1 1 100%;
+        font-weight: 600;
+    }
+
+    /* the text is read, or written, not both beside each other; the button below turns it */
+    .strategy-page .w-md-editor-show-preview .w-md-editor-toolbar, .strategy-page .w-md-editor-toolbar > ul:last-child {
+        display: none;
+    }
+
+    .strategy-page .w-md-editor-toolbar > ul {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .strategy-page .w-md-editor-toolbar li > button {
+        min-width: 44px;
+        height: 44px;
+    }
+
+    .strategy-page .panel-side:empty::after {
+        content: "What the model does is written here while it works.";
+    }
+}
+
+/* a phone on its side: one line of controls, the header in one line */
+@media (max-width: 900px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse) {
+    .compact-split > .panel-side {
+        inset: 0 0 0 auto;
+        width: 50% !important;
+        height: 100% !important;
+        border-top: 0;
+        border-inline-start: 1px solid var(--lumo-contrast-30pct);
+    }
+
+    .replay-foot {
+        flex-wrap: nowrap;
+    }
+
+    /* the strategy's buttons beside it, so that the text has the height */
+    .page-fill.strategy-page {
+        padding-inline-end: 7em;
+    }
+
+    .strategy-page > .compact-bar {
+        position: fixed;
+        inset: auto 0 0 auto;
+        width: 7em;
+        flex-direction: column;
+        border: 0;
+        z-index: 3;
+    }
+
+    .strategy-page > .compact-bar vaadin-button {
+        flex: 0 0 44px;
+        width: 100%;
+    }
+
+    .strategy-keep {
+        flex-wrap: nowrap !important;
+        overflow: hidden;
+    }
+
+    .strategy-whose, .strategy-keep > span {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .strategy-keep > vaadin-button {
+        flex-shrink: 0;
+    }
+
+    .replay-foot > .replay-controls {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+    }
+
+    .replay-foot > .compact-bar {
+        flex: 0 0 auto;
+        width: auto;
+    }
+
+    .replay-foot > .compact-bar vaadin-button {
+        flex: 0 0 auto;
+    }
+
+    .replay-position, .replay-page .replay-result {
+        display: none;
+    }
+
+    .replay-jump > vaadin-select {
+        flex-basis: 7em;
+        width: 7em;
+    }
+
+    .vtes-header:has(+ .compact-page) {
+        padding: 0 var(--lumo-space-s);
+    }
+
+    .vtes-header:has(+ .compact-page) .vtes-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
 }

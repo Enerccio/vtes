@@ -51,7 +51,6 @@ A melee weapon has `tags weapon, melee`, and "Strike: strength +1 damage" is `da
 
 "Requires …" for the minion that equips is `requires`, as on any card. "Burn this card to …" is a cost:
 
-<!-- part -->
 ```kotlin
 card 1000000 "Padded Vest" {
   traits {
@@ -71,5 +70,3 @@ card 1000000 "Padded Vest" {
   }
 }
 ```
-
-The test table doesn't get to see an ability like these two: watch a game for it.

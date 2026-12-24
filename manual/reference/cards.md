@@ -1021,11 +1021,11 @@ ability {
 
 ## Modifiers
 
-Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way.
+Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.
 
 ### aim_from_library
 
-As the minion chooses a gun strike, the first aim card from the top of its controller's library is offered with the aims in hand, at no cost, its requirements the minion's to meet; the library is shuffled after (Mikael Birkholm, LSJ 20100511).
+As the minion chooses a gun strike, the first aim card from the top of its controller's library is offered with the aims in hand, at no cost, its requirements the minion's to meet; the library is shuffled after (Mikael Birkholm, LSJ 20100511). Only in `static`.
 
 ```kotlin
 aim_from_library(minion: minion)
@@ -1060,7 +1060,7 @@ lasting combat { cannot_cancel_frenzy(this); cannot_end_by_press(this) }
 
 ### cannot_have_tagged
 
-No card with the tag can be put on the minion (Iliana: "contracts cannot be placed on Iliana"): `may_hold` is false for it.
+No card with the tag can be put on the minion (Iliana: "contracts cannot be placed on Iliana"): `may_hold` is false for it. Only in `static`.
 
 ```kotlin
 cannot_have_tagged(minion: minion, tag: tag)
@@ -1077,7 +1077,7 @@ static { cannot_have_tagged(self, #haven) }
 
 ### cannot_play_action_cards
 
-The minion cannot play action cards (Beast, The Leatherface of Detroit); basic actions and actions from cards in play stay open.
+The minion cannot play action cards (Beast, The Leatherface of Detroit); basic actions and actions from cards in play stay open. Only in `static`.
 
 ```kotlin
 cannot_play_action_cards(minion: minion)
@@ -1191,7 +1191,7 @@ mode [VIC] {
 
 ### combat_cards_replaced_at_unlock
 
-Combat cards the minion plays are not replaced until its controller's next unlock phase (Nedal, The Careless).
+Combat cards the minion plays are not replaced until its controller's next unlock phase (Nedal, The Careless). Only in `static`.
 
 ```kotlin
 combat_cards_replaced_at_unlock(minion: minion)
@@ -1207,7 +1207,7 @@ static { combat_cards_replaced_at_unlock(self) }
 
 ### delayed_discipline_replacement
 
-Cards requiring a Discipline that the minion plays during an action are not replaced until the end of that action or until a Methuselah's hand is empty, whichever comes first (Blood Weakens).
+Cards requiring a Discipline that the minion plays during an action are not replaced until the end of that action or until a Methuselah's hand is empty, whichever comes first (Blood Weakens). Only in `static`.
 
 ```kotlin
 delayed_discipline_replacement(minion: minion)
@@ -1227,7 +1227,7 @@ static {
 
 ### discard_action_replaced_at_unlock
 
-A card discarded as a discard phase action is replaced only as its Methuselah's next unlock phase begins, before anything unlocks (Port Authority, ANK 20200629-2).
+A card discarded as a discard phase action is replaced only as its Methuselah's next unlock phase begins, before anything unlocks (Port Authority, ANK 20200629-2). Only in `static`.
 
 ```kotlin
 discard_action_replaced_at_unlock()
@@ -1283,7 +1283,7 @@ mode [CEL] {
 
 ### every_hand_size
 
-Every Methuselah's hand size changes (Jan Pieterzoon: "every Methuselah's hand size is reduced by 1").
+Every Methuselah's hand size changes (Jan Pieterzoon: "every Methuselah's hand size is reduced by 1"). Only in `static`.
 
 ```kotlin
 every_hand_size(amount: int)
@@ -1302,7 +1302,7 @@ static {
 
 ### extra_replacement_draw
 
-Each time the minion's controller draws to replace a card the minion played as an acting minion, they may draw an additional card (discard afterward), after seeing the replacement (Learjet, LSJ 20050224-4); with a delayed replacement, when it is drawn (PIB 20110718). discipline: only for cards requiring it, and played by the minion in any role (Ira Rivers: "when Ira plays a card that requires Auspex").
+Each time the minion's controller draws to replace a card the minion played as an acting minion, they may draw an additional card (discard afterward), after seeing the replacement (Learjet, LSJ 20050224-4); with a delayed replacement, when it is drawn (PIB 20110718). discipline: only for cards requiring it, and played by the minion in any role (Ira Rivers: "when Ira plays a card that requires Auspex"). Only in `static`.
 
 ```kotlin
 extra_replacement_draw(minion: minion, discipline: discipline?, card_type: card_type?)
@@ -1347,7 +1347,7 @@ strike "strength ranged" {
 
 ### forces_withdrawal
 
-Brinksmanship: any Methuselah who has exhausted their library and begins their unlock phase with less than a full hand must attempt to withdraw (Rulebook p. 38); a failed withdrawal ousts them at their next unlock phase, and a successful one ousts the player named.
+Brinksmanship: any Methuselah who has exhausted their library and begins their unlock phase with less than a full hand must attempt to withdraw (Rulebook p. 38); a failed withdrawal ousts them at their next unlock phase, and a successful one ousts the player named. Only in `static`.
 
 ```kotlin
 forces_withdrawal(player: methuselah)
@@ -1420,7 +1420,7 @@ static { immune_to_tag(self, #frenzy) }
 
 ### loses_abilities
 
-The card has no effects: its abilities are not offered and its statics not read (Klaus van der Veken: "may cancel the effects of one of your prey's hunting grounds").
+The card has no effects: its abilities are not offered and its statics not read (Klaus van der Veken: "may cancel the effects of one of your prey's hunting grounds"). Only in `static`.
 
 ```kotlin
 loses_abilities(card: card)
@@ -1441,7 +1441,7 @@ static if self.marked_card.controller == you.prey { loses_abilities(self.marked_
 
 ### no_more
 
-No more cards with the tag can be put in play (Blood Trade: boons).
+No more cards with the tag can be put in play (Blood Trade: boons). Only in `static`.
 
 ```kotlin
 no_more(tag: tag)
@@ -1484,7 +1484,7 @@ passes { burn(m) }
 
 ### no_replacement_in_minion_phase
 
-The Methuselah does not replace cards during any Methuselah's minion phase (The Meddling of Semsith): a card to replace then is replaced as that minion phase ends. A card's own "do not replace until" stands as it is (LSJ 20070320-1: the longest wins).
+The Methuselah does not replace cards during any Methuselah's minion phase (The Meddling of Semsith): a card to replace then is replaced as that minion phase ends. A card's own "do not replace until" stands as it is (LSJ 20070320-1: the longest wins). Only in `static`.
 
 ```kotlin
 no_replacement_in_minion_phase(player: methuselah)
@@ -1512,7 +1512,7 @@ ability "burn" {
 
 ### no_replacement_while_acting
 
-While the minion is acting, the cards it plays are not replaced until the end of the action (Skidmark, Minor Curse \[mal\]); `until_discard_phase`: until the discard phase of that turn (Minor Curse \[MAL\]).
+While the minion is acting, the cards it plays are not replaced until the end of the action (Skidmark, Minor Curse \[mal\]); `until_discard_phase`: until the discard phase of that turn (Minor Curse \[MAL\]). Only in `static`.
 
 ```kotlin
 no_replacement_while_acting(minion: minion, until_discard_phase: bool?)
@@ -1529,7 +1529,7 @@ static { no_replacement_while_acting(self) }
 
 ### no_replacement_while_unlocked
 
-While the minion is unlocked, its controller does not replace the cards they play during their own turn until it locks or the turn ends (Hagar Stone).
+While the minion is unlocked, its controller does not replace the cards they play during their own turn until it locks or the turn ends (Hagar Stone). Only in `static`.
 
 ```kotlin
 no_replacement_while_unlocked(minion: minion)
@@ -1563,7 +1563,7 @@ static during combat if combat.involves(self) { open_hand(combat.opponent_of(sel
 
 ### play_from_ash_heaps
 
-The minion may play a card of the type from another Methuselah's ash heap as if it were in its controller's hand: not replaced, and removed from the game when it would be burned (Vestgeir).
+The minion may play a card of the type from another Methuselah's ash heap as if it were in its controller's hand: not replaced, and removed from the game when it would be burned (Vestgeir). Only in `static`.
 
 ```kotlin
 play_from_ash_heaps(minion: minion, card_type: card_type)
@@ -1621,7 +1621,7 @@ mode [OBL] {
 
 ### replacement_source
 
-The player may draw the replacement of a card they play from another Methuselah's library (Agaitas): only the replacement as the card is played, not a delayed one (LSJ 20020718) or an additional draw (LSJ 20011202). `face_up`: the card drawn stays face up in their hand; it goes to its owner's zones (RTR 19970425).
+The player may draw the replacement of a card they play from another Methuselah's library (Agaitas): only the replacement as the card is played, not a delayed one (LSJ 20020718) or an additional draw (LSJ 20011202). `face_up`: the card drawn stays face up in their hand; it goes to its owner's zones (RTR 19970425). Only in `static`.
 
 ```kotlin
 replacement_source(player: methuselah, library_of: methuselah, face_up: bool?)
@@ -1666,7 +1666,7 @@ mode [AUS] {
 
 ### sees_top
 
-The viewer may look at the top card of the owner's "library" or "crypt" (Tusk, Grendel; Tiberius: the prey's library in your unlock phase). Information only.
+The viewer may look at the top card of the owner's "library" or "crypt" (Tusk, Grendel; Tiberius: the prey's library in your unlock phase). Information only. Only in `static`.
 
 ```kotlin
 sees_top(viewer: methuselah, owner: methuselah, zone: string)
@@ -1684,7 +1684,7 @@ static if self.ready { sees_top(you, you, "crypt") }
 
 ### stored_names_as_superior
 
-The minion plays cards named as the cards stored on the holder as if it had the Disciplines they require at the superior level (Inceptor).
+The minion plays cards named as the cards stored on the holder as if it had the Disciplines they require at the superior level (Inceptor). Only in `static`.
 
 ```kotlin
 stored_names_as_superior(minion: minion, holder: card)

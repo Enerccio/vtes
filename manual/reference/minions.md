@@ -586,11 +586,11 @@ mode [VIC] {
 
 ## Modifiers
 
-Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way.
+Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.
 
 ### any_circle
 
-Blood Brothers play cards that require Sanguinus as if the minion were a member of any circle (Angelo): `same_circle` holds between it and any minion.
+Blood Brothers play cards that require Sanguinus as if the minion were a member of any circle (Angelo): `same_circle` holds between it and any minion. Only in `static`.
 
 ```kotlin
 any_circle(minion: minion)
@@ -617,7 +617,7 @@ ability "burn a location" {
 
 ### any_discipline_basic
 
-The vampire may play cards that require a Discipline as though it had the basic level of that Discipline (Ian Forestal); not Maleficia or Striga, which are not Disciplines.
+The vampire may play cards that require a Discipline as though it had the basic level of that Discipline (Ian Forestal); not Maleficia or Striga, which are not Disciplines. Only in `static`.
 
 ```kotlin
 any_discipline_basic(minion: minion)
@@ -634,7 +634,7 @@ static { master_discipline_superior(self) }
 
 ### as_any_clan_and_sect
 
-The vampire, and its controller, play cards requiring a sect and/or clan as if it were of that sect and clan (Mata Hari): only the requirements of the card being played see it so. `once_each_game`: each clan and sect only once each game (Vidal Jarbeaux), counted as the card is played, a cancelled one too (ANK 20200710). traits: also a title (as a member of its sect), Red List, Black Hand, Seraph or flight, or the lack of one, each once each game the same way (Vidal Jarbeaux, LSJ 20050128, LSJ 20081120-1); the card's own effects see it. `titles_and_sects`: a title (as a member of its sect) and a sect, never a clan (Vlad Tepes).
+The vampire, and its controller, play cards requiring a sect and/or clan as if it were of that sect and clan (Mata Hari): only the requirements of the card being played see it so. `once_each_game`: each clan and sect only once each game (Vidal Jarbeaux), counted as the card is played, a cancelled one too (ANK 20200710). traits: also a title (as a member of its sect), Red List, Black Hand, Seraph or flight, or the lack of one, each once each game the same way (Vidal Jarbeaux, LSJ 20050128, LSJ 20081120-1); the card's own effects see it. `titles_and_sects`: a title (as a member of its sect) and a sect, never a clan (Vlad Tepes). Only in `static`.
 
 ```kotlin
 as_any_clan_and_sect(minion: minion, once_each_game: bool?, traits: bool?, titles_and_sects: bool?)
@@ -675,7 +675,7 @@ effect {
 
 ### cannot_diablerise
 
-The vampire cannot commit diablerie: no diablerise action, no diablerie as the blocker of a leave torpor action (Alastor).
+The vampire cannot commit diablerie: no diablerise action, no diablerie as the blocker of a leave torpor action (Alastor). Only in `static`.
 
 ```kotlin
 cannot_diablerise(minion: minion)
@@ -691,7 +691,7 @@ static { cannot_diablerise(self) }
 
 ### cannot_have_equipment
 
-The minion cannot have equipment: none is offered to it, from hand or another minion (Beast, The Leatherface of Detroit; Ponticulus).
+The minion cannot have equipment: none is offered to it, from hand or another minion (Beast, The Leatherface of Detroit; Ponticulus). Only in `static`.
 
 ```kotlin
 cannot_have_equipment(minion: minion)
@@ -707,7 +707,7 @@ static { sterile(self); cannot_have_equipment(self); cannot_use_equipment(self) 
 
 ### cannot_play_superior
 
-The minion cannot play cards at the superior level of a Discipline (Fata Amria).
+The minion cannot play cards at the superior level of a Discipline (Fata Amria). Only in `static`.
 
 ```kotlin
 cannot_play_superior(minion: minion)
@@ -761,7 +761,7 @@ ability {
 
 ### capacity_cap
 
-Vampires with capacity greater than the amount (minimum 1) are considered to have that capacity, including changes from other effects (Wormwood, LSJ 20051205); excess blood drains.
+Vampires with capacity greater than the amount (minimum 1) are considered to have that capacity, including changes from other effects (Wormwood, LSJ 20051205); excess blood drains. Only in `static`.
 
 ```kotlin
 capacity_cap(amount: int)
@@ -782,7 +782,7 @@ static { capacity_cap(self.counters) }
 
 ### capacity_for_others
 
-For cards played by other Methuselahs, the vampire has that much more capacity (Orun).
+For cards played by other Methuselahs, the vampire has that much more capacity (Orun). Only in `static`.
 
 ```kotlin
 capacity_for_others(minion: minion, amount: int)
@@ -807,7 +807,7 @@ on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye") + 
 
 ### chosen_discipline_level
 
-The vampire has one more level of the Discipline chosen on the card (Spontaneous Power).
+The vampire has one more level of the Discipline chosen on the card (Spontaneous Power). Only in `static`.
 
 ```kotlin
 chosen_discipline_level(minion: minion, card: card)
@@ -830,7 +830,7 @@ static { chosen_discipline_level(bearer, self) }
 
 ### chosen_disciplines_superior
 
-The minion has the superior level of each Discipline chosen for the card (`choose_discipline` with count: Call the Great Beast).
+The minion has the superior level of each Discipline chosen for the card (`choose_discipline` with count: Call the Great Beast). Only in `static`.
 
 ```kotlin
 chosen_disciplines_superior(minion: minion, card: card)
@@ -847,7 +847,7 @@ chosen_disciplines_superior(minion(self), self)
 
 ### circle
 
-The minion belongs to that Blood Brother circle (Rulebook p. 41: "Chicago Circle:" on the card).
+The minion belongs to that Blood Brother circle (Rulebook p. 41: "Chicago Circle:" on the card). Only in `static`.
 
 ```kotlin
 circle(minion: minion, name: string)
@@ -864,7 +864,7 @@ static { circle(self, "Kiev"); sterile(self) }
 
 ### clan_and_sect_from
 
-The minion has the clan and sect imprinted on the card (Derange; ENGINE-CONV-013).
+The minion has the clan and sect imprinted on the card (Derange; ENGINE-CONV-013). Only in `static`.
 
 ```kotlin
 clan_and_sect_from(minion: minion, card: card)
@@ -908,7 +908,7 @@ static if self.counters >= 7 { clan_discipline(Giovanni, [NEC]) }
 
 ### combat_cards_as_superior
 
-Vampires with the basic level of the discipline can play combat cards requiring it as if they had it at superior (Tremere Convocation).
+Vampires with the basic level of the discipline can play combat cards requiring it as if they had it at superior (Tremere Convocation). Only in `static`.
 
 ```kotlin
 combat_cards_as_superior(discipline: discipline)
@@ -924,7 +924,7 @@ static { combat_cards_as_superior([tha]) }
 
 ### combat_disciplines_superior
 
-The vampire plays combat cards as if it had the superior level of each Discipline it has (Haven Affinity).
+The vampire plays combat cards as if it had the superior level of each Discipline it has (Haven Affinity). Only in `static`.
 
 ```kotlin
 combat_disciplines_superior(minion: minion)
@@ -972,7 +972,7 @@ static {
 
 ### diablerist_cannot_take
 
-A vampire diablerizing the bearer cannot take this card (Soul Gem of Etrius).
+A vampire diablerizing the bearer cannot take this card (Soul Gem of Etrius). Only in `static`.
 
 ```kotlin
 diablerist_cannot_take(card: card)
@@ -1005,7 +1005,7 @@ static { discipline(self, [fli]) }
 
 ### discipline_as_superior
 
-The minion plays cards requiring the Discipline as though it had the superior level (Infernal Pact), whether it has the Discipline or not.
+The minion plays cards requiring the Discipline as though it had the superior level (Infernal Pact), whether it has the Discipline or not. Only in `static`.
 
 ```kotlin
 discipline_as_superior(minion: minion, discipline: discipline)
@@ -1025,7 +1025,7 @@ static { discipline_as_superior(bearer, self.chosen_discipline) }
 
 ### discipline_basic_for
 
-The Methuselah's vampires may play cards requiring the Discipline at the basic level as though they had it, the card costing them extra blood more (Phagian); minion: only that vampire (Amulet of Temporal Perception: "this vampire can burn 1 blood to play a card requiring Temporis as if they had basic Temporis").
+The Methuselah's vampires may play cards requiring the Discipline at the basic level as though they had it, the card costing them extra blood more (Phagian); minion: only that vampire (Amulet of Temporal Perception: "this vampire can burn 1 blood to play a card requiring Temporis as if they had basic Temporis"). Only in `static`.
 
 ```kotlin
 discipline_basic_for(player: methuselah, discipline: discipline, extra: int, minion: minion?)
@@ -1146,7 +1146,7 @@ on master_phase(bearer.controller) if bearer.locked { burn(self) }
 
 ### gains_seraph
 
-The vampire is a Seraph (Seraph).
+The vampire is a Seraph (Seraph). Only in `static`.
 
 ```kotlin
 gains_seraph(minion: minion)
@@ -1171,7 +1171,7 @@ static { gains_seraph(bearer) }
 
 ### hand_size_by_capacity
 
-Each Methuselah gets +1 hand size for each ready vampire with capacity above that they control (Servius Marius Pustula).
+Each Methuselah gets +1 hand size for each ready vampire with capacity above that they control (Servius Marius Pustula). Only in `static`.
 
 ```kotlin
 hand_size_by_capacity(capacity: int)
@@ -1187,7 +1187,7 @@ static { hand_size_by_capacity(7) }
 
 ### held_in_torpor
 
-The vampire cannot be moved to the ready region or be diablerised (Carver's Meat Packing and Storage's hostage counters).
+The vampire cannot be moved to the ready region or be diablerised (Carver's Meat Packing and Storage's hostage counters). Only in `static`.
 
 ```kotlin
 held_in_torpor(minion: minion)
@@ -1203,7 +1203,7 @@ static { for each v: vampire where v.counters_of("hostage") >= 1 { held_in_torpo
 
 ### immune_to_gehenna
 
-Gehenna events in play do not affect the vampire: the statics of a card tagged gehenna naming it are not read (Karen Suadela).
+Gehenna events in play do not affect the vampire: the statics of a card tagged gehenna naming it are not read (Karen Suadela). Only in `static`.
 
 ```kotlin
 immune_to_gehenna(minion: minion)
@@ -1220,7 +1220,7 @@ static during during_action if action.acting == self and action.undirected { ste
 
 ### kind_instead
 
-The ally is of that kind instead of what it used to be (Pressing Flesh: "This ally is a zombie instead of what it used to be"): `of_kind` reads it.
+The ally is of that kind instead of what it used to be (Pressing Flesh: "This ally is a zombie instead of what it used to be"): `of_kind` reads it. Only in `static`.
 
 ```kotlin
 kind_instead(minion: minion, kind: string)
@@ -1237,7 +1237,7 @@ kind_instead(bearer, "zombie")
 
 ### kind_starting_life
 
-Allies and retainers of the kind come into play with more life (Carmine Giovanni: "Wraiths come into play with 1 additional life"). player: only those that Methuselah controls (Ashur-uballit: "zombies ... you recruit or employ").
+Allies and retainers of the kind come into play with more life (Carmine Giovanni: "Wraiths come into play with 1 additional life"). player: only those that Methuselah controls (Ashur-uballit: "zombies ... you recruit or employ"). Only in `static`.
 
 ```kotlin
 kind_starting_life(kind: string, amount: int, player: methuselah?)
@@ -1256,7 +1256,7 @@ static if self.ready { kind_starting_life("zombie", 1, player: you) }
 
 ### life_from_bearer
 
-A retainer that would lose life or be burned: its bearer burns a blood or life instead, and the retainer is burned only if the bearer can't (Ilomba).
+A retainer that would lose life or be burned: its bearer burns a blood or life instead, and the retainer is burned only if the bearer can't (Ilomba). Only in `static`.
 
 ```kotlin
 life_from_bearer(retainer: card)
@@ -1284,7 +1284,7 @@ static { life_from_bearer(self) }
 
 ### linked_discipline
 
-Each vampire of the clan is considered to have the second Discipline at the level it has the first, read from the layer below every link (Treaty of Laibach; ENGINE-CONV-004).
+Each vampire of the clan is considered to have the second Discipline at the level it has the first, read from the layer below every link (Treaty of Laibach; ENGINE-CONV-004). Only in `static`.
 
 ```kotlin
 linked_discipline(clan: clan, from: discipline, to: discipline)
@@ -1327,7 +1327,7 @@ static { master_discipline(bearer, [ani]) }
 
 ### master_discipline_superior
 
-Each Master: Discipline card on the vampire gives it the superior level of its Discipline (Ian Forestal).
+Each Master: Discipline card on the vampire gives it the superior level of its Discipline (Ian Forestal). Only in `static`.
 
 ```kotlin
 master_discipline_superior(minion: minion)
@@ -1363,7 +1363,7 @@ static if self.merged { merged_sect(self, Anarch) }
 
 ### must_diablerise
 
-While an older vampire it may diablerise is in torpor, the vampire's diablerie actions are mandatory, unless it must hunt (Phillipe Rigaud).
+While an older vampire it may diablerise is in torpor, the vampire's diablerie actions are mandatory, unless it must hunt (Phillipe Rigaud). Only in `static`.
 
 ```kotlin
 must_diablerise(minion: minion)
@@ -1406,7 +1406,7 @@ static if self.merged { not_infernal(self); not_red_list(self); capacity(self, -
 
 ### not_mortal
 
-The ally is not mortal (Ghouled: "considered a ghoul and not a mortal").
+The ally is not mortal (Ghouled: "considered a ghoul and not a mortal"). Only in `static`.
 
 ```kotlin
 not_mortal(minion: minion)
@@ -1451,7 +1451,7 @@ effect { lasting game { not_red_list(t) } }
 
 ### play_as_clan
 
-The minion plays cards requiring the clan as if it were of it (Tatiana Stepanova: "as if she were of that required clan"): only the requirements of the card being played see it so.
+The minion plays cards requiring the clan as if it were of it (Tatiana Stepanova: "as if she were of that required clan"): only the requirements of the card being played see it so. Only in `static`.
 
 ```kotlin
 play_as_clan(minion: minion, clan: clan)
@@ -1468,7 +1468,7 @@ static { play_as_clan(self, Ventrue) }
 
 ### play_as_sect
 
-The minion plays cards requiring the sect as if it were of it (Kemintiri \[MERGED\]: "a Camarilla vampire"); with `play_as_clan`, any combination of them.
+The minion plays cards requiring the sect as if it were of it (Kemintiri \[MERGED\]: "a Camarilla vampire"); with `play_as_clan`, any combination of them. Only in `static`.
 
 ```kotlin
 play_as_sect(minion: minion, sect: sect)
@@ -1486,7 +1486,7 @@ static if self.title == baron { play_as_title(self, prince) }
 
 ### play_as_title
 
-The minion may play a card that requires the title as if it had it, burning the card named to do so (Will of the Council: "burn this card to play a card that requires a prince as if he or she were a prince"). Only that card's requirements see the title. With no card nothing is burned (Kemintiri \[MERGED\]: "as if she met a justicar title"). named: only cards of that name; `from_ash_heap`: they may be played from its controller's ash heap too (Imperator, Karsh: "cards named Blood Hunt from your hand or ash heap as a prince"). blood: the minion burns that much blood more to do so, `action_only`: only for action cards (Matteus: "may burn 1 additional blood to play an action card that requires an archbishop or cardinal").
+The minion may play a card that requires the title as if it had it, burning the card named to do so (Will of the Council: "burn this card to play a card that requires a prince as if he or she were a prince"). Only that card's requirements see the title. With no card nothing is burned (Kemintiri \[MERGED\]: "as if she met a justicar title"). named: only cards of that name; `from_ash_heap`: they may be played from its controller's ash heap too (Imperator, Karsh: "cards named Blood Hunt from your hand or ash heap as a prince"). blood: the minion burns that much blood more to do so, `action_only`: only for action cards (Matteus: "may burn 1 additional blood to play an action card that requires an archbishop or cardinal"). Only in `static`.
 
 ```kotlin
 play_as_title(minion: minion, title: title, card: card?, named: string?, from_ash_heap: bool?, blood: int?, action_only: bool?)
@@ -1541,7 +1541,7 @@ static { play_as_vampire(self, [tha], capacity: 3) }
 
 ### play_as_vampire_from_card
 
-The ally plays cards requiring the basic level of the Discipline of each Master: Discipline card on it as a vampire (Bima, LSJ 20071006).
+The ally plays cards requiring the basic level of the Discipline of each Master: Discipline card on it as a vampire (Bima, LSJ 20071006). Only in `static`.
 
 ```kotlin
 play_as_vampire_from_card(minion: minion)
@@ -1585,7 +1585,7 @@ static {
 
 ### sect_rewrite
 
-A global rewrite of the sect layer ([design notes](https://github.com/Enerccio/vtes/blob/master/docs/design.md), Fall of the Camarilla): vampires whose sect is from are considered to be of sect to, applied after the set-sect effects whatever their time, and title benefits need the sect to match.
+A global rewrite of the sect layer ([design notes](https://github.com/Enerccio/vtes/blob/master/docs/design.md), Fall of the Camarilla): vampires whose sect is from are considered to be of sect to, applied after the set-sect effects whatever their time, and title benefits need the sect to match. Only in `static`.
 
 ```kotlin
 sect_rewrite(from: sect, to: sect)
@@ -1605,7 +1605,7 @@ static { sect_rewrite(Camarilla, Independent) }
 
 ### starting_life
 
-The ally or retainer's starting life is the amount (Homunculus \[PRO\]).
+The ally or retainer's starting life is the amount (Homunculus \[PRO\]). Only in `static`.
 
 ```kotlin
 starting_life(card: card, amount: int)
@@ -1646,7 +1646,7 @@ static { sterile(self) }
 
 ### unmet_power
 
-Each imbued can have and use one power card whose requirements it doesn't meet (Edge Explosion).
+Each imbued can have and use one power card whose requirements it doesn't meet (Edge Explosion). Only in `static`.
 
 ```kotlin
 unmet_power()

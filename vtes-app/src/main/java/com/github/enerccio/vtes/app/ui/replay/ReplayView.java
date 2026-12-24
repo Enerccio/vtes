@@ -13,6 +13,7 @@ import com.github.enerccio.vtes.app.replay.Replay;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
+import com.github.enerccio.vtes.app.ui.Panels;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.Key;
@@ -23,6 +24,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Input;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
@@ -33,6 +35,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.shared.Registration;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import org.slf4j.Logger;
@@ -47,14 +50,30 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Watch a bot game: choose the number of seats (2 to 5) and a deck and a bot for each, type a seed, press Play. The game is played to
  * the end at once ({@link ReplayService}); then the buttons (or the arrow keys) step through it, the table drawn on a
- * canvas and the log beside it, lines of the current step marked and later lines hidden.
+ * canvas and the log beside it, lines of the current step marked and later lines hidden. On a small window the table has the page, with the
+ * controls under it (a slider and the turns too), and the choice of a game, the look of the table and the log open over it ({@link Panels}).
  */
 @Configurable(preConstruction = true)
 public class ReplayView extends VerticalLayout {
 
     private static final Logger log = LoggerFactory.getLogger(ReplayView.class);
 
-    static final int AUTOPLAY_MS = 600;
+    /** How long a step stays when the replay plays by itself; a wide window has the normal speed only. */
+    private enum Speed {
+        NORMAL("1\u00d7", 600), FAST("2\u00d7", 300), SLOW("\u00bd\u00d7", 1200);
+
+        final String label;
+        final int ms;
+
+        Speed(String label, int ms) {
+            this.label = label;
+            this.ms = ms;
+        }
+
+        Speed next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+    }
 
     @Autowired
     private ReplayService replays;
@@ -87,6 +106,7 @@ public class ReplayView extends VerticalLayout {
     private final Checkbox follow = new Checkbox("Follow turn", true);
     private final Checkbox upright = new Checkbox("Upright layout", false);
     private final Checkbox flip = new Checkbox("Flip cards", false);
+    private final Checkbox seatBySeat = Panels.small(new Checkbox("Seat by seat", true));
     private final HorizontalLayout seatRow = new HorizontalLayout();
     private final TextField seed = new TextField("Seed");
     private final Select<SavedGame> saved = new Select<>();
@@ -107,6 +127,18 @@ public class ReplayView extends VerticalLayout {
     private final Button forward = new Button(VaadinIcon.STEP_FORWARD.create(), e -> go(this.step + 1));
     private final Button last = new Button(VaadinIcon.FAST_FORWARD.create(), e -> go(Integer.MAX_VALUE));
     private final Span position = new Span();
+    private Speed pace = Speed.NORMAL;
+    private final Button speed = Panels.small(new Button(pace.label, e -> speed(this.pace.next())));
+    /** The first step of each turn. */
+    private final Select<Integer> turns = new Select<>();
+    private List<Integer> turnSteps = List.of();
+    private final Input slider = new Input();
+    private final Panels panels = new Panels(this);
+    private final Button chooseGame = panels.button("game", "Game", VaadinIcon.COG, () -> {
+    });
+    private final Button look = panels.button("look", "View", VaadinIcon.EYE, () -> {
+    });
+    private final Button besides = panels.button("side", "Log", VaadinIcon.LINES, this::revealLog);
 
     private VerticalLayout setup;
     /** Instead of the setup while a card is tried: which card, and what is to know of the game. */
@@ -123,7 +155,7 @@ public class ReplayView extends VerticalLayout {
 
     public ReplayView() {
         setSizeFull();
-        addClassName("page-fill");
+        addClassNames("page-fill", "replay-page");
         setPadding(true);
         setSpacing(true);
 
@@ -165,7 +197,10 @@ public class ReplayView extends VerticalLayout {
             }
         });
         follow.setTooltipText("Turn the table so the Methuselah whose turn it is faces you");
-        HorizontalLayout options2 = new HorizontalLayout(players, seed, random, start, camera, follow, upright, flip);
+        HorizontalLayout options2 = new HorizontalLayout(new Div(players, seed, random, start), new Div(camera, follow, seatBySeat, upright, flip));
+        options2.getComponentAt(0).addClassNames("setup-part", "setup-game");
+        options2.getComponentAt(1).addClassNames("setup-part", "setup-look");
+        seatBySeat.addValueChangeListener(e -> table.seatBySeat(e.getValue()));
         upright.setTooltipText("Lay every seat out upright, facing you, keeping its place around the table");
         upright.addValueChangeListener(e -> {
             table.upright(e.getValue());
@@ -196,19 +231,25 @@ public class ReplayView extends VerticalLayout {
         savedRow.setWrap(true);
         savedRow.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         setup = new VerticalLayout(options2, seatRow, savedRow);
+        setup.addClassName("replay-setup");
+        seatRow.addClassNames("setup-game", "replay-seats");
+        savedRow.addClassNames("setup-game", "replay-seats");
         setup.setPadding(false);
         setup.setSpacing(false);
         setup.setWidthFull();
 
         table.setSizeFull();
+        table.fills(true);
         logPanel.addClassName("replay-log");
         logPanel.setSizeFull();
         side.add("Log", logPanel);
         chatTab = side.add("Model chat", chat);
         chatTab.setVisible(false);
         side.setSizeFull();
+        side.addClassName("panel-side");
         SplitLayout split = new SplitLayout(table, side);
         split.setSizeFull();
+        split.addClassName("compact-split");
         split.setSplitterPosition(72);
 
         first.setTooltipText("To the start");
@@ -216,10 +257,37 @@ public class ReplayView extends VerticalLayout {
         play.setTooltipText("Play / pause (space)");
         forward.setTooltipText("Step forward (→)");
         last.setTooltipText("To the end");
-        HorizontalLayout controls = new HorizontalLayout(first, back, play, forward, last, position);
+        HorizontalLayout controls = new HorizontalLayout(first, back, play, forward, last, speed, position);
+        controls.addClassName("replay-controls");
+        speed.setTooltipText("Speed");
+        position.addClassName("replay-position");
+        turns.setAriaLabel("Turn");
+        turns.addValueChangeListener(e -> {
+            if (e.isFromClient() && e.getValue() != null) {
+                stopAutoplay();
+                go(e.getValue());
+            }
+        });
+        slider.setType("range");
+        slider.setAriaLabel("Step");
+        slider.getElement().setAttribute("min", "0");
+        slider.setValueChangeMode(ValueChangeMode.TIMEOUT);
+        slider.setValueChangeTimeout(150);
+        slider.addValueChangeListener(e -> {
+            if (e.isFromClient() && e.getValue() != null && e.getValue().matches("\\d{1,9}")) {
+                stopAutoplay();
+                go(Integer.parseInt(e.getValue()));
+            }
+        });
+        Div jump = Panels.small(new Div(turns, slider));
+        jump.addClassName("replay-jump");
+        Div bar = Panels.small(new Div(chooseGame, look, besides));
+        bar.addClassName("compact-bar");
         controls.setWrap(true);
         controls.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
-        HorizontalLayout footer = new HorizontalLayout(controls, result);
+        HorizontalLayout footer = new HorizontalLayout(controls, jump, bar, result);
+        footer.addClassName("replay-foot");
+        result.addClassName("replay-result");
         footer.setWidthFull();
         footer.expand(controls);
         footer.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
@@ -236,6 +304,7 @@ public class ReplayView extends VerticalLayout {
         Shortcuts.addShortcutListener(this, () -> go(step + 1), Key.ARROW_RIGHT).listenOn(this);
         Shortcuts.addShortcutListener(this, this::toggleAutoplay, Key.SPACE).listenOn(this);
         update();
+        panels.open("game");
     }
 
     /** A game of bots with the draft of a card of the user's ({@code /replay?card=<uuid>}), open where the card is used. */
@@ -245,6 +314,9 @@ public class ReplayView extends VerticalLayout {
 
     private void tryCard(String uuid, long from) {
         setup.setVisible(false);
+        chooseGame.setVisible(false);
+        look.setVisible(false);
+        panels.close();
         tryBar.setVisible(true);
         tryBar.removeAll();
         Anchor back = new Anchor("cards/" + uuid, "Back to the card");
@@ -437,8 +509,27 @@ public class ReplayView extends VerticalLayout {
             side.setSelectedIndex(0);
         }
         chat.show(said, names);
+        turnSteps = new ArrayList<>();
+        for (int i = 0; i < replay.steps().size(); i++) {
+            if (i == 0 || replay.steps().get(i).table().turn() != replay.steps().get(i - 1).table().turn()) {
+                turnSteps.add(i);
+            }
+        }
+        Replay shown = replay;
+        turns.setItemLabelGenerator(i -> "Turn " + shown.steps().get(i).table().turn() + " \u00b7 " + names.get(shown.steps().get(i).table().turnPlayer()));
+        turns.setItems(turnSteps);
+        slider.getElement().setAttribute("max", String.valueOf(replay.steps().size() - 1));
+        panels.close();
         step = -1;
         go(0);
+    }
+
+    private void speed(Speed to) {
+        pace = to;
+        speed.setText(to.label);
+        if (poll != null) {
+            getUI().ifPresent(ui -> ui.setPollInterval(to.ms));
+        }
     }
 
     private void go(int target) {
@@ -481,8 +572,12 @@ public class ReplayView extends VerticalLayout {
         }
         shownTo = to;
         currentFrom = from;
-        if (to > 0) {
-            lines.get(to - 1).scrollIntoView();
+        revealLog();
+    }
+
+    private void revealLog() {
+        if (shownTo > 0) {
+            lines.get(shownTo - 1).scrollIntoView();
         }
     }
 
@@ -494,11 +589,20 @@ public class ReplayView extends VerticalLayout {
         forward.setEnabled(loaded && step < n - 1);
         last.setEnabled(loaded && step < n - 1);
         play.setEnabled(loaded && step < n - 1);
+        turns.setEnabled(loaded);
+        slider.setEnabled(loaded);
+        speed.setEnabled(loaded);
+        look.setEnabled(loaded);
+        besides.setEnabled(loaded);
+        getElement().setAttribute("loaded", loaded);
+        getElement().setAttribute("at-end", loaded && step == n - 1);
         play.setIcon(poll == null ? VaadinIcon.PLAY.create() : VaadinIcon.PAUSE.create());
         if (!loaded) {
             position.setText("No game yet");
             return;
         }
+        slider.setValue(String.valueOf(step));
+        turns.setValue(turnSteps.stream().filter(i -> i <= step).reduce((a, b) -> b).orElse(null));
         Replay.Step s = replay.steps().get(step);
         position.setText("Step " + step + " / " + (n - 1) + " · turn " + s.table().turn()
                 + (s.decision() == null ? "" : " · " + s.decision()));
@@ -509,7 +613,7 @@ public class ReplayView extends VerticalLayout {
             stopAutoplay();
         } else if (replay != null && step < replay.steps().size() - 1) {
             UI ui = UI.getCurrent();
-            ui.setPollInterval(AUTOPLAY_MS);
+            ui.setPollInterval(pace.ms);
             poll = ui.addPollListener(e -> go(this.step + 1));
             update();
         }

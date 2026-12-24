@@ -57,7 +57,7 @@ browser's Back and Forward on the pages; how it works is in `docs/design.md` →
 
 "Edit the cards" on a deck's page, and `/collection`; how they work is in `docs/design.md` → The deck editor and the collection. Left for later:
 
-- `/play`, `/replay` and `/strategy` have no layout of their own for a phone.
+- `/play` has no layout of its own for a phone (`/replay` and `/strategy` have: `docs/design.md` → On a narrow window). Its parts could open over the table in the same way (`ui.Panels`).
 
 ### 5. Analysis (built)
 

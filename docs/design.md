@@ -2323,6 +2323,11 @@ vtes/
     nothing is said about it.
     **On a narrow window** (up to 900 px) the parts of these two pages (finding cards, the deck, the tabs beside it) are tabs under the title (`ui.decks.Parts`). All parts are always
     there and the style sheet shows one, so turning a tablet loses nothing. The deck list leaves out columns by the window's width (`ui.PageWidth`) and on a phone (640 px) writes them under the name.
+    `/replay` and `/strategy` have a layout of their own up to 900 px, and on a phone on its side (`ui.Panels`, the class `compact-page`): the page doesn't scroll, the table or the text has the room, the controls stay under it (on its side, the
+    strategy's stand beside it), and the rest (the choice of a game or a deck, the look of the table, the log, the model's work) opens over it, one at a time. The same components are there on every window and the style sheet shows them, so
+    turning the phone while a replay plays changes nothing on the server; what only a small window has (a slider, the turns, the speed) has the class `compact-only`. `vtes-table.js` has the same condition as the style sheet: there the seats
+    lie one by one (*Seat by seat* turns that off), a finger moves the table, two make it larger, a tap on a card or a graveyard opens it. The canvas of `/play` takes fingers as well (one scrolls the page as long as the table isn't enlarged,
+    a hand card is dragged to play it), but the page around it has no phone layout.
     The sets with the rarity of each card in them, the names of all cards and the precons (`CardSets`) are in `sets.txt`, written from the CSVs by `scripts/sets.py`: run it after a
     CSV refresh (`CardSearchTest` compares them).
   - **The numbers of a deck** (the *Analysis* tab beside a deck, `ui.decks.AnalysisPanel`; counted anew on every edit, about 1 ms a deck).

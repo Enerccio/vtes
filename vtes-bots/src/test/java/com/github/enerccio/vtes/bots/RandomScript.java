@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.bots;
 import com.github.enerccio.vtes.dsl.catalog.Catalog;
 import com.github.enerccio.vtes.dsl.catalog.Param;
 import com.github.enerccio.vtes.dsl.catalog.Primitive;
+import com.github.enerccio.vtes.dsl.catalog.Primitive.Place;
 import com.github.enerccio.vtes.dsl.catalog.Property;
 import com.github.enerccio.vtes.dsl.catalog.Timing;
 import com.github.enerccio.vtes.dsl.catalog.Type;
@@ -61,7 +62,7 @@ final class RandomScript {
             case "MASTER" -> {
                 out.append("  tags trifle\n");
                 target(env);
-                block("effect", env, false, 2);
+                block("effect", env, Place.EFFECT, 2);
             }
             case "PERMANENT" -> {
                 out.append("  tags trifle\n  effect { put_in_play(self) }\n");
@@ -78,31 +79,31 @@ final class RandomScript {
                 env.put("action", Type.ACTION);
                 target(env);
                 out.append("  act ").append(pick(List.of("other", "bleed", "hunt"))).append(random.nextBoolean() ? " directed" : " undirected").append("\n");
-                block("effect", env, false, 2);
+                block("effect", env, Place.EFFECT, 2);
             }
             case "POLITICAL ACTION" -> {
                 env.put("action", Type.ACTION);
                 env.put("referendum", Type.REFERENDUM);
                 out.append("  act political undirected\n");
-                block("terms", env, false, 1);
-                block("passes", env, false, 2);
+                block("terms", env, Place.EFFECT, 1);
+                block("passes", env, Place.EFFECT, 2);
             }
             case "ACTION MODIFIER", "REACTION" -> {
                 env.put("action", Type.ACTION);
                 target(env);
-                block("effect", env, false, 2);
+                block("effect", env, Place.EFFECT, 2);
             }
             case "STRIKE" -> {
                 env.put("combat", Type.COMBAT);
                 env.put("opponent", Type.MINION);
                 out.append("  strike { range any\n");
-                block("effect", env, false, 2);
+                block("effect", env, Place.EFFECT, 2);
                 out.append("  }\n");
             }
             default -> {
                 env.put("combat", Type.COMBAT);
                 env.put("opponent", Type.MINION);
-                block("effect", env, false, 2);
+                block("effect", env, Place.EFFECT, 2);
             }
         }
         return out.append("}\n").toString();
@@ -124,13 +125,13 @@ final class RandomScript {
     private void members(Map<String, Type> env) {
         for (int i = 1 + random.nextInt(3); i > 0; i--) {
             switch (random.nextInt(4)) {
-                case 0 -> block("static" + (random.nextInt(3) == 0 ? " if " + expr(Type.BOOL, env, 2) : ""), env, true, 2);
+                case 0 -> block("static" + (random.nextInt(3) == 0 ? " if " + expr(Type.BOOL, env, 2) : ""), env, Place.STATIC, 2);
                 case 1, 2 -> {
-                    Timing t = pick(Catalog.timings().values().stream().filter(Timing::usableAsEvent).toList());
+                    Timing t = pick(Catalog.timings().values().stream().filter(x -> x.usableAsEvent() && !Catalog.ONLY_AWAITED.contains(x.name())).toList());
                     Map<String, Type> inner = new LinkedHashMap<>(env);
                     inner.putAll(t.bindings());
                     block("on " + t.name() + "(" + args(t.params(), env, 1) + ")" + (random.nextInt(3) == 0 ? " if " + expr(Type.BOOL, inner, 2) : ""),
-                            inner, false, 2);
+                            inner, Place.EFFECT, 2);
                 }
                 default -> {
                     out.append("  ability \"use\" {");
@@ -144,56 +145,56 @@ final class RandomScript {
                         inner.put("action", Type.ACTION);
                         out.append(" act other ").append(random.nextBoolean() ? "directed\n" : "undirected\n");
                     }
-                    block("effect", inner, false, 2);
+                    block("effect", inner, Place.EFFECT, 2);
                     out.append("  }\n");
                 }
             }
         }
     }
 
-    private void block(String head, Map<String, Type> outer, boolean modifiers, int depth) {
+    private void block(String head, Map<String, Type> outer, Place place, int depth) {
         Map<String, Type> env = new LinkedHashMap<>(outer);
         out.append("  ").append(head).append(" {\n");
         for (int i = 1 + random.nextInt(3); i > 0; i--) {
-            statement(env, modifiers, depth);
+            statement(env, place, depth);
         }
         out.append("  }\n");
     }
 
-    private void statement(Map<String, Type> env, boolean modifiers, int depth) {
-        int what = depth == 0 ? 0 : random.nextInt(modifiers ? 14 : 22);
+    private void statement(Map<String, Type> env, Place place, int depth) {
+        int what = depth == 0 ? 0 : random.nextInt(place != Place.EFFECT ? 14 : 22);
         switch (what) {
-            case 10 -> block("if " + expr(Type.BOOL, env, 2), env, modifiers, depth - 1);
+            case 10 -> block("if " + expr(Type.BOOL, env, 2), env, place, depth - 1);
             case 11, 12 -> {
                 Type t = pick(CHOSEN);
                 String n = "n" + names++;
                 Map<String, Type> inner = new LinkedHashMap<>(env);
                 inner.put(n, t);
-                block("for each " + n + ": " + t + zone(t, env) + (random.nextBoolean() ? " where " + expr(Type.BOOL, inner, 2) : ""), inner, modifiers, depth - 1);
+                block("for each " + n + ": " + t + zone(t, env) + (random.nextBoolean() ? " where " + expr(Type.BOOL, inner, 2) : ""), inner, place, depth - 1);
             }
             case 14, 15 -> {
                 Type t = pick(CHOSEN);
                 String n = "n" + names++;
                 Map<String, Type> inner = new LinkedHashMap<>(env);
                 inner.put(n, t);
-                block("choose " + n + ": " + t + zone(t, env) + (random.nextBoolean() ? " where " + expr(Type.BOOL, inner, 2) : ""), inner, false, depth - 1);
+                block("choose " + n + ": " + t + zone(t, env) + (random.nextBoolean() ? " where " + expr(Type.BOOL, inner, 2) : ""), inner, Place.EFFECT, depth - 1);
             }
-            case 16 -> block("may", env, false, depth - 1);
+            case 16 -> block("may", env, Place.EFFECT, depth - 1);
             case 17 -> {
-                Timing t = pick(Catalog.timings().values().stream().filter(Timing::usableAsEvent).toList());
+                Timing t = pick(Catalog.timings().values().stream().filter(x -> Catalog.AWAITED.contains(x.name())).toList());
                 Map<String, Type> inner = new LinkedHashMap<>(env);
                 inner.putAll(t.bindings());
-                block("on " + t.name() + "(" + args(t.params(), env, 1) + ")", inner, false, depth - 1);
+                block("on " + t.name() + "(" + args(t.params(), env, 1) + ")", inner, Place.EFFECT, depth - 1);
             }
-            case 18, 19 -> block("lasting " + pick(Catalog.LASTING_SCOPES.stream().sorted().toList()), env, true, depth - 1);
-            case 20 -> block("together", env, false, depth - 1);
+            case 18, 19 -> block("lasting " + pick(Catalog.LASTING_SCOPES.stream().sorted().toList()), env, Place.LASTING, depth - 1);
+            case 20 -> block("together", env, Place.EFFECT, depth - 1);
             case 21 -> {
-                block("either", env, false, depth - 1);
-                block("or", env, false, depth - 1);
+                block("either", env, Place.EFFECT, depth - 1);
+                block("or", env, Place.EFFECT, depth - 1);
             }
             default -> {
                 Primitive p = pick(Catalog.primitives().values().stream()
-                        .filter(x -> x.kind() == Primitive.Kind.MODIFIER || !modifiers && x.kind() == Primitive.Kind.EFFECT).toList());
+                        .filter(x -> x.places().contains(place)).toList());
                 out.append("    ").append(p.name()).append("(").append(args(p.params(), env, 2)).append(")\n");
             }
         }

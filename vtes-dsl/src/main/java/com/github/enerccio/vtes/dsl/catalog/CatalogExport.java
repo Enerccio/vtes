@@ -33,7 +33,7 @@ public final class CatalogExport {
         }
         for (Primitive p : Catalog.primitives().values()) {
             lines.add(row("PRIM", p.name(), p.kind().name(), p.result().dslName(), String.valueOf(p.costable()),
-                    params(p.params()), p.doc()));
+                    params(p.params()), p.where().isEmpty() ? p.doc() : p.doc() + " " + p.where()));
         }
         for (Property p : Catalog.properties()) {
             lines.add(row("PROP", p.owner().dslName(), p.name(), p.result().dslName(),
