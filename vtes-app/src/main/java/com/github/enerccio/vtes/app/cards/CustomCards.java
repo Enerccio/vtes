@@ -106,10 +106,17 @@ public class CustomCards {
         return new GameCards(registry, cards.stream().filter(c -> registry.find(c.number()).isPresent()).collect(Collectors.toMap(Published::number, c -> c.version().getScript())));
     }
 
-    /** The names of those of these cards the user may use that were published again after that time. */
+    /** The names of those of these cards the user may use whose script is another one than at that time; a new picture is no change. */
     public List<String> since(User user, Collection<Integer> numbers, Date time) {
-        return numbers.isEmpty() ? List.of() : read(() -> service.usable(user, numbers)).stream().filter(c -> c.version().getNumber() > 1 && c.version().getCreation().after(time))
-                .map(Published::name).sorted().toList();
+        if (numbers.isEmpty()) {
+            return List.of();
+        }
+        List<Published> again = read(() -> service.usable(user, numbers)).stream().filter(c -> c.version().getNumber() > 1 && c.version().getCreation().after(time)).toList();
+        if (again.isEmpty()) {
+            return List.of();
+        }
+        List<Integer> other = read(() -> service.playedDifferently(again.stream().map(Published::number).toList(), time));
+        return again.stream().filter(c -> other.contains(c.number())).map(Published::name).sorted().toList();
     }
 
     /** The names of the cards in these decks that the user may use and other users may not. */

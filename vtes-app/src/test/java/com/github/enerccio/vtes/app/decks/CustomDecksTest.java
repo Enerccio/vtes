@@ -430,12 +430,12 @@ class CustomDecksTest {
 
         CardFile real = CardFile.read(file);
         int had = service.own().size();
-        for (byte[] bad : List.of(new byte[]{1, 2, 3}, new byte[0], new CardFile("x".repeat(300_000), real.look(), null).zip(),
-                new CardFile(real.script(), real.look(), "<svg/>".getBytes()).zip())) {
+        for (byte[] bad : List.of(new byte[]{1, 2, 3}, new byte[0], new CardFile("x".repeat(300_000), real.look(), null, null).zip(),
+                new CardFile(real.script(), real.look(), "<svg/>".getBytes(), null).zip())) {
             assertThrows(IllegalArgumentException.class, () -> images.read(bad));
         }
         assertEquals(had, service.own().size(), "nothing is left of a file that can't be used");
-        Own odd = images.read(new CardFile("no card at all", real.look(), null).zip());
+        Own odd = images.read(new CardFile("no card at all", real.look(), null, null).zip());
         assertEquals("Imported card", odd.card().getName());
         assertFalse(service.obstacles(odd.card().getUuid()).isEmpty());
     }

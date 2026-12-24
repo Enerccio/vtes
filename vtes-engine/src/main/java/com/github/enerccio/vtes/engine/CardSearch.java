@@ -46,6 +46,8 @@ public final class CardSearch {
         public Integer bloodTo;
         /** Codes of {@link CardSets}. */
         public Set<String> sets = Set.of();
+        /** Of a card in one of {@link #sets}; without these, in any set. Official cards only. */
+        public Set<Rarity> rarities = Set.of();
         /** Of {@link #tags}. */
         public Set<String> tags = Set.of();
         public boolean legal;
@@ -134,7 +136,7 @@ public final class CardSearch {
         if (q.custom != null && q.custom != CardRegistry.custom(p.id()) || q.crypt != null && q.crypt != t.crypt() || q.legal && DeckRules.banned(p.id())) {
             return false;
         }
-        if (!any(q.types, t.types()) || !any(q.clans, clans(p)) || !any(q.sets, CardSets.of(p.id()))
+        if (!any(q.types, t.types()) || !any(q.clans, clans(p)) || !printed(p.id(), q)
                 || !any(q.groups, t.group() == null ? List.of() : List.of(t.group())) || !any(q.titles, t.title() == null ? List.of() : List.of(t.title()))) {
             return false;
         }
@@ -148,6 +150,12 @@ public final class CardSearch {
             }
         }
         return atMost(t, t.poolCost(), q.poolTo) && atMost(t, t.bloodCost(), q.bloodTo);
+    }
+
+    /** In one of the sets asked for, and with the rarity asked for there. */
+    private static boolean printed(int card, Query q) {
+        return q.sets.isEmpty() && q.rarities.isEmpty() || CardSets.of(card).stream().filter(s -> q.sets.isEmpty() || q.sets.contains(s))
+                .anyMatch(s -> q.rarities.isEmpty() || CardSets.sheets(card, s).stream().anyMatch(x -> q.rarities.contains(x.rarity())));
     }
 
     private static boolean atMost(Ir.Traits t, String cost, Integer most) {

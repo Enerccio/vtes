@@ -2,9 +2,11 @@ package com.github.enerccio.vtes.app.cards;
 
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.OwnedService;
+import com.github.enerccio.vtes.engine.Rarity;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,8 +21,15 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
      *
      * @param published its last published version, null when there is none
      * @param changed   the draft is another one than that version
+     * @param place     where it is in a set, or null
+     * @param printed   what the picture of the draft shows of the set
      */
-    record Own(CustomCard card, CustomCardVersion published, boolean changed) {
+    record Own(CustomCard card, CustomCardVersion published, boolean changed, Place place, Printed printed) {
+
+        /** The published picture shows another number or symbol than the set gives the card now. */
+        public boolean renumbered() {
+            return published != null && !published.printed().equals(printed);
+        }
 
         /** Known by this: the draft, its look and its art as they are now. */
         public String state() {
@@ -57,6 +66,12 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
     /** A card of the current user, null for any other. */
     Own own(String uuid) throws Exception;
 
+    /** These cards of the current user, in this order, with what belongs to them. */
+    List<Own> own(List<CustomCard> cards) throws Exception;
+
+    /** The numbers of all cards of the current user, those in the trash too. */
+    List<Integer> allNumbers() throws Exception;
+
     /** The cards other users share, by name. */
     List<Published> shared() throws Exception;
 
@@ -77,6 +92,9 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
 
     /** What the user may call the card of that number: its name when it is theirs or was shared once, else null. */
     String name(User user, int number) throws Exception;
+
+    /** Of these cards, those whose script is another one now than what was published at that time. */
+    List<Integer> playedDifferently(Collection<Integer> numbers, Date time) throws Exception;
 
     /** The versions of a card of the current user, the last one first; none for a card of others. */
     List<CustomCardVersion> versions(String uuid) throws Exception;
@@ -100,6 +118,30 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
      * given by {@link CustomCardImages#read}, which calls this.
      */
     Own read(String script, Look look) throws Exception;
+
+    /**
+     * What an import has for a card beside its script and look.
+     *
+     * @param source     the card's id where it came from
+     * @param hash       of what it was made of there
+     * @param unfinished as {@link #unfinished}, or null
+     */
+    record Origin(String source, String hash, Rarity rarity, String unfinished) {
+    }
+
+    /**
+     * Makes a card of what an import has, or writes that over the draft of one. A new card gets a number of its own; the art is given apart, and
+     * {@link #arrived} ends it.
+     *
+     * @param uuid the card of the current user that becomes this one, null for a new card; its rarity stays when it has one
+     */
+    Own arrive(String uuid, String script, Look look, Origin origin) throws Exception;
+
+    /** Remembers the draft as it is now as the one the import left: whatever differs from it later was changed here. */
+    void arrived(String uuid) throws Exception;
+
+    /** Says what still has to be done before the card may be published; null for nothing. */
+    void unfinished(String uuid, String what) throws Exception;
 
     /**
      * Keeps the draft, whatever state the script is in. The number in it is the card's own, which publishing checks.
@@ -133,7 +175,7 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
     /** Why the draft can't be published, for people; empty when it can. */
     List<String> obstacles(String uuid) throws Exception;
 
-    /** Makes the draft the version that decks use; the last version is returned when nothing changed. */
+    /** Makes the draft the version that decks use; the last version is returned when nothing changed, neither in the draft nor in what it shows of its set. */
     CustomCardVersion publish(String uuid, String label) throws Exception;
 
     /** Gives a version a label, or takes it away. */

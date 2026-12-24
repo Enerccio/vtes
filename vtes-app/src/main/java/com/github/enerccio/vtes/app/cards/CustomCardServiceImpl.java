@@ -19,6 +19,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -31,6 +33,7 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
     private static final int SCRIPT = 40_000;
     private static final int NOTES = 20_000;
     private static final int LABEL = 255;
+    private static final int UNFINISHED = 1_000;
 
     @Autowired
     private TrashService trash;
@@ -46,10 +49,7 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
     @Override
     @CommonTxReadOnly
     public List<Own> own() throws Exception {
-        List<CustomCard> cards = getRepository().findAll(currentUser);
-        Map<Integer, CustomCardVersion> last = getRepository().usable(currentUser, cards.stream().map(CustomCard::getNumber).toList()).stream()
-                .collect(Collectors.toMap(v -> v.getCard().getNumber(), Function.identity()));
-        return cards.stream().map(c -> own(c, last.get(c.getNumber())))
+        return own(getRepository().findAll(currentUser)).stream()
                 .sorted(Comparator.comparing((Own o) -> o.card().getName(), String.CASE_INSENSITIVE_ORDER).thenComparing(o -> o.card().getNumber())).toList();
     }
 
@@ -60,8 +60,47 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
         return card == null ? null : own(card, last(card));
     }
 
-    private static Own own(CustomCard card, CustomCardVersion last) {
-        return new Own(card, last, last == null || !same(card, last));
+    @Override
+    @CommonTxReadOnly
+    public List<Own> own(List<CustomCard> cards) throws Exception {
+        Map<Integer, CustomCardVersion> last = getRepository().usable(currentUser, cards.stream().map(CustomCard::getNumber).toList()).stream()
+                .collect(Collectors.toMap(v -> v.getCard().getNumber(), Function.identity()));
+        Map<Long, Map<Long, Integer>> orders = new HashMap<>();
+        List<Own> out = new ArrayList<>();
+        for (CustomCard c : cards) {
+            out.add(own(c, last.get(c.getNumber()), place(c, orders)));
+        }
+        return List.copyOf(out);
+    }
+
+    private Own own(CustomCard card, CustomCardVersion last) throws Exception {
+        return own(card, last, place(card, new HashMap<>()));
+    }
+
+    private static Own own(CustomCard card, CustomCardVersion last, Place place) {
+        return new Own(card, last, last == null || !same(card, last), place, Printed.of(card.look(), place));
+    }
+
+    /**
+     * Where a card is in its set, null for none.
+     *
+     * @param orders of the sets that were asked for already: the number of each card by its row id
+     */
+    private Place place(CustomCard card, Map<Long, Map<Long, Integer>> orders) throws Exception {
+        CustomSet s = card.getSet();
+        if (s == null || s.isDeleted()) {
+            return null;
+        }
+        Map<Long, Integer> order = orders.get(s.getId());
+        if (order == null) {
+            order = new HashMap<>();
+            for (Long id : getRepository().order(s.getId())) {
+                order.put(id, order.size() + 1);
+            }
+            orders.put(s.getId(), order);
+        }
+        Integer number = order.get(card.getId());
+        return number == null ? null : new Place(s.getUuid(), s.getName(), number, order.size(), s.number(number, order.size()), s.getSymbol());
     }
 
     private static boolean same(CustomCard card, CustomCardVersion v) {
@@ -140,6 +179,18 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
         return card == null ? List.of() : getRepository().versions(card);
     }
 
+    @Override
+    @CommonTxReadOnly
+    public List<Integer> playedDifferently(Collection<Integer> numbers, Date time) throws Exception {
+        return getRepository().playedDifferently(numbers, time);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Integer> allNumbers() throws Exception {
+        return getRepository().allNumbers(currentUser);
+    }
+
     // ---- making -------------------------------------------------------------------------------------------------
 
     @Override
@@ -192,6 +243,41 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
         String name = said == null ? "Imported card" : said;
         List<Ir.CardProgram> cards = CardScripts.compileCustom(CustomChecks.FIRST_ID, ScriptText.copied(script, CustomChecks.FIRST_ID, name), null).scripts().cards();
         return made(name, !cards.isEmpty() && cards.getFirst().traits().crypt(), n -> ScriptText.copied(script, n, name), look, null);
+    }
+
+    @Override
+    @CommonTx
+    public Own arrive(String uuid, String script, Look look, Origin origin) throws Exception {
+        String name = Objects.requireNonNullElse(ScriptText.name(script), "Imported card");
+        CustomCard card;
+        if (uuid == null) {
+            card = mine(read(script, look).card().getUuid());
+        } else {
+            card = mine(uuid);
+            kept(card, ScriptText.copied(script, card.getNumber(), name), look);
+            card = mine(uuid);
+        }
+        card.setSource(origin.source());
+        card.setSourceHash(origin.hash());
+        card.setRarity(card.getRarity() == null ? origin.rarity() : card.getRarity());
+        card.setUnfinished(origin.unfinished());
+        return own(save(card), last(card));
+    }
+
+    @Override
+    @CommonTx
+    public void arrived(String uuid) throws Exception {
+        CustomCard card = mine(uuid);
+        card.setSourceState(own(card, null).state());
+        getRepository().saveWithoutModification(card);
+    }
+
+    @Override
+    @CommonTx
+    public void unfinished(String uuid, String what) throws Exception {
+        CustomCard card = mine(uuid);
+        card.setUnfinished(what == null || what.isBlank() ? null : what.strip().substring(0, Math.min(UNFINISHED, what.strip().length())));
+        save(card);
     }
 
     private Own made(String name, boolean crypt, Function<Integer, String> script, Look look, Integer copiedFrom) throws Exception {
@@ -315,6 +401,9 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
             return r.errors().stream().map(CustomCardServiceImpl::line).toList();
         }
         List<String> out = new ArrayList<>();
+        if (card.getUnfinished() != null) {
+            out.add("It is marked as not finished: " + card.getUnfinished());
+        }
         Ir.CardProgram p = r.scripts().cards().getFirst();
         String taken = CustomNames.problem(p.name(), p.traits());
         if (taken != null) {
@@ -331,8 +420,8 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
     /** The name of another published card of the user's which can't be told apart from this one, null when there is none. */
     private String namesake(CustomCard card, String name) throws Exception {
         String key = CardNames.key(name);
-        List<Integer> own = getRepository().findAll(currentUser).stream().map(CustomCard::getNumber).filter(n -> n != card.getNumber()).toList();
-        return getRepository().usable(currentUser, own).stream().map(CustomCardVersion::getName).filter(n -> CardNames.key(n).equals(key)).findFirst().orElse(null);
+        return getRepository().publishedNames(currentUser).entrySet().stream().filter(e -> e.getKey() != card.getNumber() && CardNames.key(e.getValue()).equals(key))
+                .map(Map.Entry::getValue).findFirst().orElse(null);
     }
 
     private static String line(Diagnostic d) {
@@ -344,7 +433,8 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
     public CustomCardVersion publish(String uuid, String label) throws Exception {
         CustomCard card = mine(uuid);
         CustomCardVersion last = last(card);
-        if (last != null && same(card, last)) {
+        Printed printed = own(card, last).printed();
+        if (last != null && same(card, last) && last.printed().equals(printed)) {
             return last;
         }
         CardScripts.Result r = compiled(card, last);
@@ -361,6 +451,7 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
         v.setHash(p.version());
         v.look(card.look());
         v.setArt(card.getDraftArt());
+        v.printed(printed);
         v.setLabel(cut(label));
         v = getRepository().saveVersion(v);
         card.setName(p.name());

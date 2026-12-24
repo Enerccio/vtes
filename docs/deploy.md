@@ -42,7 +42,7 @@ One `NAME=value` a line, in the file `.env` beside `docker-compose.yml`; all are
 
 ### HTTPS
 
-The app speaks plain HTTP: put a reverse proxy with HTTPS before it. The proxy has to pass WebSockets on, not buffer the answers, let requests live long, and send
+The app speaks plain HTTP: put a reverse proxy with HTTPS before it. The proxy has to pass WebSockets on, not buffer the answers, let requests live long and be large (the import of custom cards takes files of up to 300 MB; nginx: `client_max_body_size 300m`), and send
 `X-Forwarded-For` and `X-Forwarded-Proto`, from which the app knows the visitor's address and that it is reached by HTTPS. These headers are believed from
 whoever sends them, so with a proxy leave the app on `127.0.0.1`.
 

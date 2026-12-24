@@ -240,6 +240,12 @@ vaadin-grid::part(current-step) {
     white-space: pre-wrap;
 }
 
+.card-printed {
+    margin-top: var(--lumo-space-s);
+    font-size: var(--lumo-font-size-s);
+    opacity: 0.7;
+}
+
 .card-rulings {
     margin-top: var(--lumo-space-m);
     font-size: var(--lumo-font-size-s);
@@ -1586,4 +1592,134 @@ circle.trial-others, rect.trial-lost {
         max-width: 100%;
         white-space: normal;
     }
+}
+
+/* the sets of custom cards */
+.set-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+}
+
+.set-link {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border: 1px solid var(--lumo-contrast-20pct);
+    border-radius: var(--lumo-border-radius-m);
+    color: var(--lumo-body-text-color);
+}
+
+.set-link:hover {
+    text-decoration: none;
+    border-color: var(--lumo-primary-color);
+}
+
+.set-link .deck-facts {
+    display: block;
+}
+
+.set-symbol {
+    width: 2em;
+    height: 2em;
+    object-fit: contain;
+}
+
+.set-about, .set-chosen, .set-symbol-field, .work-bar, .rarities {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-s) var(--lumo-space-m);
+}
+
+.set-about {
+    align-items: end;
+}
+
+.rarities {
+    flex-wrap: nowrap;
+    gap: 0;
+}
+
+.rarities vaadin-button {
+    min-width: 2em;
+    padding: 0 0.4em;
+}
+
+.set-chosen {
+    min-height: 2.5em;
+}
+
+.set-news {
+    width: 100%;
+}
+
+.set-news:empty {
+    display: none;
+}
+
+.work-bar vaadin-progress-bar {
+    flex: 1;
+    min-width: 10em;
+}
+
+.set-number {
+    width: 4.6em;
+}
+
+.card-set vaadin-grid {
+    min-height: 18em;
+}
+
+.set-thumb {
+    display: block;
+    height: 3.6em;
+}
+
+.set-held {
+    max-height: 45vh;
+    overflow-y: auto;
+}
+
+.set-held > div {
+    margin-bottom: var(--lumo-space-s);
+}
+
+.set-held > div > div {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.look-marks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+}
+
+.card-place {
+    align-items: end;
+}
+
+/* the import of cards */
+.import-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+    width: 100%;
+    min-height: 0;
+}
+
+.import-grid {
+    flex: 1;
+    min-height: 16em;
+}
+
+.import-which {
+    min-width: 20em;
+}
+
+.import-remarks {
+    white-space: normal;
+    font-size: var(--lumo-font-size-s);
 }

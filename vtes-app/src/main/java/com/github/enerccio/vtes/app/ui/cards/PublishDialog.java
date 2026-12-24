@@ -44,7 +44,7 @@ class PublishDialog extends Dialog {
                 close.setText("Close");
                 return;
             }
-            if (!own.changed()) {
+            if (!own.changed() && !own.renumbered()) {
                 add(new Span("Nothing has changed since version " + own.published().getNumber() + "."));
                 close.setText("Close");
                 return;

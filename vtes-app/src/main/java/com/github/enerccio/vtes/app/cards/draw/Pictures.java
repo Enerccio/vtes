@@ -132,6 +132,27 @@ public final class Pictures {
         return out;
     }
 
+    /** As a PNG file, with its transparency and without any metadata. */
+    public static byte[] png(BufferedImage image) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream(1 << 15);
+        BufferedImage plain = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = plain.createGraphics();
+        g.drawImage(image, 0, 0, null);
+        g.dispose();
+        try {
+            ImageIO.write(plain, "png", bytes);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return bytes.toByteArray();
+    }
+
+    /** A picture as large as fits into a square of that side, its proportions kept. */
+    public static BufferedImage within(BufferedImage in, int side) {
+        double f = (double) side / Math.max(in.getWidth(), in.getHeight());
+        return scaled(in, Math.max(1, (int) Math.round(in.getWidth() * f)), Math.max(1, (int) Math.round(in.getHeight() * f)));
+    }
+
     /** As a JPEG file, without any metadata. */
     public static byte[] jpeg(BufferedImage image, float quality) {
         ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();

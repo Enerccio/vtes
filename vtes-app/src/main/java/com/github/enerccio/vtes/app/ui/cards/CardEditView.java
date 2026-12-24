@@ -107,7 +107,9 @@ public class CardEditView extends VerticalLayout {
     private final Div messages = new Div();
     private final Image picture = new Image();
     private final Div pictureProblems = new Div();
-    private final LookPanel looks = new LookPanel(this::lookChanged, this::artChanged);
+    private final LookPanel looks = new LookPanel(this::lookChanged, this::artChanged, this::clanChanged);
+    private final PlacePanel place = new PlacePanel(this::show);
+    private final Div unfinished = new Div();
     private final TryPanel tries = new TryPanel();
     private final HelpPanel help = new HelpPanel(this::insert, this::look);
     private final LookupPanel lookup = new LookupPanel(this::insert);
@@ -311,7 +313,7 @@ public class CardEditView extends VerticalLayout {
         }), "");
         Button file = quiet("Export", VaadinIcon.DOWNLOAD, () -> {
         });
-        file.setTooltipText("The card as it is now with its art, as a file that \u201cImport a card\u201d reads in any copy of this app");
+        file.setTooltipText("The card as it is now with its art, as a file that \u201cImport\u201d reads in any copy of this app");
         export.add(file);
         HorizontalLayout buttons = new HorizontalLayout(publish, share, versions, copy, export, delete, reset, new Anchor("cards", "All custom cards"));
         buttons.setWrap(true);
@@ -324,7 +326,7 @@ public class CardEditView extends VerticalLayout {
         scriptPart.addClassName("part-script");
         parts.clear();
         parts.put(FORM, new Part(form));
-        parts.put("look", new Part(looks));
+        parts.put("look", new Part(place, looks));
         parts.put(SCRIPT, scriptPart);
         parts.put(PICTURE, new Part(shown));
         parts.put("help", new Part(help));
@@ -332,7 +334,8 @@ public class CardEditView extends VerticalLayout {
         parts.put("assistant", new Part(writer));
         parts.forEach((id, part) -> part.keep(uuid + " " + id));
         room.removeAll();
-        add(head, buttons, other, room);
+        unfinished();
+        add(head, buttons, other, unfinished, room);
         expand(room);
 
         editor.keep(uuid);
@@ -341,6 +344,7 @@ public class CardEditView extends VerticalLayout {
         look = own.card().look();
         editor.value(script);
         looks.show(look);
+        place.show(own);
         tries.show(uuid);
         writer.show(uuid);
         show(true);
@@ -400,6 +404,44 @@ public class CardEditView extends VerticalLayout {
             keep(false);
             looks.show(look);
         });
+    }
+
+    /** @param file a symbol to stand in the place of the clan's, null to take it away */
+    private void clanChanged(byte[] file) {
+        if (stale) {
+            Notification.show("Choose first which of the two cards stays.");
+            return;
+        }
+        run("given the symbol", () -> {
+            images.clan(uuid, file);
+            own = service.own(uuid);
+            look = own.card().look();
+            seen = own.state();
+            looks.show(look);
+            show(false);
+        });
+    }
+
+    /** The card's place in a set is another one: its picture and its state may be too. */
+    private void show() {
+        refreshState();
+        showPicture();
+    }
+
+    /** What an import said has still to be done, until the user says that it is. */
+    private void unfinished() {
+        unfinished.removeAll();
+        unfinished.addClassNames("deck-problem", "card-stale");
+        unfinished.setVisible(own.card().getUnfinished() != null);
+        if (own.card().getUnfinished() != null) {
+            Button done = new Button("It is finished", e -> run("changed", () -> {
+                service.unfinished(uuid, null);
+                refreshState();
+                unfinished();
+            }));
+            done.setTooltipText("Takes this note away, so that the card can be published");
+            unfinished.add(new Span("Still to be done: " + own.card().getUnfinished() + " "), done);
+        }
     }
 
     /** Keeps the draft as it is now and shows what comes of it. */
@@ -520,7 +562,8 @@ public class CardEditView extends VerticalLayout {
 
     /** "Version 3, changed since", for a list too. */
     static String state(Own o) {
-        return (o.published() == null ? "Not published yet" : o.changed() ? "Version " + o.published().getNumber() + ", changed since" : "Version " + o.published().getNumber())
+        return (o.published() == null ? "Not published yet" : o.changed() ? "Version " + o.published().getNumber() + ", changed since"
+                : "Version " + o.published().getNumber() + (o.renumbered() ? ", printed differently in its set now" : ""))
                 + (o.card().isShared() ? o.published() == null ? ", will be shared" : ", shared" : "");
     }
 

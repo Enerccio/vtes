@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.CardSearch;
 import com.github.enerccio.vtes.engine.CardSets;
 import com.github.enerccio.vtes.engine.DeckList;
+import com.github.enerccio.vtes.engine.Rarity;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.Key;
@@ -86,6 +87,7 @@ class CardFinder extends VerticalLayout {
     private final IntegerField poolTo = number("Pool cost up to");
     private final IntegerField bloodTo = number("Blood cost up to");
     private final MultiSelectComboBox<CardSets.CardSet> sets;
+    private final MultiSelectComboBox<Rarity> rarities = several("Rarity", List.of(Rarity.values()), Rarity::word);
     private final MultiSelectComboBox<String> tags;
     private final Checkbox legal = new Checkbox("No banned cards");
     private final Select<Custom> custom = new Select<>();
@@ -138,12 +140,13 @@ class CardFinder extends VerticalLayout {
         text.setPlaceholder("words of its text");
         text.setClearButtonVisible(true);
         filters.addClassName("card-filters");
-        filters.add(text, types, clans, disciplines, superior, groups, titles, capacityFrom, capacityTo, poolTo, bloodTo, sets, tags, legal);
+        filters.add(text, types, clans, disciplines, superior, groups, titles, capacityFrom, capacityTo, poolTo, bloodTo, sets, rarities, tags, legal);
+        rarities.setTooltipText("In the sets chosen; without any, in some set");
         Button clear = new Button("Clear the filters", e -> clear());
         clear.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
         filters.add(clear);
         for (HasValue<?, ?> f : List.<HasValue<?, ?>>of(kind, text, types, clans, disciplines, superior, groups, titles, capacityFrom, capacityTo,
-                poolTo, bloodTo, sets, tags, legal)) {
+                poolTo, bloodTo, sets, rarities, tags, legal)) {
             f.addValueChangeListener(e -> find());
         }
         Details more = new Details("Filters", filters);
@@ -237,6 +240,7 @@ class CardFinder extends VerticalLayout {
         q.poolTo = poolTo.getValue();
         q.bloodTo = bloodTo.getValue();
         q.sets = sets.getValue().stream().map(CardSets.CardSet::code).collect(java.util.stream.Collectors.toSet());
+        q.rarities = rarities.getValue();
         q.tags = tags.getValue();
         q.legal = legal.getValue();
         q.custom = custom.getValue().asked;

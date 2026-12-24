@@ -254,4 +254,65 @@ class CardPainterTest {
         assertThrows(IllegalArgumentException.class, () -> new CardAssets(maker.resolve("Template/own").toString(), null).importFrom(maker.toString()));
         assertFalse(Files.exists(assets.folder()));
     }
+
+    private static int ink(BufferedImage a, BufferedImage b, int x, int y, int w, int h) {
+        int n = 0;
+        for (int i = x; i < x + w; i++) {
+            for (int k = y; k < y + h; k++) {
+                n += a.getRGB(i, k) == b.getRGB(i, k) ? 0 : 1;
+            }
+        }
+        return n;
+    }
+
+    /** What is switched on by itself is drawn in its place and changes nothing elsewhere; the line that says that the card is custom always stays. */
+    @Test
+    void whatElseIsPrinted() {
+        CardPainter painter = painter();
+        BufferedImage red = new BufferedImage(40, 40, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = red.createGraphics();
+        g.setColor(Color.RED);
+        g.fillRect(0, 0, 40, 40);
+        g.dispose();
+        for (boolean crypt : new boolean[]{false, true}) {
+            Ir.CardProgram p = crypt ? card("type: [VAMPIRE]\n clan: Tremere\n capacity: 4\n group: 5\n text: \"A text.\"") : card("type: [MASTER]\n clan: Tremere\n text: \"A text.\"");
+            Look artist = new Look(null, null, null, "A. Painter", null, null, null, null, null);
+            java.util.function.BiFunction<Look, CardPainter.Extra, BufferedImage> draw = (l, x) -> painter.draw(new CardPainter.Face("Test", p.traits(), l, null, x)).image();
+            CardPainter.Extra none = new CardPainter.Extra("anna", null, null, null);
+            BufferedImage plain = draw.apply(artist, none);
+            int all = 752 * 1050;
+            assertEquals(0, ink(plain, draw.apply(artist.print(new Look.Print(true, true, false, false, null, null)), none), 0, 0, 752, 1050), "a set that gives nothing");
+
+            BufferedImage number = draw.apply(artist, new CardPainter.Extra("anna", "3/20", null, null));
+            assertTrue(ink(plain, number, 130, 990, 300, 40) > 50);
+            assertEquals(ink(plain, number, 0, 0, 752, 1050), ink(plain, number, 130, 990, 300, 40));
+            BufferedImage symbol = draw.apply(artist, new CardPainter.Extra("anna", null, red, null));
+            assertEquals(Color.RED.getRGB(), symbol.getRGB(crypt ? 657 : 667, crypt ? 137 : 72));
+            BufferedImage clan = draw.apply(artist, new CardPainter.Extra("anna", null, null, red));
+            assertTrue(ink(plain, clan, 0, 0, 180, 1050) > 1000);
+            BufferedImage legal = draw.apply(artist.print(new Look.Print(null, null, null, true, null, null)), none);
+            int box = ink(plain, legal, 440, crypt ? 800 : 625, 270, 32);
+            assertTrue(box > 100 && box == ink(plain, legal, 0, 0, 752, 1050), box + " of " + all);
+            BufferedImage bare = draw.apply(artist.print(new Look.Print(null, null, true, null, null, null)), none);
+            assertTrue(ink(plain, bare, 130, 990, 300, 40) > 50);
+            BufferedImage group = draw.apply(artist.print(new Look.Print(null, null, null, null, true, null)), none);
+            assertEquals(crypt, ink(plain, group, 0, 0, 752, 1050) > 0);
+
+            // another line of the designer's goes beside it, not in its place
+            BufferedImage own = draw.apply(artist.copyright("Somebody"), none);
+            BufferedImage other = draw.apply(artist.copyright("Nobody at all"), none);
+            assertTrue(ink(own, other, 400, 975, 310, 26) > 20);
+            assertEquals(0, ink(own, other, 400, 1003, 310, 20), "the line below says that the card is custom");
+            assertTrue(ink(own, draw.apply(artist.copyright("Somebody"), new CardPainter.Extra("bob", null, null, null)), 400, 1000, 310, 25) > 5);
+        }
+    }
+
+    @Test
+    void whatIsPrintedIsKeptInTheLook() {
+        Look l = Look.DEFAULT.print(new Look.Print(true, null, false, true, null, "0123456789abcdef01234567"));
+        assertEquals(l, Look.of(l.json()));
+        assertFalse(l.json().contains("plainArtist"));
+        assertEquals(Look.DEFAULT, Look.DEFAULT.print(new Look.Print(false, false, false, false, false, null)));
+        assertThrows(IllegalArgumentException.class, () -> new Look.Print(null, null, null, null, null, "../../x"));
+    }
 }

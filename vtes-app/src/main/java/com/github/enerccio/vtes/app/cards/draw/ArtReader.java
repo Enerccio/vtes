@@ -30,6 +30,10 @@ public final class ArtReader {
     /** A JPEG of a camera has up to about ten; each is a pass over the whole picture. */
     private static final int SCANS = 60;
 
+    /** A symbol is printed at 75 to 90 pixels. */
+    static final int SYMBOL = 270;
+    private static final int LEAST_SYMBOL = 16;
+
     /** One picture at a time: a large one takes some hundred MB while it is read. */
     private static final Semaphore TURN = new Semaphore(1);
 
@@ -53,6 +57,10 @@ public final class ArtReader {
      * @throws IllegalArgumentException when it is no picture that can be used, with the reason for people
      */
     public static BufferedImage read(byte[] data) {
+        return read(data, false);
+    }
+
+    private static BufferedImage read(byte[] data, boolean symbol) {
         if (data.length > BYTES) {
             throw new IllegalArgumentException("The file is too large: at most " + (BYTES >> 20) + " MB.");
         }
@@ -62,7 +70,7 @@ public final class ArtReader {
         }
         TURN.acquireUninterruptibly();
         try {
-            return decode(data, format);
+            return decode(data, format, symbol);
         } catch (Refused e) {
             throw e;
         } catch (IOException | IllegalArgumentException | IllegalStateException | IndexOutOfBoundsException | NegativeArraySizeException | ClassCastException
@@ -80,7 +88,34 @@ public final class ArtReader {
         return d.length > 8 && new String(d, 0, 8, StandardCharsets.ISO_8859_1).equals("\u0089PNG\r\n\u001a\n") ? "png" : null;
     }
 
-    private static BufferedImage decode(byte[] data, String format) throws IOException {
+    /**
+     * A symbol to be printed on cards: as {@link #read}, but it keeps its transparency, and may be small.
+     *
+     * @return at most {@link #SYMBOL} pixels on its longer side
+     * @throws IllegalArgumentException when it is no picture that can be used, with the reason for people
+     */
+    public static BufferedImage symbol(byte[] data) {
+        return read(data, true);
+    }
+
+    /** The width and height of a JPEG or PNG as its file says, without reading the picture; null when it is none. */
+    public static java.awt.Dimension size(byte[] data) {
+        String format = format(data);
+        if (format == null) {
+            return null;
+        }
+        ImageReader reader = ImageIO.getImageReadersByFormatName(format).next();
+        try (MemoryCacheImageInputStream in = new MemoryCacheImageInputStream(new ByteArrayInputStream(data))) {
+            reader.setInput(in, true, true);
+            return new java.awt.Dimension(reader.getWidth(0), reader.getHeight(0));
+        } catch (IOException | RuntimeException e) {
+            return null;
+        } finally {
+            reader.dispose();
+        }
+    }
+
+    private static BufferedImage decode(byte[] data, String format, boolean symbol) throws IOException {
         ImageReader reader = ImageIO.getImageReadersByFormatName(format).next();
         try (MemoryCacheImageInputStream in = new MemoryCacheImageInputStream(new ByteArrayInputStream(data))) {
             // without its metadata: a compressed text in a PNG can be as large as it likes
@@ -90,8 +125,9 @@ public final class ArtReader {
             if ((long) w * h > PIXELS) {
                 throw new Refused("The picture is too large: " + w + " x " + h + ", at most " + PIXELS / 1_000_000 + " million pixels.");
             }
-            if (w < LEAST_SIDE || h < LEAST_SIDE) {
-                throw new Refused("The picture is too small: at least " + LEAST_SIDE + " pixels on each side.");
+            int least = symbol ? LEAST_SYMBOL : LEAST_SIDE;
+            if (w < least || h < least) {
+                throw new Refused("The picture is too small: at least " + least + " pixels on each side.");
             }
             Jpeg about = format.equals("jpeg") ? about(data) : new Jpeg(1, -1, false);
             ImageReadParam param = reader.getDefaultReadParam();
@@ -108,11 +144,28 @@ public final class ArtReader {
                 }
                 raw = reader.readRaster(0, param); // CMYK, which the reader has no colours for
             }
+            if (symbol && raw == null) {
+                return shrunk(clear(image), SYMBOL);
+            }
             BufferedImage rgb = raw != null ? cmyk(raw, about) : plain(image);
-            return upright(shrunk(rgb), about.orientation);
+            return upright(shrunk(rgb, symbol ? SYMBOL : SIDE), about.orientation);
         } finally {
             reader.dispose();
         }
+    }
+
+    /** With its transparency; a grey one goes by {@link #plain}, on white, as its light would be wrong here. */
+    private static BufferedImage clear(BufferedImage in) {
+        if (!in.getColorModel().hasAlpha()) {
+            return plain(in);
+        }
+        BufferedImage out = new BufferedImage(in.getWidth(), in.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < in.getHeight(); y++) {
+            for (int x = 0; x < in.getWidth(); x++) {
+                out.setRGB(x, y, in.getRGB(x, y));
+            }
+        }
+        return out;
     }
 
     /** On white, as RGB. */
@@ -182,13 +235,14 @@ public final class ArtReader {
         return out;
     }
 
-    private static BufferedImage shrunk(BufferedImage in) {
+    private static BufferedImage shrunk(BufferedImage in, int side) {
         int longer = Math.max(in.getWidth(), in.getHeight());
-        if (longer <= SIDE) {
+        if (longer <= side) {
             return in;
         }
-        double f = (double) SIDE / longer;
-        return Pictures.opaque(Pictures.scaled(in, Math.max(1, (int) Math.round(in.getWidth() * f)), Math.max(1, (int) Math.round(in.getHeight() * f))));
+        double f = (double) side / longer;
+        BufferedImage small = Pictures.scaled(in, Math.max(1, (int) Math.round(in.getWidth() * f)), Math.max(1, (int) Math.round(in.getHeight() * f)));
+        return in.getColorModel().hasAlpha() ? small : Pictures.opaque(small);
     }
 
     /** Turned as EXIF's orientation says (1 to 8). */

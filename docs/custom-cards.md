@@ -36,9 +36,14 @@ them: the app reads them from a folder on the server, like the card images.
 | `draft`, `draftLook`, `draftArt` | the script and look being edited (saved as one types), the art file |
 | `notes` | the designer's own words |
 | `copiedFrom` | the number of the card it was copied from (custom or official), or null |
+| `setId`, `position`, `rarity` | the set it is in, its order there and how rare it is; null for none (V13) |
+| `unfinished` | what still has to be done before it may be published, in words; null for nothing (V13) |
+| `source`, `sourceHash`, `sourceState` | of an imported card: the id it had where it came from, what it was made of there, and its draft as the import left it (V13) |
 
 **`custom_card_versions`** (`cards.CustomCardVersion`): `cardId` (nullable, as V9 made `deck_versions.deckId`, so that the platform's purge
-works), `number` from 1, `name`, `script`, `hash` (`Ir.CardProgram.version()`), `look`, `art`, `label`, `creation`. A row never changes but for its label.
+works), `number` from 1, `name`, `script`, `hash` (`Ir.CardProgram.version()`), `look`, `art`, `printed` (what its picture shows of its set, V13), `label`, `creation`. A row never changes but for its label.
+
+**`custom_card_sets`** (`cards.CustomSet`, an `OwnedEntity`; V13): `name`, `abbreviation`, `format` of the printed number, `symbol`, `shared`. "Sets" below.
 
 **`custom_card_numbers`** (`cards.CustomCardNumber`): every `number` ever given, with the card's last `name`, `crypt`, `madeBy` (the user's id) and `seen` (it was published and shared once, so its name is
 no secret). The next number is the highest here plus one, taken in the transaction that writes the card. The row stays when the card is purged.
@@ -51,7 +56,7 @@ official card is its script with another number and name and without its `ruling
 the form edits exactly that block. The script holds the id in its first line; the app writes it, and refuses another one.
 
 **The look** (`cards.Look`) is what only the picture needs, one JSON text: frame, crop (x, y, width, height as fractions of the art), flavour text,
-artist, copyright line, border colour, text size (`auto` or a number), text alignment (`auto`, left, centre), name size. The defaults give a
+artist, copyright line, border colour, text size (`auto` or a number), text alignment (`auto`, left, centre), name size, and what else is printed (`Look.Print`, below). The defaults give a
 card that looks official, so a user who never opens that section loses nothing.
 
 **The id range.** VEKN ids are 1xxxxx for the library and 2xxxxx for the crypt; tests use 999xxx. Custom ids run from 1,000,000 to
@@ -288,6 +293,19 @@ Order: background, art, frame, clan icon or type icons, name, costs, capacity, d
 | Artist | (137, 998), Gill Sans Condensed 23, white, 1 px outline, "Illus: " before the name | the same |
 | Copyright | (434, 998), the same font | the same |
 
+What is printed beside that is switched on by itself in the look, and only then (`Look.Print`; what the set gives comes from the version, `Printed`):
+
+| Switch | Library card | Vampire |
+|---|---|---|
+| Number in the set | before the artist, on the same line | the same |
+| The set's symbol | in 75×75 at (630, 35); the name has 572 px beside it | in 75×75 at (620, 100) |
+| Artist without "Illus:" | | |
+| "NOT FOR LEGAL PLAY" | over the text box on the right, Gill Sans Bold 20 | the same |
+| No group | | the group is left out |
+| A clan symbol of one's own | in the place of the first clan's, or alone where one would stand | in the place of the clan's, in a frame that has no other clan's symbol |
+
+The line that says that a card is custom, and by whom, always stands at the bottom right. A copyright line of the designer's stands above it, both smaller then.
+
 Clan icon: x and size (on a vampire; a library card has the same but Lasombra x 39 and Tzimisce x 38):
 
 | Clan | x | size | Clan | x | size |
@@ -366,7 +384,7 @@ To know when porting, since the numbers above come from there:
 
 **`/cards`** (menu: *Card designer*; `CardsView`; the cards one owns are *Collection*, `/collection`): own cards and shared ones as pictures with name and state ("Not published yet", "Version 2, changed since", "shared"), and a search
 over names and designers. *New card* asks for a name and a **skeleton** (`Skeleton`): a small card of a type which works already, an action with +1 bleed, a strike, a reaction with intercept, a master that gives pool, a vampire with an ability, or an
-empty one. A test compiles each and has the check pass it. *Copy an official card* copies script, traits and text under "A copy of …"; not the art. *Trash* restores a card if its name is still free, or deletes it for good; both that and *Delete* say how many decks hold the card.
+empty one. A test compiles each and has the check pass it. *Copy an official card* copies script, traits and text under "A copy of …"; not the art. *Trash* has deleted sets too, and restores a card if its name is still free, or deletes it for good; both that and *Delete* say how many decks hold the card.
 
 **`/cards/<uuid>`** (`CardEditView`) for its designer, seven parts: *Card* (the form), *Look and art*, *Script*, *Preview* (the picture and the tests), *Help*, *Find a card* and *Assistant*. Somebody else's shared card is shown with its script, to be copied.
 
@@ -380,7 +398,7 @@ A part that is moved or minimized is taken off the page and put back, so what th
 
 What follows describes the parts.
 
-1. **Card** (`TraitForm`). Only the fields the type has. **Look and art** (`LookPanel`): art with its crop, flavour, artist, sizes, alignment, frame, bottom line, border. The art is dragged and zoomed under a window of the card's shape
+1. **Card** (`TraitForm`). Only the fields the type has. **Look and art** (`LookPanel`): the card's set and rarity (`PlacePanel`), art with its crop, flavour, artist, sizes, alignment, frame, copyright line, border, and what else is printed. The art is dragged and zoomed under a window of the card's shape
    (`vtes-crop.js`; wheel, pinch, arrow keys). One user can store `vtes.card-art-mb` megabytes of art (200).
 2. **Script** (`ScriptField`): the editor below. Under it the compiler's messages; a click goes to the place.
 3. **Preview**: the picture, drawn after each change and shown about 90 ms after the last key on the owner's Mac; what doesn't fit on it is said under it. When the script can't be read the last picture stays. Below: *Test it*, *Watch a game*, *Play a game*, and notes.
@@ -397,7 +415,7 @@ changed, in their place: comments, order and everything outside stay. A test wri
 **Publish** says what is in the way (errors, a name that is taken), or runs the check, shows what it found and asks for a label. A card the check finds fault with can be published all the same ("Publish anyway"): the test table can't bring about every situation.
 *Versions* shows the scripts and labels, and brings a version back as the draft.
 
-**Export and import** (`CardFile`): *Export* gives the designer a zip of the card as it is now, `card.vtes`, `look.json` and `art.jpg`. *Import a card* on `/cards` makes a new card of it, not published yet, with a number of this server. The file is
+**Export and import** (`CardFile`): *Export* gives the designer a zip of the card as it is now, `card.vtes`, `look.json`, `art.jpg` and `clan.png`. *Import* (below) makes a new card of it, not published yet, with a number of this server; its set is not in the file. The file is
 an upload like any other: its size and that of each entry are bounded, the art goes through `ArtReader`, the script loses its `ruling` and `native` lines and is compiled as everything a user writes.
 
 **The editor component** (`ScriptField`, `vtes-script.js`) is CodeMirror 6 (MIT; its packages are declared with `@NpmPackage` and bundled by Vaadin, nothing is loaded from elsewhere): colours, line numbers, marks and messages at the errors, brackets, undo, and hints.
@@ -424,13 +442,61 @@ Not built: empty modes written from `[dom]` lines.
 **Pictures.** Built: `CardImageServlet` gives `card-image/<id>.jpg` for ids from 1,000,000 from `CustomCardImages`: the last published version, for the owner or when shared, else 404 (the table then draws the card's name, as for any missing image).
 Official images are cached for a day. A custom one has a key, a hash of its script, look, art, the assets and the way of drawing: `CustomCardImages.url` gives the address with it (`?v=<key>`), which a browser keeps; under the plain address it is sent with
 that `ETag` and `no-cache`. A draft's picture is at `card-image/draft/<uuid>.jpg` and its whole art at `card-image/art/<uuid>.jpg`, for its owner only; the drafts drawn last are kept in memory. Files in the data folder: `custom-cards/<number>/card-<key>.jpg`, drawn at 752×1050 when first asked for (the table scales), and `art-<hash>.jpg`; what
-no draft and no version needs is deleted.
+no draft and no version needs is deleted. A clan symbol of the designer's is `clan-<hash>.png` beside them; the symbols of the sets are `custom-cards/symbols/<hash>.png`, kept as long as a set or a published version has them, and are served at
+`card-image/symbol/<set>.png` to those who may see the set.
 
 The buttons over the script and over the form's card text (`TextTools`: bold, italic, neither, *Icons*) and Ctrl or Cmd with B and I put the marks and the icons into the card's text, and only there (`vtes-marks.js`, the same rules for both).
 
 **What an editor can ask** (`ScriptHelp`, on `com.github.enerccio.vtes.dsl.assist`): `signature(word)` gives a word's parameters with the type in plain words, whether they are optional, what is written about them, and the words they take
 (`Signature`); `at(script, offset)` gives what is at a place of a script (`ScriptPlace`): the call and the parameter the caret is in, what fits there, which parameters have no value yet, and which part of the text a proposal takes the place
 of. It reads words and brackets only and never compiles, so a script half written will do; a place takes well under a millisecond.
+
+## Sets
+
+A designer puts cards into sets of their own (`CustomSet`, `CustomSetService`). A card is in one set at most, with a rarity (common, uncommon, rare, vampire, or none).
+
+- **The order is the user's, the numbers are counted.** A card's number is its place among the set's cards that are not in the trash, the total is how many they are; neither can be typed as a value. `Place` has both. The number is printed as the set's format
+  says, with `{position}` and `{total}` (`{position}/{total}` when it has none).
+- **A published version keeps what it was published with** (`Printed`: the number as it was printed, and the symbol), as far as its look shows it. When the set is changed or put in another order, published pictures stay; the card then says "printed differently in its
+  set now" (`Own.renumbered`), and publishing it again makes a new version with the new number. Decks don't call that a changed card: `CustomCards.since` compares the scripts.
+- **Sharing**: a shared set is seen by every user, with those of its cards that they may see. That it has others is not said; a set with none for the viewer is not listed.
+- **Deleting** a set leaves its cards, in no set. From the trash it comes back with them; deleted for good it is gone, the cards stay (`CleanupReference` WEAK).
+
+**`/cards`** lists one's sets and those of others above the cards, filters one's cards by set, and puts many cards into a set at once. **`/card-sets/<uuid>`** (`CardSetView`) is a set: its name, abbreviation, format and symbol (an upload as the art, through
+`ArtReader.symbol`, which keeps the transparency and at most 270 px), and its cards in a table. A card is moved by dragging its row, by typing its number, with the arrows of the row, or with Alt and the arrow keys. The keys C, U, R, V and N give the row the
+keyboard is in its rarity, so a set is gone through with those and the arrow down; with several rows selected all of that is for them. *Print number and symbol on all cards* switches both on in every look.
+
+***Publish all*** (`SetPublisher`) looks at every card first and says how many are ready, how many only have an old number or symbol on their picture, and what is in the way of each of the others; the user then chooses. The cards are not tried at the test table for that. Such
+work goes on in the background (`CardWorks`; it shows in the corner of every page and can be stopped), one at a time for a page, and what came of it is there when the user returns to the page.
+
+*Export* of a set (`SetFile`) is a zip with `set.json` (name, abbreviation, format, the cards in their order with rarity), `symbol.png` and a folder for each card with what the file of a single card has.
+
+## Import
+
+**`/card-import`** (`CardImportView`, `CardImport`) takes a zip with a card, a set, or the files of the card maker; `ImportFile` finds out which. It shows what is in it before anything is made, each card with a tick: whether its script has errors, what still has to be
+done, a name that another card has, a missing picture, whether it was imported before. Then the cards are made in the background, one after another; one that fails doesn't stop the others. **Nothing is published.** Each file of the maker's becomes a set named after the file.
+
+**A second import finds the cards again** by the id they had (`custom_cards.source`: the maker's `uuid`, or the card's uuid where it was exported). A card that is as the file has it is left alone; one that is another in the file now is updated; one whose draft was
+changed in the app since is only overwritten when the user ticks it. An update never changes the order of the set, the rarity or the published versions, and leaves a card in the set the user has put it into. A card in the trash is left out.
+
+**The maker's zip** has its JSON files (each a dictionary of cards), beside each the folder `<name> Arts`, and optionally `scripts/<uuid>.vtes`, `scripts-partial/<uuid>.vtes` (scripts that don't do everything yet) and `unfinished/<uuid>.txt` (what is
+still to be done). `tools/pack_card_maker.py <the maker's folder> <zip> --scripts <folder>` makes it on the designer's computer; it converts pictures the app can't read (WebP) or that are too large. A card without a script gets one with its `traits` alone,
+and, as one with a partial script, a note that it is not finished (`unfinished`): it can't be published until the user says on its page that it is.
+
+| Of the maker's card (`MakerCard`) | Becomes |
+|---|---|
+| Name, type, costs, capacity, group, advanced, Disciplines | the traits, unless there is a script, which then counts; where both differ the preview says so. Only the group is taken from the maker when the script has `ANY`. A group like `4,6` becomes `ANY` |
+| Clan | the name the language knows: Banu Haquim is Banu Haqim, Follower of Set is Ministry |
+| Text | its lines and marks. `[B]`, `[I]` stay and are closed at the end of the line; `[C]` is left out, as a library card's text is in the middle anyway (a vampire's gets that alignment); `[aCt]`, `[mOd]` and the like are the markers of the types, clan icons the clan's name |
+| Text beside a script | when both say the same, the maker's with its marks; else the script's, with the marks carried over to the words both have |
+| Several Disciplines | any of them. The maker doesn't say whether all are needed |
+| Picture, its part, flavour, artist, copyright, border colour, clan symbol | the look; a black border is none |
+| `set_info`, `set_info_format`, `set_image`, `legalmark`, `illust_prefix_ignore` | the switches of the look; the format and the first card's symbol are the set's |
+| `set_number` | the order |
+
+A card that is in two files goes with the larger file. What the user uploads is trusted as little as any script: the end of the zip is read before its list of files (6,000 at most, 1,500 cards), each entry has a limit (a script 200 KB, a JSON file 10 MB, a picture 10 MB, all texts
+together 60 MB) however large it says to be, pictures are read one at a time, and nothing is unpacked to the disk, so a name in the zip can't lead out of it. The file itself may have `vtes.card-import-mb` MB (300) and is deleted once it is open. A proxy before the app
+has to let requests of that size through (`deploy.md`).
 
 ## Trying a card
 
@@ -524,6 +590,7 @@ Each is one session, ends with a green build and is useful alone. Tests are agai
 | 7 (built) | **In decks and games.** Every caller of `library.registry()`, search, import and export, saved games with scripts, deck and trial fingerprints, notes in the deck's page, sharing rules | A deck with a custom vampire and a custom action is built, analysed, tested, played by a person and by bots, saved, the card changed, and the save replays as it was; the same deck seen by a second user |
 | 8 (built) | **Help and editor.** Vocabulary and examples, the designers' page of the language, CodeMirror | Someone who knows the game and not the language makes a "+1 bleed action" from the help alone |
 | 9 (built) | **A model's draft.** `CardWriter` with its tools, the *Assistant* tab | Official cards taken out of the examples are written from their texts, and what came of each is written down, failures too; an idea and a broken script are tried on the page |
+| 10 (built) | **Sets and the import.** V13, `CustomSet`, what else is printed, `/card-sets`, `/card-import`, the packing script | Order, numbers and versions, two users, a set exported and imported, the maker's files with doubles, updates and bad zips (`CustomSetServiceTest`, `CardImportTest`); 245 cards of the maker imported in the running app |
 
 The proof of step 7 is `CustomDecksTest`.
 
@@ -535,8 +602,7 @@ The proof of step 7 is `CustomDecksTest`.
 | Does a deck follow a card's new version by itself? | Yes: cards are changed because one plays them. The deck says what changed. The other way (each deck names a version) makes every correction a round of edits |
 | Which frames? | The modern one. Full-art, `Alternate` and the old vampire frame later as choices of the look: other numbers, no other code |
 | The maker's text size or the fitted one? | Fitted, with a size and alignment one can set by hand. The maker's look remains reachable by that |
-| What stands on the copyright line? | "Custom card, not official" with the designer's name. The maker writes "© Paradox Interactive", which is wrong for a home-made card. Its Dark Pack mark can be offered as a switch, after its terms are read |
+| What stands on the copyright line? | "Custom card, not official" with the designer's name, always. A line of one's own can stand above it; the maker's cards bring theirs along ("© Paradox Interactive"), which is questionable for a home-made card. Its Dark Pack mark can be offered as a switch, after its terms are read |
 | Ship free fonts so that cards look good without the import? | Later. Fonts under the OFL near to these exist; the choice is a matter of taste and the licences go into the WAR with them |
 | Print sheets (3×3 with bleed), as the maker makes them? | Later: the pictures are 752×1050, which is a card at 300 dpi with its black border; a bleed has to be added |
-| Import the maker's own JSON cards? | Later, small: name, clan, disciplines, costs, text, art path and crop map one to one to the form |
 | Custom cards in the shared game folder | Accept: one line when the game begins. Saves of one user only is a question for the games, not for the cards |

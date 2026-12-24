@@ -80,6 +80,13 @@ class CardSearchTest {
                     int id = Integer.parseInt(r.get(0));
                     assertEquals(Stream.of(r.get("Set").split(",")).map(s -> s.strip().split(":")[0]).filter(s -> !s.isEmpty())
                             .map(s -> s.toLowerCase().startsWith("promo") ? "Promo" : s).distinct().toList(), CardSets.of(id), r.get("Name"));
+                    for (String s : r.get("Set").split(",")) {
+                        String[] printed = s.strip().split(":");
+                        if (!printed[0].isEmpty()) {
+                            assertEquals(printed.length == 1 ? List.of() : Stream.of(printed[1].split("/")).map(String::strip).filter(x -> x.matches("[CURV](\\d+½?|½)?")).toList(),
+                                    CardSets.sheets(id, printed[0].toLowerCase().startsWith("promo") ? "Promo" : printed[0]).stream().map(x -> x.rarity().code() + x.times()).toList(), r.get("Name"));
+                        }
+                    }
                     boolean crypt = file.equals("vtescrypt.csv");
                     assertEquals(new CardSets.Official(id, r.get("Type"), crypt ? r.get("Group") : "",
                             r.get("Name") + (crypt && !r.get("Adv").isEmpty() ? " (ADV)" : "")), CardSets.card(id));
@@ -88,6 +95,31 @@ class CardSearchTest {
                 });
             }
         }
+    }
+
+    /** The rarity is the one in the set asked for. */
+    @Test
+    void byRarity() {
+        assertEquals(List.of("uncommon", "rare"), CardSets.sheets(100819, "KoT").stream().map(s -> s.rarity().word()).toList(), "on two sheets");
+        assertEquals("rare, 2 on the sheet", CardSets.sheets(100819, "Jyhad").getFirst().toString());
+        assertEquals(List.of(), CardSets.sheets(100819, "V5"));
+        List<Integer> uncommon = find(q -> {
+            q.sets = Set.of("KoT");
+            q.rarities = Set.of(Rarity.UNCOMMON);
+        }).stream().map(Ir.CardProgram::id).toList();
+        assertTrue(uncommon.contains(100819));
+        assertEquals(100, uncommon.size());
+        assertFalse(find(q -> {
+            q.sets = Set.of("Jyhad");
+            q.rarities = Set.of(Rarity.UNCOMMON);
+        }).stream().anyMatch(p -> p.id() == 100819), "it was rare there");
+        List<Ir.CardProgram> any = find(q -> q.rarities = Set.of(Rarity.values()));
+        assertEquals(CardSets.cards().stream().filter(o -> CardSets.of(o.id()).stream().anyMatch(s -> !CardSets.sheets(o.id(), s).isEmpty())
+                && REGISTRY.find(o.id()).isPresent()).count(), any.size());
+        assertTrue(any.size() > 3000 && any.size() < REGISTRY.cards().size(), "cards of precons and promos have none: " + any.size());
+        assertEquals("Jyhad (rare, 2 on the sheet), Vampire: The Eternal Struggle (rare), Camarilla Edition (rare, 2 on the sheet), Keepers of Tradition (uncommon; rare)",
+                CardSets.printed(100819));
+        assertEquals("", CardSets.printed(1_000_000));
     }
 
     /** The precons of data/decks were made from the same codes: each is one of the list. */

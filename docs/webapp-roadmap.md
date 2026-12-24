@@ -129,4 +129,4 @@ The image, `rebuild.sh`, the update watcher and *Update* in the administration o
 
 ## Later
 
-Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, whose parts each user arranges, their use in decks, games and saves, the help and `/card-guide`, a model that drafts a script); what is left of them are the later choices under its open decisions.
+Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, whose parts each user arranges, their use in decks, games and saves, the help and `/card-guide`, a model that drafts a script, sets with an order, rarities and printed numbers, the import of the card maker's files); what is left of them are the later choices under its open decisions.

@@ -41,6 +41,10 @@ public class CustomCardVersion extends BaseEntity {
     @Column
     private String art;
 
+    /** What its picture shows of its set ({@link Printed#json}), null for nothing. */
+    @Lob
+    private String printed;
+
     /** What the user calls it, or null. */
     @Column
     private String label;
@@ -99,6 +103,14 @@ public class CustomCardVersion extends BaseEntity {
 
     void setArt(String art) {
         this.art = art;
+    }
+
+    public Printed printed() {
+        return Printed.of(printed);
+    }
+
+    void printed(Printed printed) {
+        this.printed = printed.json();
     }
 
     public String getLabel() {

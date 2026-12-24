@@ -1,25 +1,18 @@
 # Draft
 
-A plan, nothing of it is built. Two parts that can be built apart: **draft effects** in the engine, and the **draft** itself in the web app. Both need
-**sets with an order and rarities**, which custom cards get too.
+A plan, of which the sets of custom cards and the rarities are built. Two parts that can be built apart are left: **draft effects** in the engine, and the **draft** itself in the web app.
+Both need **sets with an order and rarities**, which official and custom cards have.
 
 ## Sets of custom cards
 
-A designer groups cards into sets of their own. A set has a name, an abbreviation, an own symbol (an uploaded picture) and the format in which the number is printed;
-a card in it has a position and a rarity (common, uncommon, rare, vampire, or none).
-
-- The picture can show, each switched on by itself: the number and the size of the set (`12/211`, or a format with `{position}` and `{total}`), the set's symbol, the artist
-  with or without "Illus.", the copyright line, "NOT FOR LEGAL PLAY", and a clan symbol of one's own. The line that says a card is custom always stays.
-- The size is counted, not typed: moving a card renumbers the others.
-- A set is a list in the designer, reordered by dragging, exported and imported whole.
-- A published version keeps the look it was published with; numbers that changed since are offered as a new version.
-- Schema: a new migration (sets, and the card's set, position and rarity).
+Built: `docs/custom-cards.md`, "Sets". A card's rarity in its set is common, uncommon, rare, vampire or none, as an official card's (`engine.Rarity`).
 
 ## Rarities of official cards
 
-The VEKN CSVs have them, by set: `Jyhad:C, VTES:C` or `FN:U2` (common, uncommon, rare, vampire; the number is how often the card is on its sheet). 3,430 of the 4,212 cards were in
-boosters of one of 24 sets; the other 782 are only in precons, promos and boxed sets. `scripts/sets.py` writes them into the engine's list of sets, which the app carries, so the
-CSVs are not needed at run time. The rarity is shown with a card's details and can be searched, and boosters are built from it. A card without one gets it from the cube or product it is put in.
+Built. The VEKN CSVs have them by set: `Jyhad:C, VTES:C` or `FN:U2` (common, uncommon, rare, vampire; the number is how often the card is on its sheet, `½` too; a card can be on two sheets, `U/R`).
+3,430 of the 4,212 cards were in boosters of one of 25 sets; the other 782 are only in precons, promos and boxed sets. `scripts/sets.py` writes them into the engine's list of sets (`sets.txt`), which the
+app carries, so the CSVs are not needed at run time; `CardSets.sheets(card, set)` has them, and `CardSearchTest` compares them with the CSV. The rarity stands with a card's details and is a filter of the search:
+with a set chosen it means the rarity in that set. A card without one gets it from the cube or product it is put in.
 
 ## Draft effects
 
@@ -138,8 +131,8 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 
 | Step | What |
 |---|---|
-| 0 | Rarities of official cards in the list of sets, the card details and the search |
-| 1 | Sets of custom cards: name, order, rarity, symbol, the printed lines; import from the card maker |
+| 0 (built) | Rarities of official cards in the list of sets, the card details and the search |
+| 1 (built) | Sets of custom cards: name, order, rarity, symbol, the printed lines; import from the card maker |
 | 2 | `draft` in the language, the switch in the engine, the texts that repeat a mode |
 | 3 | The other draft effects, in batches by set |
 | 4 | Products: official boosters, cubes and boosters of one's own |

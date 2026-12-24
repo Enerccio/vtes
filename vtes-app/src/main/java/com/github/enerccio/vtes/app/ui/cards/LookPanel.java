@@ -39,7 +39,13 @@ class LookPanel extends Div {
     private final IntegerField nameSize = size("Name size", Look.LEAST_NAME, Look.MOST_NAME);
     private final Select<Look.Align> align = new Select<>();
     private final ComboBox<String> frame = new ComboBox<>("Frame");
-    private final TextField copyright = new TextField("Bottom line");
+    private final TextField copyright = new TextField("Copyright line");
+    private final Checkbox number = new Checkbox("Its number in the set");
+    private final Checkbox symbol = new Checkbox("The set's symbol");
+    private final Checkbox plainArtist = new Checkbox("The artist without \u201cIllus:\u201d");
+    private final Checkbox legal = new Checkbox("\u201cNOT FOR LEGAL PLAY\u201d");
+    private final Checkbox noGroup = new Checkbox("No group");
+    private final Button noClan = new Button("Remove the clan symbol", VaadinIcon.TRASH.create());
     private final Checkbox coloured = new Checkbox("Coloured border");
     private final Input colour = new Input();
 
@@ -50,8 +56,9 @@ class LookPanel extends Div {
     /**
      * @param changed told the look the user made
      * @param art     told the file the user sent, null to take the art away
+     * @param clan    the same for a symbol in the place of the clan's
      */
-    LookPanel(Consumer<Look> changed, Consumer<byte[]> art) {
+    LookPanel(Consumer<Look> changed, Consumer<byte[]> art, Consumer<byte[]> clan) {
         this.changed = changed;
         this.art = art;
         addClassName("look-panel");
@@ -72,17 +79,12 @@ class LookPanel extends Div {
         hint.addClassName("deck-facts");
         cropping.add(hint, crop, new Div(middle, remove));
         cropping.setVisible(false);
-        Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> {
-            getUI().ifPresent(ui -> ui.access(() -> art.accept(bytes)));
-        }));
-        upload.setMaxFiles(1);
-        upload.setMaxFileSize(FILE);
-        upload.setAcceptedFileTypes("image/jpeg", "image/png", ".jpg", ".jpeg", ".png");
-        upload.setUploadButton(new Button("Choose a picture", VaadinIcon.PICTURE.create()));
-        upload.setDropAllowed(true);
+        Upload upload = picture("Choose a picture", art);
         upload.setWidthFull();
-        upload.addAllFinishedListener(e -> upload.clearFileList());
-        upload.addFileRejectedListener(e -> Notification.show(e.getErrorMessage()));
+        Upload symbolOfClan = picture("Your own clan symbol", clan);
+        noClan.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
+        noClan.addClickListener(e -> clan.accept(null));
+        noGroup.setTooltipText("Leaves out the group of a crypt card");
 
         flavor.setMaxLength(500);
         flavor.setValueChangeMode(ValueChangeMode.EAGER);
@@ -90,7 +92,7 @@ class LookPanel extends Div {
         artist.setValueChangeMode(ValueChangeMode.EAGER);
         copyright.setMaxLength(80);
         copyright.setValueChangeMode(ValueChangeMode.EAGER);
-        copyright.setPlaceholder(Look.COPYRIGHT + ", by you");
+        copyright.setTooltipText("Stands above the line that says that the card is custom");
         align.setLabel("Text stands");
         align.setItems(Look.Align.values());
         align.setEmptySelectionAllowed(true);
@@ -101,7 +103,7 @@ class LookPanel extends Div {
         frame.setClearButtonVisible(true);
         colour.setType("color");
         colour.getElement().setAttribute("aria-label", "Colour of the border");
-        for (HasValue<?, ?> f : List.<HasValue<?, ?>>of(flavor, artist, textSize, nameSize, align, frame, copyright, coloured, colour)) {
+        for (HasValue<?, ?> f : List.<HasValue<?, ?>>of(flavor, artist, textSize, nameSize, align, frame, copyright, coloured, colour, number, symbol, plainArtist, legal, noGroup)) {
             f.addValueChangeListener(e -> {
                 if (!filling && e.isFromClient()) {
                     colour.setVisible(coloured.getValue());
@@ -119,14 +121,32 @@ class LookPanel extends Div {
         seldom.addClassName("trait-fields");
         Details more = new Details("Sizes, frame and border", seldom);
         more.setWidthFull();
-        add(cropping, upload, often, more);
+        Div marks = new Div(number, symbol, plainArtist, legal, noGroup, new Div(symbolOfClan, noClan));
+        marks.addClassName("look-marks");
+        Details print = new Details("Also printed", marks);
+        print.setWidthFull();
+        add(cropping, upload, often, more, print);
+    }
+
+    static Upload picture(String label, Consumer<byte[]> to) {
+        Upload upload = new Upload();
+        upload.setUploadHandler(UploadHandler.inMemory((metadata, bytes) -> upload.getUI().ifPresent(ui -> ui.access(() -> to.accept(bytes)))));
+        upload.setMaxFiles(1);
+        upload.setMaxFileSize(FILE);
+        upload.setAcceptedFileTypes("image/jpeg", "image/png", ".jpg", ".jpeg", ".png");
+        upload.setUploadButton(new Button(label, VaadinIcon.PICTURE.create()));
+        upload.setDropAllowed(true);
+        upload.addAllFinishedListener(e -> upload.clearFileList());
+        upload.addFileRejectedListener(e -> Notification.show(e.getErrorMessage()));
+        return upload;
     }
 
     private void look() {
         try {
             now = new Look(frame.getValue(), now.crop(), flavor.getValue(), artist.getValue(), copyright.getValue(),
                     coloured.getValue() ? colour.getValue() == null || colour.getValue().isEmpty() ? "#8a0303" : colour.getValue() : null,
-                    textSize.getValue() == null ? null : textSize.getValue().doubleValue(), align.getValue(), nameSize.getValue());
+                    textSize.getValue() == null ? null : textSize.getValue().doubleValue(), align.getValue(), nameSize.getValue(),
+                    new Look.Print(number.getValue(), symbol.getValue(), plainArtist.getValue(), legal.getValue(), noGroup.getValue(), now.clan()));
         } catch (IllegalArgumentException e) {
             Notification.show(e.getMessage());
             return;
@@ -148,6 +168,13 @@ class LookPanel extends Div {
         colour.setValue(l.border() == null ? "#8a0303" : l.border());
         colour.setVisible(l.border() != null);
         crop.crop(l.crop());
+        Look.Print p = l.print() == null ? new Look.Print(null, null, null, null, null, null) : l.print();
+        number.setValue(p.shows(p.number()));
+        symbol.setValue(p.shows(p.symbol()));
+        plainArtist.setValue(p.shows(p.plainArtist()));
+        legal.setValue(p.shows(p.legal()));
+        noGroup.setValue(p.shows(p.noGroup()));
+        noClan.setVisible(p.clan() != null);
         filling = false;
     }
 

@@ -341,6 +341,26 @@
     <bean id="customCardService" class="com.github.enerccio.vtes.app.cards.CustomCardServiceImpl">
         <property name="repository" ref="customCardRepository" />
     </bean>
+    <bean id="customSetRepository" class="com.github.enerccio.vtes.app.cards.JpaCustomSetRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="customSetService" class="com.github.enerccio.vtes.app.cards.CustomSetServiceImpl">
+        <property name="repository" ref="customSetRepository" />
+    </bean>
+    <bean id="setPublisher" class="com.github.enerccio.vtes.app.cards.SetPublisher">
+        <constructor-arg ref="customSetService"/>
+        <constructor-arg ref="customCardService"/>
+    </bean>
+    <bean id="setFile" class="com.github.enerccio.vtes.app.cards.SetFile">
+        <constructor-arg ref="customSetService"/>
+        <constructor-arg ref="customCardImages"/>
+    </bean>
+    <bean id="cardImport" class="com.github.enerccio.vtes.app.cards.CardImport">
+        <constructor-arg ref="customCardService"/>
+        <constructor-arg ref="customSetService"/>
+        <constructor-arg ref="customCardImages"/>
+    </bean>
+    <bean id="cardWorks" class="com.github.enerccio.vtes.app.cards.CardWorks"/>
     <bean id="customCards" class="com.github.enerccio.vtes.app.cards.CustomCards">
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" ref="customCardService" />
@@ -355,7 +375,7 @@
         <constructor-arg index="3" ref="user" />
     </bean>
     <bean class="com.github.enerccio.vtes.app.cards.CardPageLayout" autowire="constructor" />
-    <bean class="com.github.enerccio.vtes.app.cards.CustomCardImages" init-method="start" destroy-method="stop">
+    <bean id="customCardImages" class="com.github.enerccio.vtes.app.cards.CustomCardImages" init-method="start" destroy-method="stop">
         <constructor-arg index="0" ref="configuration" />
         <constructor-arg index="1" ref="customCardService" />
         <constructor-arg index="2" ref="customCards" />

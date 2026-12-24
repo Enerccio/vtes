@@ -8,7 +8,9 @@ import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.Discipline;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.CardSearch;
+import com.github.enerccio.vtes.engine.CardSets;
 import com.github.enerccio.vtes.engine.DeckList;
+import com.github.enerccio.vtes.engine.Rarity;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.button.Button;
@@ -52,6 +54,8 @@ class LookupPanel extends Div {
     private final MultiSelectComboBox<CardType> types = several("Type", List.of(CardType.values()), CardType::csvName);
     private final MultiSelectComboBox<Discipline> disciplines = several("Discipline", List.of(Discipline.values()), d -> d.names().getLast());
     private final MultiSelectComboBox<String> clans;
+    private final MultiSelectComboBox<CardSets.CardSet> sets = several("Set", CardSets.all().reversed(), s -> s.name() + (s.year().isEmpty() ? "" : " (" + s.year() + ")"));
+    private final MultiSelectComboBox<Rarity> rarities = several("Rarity", List.of(Rarity.values()), Rarity::word);
     private final Div search = new Div();
     private final Div found = new Div();
     private final Div card = new Div();
@@ -71,9 +75,10 @@ class LookupPanel extends Div {
         text.setPlaceholder("words of its text");
         text.setClearButtonVisible(true);
         text.setValueChangeMode(ValueChangeMode.LAZY);
-        Div filters = new Div(text, types, disciplines, clans);
+        Div filters = new Div(text, types, disciplines, clans, sets, rarities);
+        rarities.setTooltipText("In the sets chosen; without any, in some set");
         filters.addClassName("trait-fields");
-        for (HasValue<?, ?> f : List.<HasValue<?, ?>>of(name, text, types, disciplines, clans)) {
+        for (HasValue<?, ?> f : List.<HasValue<?, ?>>of(name, text, types, disciplines, clans, sets, rarities)) {
             f.addValueChangeListener(e -> find());
         }
         Details more = new Details("Filters", filters);
@@ -94,6 +99,8 @@ class LookupPanel extends Div {
         q.types = types.getValue();
         q.disciplines = disciplines.getValue();
         q.clans = clans.getValue();
+        q.sets = sets.getValue().stream().map(CardSets.CardSet::code).collect(java.util.stream.Collectors.toSet());
+        q.rarities = rarities.getValue();
         found.removeAll();
         try {
             List<Found> all = lookup.find(q);
@@ -181,7 +188,9 @@ class LookupPanel extends Div {
         script.keep("read " + f.number());
         script.value(s.script());
         card.removeAll();
-        card.add(back, head, picture, tools, script);
+        Div printed = new Div(CardSets.printed(f.number()));
+        printed.addClassName("card-printed");
+        card.add(back, head, picture, printed, tools, script);
         search.setVisible(false);
         card.setVisible(true);
         Part.turn(this, "card " + f.number());

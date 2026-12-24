@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Every official card by name, also those without a script, the sets the cards were printed in, and the preconstructed decks ({@code sets.txt}, which scripts/sets.py writes from the CSVs). */
+/** Every official card by name, also those without a script, the sets the cards were printed in with their rarity there, and the preconstructed decks ({@code sets.txt}, which scripts/sets.py writes from the CSVs). */
 public final class CardSets {
 
     /** @param year of its release, empty for what has none (promos, print on demand) */
@@ -39,11 +39,24 @@ public final class CardSets {
         }
     }
 
+    /**
+     * A card on the sheets of a set's boosters.
+     *
+     * @param times how often it is on its sheet as the set's list writes it ("2", "½"), empty for once or not said
+     */
+    public record Sheet(Rarity rarity, String times) {
+        @Override
+        public String toString() {
+            return rarity.word() + (times.isEmpty() ? "" : ", " + times + " on the sheet");
+        }
+    }
+
     private static final CardSets ALL = new CardSets();
 
     private final Map<String, CardSet> sets = new LinkedHashMap<>();
     private final List<Precon> precons = new ArrayList<>();
-    private final Map<Integer, List<String>> of = new TreeMap<>();
+    /** The sets of each card, and the sheets it is on there. */
+    private final Map<Integer, Map<String, List<Sheet>>> of = new TreeMap<>();
     private final Map<Integer, Official> cards = new TreeMap<>();
 
     private CardSets() {
@@ -58,7 +71,7 @@ public final class CardSets {
                     case "P" -> precons.add(new Precon(sets.get(f[1]), f[2], counts(f[3])));
                     case "C" -> {
                         int id = Integer.parseInt(f[1]);
-                        of.put(id, f[2].isEmpty() ? List.of() : List.of(f[2].split(",")));
+                        of.put(id, printed(f[2]));
                         cards.put(id, new Official(id, f[3], f[4], f[5]));
                     }
                     default -> { // the remark at the top
@@ -75,6 +88,16 @@ public final class CardSets {
         for (String s : text.split(",")) {
             String[] f = s.split(":");
             out.put(Integer.valueOf(f[0]), Integer.valueOf(f[1]));
+        }
+        return out;
+    }
+
+    private static Map<String, List<Sheet>> printed(String text) {
+        Map<String, List<Sheet>> out = new LinkedHashMap<>();
+        for (String s : text.isEmpty() ? new String[0] : text.split(",")) {
+            String[] f = s.split(":");
+            out.put(f[0], f.length == 1 ? List.of() : List.of(f[1].split("/")).stream()
+                    .map(r -> new Sheet(Rarity.of(r.charAt(0)).orElseThrow(), r.substring(1))).toList());
         }
         return out;
     }
@@ -101,11 +124,24 @@ public final class CardSets {
 
     /** The codes of the sets a card is in. */
     public static List<String> of(int card) {
-        return ALL.of.getOrDefault(card, List.of());
+        return List.copyOf(ALL.of.getOrDefault(card, Map.of()).keySet());
+    }
+
+    /** On which sheets of a set a card is, nearly always one; none for a card that wasn't in its boosters, or not in the set. */
+    public static List<Sheet> sheets(int card, String set) {
+        return ALL.of.getOrDefault(card, Map.of()).getOrDefault(set, List.of());
     }
 
     /** The names of the sets a card is in. */
     public static List<String> names(int card) {
         return of(card).stream().map(c -> ALL.sets.get(c).name()).toList();
+    }
+
+    /** Where a card was printed and how rare it was there, for people: "Jyhad (rare, 2 on the sheet), Fifth Edition". Empty for a custom card. */
+    public static String printed(int card) {
+        return String.join(", ", of(card).stream().map(c -> {
+            List<Sheet> sheets = sheets(card, c);
+            return ALL.sets.get(c).name() + (sheets.isEmpty() ? "" : " (" + String.join("; ", sheets.stream().map(Sheet::toString).toList()) + ")");
+        }).toList());
     }
 }

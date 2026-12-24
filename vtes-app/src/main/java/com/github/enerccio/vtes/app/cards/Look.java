@@ -15,18 +15,19 @@ import java.util.regex.Pattern;
  * @param crop      the part of the art that is shown, null for its middle
  * @param flavor    the flavour text
  * @param artist    who made the art
- * @param copyright the line at the bottom, null for {@link #COPYRIGHT} with the designer's name
+ * @param copyright a line at the bottom, over the one that says that the card is custom, or null
  * @param border    the colour of the border as {@code #rrggbb}, null for black
  * @param textSize  the size of the text in pixels, null for the largest that fits
  * @param align     where the lines of the text stand, null for as on official cards
  * @param nameSize  the size of the name in pixels, null for the largest that fits
+ * @param print     what else is printed on it, null for as on official cards
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Look(String frame, Crop crop, String flavor, String artist, String copyright, String border, Double textSize, Align align,
-                   Integer nameSize) {
+                   Integer nameSize, Print print) {
 
-    public static final Look DEFAULT = new Look(null, null, null, null, null, null, null, null, null);
-    /** What stands on the copyright line, before the designer's name, unless the designer writes something else. */
+    public static final Look DEFAULT = new Look(null, null, null, null, null, null, null, null, null, null);
+    /** What stands on the copyright line, before the designer's name, whatever else stands there. */
     public static final String COPYRIGHT = "Custom card, not official";
 
     public static final int LEAST_TEXT = 14;
@@ -41,6 +42,50 @@ public record Look(String frame, Crop crop, String flavor, String artist, String
 
     public enum Align {LEFT, CENTER}
 
+    /**
+     * What is printed beside the ordinary, each switched on by itself.
+     *
+     * @param number      the card's number in its set
+     * @param symbol      its set's symbol
+     * @param plainArtist the artist's name without "Illus:"
+     * @param legal       "NOT FOR LEGAL PLAY"
+     * @param noGroup     a crypt card's group is left out
+     * @param clan        a picture of the designer's in the place of the clan's symbol ({@link CustomCardImages#clan}), or null
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Print(Boolean number, Boolean symbol, Boolean plainArtist, Boolean legal, Boolean noGroup, String clan) {
+        private static final Pattern HASH = Pattern.compile("[0-9a-f]{24}");
+
+        public Print {
+            number = on(number);
+            symbol = on(symbol);
+            plainArtist = on(plainArtist);
+            legal = on(legal);
+            noGroup = on(noGroup);
+            if (clan != null && !HASH.matcher(clan).matches()) {
+                throw new IllegalArgumentException("The clan's symbol can't be read.");
+            }
+        }
+
+        private static Boolean on(Boolean b) {
+            return Boolean.TRUE.equals(b) ? b : null;
+        }
+
+        /** Whether one of these is switched on. */
+        public boolean shows(Boolean what) {
+            return what != null;
+        }
+
+        /** With another symbol of the clan, null for none. */
+        public Print clan(String hash) {
+            return new Print(number, symbol, plainArtist, legal, noGroup, hash);
+        }
+
+        private boolean nothing() {
+            return equals(new Print(null, null, null, null, null, null));
+        }
+    }
+
     /** A part of the art, in fractions of its width and height. */
     public record Crop(double x, double y, double width, double height) {
         public Crop {
@@ -50,7 +95,13 @@ public record Look(String frame, Crop crop, String flavor, String artist, String
         }
     }
 
+    /** Without anything else printed on it. */
+    public Look(String frame, Crop crop, String flavor, String artist, String copyright, String border, Double textSize, Align align, Integer nameSize) {
+        this(frame, crop, flavor, artist, copyright, border, textSize, align, nameSize, null);
+    }
+
     public Look {
+        print = print == null || print.nothing() ? null : print;
         flavor = text(flavor, "The flavour text", FLAVOR, true);
         artist = text(artist, "The artist's name", LINE, false);
         copyright = text(copyright, "The copyright line", LINE, false);
@@ -88,12 +139,32 @@ public record Look(String frame, Crop crop, String flavor, String artist, String
 
     /** With another copyright line. */
     public Look copyright(String line) {
-        return new Look(frame, crop, flavor, artist, line, border, textSize, align, nameSize);
+        return new Look(frame, crop, flavor, artist, line, border, textSize, align, nameSize, print);
+    }
+
+    /** With other things printed on it. */
+    public Look print(Print now) {
+        return new Look(frame, crop, flavor, artist, copyright, border, textSize, align, nameSize, now);
+    }
+
+    /** The designer's picture in the place of the clan's symbol, null for none. */
+    public String clan() {
+        return print == null ? null : print.clan();
+    }
+
+    /** With another such picture, null for none. */
+    public Look clan(String hash) {
+        return print((print == null ? new Print(null, null, null, null, null, null) : print).clan(hash));
+    }
+
+    /** A line of a card or a set as it is kept: without what can't be seen, and not too long. */
+    static String line(String s, String what, int most) {
+        return text(s, what, most, false);
     }
 
     /** With another part of the art shown, null for its middle. */
     public Look crop(Crop part) {
-        return new Look(frame, part, flavor, artist, copyright, border, textSize, align, nameSize);
+        return new Look(frame, part, flavor, artist, copyright, border, textSize, align, nameSize, print);
     }
 
     /** As kept in the database. */

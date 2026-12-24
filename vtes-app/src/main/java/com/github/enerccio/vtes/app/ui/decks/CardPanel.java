@@ -46,6 +46,7 @@ class CardPanel extends Div {
         Div text = new Div(p.traits().text());
         text.addClassName("card-text");
         add(text);
+        printed(p.id());
         List<Ir.RulingNote> rulings = p.rulings().stream().filter(r -> r.note() != null && !r.note().isBlank()).toList();
         if (!rulings.isEmpty()) {
             Div all = new Div(new Span("Rulings"));
@@ -72,6 +73,17 @@ class CardPanel extends Div {
             add(banned);
         }
         add(new Div("This app has no script for the card yet. It counts in decks and in your collection, but a deck with it can't be played here."));
+        printed(o.id());
+    }
+
+    /** The sets of an official card, with its rarity in each. */
+    private void printed(int id) {
+        String sets = CardSets.printed(id);
+        if (!sets.isEmpty()) {
+            Div printed = new Div(sets);
+            printed.addClassName("card-printed");
+            add(printed);
+        }
     }
 
     /** The mark of a custom card in a list. */

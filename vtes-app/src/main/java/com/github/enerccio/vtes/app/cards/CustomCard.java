@@ -1,9 +1,16 @@
 package com.github.enerccio.vtes.app.cards;
 
 import com.github.enerccio.llm.commons.domain.model.OwnedEntity;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
+import com.github.enerccio.vtes.engine.Rarity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
@@ -49,6 +56,37 @@ public class CustomCard extends OwnedEntity {
     /** The number of the card it began as a copy of, official or custom, or null. */
     @Column
     private Integer copiedFrom;
+
+    /** The set it is in, or null; one in the trash counts as none ({@link Place}). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "setId")
+    @CleanupReference(CleanupReference.Policy.WEAK)
+    private CustomSet set;
+
+    /** Orders the cards of a set; not the number that is printed. */
+    @Column
+    private Integer position;
+
+    /** In its set, null for none. */
+    @Column
+    @Enumerated(EnumType.STRING)
+    private Rarity rarity;
+
+    /** What still has to be done before it may be published, for people; null when nothing. */
+    @Lob
+    private String unfinished;
+
+    /** Of an imported card: the id it had where it came from, which tells the next import that it is here already. */
+    @Column
+    private String source;
+
+    /** What the last import made it of, as a hash. */
+    @Column
+    private String sourceHash;
+
+    /** {@link CustomCardService.Own#state} as the last import left it: another one means that it was changed here since. */
+    @Column
+    private String sourceState;
 
     public int getNumber() {
         return number;
@@ -120,5 +158,61 @@ public class CustomCard extends OwnedEntity {
 
     void setCopiedFrom(Integer copiedFrom) {
         this.copiedFrom = copiedFrom;
+    }
+
+    CustomSet getSet() {
+        return set;
+    }
+
+    void setSet(CustomSet set) {
+        this.set = set;
+    }
+
+    Integer getPosition() {
+        return position;
+    }
+
+    void setPosition(Integer position) {
+        this.position = position;
+    }
+
+    public Rarity getRarity() {
+        return rarity;
+    }
+
+    void setRarity(Rarity rarity) {
+        this.rarity = rarity;
+    }
+
+    public String getUnfinished() {
+        return unfinished;
+    }
+
+    void setUnfinished(String unfinished) {
+        this.unfinished = unfinished;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    void setSource(String source) {
+        this.source = source;
+    }
+
+    public String getSourceHash() {
+        return sourceHash;
+    }
+
+    void setSourceHash(String sourceHash) {
+        this.sourceHash = sourceHash;
+    }
+
+    public String getSourceState() {
+        return sourceState;
+    }
+
+    void setSourceState(String sourceState) {
+        this.sourceState = sourceState;
     }
 }

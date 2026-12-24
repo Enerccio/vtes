@@ -40,7 +40,7 @@ public class CardPainter {
     public static final int WIDTH = 752;
     public static final int HEIGHT = 1050;
     /** Changes when cards are drawn differently, so that pictures drawn before are drawn again. */
-    static final int VERSION = 2;
+    static final int VERSION = 3;
 
     static final int ART_WIDTH = 572;
     static final int ART_HEIGHT = 495;
@@ -50,6 +50,10 @@ public class CardPainter {
     /** The size of the text where there is room for it, and the smallest. */
     static final double LIBRARY_TEXT = 38;
     static final double CRYPT_TEXT = 37;
+
+    private static final String LEGAL = "NOT FOR LEGAL PLAY";
+    /** The side of the square for a clan's symbol of the designer's. */
+    private static final int CLAN = 90;
 
     private static final FontRenderContext FRC = new FontRenderContext(null, true, true);
     private static final Color EDGE_OF_COLUMN = new Color(150, 150, 150);
@@ -63,9 +67,25 @@ public class CardPainter {
     /**
      * What is drawn.
      *
-     * @param art the picture on it, null for none
+     * @param art   the picture on it, null for none
+     * @param extra what is printed beside
      */
-    public record Face(String name, Ir.Traits traits, Look look, BufferedImage art) {
+    public record Face(String name, Ir.Traits traits, Look look, BufferedImage art, Extra extra) {
+        public Face(String name, Ir.Traits traits, Look look, BufferedImage art) {
+            this(name, traits, look, art, Extra.NONE);
+        }
+    }
+
+    /**
+     * What is printed on a card that neither its script nor its look has. Each may be null.
+     *
+     * @param by     the designer's name, for the line that says the card is custom
+     * @param number of the card in its set, as it is printed
+     * @param symbol of its set
+     * @param clan   in the place of the clan's symbol
+     */
+    public record Extra(String by, String number, BufferedImage symbol, BufferedImage clan) {
+        public static final Extra NONE = new Extra(null, null, null, null);
     }
 
     /**
@@ -283,9 +303,12 @@ public class CardPainter {
                 clan(clanOf());
             }
             name();
+            setSymbol();
             if (crypt) {
                 capacity(t.capacity() == null ? "" : Integer.toString(t.capacity()));
-                group();
+                if (!on(Look.Print::noGroup)) {
+                    group();
+                }
                 int top = 260;
                 if (t.advanced()) {
                     if (!picture(Frames.ADVANCED, 67, 255, 30, 50)) {
@@ -314,9 +337,35 @@ public class CardPainter {
                 }
             }
             text();
+            legal();
             footer();
             edge();
             return List.copyOf(problems);
+        }
+
+        /** Whether the look switches something on. */
+        private boolean on(java.util.function.Function<Look.Print, Boolean> what) {
+            return look.print() != null && Boolean.TRUE.equals(what.apply(look.print()));
+        }
+
+        /** A symbol in the middle of a square, null for none. */
+        private void symbol(BufferedImage symbol, double x, double y, int side) {
+            if (symbol != null) {
+                BufferedImage i = Pictures.within(symbol, side);
+                g.drawImage(i, (int) Math.round(x + (side - i.getWidth()) / 2.0), (int) Math.round(y + (side - i.getHeight()) / 2.0), null);
+            }
+        }
+
+        private void setSymbol() {
+            symbol(face.extra().symbol(), crypt ? 620 : 630, crypt ? 100 : 35, 75);
+        }
+
+        /** "NOT FOR LEGAL PLAY", over the box of the text. */
+        private void legal() {
+            if (on(Look.Print::legal)) {
+                Font f = able(font(Frames.TEXT_BOLD, Font.BOLD, 20), LEGAL, Font.BOLD);
+                letters(LEGAL, (crypt ? 703 : 695) - width(LEGAL, f) - 8, crypt ? 824 : 648, f, Color.WHITE, 1, Color.BLACK);
+            }
         }
 
         private String clanOf() {
@@ -346,9 +395,11 @@ public class CardPainter {
         }
 
         private void frame() {
-            String name = look.frame() != null && Frames.fits(look.frame(), crypt) ? look.frame() : Frames.name(t);
+            boolean ownSymbol = crypt && face.extra().clan() != null;
+            String name = look.frame() != null && Frames.fits(look.frame(), crypt) ? look.frame()
+                    : ownSymbol && Frames.clan(clanOf()).inFrame() ? "" : Frames.name(t); // a frame without another clan's symbol in it
             if (picture(Frames.frame(name, crypt), 30, 30, 692, 990)) {
-                BufferedImage column = crypt && Frames.clan(name).frame().equals(Frames.ANY_CLAN) && !clanOf().equals("Caitiff")
+                BufferedImage column = crypt && Frames.clan(name).frame().equals(Frames.ANY_CLAN) && (ownSymbol || !clanOf().equals("Caitiff"))
                         ? assets.picture(Frames.EMPTY_COLUMN, 692, 990) : null;
                 if (column != null) {
                     g.drawImage(column.getSubimage(0, 70, 100, 200), 30, 100, null);
@@ -417,8 +468,9 @@ public class CardPainter {
             String name = face.name().endsWith(", The") ? "The " + face.name().substring(0, face.name().length() - 5) : face.name();
             double size = look.nameSize() == null ? Look.MOST_NAME : look.nameSize();
             double wide = width(name, nameFont(name, size));
-            if (wide > 646) {
-                size = Math.max(12, size * 646 / wide);
+            double room = !crypt && face.extra().symbol() != null ? 572 : 646; // the set's symbol stands behind the name
+            if (wide > room) {
+                size = Math.max(12, size * room / wide);
             }
             Font f = nameFont(name, size);
             outlined(name, 50, 84 - 0.16 * size, f);
@@ -489,6 +541,10 @@ public class CardPainter {
 
         /** The clan of a crypt card, unless the frame shows it. */
         private void clan(String clan) {
+            if (face.extra().clan() != null) {
+                symbol(face.extra().clan(), 38, 144, CLAN);
+                return;
+            }
             Frames.Clan c = Frames.clan(clan);
             String frame = look.frame() != null && Frames.fits(look.frame(), true) ? look.frame() : clan;
             if (!clan.isEmpty() && !(c.inFrame() && frame.equals(clan) && assets.picture(c.frame(), 692, 990) != null)
@@ -661,13 +717,20 @@ public class CardPainter {
             Frames.Path path = t.path() == null ? null : Frames.path(t.path());
             List<Discipline> disciplines = t.disciplines().stream().flatMap(List::stream).map(DisciplineLevel::discipline).distinct()
                     .sorted(Comparator.comparing((Discipline d) -> d == Discipline.FLIGHT).thenComparing(d -> d)).toList();
-            double above = t.clans().stream().mapToInt(c -> Frames.clan(c).height() + 8).sum() + (path == null ? 0 : path.libraryHeight() + 8);
+            BufferedImage own = face.extra().clan();
+            List<String> clans = own == null || t.clans().isEmpty() ? t.clans() : t.clans().subList(1, t.clans().size()); // the designer's stands for the first
+            double above = (own == null ? 0 : CLAN + 8) + clans.stream().mapToInt(c -> Frames.clan(c).height() + 8).sum() + (path == null ? 0 : path.libraryHeight() + 8);
             int icons = disciplines.size() + (t.burnOption() ? 1 : 0);
             int bottom = t.poolCost() != null ? t.bloodCost() != null ? 665 : 814 : t.bloodCost() != null || t.convictionCost() != null ? 854 : 980;
-            int top = Math.max(from, !t.clans().isEmpty() || path == null ? 366 : path.libraryY());
+            int top = Math.max(from, own != null || !t.clans().isEmpty() || path == null ? 366 : path.libraryY());
             double f = Math.min(1, (bottom - top) / Math.max(1, above + icons * 74));
             double y = top;
-            for (String clan : t.clans()) {
+            if (own != null) {
+                int side = (int) Math.round(CLAN * f);
+                symbol(own, 83 - side / 2.0, y, side);
+                y += (CLAN + 8) * f;
+            }
+            for (String clan : clans) {
                 Frames.Clan c = Frames.clan(clan);
                 if (!small(c.icon(), c.libraryX(), y, c.width(), c.height(), f)) {
                     clanWord(clan, y + 40 * f);
@@ -796,19 +859,31 @@ public class CardPainter {
         }
 
         private void footer() {
-            if (look.artist() != null) {
-                smallLine("Illus: " + look.artist(), 137, 290);
+            String artist = look.artist() == null ? "" : on(Look.Print::plainArtist) ? look.artist() : "Illus: " + look.artist();
+            String left = (face.extra().number() == null ? "" : face.extra().number() + " ") + artist;
+            if (!left.isBlank()) {
+                smallLine(left.strip(), 137, 1014, 23);
             }
-            String line = look.copyright() == null ? Look.COPYRIGHT : look.copyright();
-            Font f = able(font(Frames.SMALL, Font.PLAIN, 23), line, Font.PLAIN);
-            double w = Math.min(290, width(line, f));
-            smallLine(line, 700 - w, 290);
+            String by = face.extra().by();
+            String custom = Look.COPYRIGHT + (by == null || by.isBlank() || by.length() > 40 ? "" : ", by " + by);
+            String line = look.copyright();
+            if (line == null) {
+                right(custom, 1014, 23);
+            } else { // whatever the designer writes, the card says that it is custom
+                right(line, 997, 18);
+                right(custom, 1014, 18);
+            }
         }
 
-        private void smallLine(String s, double x, double most) {
-            Font f = able(font(Frames.SMALL, Font.PLAIN, 23), s, Font.PLAIN);
+        private void right(String s, double baseline, double size) {
+            smallLine(s, 700 - Math.min(290, width(s, able(font(Frames.SMALL, Font.PLAIN, size), s, Font.PLAIN))), baseline, size);
+        }
+
+        private void smallLine(String s, double x, double baseline, double size) {
+            double most = 290;
+            Font f = able(font(Frames.SMALL, Font.PLAIN, size), s, Font.PLAIN);
             double w = width(s, f);
-            letters(s, x, 1014, w > most ? f.deriveFont(AffineTransform.getScaleInstance(most / w, 1)) : f, Color.WHITE, 1, Color.BLACK);
+            letters(s, x, baseline, w > most ? f.deriveFont(AffineTransform.getScaleInstance(most / w, 1)) : f, Color.WHITE, 1, Color.BLACK);
         }
 
         private Color border() {

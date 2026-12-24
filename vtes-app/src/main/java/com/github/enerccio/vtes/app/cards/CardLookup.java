@@ -77,7 +77,7 @@ public class CardLookup {
     }
 
     private static boolean onlyNamed(CardSearch.Query q) {
-        return q.text.isBlank() && q.types.isEmpty() && q.clans.isEmpty() && q.disciplines.isEmpty();
+        return q.text.isBlank() && q.types.isEmpty() && q.clans.isEmpty() && q.disciplines.isEmpty() && q.sets.isEmpty() && q.rarities.isEmpty();
     }
 
     private Found found(Own o) {

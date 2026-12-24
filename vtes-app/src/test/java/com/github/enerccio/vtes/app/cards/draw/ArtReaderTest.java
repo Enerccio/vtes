@@ -274,4 +274,18 @@ public class ArtReaderTest {
             }
         }
     }
+
+    @Test
+    void aSymbolKeepsItsTransparency() throws IOException {
+        BufferedImage i = new BufferedImage(600, 300, BufferedImage.TYPE_INT_ARGB);
+        i.setRGB(0, 0, 0xffff0000);
+        BufferedImage read = ArtReader.symbol(written(i, "png"));
+        assertEquals(ArtReader.SYMBOL, read.getWidth());
+        assertEquals(0, read.getRGB(200, 100) >>> 24);
+        assertEquals(0, ImageIO.read(new java.io.ByteArrayInputStream(Pictures.png(read))).getRGB(200, 100) >>> 24);
+        assertEquals(20, ArtReader.symbol(png(20, 20, BufferedImage.TYPE_INT_RGB)).getWidth());
+        assertThrows(IllegalArgumentException.class, () -> ArtReader.symbol(png(8, 8, BufferedImage.TYPE_INT_RGB)));
+        assertThrows(IllegalArgumentException.class, () -> ArtReader.symbol("<svg/>".getBytes()));
+        assertEquals(new java.awt.Dimension(20, 30), ArtReader.size(png(20, 30, BufferedImage.TYPE_INT_RGB)));
+    }
 }
