@@ -3,7 +3,9 @@ package com.github.enerccio.vtes.dsl.compile;
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.Clans;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
+import com.github.enerccio.vtes.dsl.CardMarkup;
 import com.github.enerccio.vtes.dsl.Diagnostic;
+import com.github.enerccio.vtes.dsl.Near;
 import com.github.enerccio.vtes.dsl.ast.Ast;
 import com.github.enerccio.vtes.dsl.catalog.Catalog;
 import com.github.enerccio.vtes.dsl.catalog.Type;
@@ -103,7 +105,7 @@ final class TraitCompiler {
                 if (valuesOnly) {
                     continue;
                 }
-                error(t.pos(), "unknown trait '" + t.name() + "', known: " + new java.util.TreeSet<>(SPECS.keySet()));
+                error(t.pos(), "unknown trait '" + t.name() + "'" + Near.question(t.name(), SPECS.keySet()) + " (known: " + String.join(", ", new java.util.TreeSet<>(SPECS.keySet())) + ")");
                 continue;
             }
             if (!seen.add(t.name())) {
@@ -158,8 +160,10 @@ final class TraitCompiler {
                 error(decl.pos(), "traits: a crypt card needs 'clan'");
             }
         }
-        return new Ir.Traits(types, text == null ? "" : text, pool, blood, conviction, burn, clans, disciplines, requirement,
-                capacity, sect, title, city, group, advanced, life, strength, bleed, playsAs, path);
+        String written = text == null ? "" : text;
+        String plain = CardMarkup.plain(written);
+        return new Ir.Traits(types, plain, pool, blood, conviction, burn, clans, disciplines, requirement,
+                capacity, sect, title, city, group, advanced, life, strength, bleed, playsAs, path, plain.equals(written) ? null : written);
     }
 
     // ---- value kinds --------------------------------------------------------------------------------------------

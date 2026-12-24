@@ -3,7 +3,10 @@ package com.github.enerccio.vtes.bots;
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.Discipline;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
+import com.github.enerccio.vtes.dsl.CardScripts;
+import com.github.enerccio.vtes.dsl.catalog.Catalog;
 import com.github.enerccio.vtes.dsl.catalog.Type;
+import com.github.enerccio.vtes.dsl.compile.CustomChecks;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Game;
@@ -50,6 +53,7 @@ public final class CardCheck {
     private static final int TESTERS = 990_001;
     private static final int BLANK = 990_100;
     private static final int EASIER = 990_200;
+    private static final int PRICED = 990_300;
 
     private static final int QUESTIONS = 300;
     /** How often a use of the card is carried out until it does something. */
@@ -70,6 +74,7 @@ public final class CardCheck {
         SECOND("in the second round of a combat"),
         RUSHED("while your minion is shot at"),
         HURT("while your minions are locked or wounded"),
+        PAYING("while you pay for a card"),
         ROUND("while the bots play on");
 
         final String words;
@@ -79,7 +84,7 @@ public final class CardCheck {
         }
 
         boolean mine() {
-            return this == TURN || this == BLEED || this == BLOCKED || this == VOTE || fight() || this == ROUND;
+            return this == TURN || this == PAYING || this == BLEED || this == BLOCKED || this == VOTE || fight() || this == ROUND;
         }
 
         /** A combat of your minion with your prey's, for the sake of the combat. */
@@ -125,6 +130,8 @@ public final class CardCheck {
     private final CardRegistry registry;
     private final Ir.CardProgram program;
     private final List<Ir.CardProgram> testers = new ArrayList<>();
+    /** Cards that cost pool and blood, in your hand when the card has something to say as a cost is paid. */
+    private final List<Ir.CardProgram> priced = new ArrayList<>();
     private final long deadline;
     private final Map<String, Use> uses = new LinkedHashMap<>();
     private final Map<String, Integer> tried = new LinkedHashMap<>();
@@ -136,6 +143,8 @@ public final class CardCheck {
     /** The first table on which the card stayed in play after it was used. */
     private Game stayed;
     private int stayedAs;
+    /** The card lies in play for your prey: only what you may do with it is of interest. */
+    private boolean others;
 
     private CardCheck(CardRegistry registry, Ir.CardProgram program, long deadline) {
         this.program = program;
@@ -143,6 +152,7 @@ public final class CardCheck {
         testers();
         List<Ir.CardProgram> extra = new ArrayList<>(testers);
         extra.add(blank(program, BLANK, program.name(), program.traits()));
+        extra.addAll(priced);
         this.registry = registry.with(extra);
     }
 
@@ -176,6 +186,9 @@ public final class CardCheck {
                 for (Situation s : Situation.values()) {
                     if (played()) {
                         break;
+                    }
+                    if (s == Situation.PAYING) { // what has to do with it is an ability of a card in play
+                        continue;
                     }
                     Game g = table(Zone.HAND);
                     play(g, s, tested(), true);
@@ -214,10 +227,16 @@ public final class CardCheck {
             t.disciplines().forEach(g -> g.forEach(l -> known.add(l.discipline())));
         }
         modes().forEach(m -> m.selector().disciplines().forEach(l -> known.add(l.discipline())));
+        boolean[] pays = {false};
+        Set<String> kinds = new TreeSet<>();
         walk(modes(), o -> {
-            if (o instanceof Ir.Const c) {
+            if (o instanceof Ir.TimingUse w) {
+                pays[0] |= w.timing().name().equals("paying_cost");
+            } else if (o instanceof Ir.Const c) {
                 if (c.value() instanceof DisciplineLevel l) {
                     known.add(l.discipline());
+                } else if (c.type() == Type.STRING) {
+                    kinds.add(String.valueOf(c.value()));
                 } else if (c.type() == Type.TITLE) {
                     titles.add(String.valueOf(c.value()));
                 } else if (c.type() == Type.SECT) {
@@ -268,6 +287,37 @@ public final class CardCheck {
             testers.add(minion(whose + "young vampire", false, "Brujah", 4, "Independent", null, List.of()));
         }
         testersOfYours = own;
+        if (pays[0]) {
+            priced(known, clans, kinds);
+        }
+    }
+
+    /** A card of each kind, with a cost, of the Disciplines, clans and kinds the card speaks of; they do next to nothing. */
+    private void priced(Set<Discipline> known, Set<String> clans, Set<String> kinds) {
+        String d = known.stream().filter(x -> x.kind() == Discipline.Kind.DISCIPLINE).map(x -> "[" + x.abbreviation() + "]").findFirst().orElse("");
+        String of = (clans.isEmpty() ? "" : " clan: " + clans.stream().map(c -> c.replace(' ', '_')).collect(Collectors.joining(", ")));
+        kinds.retainAll(Catalog.values(Catalog.primitive("kind_starting_life").orElseThrow().params().getFirst()).names());
+        String kind = kinds.isEmpty() ? "Mortal" : Character.toUpperCase(kinds.iterator().next().charAt(0)) + kinds.iterator().next().substring(1);
+        String mode = d.isEmpty() ? "%s" : "mode " + d + " { %s }";
+        String needs = d.isEmpty() ? "" : " disciplines: " + d;
+        String icon = d.isEmpty() ? "" : d + " ";
+        priced("A location", "type: [MASTER] pool_cost: 2" + of + " text: \"\"\"Haven location. Put this card in play.\"\"\"", "tags location, haven effect { put_in_play(self) }");
+        priced("A master card", "type: [MASTER] pool_cost: 2 text: \"\"\"Gain 1 pool.\"\"\"", "effect { gain_pool(you, 1) }");
+        priced("Some equipment", "type: [EQUIPMENT] pool_cost: 2 blood_cost: 1" + of + " text: \"\"\"The bearer gets +1 strength.\"\"\"", "static { strength(bearer, +1) }");
+        priced("An ally", "type: [ALLY] pool_cost: 2 blood_cost: 1" + of + " life: 1 strength: 0 bleed: 0 text: \"\"\"" + kind + " with 1 life. 0 strength, 0 bleed. This ally gets +1 strength.\"\"\"", "static { strength(self, +1) }");
+        priced("A retainer", "type: [RETAINER] pool_cost: 1 blood_cost: 1" + of + " life: 1 text: \"\"\"" + kind + " with 1 life. The employer gets +1 strength.\"\"\"", "static { strength(bearer, +1) }");
+        priced("An action", "type: [ACTION] blood_cost: 1" + needs + of + " text: \"\"\"" + icon + "Gain 1 pool.\"\"\"", mode.formatted("act other undirected effect { gain_pool(you, 1) }"));
+        priced("An action modifier", "type: [ACTION MODIFIER] blood_cost: 1" + needs + of + " text: \"\"\"" + icon + "+1 stealth.\"\"\"", mode.formatted("effect { stealth(+1) }"));
+        priced("A combat card", "type: [COMBAT] blood_cost: 1" + needs + of + " text: \"\"\"" + icon + "Maneuver.\"\"\"", mode.formatted("when maneuver effect { maneuver() }"));
+    }
+
+    private void priced(String name, String traits, String rules) {
+        CardScripts.Result r = CardScripts.compileCustom(CustomChecks.LAST_ID, "card " + CustomChecks.LAST_ID + " \"" + name + "\" { traits { " + traits + " } " + rules + " }", null);
+        if (!r.ok()) {
+            throw new IllegalStateException(r.errors().toString());
+        }
+        Ir.CardProgram p = r.scripts().cards().getFirst();
+        priced.add(new Ir.CardProgram(PRICED + priced.size(), name, "check", p.version(), p.traits(), p.tags(), p.modes(), null, List.of()));
     }
 
     private int testersOfYours;
@@ -312,7 +362,7 @@ public final class CardCheck {
         return new Ir.CardProgram(id, name, "check", "blank " + traits.hashCode(), traits, unique ? List.of("unique") : List.of(), List.of(mode), null, List.of());
     }
 
-    /** The table with the card in your hand, or ready. */
+    /** The table with the card in your hand, or ready; in play or on a minion it is your prey's. */
     private Game table(Zone zone) {
         return table(zone, program.id());
     }
@@ -326,9 +376,15 @@ public final class CardCheck {
         }
         if (zone == Zone.HAND) {
             t.card(card, YOU, Zone.HAND);
+            priced.forEach(p -> t.card(p.id(), YOU, Zone.HAND));
+        } else if (zone == Zone.IN_PLAY) {
+            t.card(card, PREY, zone);
+        } else if (zone == Zone.ON_CARD) {
+            t.on(card, PREY, testersOfYours);
         } else {
             Ir.Traits x = program.traits();
             t.minion(card, YOU, zone, x.capacity() != null ? Math.max(1, x.capacity() - 1) : x.life() == null ? 1 : x.life());
+            priced.forEach(p -> t.card(p.id(), YOU, Zone.HAND));
         }
         put(t, PREY, Zone.READY, "Vagabond Mystic", 2);
         put(t, YOU, Zone.READY, "Carlton Van Wyk", 2);
@@ -413,6 +469,8 @@ public final class CardCheck {
         boolean cardsAction;
         /** Your minion was given a maneuver and a press. */
         boolean readied;
+        /** The card that is paid for, null when there is none, or none left. */
+        Ir.CardProgram buys;
 
         Driver(Situation s, int actor) {
             this.s = s;
@@ -427,6 +485,7 @@ public final class CardCheck {
             int turn = g.turnNumber() + 5;
             switch (s) {
                 case TURN, ROUND -> t.turn(YOU, Phase.UNLOCK, turn);
+                case PAYING -> t.turn(YOU, buys.traits().types().contains(CardType.MASTER) ? Phase.MASTER : Phase.MINION, turn);
                 case BLEED, BLOCKED, VOTE, RUSHED, LONG, SECOND -> t.turn(YOU, Phase.MINION, turn);
                 case BLED, BLOCKING, HUNTED, VOTED -> t.turn(PREDATOR, Phase.MINION, turn);
                 case HURT -> {
@@ -447,12 +506,20 @@ public final class CardCheck {
             if (s == Situation.ROUND && !(used && q.seat() == YOU)) {
                 return bot(g, q);
             }
+            if (buys != null && q.seat() == YOU) {
+                List<String> buy = q.options().stream().map(Question.Option::id).filter(id -> buys(g, id)).toList();
+                if (!buy.isEmpty()) {
+                    acted = true;
+                    buys = null;
+                    return buy.stream().filter(id -> id.startsWith("strike") || id.split(":").length > 3 && id.split(":")[3].equals(String.valueOf(actor))).findFirst().orElse(buy.getFirst());
+                }
+            }
             boolean mine = s.mine();
             int acting = mine ? YOU : PREDATOR;
             int who = mine ? actor : testersOfYours + 4;
             if (q.kind().equals("minion.action") && q.seat() == acting && !acted) {
                 String act = switch (s) {
-                    case BLEED, BLOCKED, BLED, BLOCKING, RUSHED, LONG, SECOND, HURT -> "bleed:" + who;
+                    case BLEED, BLOCKED, BLED, BLOCKING, RUSHED, LONG, SECOND, HURT, PAYING -> "bleed:" + who;
                     case HUNTED -> "hunt:" + who;
                     case VOTE, VOTED -> q.options().stream().map(Question.Option::id).filter(id -> id.startsWith("act:") && id.split(":")[3].equals(String.valueOf(who))
                             && g.name(Integer.parseInt(id.split(":")[1])).equals("Kine Resources Contested")).findFirst().orElse(null);
@@ -467,6 +534,7 @@ public final class CardCheck {
             if (q.kind().equals("action.block") && !(used && cardsAction) && g.action() != null && lastBlock != g.action().id()) {
                 int blocker = switch (s) {
                     case BLOCKED, RUSHED, LONG, SECOND -> testersOfYours;
+                    case PAYING -> buys == null ? -1 : testersOfYours; // for the combat card
                     case BLOCKING, HUNTED -> actor;
                     default -> -1;
                 };
@@ -501,6 +569,13 @@ public final class CardCheck {
                 return q.options().stream().filter(o -> !o.pass()).map(Question.Option::id).findFirst().orElse(a);
             }
             return a;
+        }
+
+        /** Whether the option plays the card that is to be paid for. */
+        private boolean buys(Game g, String option) {
+            String[] p = option.split(":");
+            int at = p[0].equals("play") || p[0].equals("act") ? 1 : p[0].equals("strike") && p[1].equals("card") ? 2 : -1;
+            return at > 0 && p.length > at && p[at].matches("\\d+") && g.name(Integer.parseInt(p[at])).equals(buys.name());
         }
 
         private boolean chooses(Question q) {
@@ -550,7 +625,13 @@ public final class CardCheck {
      * @return the log, without what was tried
      */
     private Game play(Game g, Situation s, int card, boolean use) {
+        return play(g, s, card, use, null);
+    }
+
+    /** @param buys what is paid for, null for nothing */
+    private Game play(Game g, Situation s, int card, boolean use, Ir.CardProgram buys) {
         Driver d = new Driver(s, actor(g, card));
+        d.buys = buys;
         d.begin(g);
         return go(g, d, use ? card : -1, false, null);
     }
@@ -579,7 +660,7 @@ public final class CardCheck {
             if (q == null) {
                 break;
             }
-            if (card >= 0 && inPlay(g, card)) {
+            if (card >= 0 && inPlay(g, card) && !others) {
                 for (String x : new TableSetup(g).statics().getOrDefault(card, List.of())) {
                     gives.putIfAbsent(x.replace('_', ' '), d.s.words);
                 }
@@ -647,6 +728,9 @@ public final class CardCheck {
         List<String> lines = new ArrayList<>(with.log().subList(Math.min(from, with.log().size()), with.log().size()));
         Set<String> anyway = new LinkedHashSet<>(without.log().subList(Math.min(from, without.log().size()), without.log().size()));
         lines.removeIf(anyway::contains);
+        if (changes.isEmpty() && g.controller(card) != YOU && with.controller(card) == YOU) {
+            changes.add("the card is yours now");
+        }
         if (changes.isEmpty()) { // what leaves no trace on the table
             Map.of("You look at ", "you look at cards", "You take control of ", "you control something for a while").forEach((line, what) -> {
                 if (lines.stream().map(CardCheck::yours).anyMatch(l -> l.startsWith(line))) {
@@ -674,6 +758,7 @@ public final class CardCheck {
         x.acted = d.acted;
         x.lastBlock = d.lastBlock;
         x.readied = d.readied;
+        x.buys = d.buys;
         return x;
     }
 
@@ -847,7 +932,13 @@ public final class CardCheck {
                 always.add(yours(c.toString()));
             }
         }
+        for (Ir.CardProgram p : priced) {
+            play(base.copy(), Situation.PAYING, card, true, p);
+        }
         for (Situation s : Situation.values()) {
+            if (s == Situation.PAYING) {
+                continue;
+            }
             Game with = base.copy();
             Game without = bare.copy();
             int lines = with.log().size();
@@ -871,12 +962,22 @@ public final class CardCheck {
             }
         }
         fired.stream().limit(3).forEach(always::add);
+        if (minion == null && !(uses.keySet().stream().filter(k -> k.startsWith("ability") && uses.get(k).does()).count() == abilities().size())) {
+            // what the others may do with it, stealing it above all: it is your prey's
+            Zone zone = stayed.card(card).zone() == Zone.ON_CARD ? Zone.ON_CARD : Zone.IN_PLAY;
+            others = true;
+            play(table(zone), Situation.TURN, tested(), true);
+        }
         if (always.isEmpty()) {
             gives.forEach((what, when) -> always.add("It has an effect " + when + ": " + what));
         }
     }
 
     // ---- what is missing ----------------------------------------------------------------------------------------
+
+    private List<Ir.Ability> abilities() {
+        return modes().stream().flatMap(m -> m.abilities().stream()).toList();
+    }
 
     private void missing(List<String> out) {
         boolean crypt = program.traits().crypt();
@@ -896,7 +997,7 @@ public final class CardCheck {
                 }
             }
         }
-        List<Ir.Ability> abilities = modes().stream().flatMap(m -> m.abilities().stream()).toList();
+        List<Ir.Ability> abilities = abilities();
         for (int i = 0; i < abilities.size() && modes().size() < 2; i++) {
             Use u = uses.get("ability " + i);
             if (u == null) {
@@ -957,6 +1058,9 @@ public final class CardCheck {
         CardCheck c = new CardCheck(this, p);
         try {
             for (Situation s : Situation.values()) {
+                if (s == Situation.PAYING) {
+                    continue;
+                }
                 Game g = c.table(Zone.HAND);
                 Driver d = c.new Driver(s, 0);
                 d.begin(g);

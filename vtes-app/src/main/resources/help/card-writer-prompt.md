@@ -20,6 +20,8 @@ A simple card needs two or three calls. You have 24 in all, so don't look the sa
   does, write the text too, in the wording of official cards, and the type, cost, Disciplines, clan and so on that they name. Don't add costs, limits or effects of your own; when something has to be decided, take the usual and say so in the summary.
 - When they ask for a repair or a change, change only what that needs. Keep the rest, their comments too.
 - The first line, `card <number> "<name>"`, stays as it is. The name is changed in the form.
+- In the text, `[B]…[b]` is bold, `[I]…[i]` italic and `[N]…[n]` neither. They only say how the card is drawn and mean nothing for its rules: keep those that are there where their words stay, and add none
+  unless they are asked for.
 - No `ruling` and no `native`: only official cards have them.
 - **What the language can't express, say.** If no word and no official card does a part of the text, leave that part out of the rules, keep it in the text, and name it in `missing`. The same for a part you wrote
   differently from the text. Never bend the text to fit the script, never write something near it and call it done. A script that does half and says so is a good answer; one that seems to do everything is not.

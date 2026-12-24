@@ -35,17 +35,32 @@ public final class Ir {
      * The card's data, from its {@code traits} block. The script is the source of truth; the CSV is only imported.
      * Unset fields are null (or empty).
      *
+     * @param text         what the card says, without the marks that only say how it is drawn ({@link com.github.enerccio.vtes.dsl.CardMarkup})
      * @param poolCost     "2", "X", or null; likewise blood and conviction
      * @param clans        library: the required clan, any of them; crypt: the vampire's clan
      * @param disciplines  library: the required disciplines, any one group (each group needed together); crypt and
      *                     allies: one group, the disciplines it has
      * @param requirement  a play requirement not yet written as {@code requires} (raw CSV wording)
      * @param group        crypt group, "ANY" for any group
+     * @param marked       the text as it is written, when that has marks or {@code [D]}; null when it is {@code text}
      */
     public record Traits(List<CardType> types, String text, String poolCost, String bloodCost, String convictionCost,
                          boolean burnOption, List<String> clans, List<List<DisciplineLevel>> disciplines, String requirement,
                          Integer capacity, String sect, String title, String city, String group, boolean advanced,
-                         Integer life, Integer strength, Integer bleed, Integer playsAsCapacity, String path) {
+                         Integer life, Integer strength, Integer bleed, Integer playsAsCapacity, String path, String marked) {
+
+        public Traits(List<CardType> types, String text, String poolCost, String bloodCost, String convictionCost,
+                      boolean burnOption, List<String> clans, List<List<DisciplineLevel>> disciplines, String requirement,
+                      Integer capacity, String sect, String title, String city, String group, boolean advanced,
+                      Integer life, Integer strength, Integer bleed, Integer playsAsCapacity, String path) {
+            this(types, text, poolCost, bloodCost, convictionCost, burnOption, clans, disciplines, requirement, capacity, sect, title, city,
+                    group, advanced, life, strength, bleed, playsAsCapacity, path, null);
+        }
+
+        /** The text as the script has it, with its marks: only for drawing the card and for writing it. */
+        public String written() {
+            return marked == null ? text : marked;
+        }
 
         public boolean crypt() {
             return types.stream().anyMatch(CardType::crypt);

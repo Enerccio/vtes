@@ -41,6 +41,9 @@ traits {
 }
 ```
 
+The text may have marks that only say how the card is drawn: `[B]…[b]` bold, `[I]…[i]` italic, `[N]…[n]` normal (without what is bold or italic by itself). `[D]` is the same as `(D)`. The compiled card's
+`text` is without the marks and with `(D)`; `written` is as it stands in the script (`CardMarkup`).
+
 | Traits | For |
 |---|---|
 | `type`, `text` (required), `clan`, `disciplines` | every card |
@@ -766,6 +769,14 @@ default (for `bleed`, `stealth`, `intercept`, `votes`: this minion).
 
 Types: `int bool string card minion vampire methuselah clan sect title` (choosable), and `action referendum combat strike
 damage discipline tag zone allocation`. A vampire fits where a minion is expected, a minion where a card is.
+
+**Words that a parameter takes.** A parameter that is only ever given certain words has them in the catalog, each with what it means where that isn't plain (`Values`; `Catalog.values(param)`): the phase of `in_phase("master", you)`, the kind of
+minion of `cannot_be_blocked(this, by: allies)`, the cost of `kind_cost(..., of: "blood")`. Another word is an error that names the right ones, or the nearest when there are many. Where a card may have a word of its own (the kinds of ally and
+retainer, the Blood Brothers' circles) the list has the usual ones, and only a slip of one of them gives a warning. Names of counters, cards and cities are free. A new `STRING` parameter says which of these it is; `ParameterWordsTest` and
+`ParameterValuesTest` hold the lists against the official cards and the engine.
+
+**Messages.** A name, query, effect, moment, property or tag that doesn't exist is answered with the nearest ones; a moment used as a condition with what asks for it (`master_phase(you)` after `if`: `in_phase("master", you)`), a word without
+its quotes with the quotes (`Messages`). For custom cards the compiler also warns of an ability, a `static` or a trigger that needs the card in play when the card never stays there.
 
 ## Versions
 

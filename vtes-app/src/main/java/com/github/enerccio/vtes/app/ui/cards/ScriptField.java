@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.app.ui.cards;
 
 import com.github.enerccio.vtes.app.cards.ScriptHelp;
+import com.github.enerccio.vtes.dsl.CardMarkup;
 import com.github.enerccio.vtes.dsl.Diagnostic;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasSize;
@@ -18,7 +19,7 @@ import java.util.function.Consumer;
 
 /**
  * The text of a script in CodeMirror ({@code vtes-script.js}): coloured, with the compiler's messages marked in it, and the words of the language
- * offered while one types.
+ * offered while one types. Ctrl or Cmd with B and I mark the card's text ({@link TextTools}).
  */
 @Tag("vtes-script")
 @NpmPackage(value = "@codemirror/state", version = "6.7.6")
@@ -87,6 +88,24 @@ class ScriptField extends Component implements HasSize {
     /** Puts text in the place of what is selected. */
     void insert(String text) {
         getElement().callJsFunction("insert", text);
+    }
+
+    /**
+     * Has the button put the mark around what is selected in the card's text, or take it off; a pair at the caret when nothing is selected. The page does it
+     * by itself: until an answer of the server came, something else could be selected.
+     */
+    void marksWith(Component button, CardMarkup.Mark mark) {
+        button.addAttachListener(e -> button.getElement().executeJs("this.onclick = () => $0.mark($1, $2)", getElement(), mark.open(), mark.close()));
+    }
+
+    /** Puts an icon's marker at the caret in the card's text. */
+    void icon(String marker) {
+        getElement().callJsFunction("icon", marker);
+    }
+
+    /** @param on told that a mark or an icon was asked for outside of the card's text */
+    void onNoText(Runnable on) {
+        getElement().addEventListener("script-no-text", e -> on.run());
     }
 
     /** @param on told the word the caret stands on, once it rests there */

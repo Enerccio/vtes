@@ -68,6 +68,31 @@ card 1000000 "Step Into Shade" {
 
 An action modifier needs no more: the game knows that it is played during an action of your own. Every icon in the text needs its mode, and every mode its icon; the messages under the script say when one is missing.
 
+## Bold, italic and icons
+
+What a real card has in bold and in italics is drawn so by itself: a line that only says what the card is ("Unique.", "Master: unique location."), a short first line, the line of a superior Discipline, a reminder in brackets. To choose it yourself, put marks into the text:
+
+- `[B]…[b]` is bold, `[I]…[i]` is italic. In a line with something marked bold, only that is bold.
+- `[N]…[n]` is neither: nothing in it is bold or italic by itself.
+
+The buttons over the script put them around what you select, and so do Ctrl (or Cmd) with B and I; once more takes them off. *Icons* beside them puts in the marker of a Discipline, of a card type or of a directed action, which you can write as `(D)` or `[D]`. The marks are only for the picture: nothing else on the card changes with them.
+
+```vtes
+card 1000000 "The Back Room" {
+  traits {
+    type: [MASTER]
+    text: """[B]Unique[b] location.
+Lock this card during your master phase to gain 1 pool. [I]Knock twice.[i]"""
+  }
+  tags unique, location
+  ability "pool" {
+    when master_phase(you)
+    cost { lock(self) }
+    effect { gain_pool(you, 1) }
+  }
+}
+```
+
 ## Reactions
 
 ```vtes
@@ -279,10 +304,15 @@ Put the caret on a word in a script, and the help shows what it means. While you
 
 In the brackets of a word stand its parts, as in `damage(target: minion, amount: int, aggravated: bool?)`. Give them in that order. What has a question mark can be left out; give it by its name, `aggravated: true`, when it isn't next in line. An `int` is a number, a `bool` is `true` or `false`.
 
+Some parts take only certain words. The help lists them under the word: `in_phase("master", you)` takes one of `"unlock"`, `"master"`, `"minion"`, `"influence"`, `"discard"`. Write the quotes where they stand there.
+
+A moment (`master_phase`, `paying_cost`) stands after `when` or `on`. Whether something is so is asked after `if`: "during your master phase" as a condition is `if in_phase("master", you)`.
+
 ## When it doesn't work
 
 - The messages under the script name the line. The first one is the one to look at: the others often go away with it.
 - "The script has no rules, but the card text has": the card's text says something, and the script doesn't yet.
+- A message that names another word ("did you mean") is about a slip: that is the word nearest to yours.
 - *Test it* uses the card at a table made for it, and says what changed, or why nobody could play it.
 - *Watch a game* lets bots play with it, *Play a game* lets you.
 - *Publish* when it is good. Decks use the published version, so you can go on writing without changing them.

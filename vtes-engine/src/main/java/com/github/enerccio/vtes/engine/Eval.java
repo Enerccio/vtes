@@ -586,7 +586,7 @@ final class Eval {
                         }
                         for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
                             for (int iid : g.player(s).zone(z)) {
-                                found |= g.isMinion(iid) && firstSentence(g, iid).contains(kind);
+                                found |= g.isMinion(iid) && ofKind(g, iid, kind);
                             }
                         }
                     }
@@ -1100,11 +1100,7 @@ final class Eval {
                     .matcher(g.program(iid).traits().text()).find();
             // "a vampire who follows the Path of Cathari" (Sabbat V5): a Sabbat vampire's path (Game.follows)
             case "follows" -> g.isVampire(iid) && g.follows(iid, String.valueOf(expr(g, args.getFirst(), env)));
-            case "of_kind" -> {
-                String kind = String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT);
-                // "this ally is considered a ghoul and not a mortal" (Ghouled)
-                yield firstSentence(g, iid).contains(kind) && !(kind.equals("mortal") && Statics.has(g, "not_mortal", iid));
-            }
+            case "of_kind" -> ofKind(g, iid, String.valueOf(expr(g, args.getFirst(), env)));
             case "requires_clan" -> g.program(iid).traits().clans() != null && (args.isEmpty() || args.getFirst() == null
                     ? !g.program(iid).traits().clans().isEmpty()
                     : g.program(iid).traits().clans().contains(String.valueOf(expr(g, args.getFirst(), env))));

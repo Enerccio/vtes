@@ -1,20 +1,25 @@
 package com.github.enerccio.vtes.dsl.compile;
 
 import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.dsl.CardMarkup;
 import com.github.enerccio.vtes.dsl.Diagnostic;
 import com.github.enerccio.vtes.dsl.ast.Ast;
+import com.github.enerccio.vtes.dsl.catalog.Type;
 import com.github.enerccio.vtes.dsl.grammar.VtesLexer;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.Token;
 
+import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -196,6 +201,62 @@ public final class CustomChecks {
                     + String.join(" and ", program.traits().types().stream().map(t -> "[" + t.csvName().toUpperCase(Locale.ROOT) + "]").toList()) + ": nobody can play it so")));
         }
         new Walk(out).members(decl.members(), 0, 0);
+        neverUsed(decl, program, out);
+    }
+
+    /** Cards that are used once and gone: a master card or an event with something to do later stays in play by itself. */
+    private static final Set<CardType> USED_ONCE = Set.of(CardType.ACTION, CardType.ACTION_MODIFIER, CardType.REACTION, CardType.COMBAT, CardType.POLITICAL_ACTION);
+    /** What keeps the card that does it in play. */
+    private static final Set<String> STAYS = Set.of("put_in_play", "put_on", "become_ally", "become_vampire");
+
+    /**
+     * Warns of an ability, a static or a trigger that needs the card in play, on a card that never stays there: one that speaks of its bearer, is an
+     * action of its own, or waits for a phase. What works during the card's own action or combat is right without that (False Resonance).
+     */
+    private static void neverUsed(Ast.CardDecl decl, Ir.CardProgram program, List<Diagnostic> out) {
+        if (program.traits().types().isEmpty() || !USED_ONCE.containsAll(program.traits().types())) {
+            return;
+        }
+        boolean[] stays = {false};
+        look(program.modes(), o -> stays[0] |= o instanceof Ir.Invoke i && STAYS.contains(i.primitive().name()) && i.args().contains(new Ir.Var("self", Type.CARD)));
+        if (stays[0]) {
+            return;
+        }
+        for (Ir.ModeProgram m : program.modes()) {
+            String what = Stream.of(m.abilities().stream().filter(a -> a.play().act() != null || later(a.play().when()) || bearer(a)).map(a -> a.label() == null ? "its ability" : "the ability \"" + a.label() + "\""),
+                            m.statics().stream().filter(x -> later(x.during()) || bearer(x)).map(x -> "its 'static'"),
+                            m.triggers().stream().filter(x -> later(x.on()) || bearer(x)).map(x -> "its 'on'")).flatMap(x -> x).findFirst().orElse(null);
+            if (what != null) {
+                out.add(Diagnostic.warning(decl.pos(), "the card goes to the ash heap once it is used, so " + what + " never does anything: put_in_play(self) in its effect keeps it in play, put_on(self, this) puts it on the minion"));
+                return;
+            }
+        }
+    }
+
+    private static boolean later(Ir.TimingUse t) {
+        return t != null && (t.timing().name().contains("_phase") || t.timing().name().startsWith("turn_"));
+    }
+
+    private static boolean bearer(Record of) {
+        boolean[] found = {false};
+        look(of, o -> found[0] |= o instanceof Ir.Var v && v.name().equals("bearer"));
+        return found[0];
+    }
+
+    /** Every part of a compiled card, the whole ones first. */
+    private static void look(Object at, Consumer<Object> each) {
+        if (at instanceof Collection<?> all) {
+            all.forEach(x -> look(x, each));
+        } else if (at instanceof Record r && r.getClass().getName().startsWith(Ir.class.getName())) {
+            each.accept(r);
+            for (RecordComponent c : r.getClass().getRecordComponents()) {
+                try {
+                    look(c.getAccessor().invoke(r), each);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
     }
 
     private static Optional<Ast.Act> act(List<Ast.Member> members) {
@@ -231,6 +292,8 @@ public final class CustomChecks {
         for (Ast.Member m : decl.members()) {
             if (m instanceof Ast.Traits traits) {
                 pos = traits.pos();
+                traits.traits().stream().filter(x -> x.name().equals("text") && x.values() != null && !x.values().isEmpty()).findFirst()
+                        .ifPresent(x -> brackets(x.values().getFirst().pos(), t.written(), out));
             }
         }
         if (crypt != null && !t.types().isEmpty() && t.crypt() != crypt) {
@@ -239,10 +302,10 @@ public final class CustomChecks {
         if (t.types().size() > 2 || new HashSet<>(t.types()).size() < t.types().size()) {
             out.add(Diagnostic.error(pos, "a card has one type, or two different ones"));
         }
-        if (t.text().length() > TEXT) {
+        if (t.written().length() > TEXT) {
             out.add(Diagnostic.error(pos, "the card text is too long: at most " + TEXT + " characters"));
         }
-        if (t.text().codePoints().anyMatch(CustomChecks::hidden)) {
+        if (t.written().codePoints().anyMatch(CustomChecks::hidden)) {
             out.add(Diagnostic.error(pos, "the card text has a character that can't be seen"));
         }
         if (LONG_NUMBER.matcher(t.text()).find()) {
@@ -271,6 +334,17 @@ public final class CustomChecks {
         range(pos, "pool_cost", cost(t.poolCost()), 0, PRINTED, out);
         range(pos, "blood_cost", cost(t.bloodCost()), 0, PRINTED, out);
         range(pos, "conviction_cost", cost(t.convictionCost()), 0, PRINTED, out);
+    }
+
+    /** Warns of marks that don't close and of icons that don't exist, where they stand. */
+    private static void brackets(Ast.Pos text, String written, List<Diagnostic> out) {
+        List<CardMarkup.Problem> all = CardMarkup.problems(written);
+        for (CardMarkup.Problem p : all.subList(0, Math.min(all.size(), MESSAGES))) {
+            int begin = written.lastIndexOf('\n', p.at() - 1) + 1;
+            int line = (int) written.substring(0, begin).chars().filter(c -> c == '\n').count();
+            // the text begins behind its three quotes
+            out.add(Diagnostic.warning(new Ast.Pos(text.file(), text.line() + line, (line == 0 ? text.column() + 3 : 1) + written.codePointCount(begin, p.at())), p.message()));
+        }
     }
 
     private static boolean requires(List<Ast.Member> members) {

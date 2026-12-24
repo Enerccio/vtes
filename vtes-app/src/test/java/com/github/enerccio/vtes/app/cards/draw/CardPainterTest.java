@@ -75,6 +75,41 @@ class CardPainterTest {
         assertTimeout(Duration.ofSeconds(2), () -> CardText.of("(" + "a ".repeat(19_000), false));
     }
 
+    private static String library(String text) {
+        return shown(CardText.of(text, false));
+    }
+
+    /** What a card is stands in bold, wherever its line is; a sentence that only begins so is a sentence. */
+    @Test
+    void linesOfKeywordsAreBold() {
+        assertEquals("b:Unique.", library("Unique."));
+        assertEquals("b:Master: b:unique b:location.", library("Master: unique location."));
+        assertEquals("b:Lock b:it.\nb:Unique b:melee b:weapon.", library("Lock it.\nUnique melee weapon."));
+        assertEquals("b:Trifle. b:Unique b:location. b:Hunting b:ground.", library("Trifle. Unique location. Hunting ground."));
+        assertEquals("Unique locations burn.", library("Unique locations burn."));
+        assertEquals("Gain 1 pool.", library("Gain 1 pool."));
+    }
+
+    /** What the writer marks goes before what is bold and italic by itself. */
+    @Test
+    void marksOfTheWriter() {
+        assertEquals("b:Unique equipment. Lock it.", library("[B]Unique[b] equipment. Lock it."));
+        assertEquals("b:Unique location.", library("[B]Unique[b] location."), "in a line with a mark only that is bold");
+        assertEquals("+1 stealth action.\n# Bleed.", library("[N]+1 stealth action.[n]\n[dom] Bleed."));
+        assertEquals("# As b:above.", library("[DOM] As [B]above[b]."));
+        assertEquals("(this is a reminder)", library("[N](this is a reminder)[n]"));
+        assertEquals("i:Lock it. # #", library("[I]Lock[i] it. [D] (D)"));
+        assertEquals("b:abi:bi:c d", library("[B]a[I]b[b]c[i] d"), "crossed");
+        assertEquals("b:a b:b\nc", library("[B]a b\nc"), "not closed");
+        assertEquals("b:Unique.\nLock it.", library("[B]\nUnique.\n[b]\nLock it."));
+        assertEquals("b:Sabbat: He b:is b:it.", shown(CardText.of("Sabbat: He [B]is it.[b]", true)));
+        assertEquals("Lock [pott] it.", library("Lock [pott] it."));
+        // the picture has the marks' look, the rules have the text without
+        Ir.CardProgram p = action("[dom] (D) [B]Bleed[b] it.");
+        assertEquals("[dom] (D) Bleed it.", p.traits().text());
+        assertTrue(painter().fitted(p.traits(), Look.DEFAULT).lines().getFirst().pieces().stream().anyMatch(x -> x.piece().style() == Style.BOLD));
+    }
+
     @Test
     void linesStayInTheirBoxAndTheSizeIsTheLargestThatFits() {
         CardPainter painter = painter();

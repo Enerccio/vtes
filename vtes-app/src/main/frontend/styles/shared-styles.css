@@ -1113,6 +1113,12 @@ circle.trial-others, rect.trial-lost {
     min-height: 12em;
 }
 
+.text-tools {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
 .beside-tabs {
     position: sticky;
     top: 0;
@@ -1228,6 +1234,16 @@ circle.trial-others, rect.trial-lost {
     font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: var(--lumo-font-size-xs);
     font-weight: 600;
+}
+
+.help-values {
+    color: var(--lumo-secondary-text-color);
+    padding-left: var(--lumo-space-s);
+}
+
+.help-values > span {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: var(--lumo-font-size-xs);
 }
 
 .help-line {

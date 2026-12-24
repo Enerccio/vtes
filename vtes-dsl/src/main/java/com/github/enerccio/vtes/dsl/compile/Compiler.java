@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.dsl.compile;
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.dsl.Diagnostic;
+import com.github.enerccio.vtes.dsl.Near;
 import com.github.enerccio.vtes.dsl.ast.Ast;
 import com.github.enerccio.vtes.dsl.catalog.Catalog;
 import com.github.enerccio.vtes.dsl.catalog.Param;
@@ -10,6 +11,7 @@ import com.github.enerccio.vtes.dsl.catalog.Primitive;
 import com.github.enerccio.vtes.dsl.catalog.Property;
 import com.github.enerccio.vtes.dsl.catalog.Timing;
 import com.github.enerccio.vtes.dsl.catalog.Type;
+import com.github.enerccio.vtes.dsl.catalog.Values;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.nio.charset.StandardCharsets;
@@ -60,6 +62,10 @@ public final class Compiler {
 
     private void error(Ast.Pos pos, String message) {
         diagnostics.add(Diagnostic.error(pos, message));
+    }
+
+    private static String sorted(Set<String> words) {
+        return String.join(", ", new java.util.TreeSet<>(words));
     }
 
     private void warning(Ast.Pos pos, String message) {
@@ -114,7 +120,7 @@ public final class Compiler {
             if (m instanceof Ast.Tags t) {
                 for (String tag : t.tags()) {
                     if (!Catalog.TAGS.contains(tag)) {
-                        warning(t.pos(), "unknown tag '" + tag + "' (add it to Catalog.TAGS if it is a new keyword)");
+                        warning(t.pos(), "unknown tag '" + tag + "'" + Near.question(tag, Catalog.TAGS));
                     }
                     tags.add(tag);
                 }
@@ -269,7 +275,7 @@ public final class Compiler {
             play.bind("this", Type.MINION);
             play.bind("action", Type.ACTION);
             if (!Catalog.ACTION_KINDS.contains(act.kind())) {
-                error(act.pos(), "unknown action kind '" + act.kind() + "', known: " + Catalog.ACTION_KINDS);
+                error(act.pos(), "unknown action kind '" + act.kind() + "'" + Near.question(act.kind(), Catalog.ACTION_KINDS) + " (known: " + sorted(Catalog.ACTION_KINDS) + ")");
             }
             if (!Catalog.DIRECTIONS.contains(act.direction())) {
                 error(act.pos(), "action direction must be directed or undirected");
@@ -365,7 +371,7 @@ public final class Compiler {
         }
         Ast.Range range = single(members, Ast.Range.class, "range");
         if (range != null && !Catalog.RANGES.contains(range.range())) {
-            error(range.pos(), "range must be one of " + Catalog.RANGES);
+            error(range.pos(), "range must be one of " + sorted(Catalog.RANGES));
         }
         Ast.By by = single(members, Ast.By.class, "by");
         // typed in the play's scope, so it can name what the window binds ("by turn_player": Tension in the Ranks)
@@ -437,14 +443,14 @@ public final class Compiler {
 
     private Ir.Limit limit(Ast.Limit l) {
         if (!Catalog.LIMIT_SCOPES.contains(l.scope())) {
-            error(l.pos(), "limit scope must be one of " + Catalog.LIMIT_SCOPES);
+            error(l.pos(), "limit scope must be one of " + sorted(Catalog.LIMIT_SCOPES));
         }
         String subject = l.subject() == null ? "card" : l.subject();
         if (!Catalog.LIMIT_SUBJECTS.contains(subject)) {
-            error(l.pos(), "limit subject must be one of " + Catalog.LIMIT_SUBJECTS);
+            error(l.pos(), "limit subject must be one of " + sorted(Catalog.LIMIT_SUBJECTS));
         }
         if (l.sharedTag() != null && !Catalog.TAGS.contains(l.sharedTag())) {
-            warning(l.pos(), "unknown tag '" + l.sharedTag() + "'");
+            warning(l.pos(), "unknown tag '" + l.sharedTag() + "'" + Near.question(l.sharedTag(), Catalog.TAGS));
         }
         return new Ir.Limit(l.count(), l.scope(), subject, l.sharedTag());
     }
@@ -456,7 +462,7 @@ public final class Compiler {
     private Ir.TimingUse timing(Ast.TimingRef ref, boolean asWindow, Scope argScope, Scope bindInto) {
         Timing t = Catalog.timing(ref.name()).orElse(null);
         if (t == null) {
-            error(ref.pos(), "unknown timing '" + ref.name() + "'");
+            error(ref.pos(), Messages.unknownTiming(ref, asWindow));
             return null;
         }
         if (asWindow && !t.usableAsWindow()) {
@@ -574,7 +580,7 @@ public final class Compiler {
             case Ast.Lasting l -> {
                 allowed(s, ctx, Ctx.EFFECT);
                 if (!Catalog.LASTING_SCOPES.contains(l.scope())) {
-                    error(l.pos(), "lasting scope must be one of " + Catalog.LASTING_SCOPES);
+                    error(l.pos(), "lasting scope must be one of " + sorted(Catalog.LASTING_SCOPES));
                 }
                 return new Ir.Lasting(l.scope(), block(l.block(), scope, Ctx.LASTING));
             }
@@ -593,7 +599,7 @@ public final class Compiler {
     private Ir.Effect invoke(Ast.Call call, Scope scope, Ctx ctx) {
         Primitive p = Catalog.primitive(call.name()).orElse(null);
         if (p == null) {
-            error(call.pos(), "unknown primitive '" + call.name() + "'");
+            error(call.pos(), Messages.unknownEffect(call.name(), ctx == Ctx.MODIFIERS || ctx == Ctx.LASTING || ctx == Ctx.ACT));
             return null;
         }
         switch (p.kind()) {
@@ -648,7 +654,7 @@ public final class Compiler {
         }
         for (int i = 0; i < positional.size(); i++) {
             int slot = slots.get(i);
-            bound[slot] = typed(positional.get(i).value(), scope, params.get(slot).type(), what + " " + params.get(slot).name());
+            bound[slot] = argument(positional.get(i).value(), scope, params.get(slot), what);
         }
         boolean namedSeen = false;
         for (Ast.Arg a : args) {
@@ -670,7 +676,7 @@ public final class Compiler {
             } else if (bound[index] != null) {
                 error(a.pos(), what + ": '" + a.name() + "' given twice");
             } else {
-                bound[index] = typed(a.value(), scope, params.get(index).type(), what + " " + a.name());
+                bound[index] = argument(a.value(), scope, params.get(index), what);
             }
         }
         for (int i = 0; i < params.size(); i++) {
@@ -679,6 +685,40 @@ public final class Compiler {
             }
         }
         return java.util.Collections.unmodifiableList(java.util.Arrays.asList(bound));
+    }
+
+    /** One argument: of the parameter's type, and one of its words where it takes only those. */
+    private Ir.Expr argument(Ast.Expr e, Scope scope, Param p, String what) {
+        String slot = what + " " + p.name();
+        Values words = Catalog.values(p);
+        if (p.type() == Type.STRING && Messages.bareWord(e) != null && scope.lookup(Messages.bareWord(e)) == null) {
+            error(e.pos(), slot + ": " + Messages.quotes(Messages.bareWord(e), words));
+            return BAD;
+        }
+        if (p.type() != Type.STRING && words != null && e instanceof Ast.StrLit s) {
+            error(e.pos(), slot + ": " + Messages.noQuotes(s.value(), words));
+            return BAD;
+        }
+        Ir.Expr out = typed(e, scope, p.type(), slot);
+        if (p.type() == Type.STRING && out instanceof Ir.Const c && c.value() instanceof String s) {
+            word(e.pos(), s, words, slot);
+        }
+        return out;
+    }
+
+    /** A text in quotes where only certain words work, or where it looks like a slip for one of the usual ones. */
+    private void word(Ast.Pos pos, String s, Values words, String what) {
+        if (words == null || words.names().contains(s)) {
+            return;
+        }
+        if (words.closed()) {
+            error(pos, what + ": " + Messages.unknownWord(s, words));
+        } else {
+            String near = Messages.slip(s, words);
+            if (near != null) {
+                warning(pos, what + ": \"" + s + "\" is not " + words.what() + " on any official card; did you mean \"" + near + "\"?");
+            }
+        }
     }
 
     private static List<Ir.Expr> nulls(int n) {
@@ -725,7 +765,7 @@ public final class Compiler {
             }
             case Ast.TagLit t -> {
                 if (!Catalog.TAGS.contains(t.tag())) {
-                    warning(t.pos(), "unknown tag '#" + t.tag() + "'");
+                    warning(t.pos(), "unknown tag '#" + t.tag() + "'" + Near.question(t.tag(), Catalog.TAGS));
                 }
                 yield new Ir.Const(t.tag(), Type.TAG);
             }
@@ -738,13 +778,13 @@ public final class Compiler {
                 if (c.isPresent()) {
                     yield new Ir.Const(c.get().value(), c.get().type());
                 }
-                error(n.pos(), "unknown name '" + n.name() + "'");
+                error(n.pos(), Messages.unknownName(n.name(), null, scope.names()));
                 yield BAD;
             }
             case Ast.CallExpr c -> {
                 Primitive p = Catalog.primitive(c.call().name()).orElse(null);
                 if (p == null) {
-                    error(c.pos(), "unknown query '" + c.call().name() + "'");
+                    error(c.pos(), Messages.unknownName(c.call().name(), c.call().args(), scope.names()));
                     yield BAD;
                 }
                 if (p.kind() != Primitive.Kind.QUERY) {
@@ -760,7 +800,7 @@ public final class Compiler {
                 }
                 Property p = Catalog.property(target.type(), a.name()).orElse(null);
                 if (p == null) {
-                    error(a.pos(), target.type() + " has no property '" + a.name() + "'");
+                    error(a.pos(), target.type() + " has no property '" + a.name() + "'" + Messages.properties(target.type(), a.name()));
                     yield BAD;
                 }
                 if (p.callable() != (a.args() != null)) {
@@ -786,9 +826,17 @@ public final class Compiler {
                     }
                     options.add(oe);
                 }
+                options.forEach(o -> compared(in.pos(), value, o));
                 yield new Ir.In(value, List.copyOf(options));
             }
         };
+    }
+
+    /** A property that is only ever one of certain words, compared with a text. */
+    private void compared(Ast.Pos pos, Ir.Expr property, Ir.Expr text) {
+        if (property instanceof Ir.Prop p && p.type() == Type.STRING && text instanceof Ir.Const c && c.value() instanceof String s) {
+            word(pos, s, Catalog.values(p.property()), "." + p.property().name());
+        }
     }
 
     private static boolean comparable(Type a, Type b) {
@@ -810,8 +858,10 @@ public final class Compiler {
                 Ir.Expr l = expr(b.left(), scope);
                 Ir.Expr r = expr(b.right(), scope);
                 if (l != BAD && r != BAD && !comparable(l.type(), r.type())) {
-                    error(b.pos(), "'" + b.op() + "': " + l.type() + " cannot be compared with " + r.type());
+                    error(b.pos(), "'" + b.op() + "': " + l.type() + " cannot be compared with " + r.type() + Messages.instead(l, b.right()) + Messages.instead(r, b.left()));
                 }
+                compared(b.pos(), l, r);
+                compared(b.pos(), r, l);
                 return new Ir.Binary(b.op(), l, r, Type.BOOL);
             }
         }

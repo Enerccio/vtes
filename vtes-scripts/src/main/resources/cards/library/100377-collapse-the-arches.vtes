@@ -7,9 +7,7 @@ card 100377 "Collapse the Arches" {
 [vis] Strike: 4R damage. This strike cannot be dodged.
 [VIS] As [vis] above, with first strike."""
   }
-  // "has blocked a directed action": a bleed or another directed action (the undirected kinds are hunts, political
-  // actions, equipping, recruiting and employing)
-  requires combat.range == long_range and combat.from_block_by(this) and (combat.from_action(bleed) or combat.from_action(other))
+  requires combat.range == long_range and combat.from_block_by(this) and combat.from_directed_action
   mode [tha] {
     strike {
       range ranged

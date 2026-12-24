@@ -1,6 +1,7 @@
 // <vtes-script>: the text of a card script, in CodeMirror. The server sets `value` (without taking the caret away), `marks`
 // ([{line, column, error, text}]), `words` ({keywords: [name], words: [{name, kind, sign, doc}]}: what is coloured and offered while typing) and
-// `readonly`; `script-change` {value} tells what was typed a moment after the last key, `script-word` {word} the word the caret stands on. What
+// `readonly`; `script-change` {value} tells what was typed a moment after the last key, `script-word` {word} the word the caret stands on,
+// `script-no-text` that mark() or icon() was asked for outside of the card's text. What
 // the server sets while something is typed that it doesn't know yet is not taken: what is typed goes first.
 import { Annotation, Compartment, EditorSelection, EditorState, Prec } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars, keymap, lineNumbers } from '@codemirror/view';
@@ -121,6 +122,7 @@ class VtesScript extends HTMLElement {
       extensions: [lineNumbers(), lintGutter(), highlightActiveLineGutter(), highlightActiveLine(), highlightSpecialChars(), history(), drawSelection(), indentUnit.of('  '), EditorState.tabSize.of(2),
         indentOnInput(), bracketMatching(), closeBrackets(), syntaxHighlighting(colours), theme, this.language.of(language(new Set(), new Set())), this.locked.of([]),
         autocompletion({ override: [c => this.complete(c)], maxRenderedOptions: 60 }),
+        Prec.high(keymap.of([['Mod-b', '[B]', '[b]'], ['Mod-i', '[I]', '[i]']].map(([key, open, close]) => ({ key, run: () => (this.mark(open, close), true), preventDefault: true })))),
         keymap.of([...closeBracketsKeymap, ...completionKeymap, ...lintKeymap, ...historyKeymap, ...defaultKeymap, indentWithTab]),
         EditorView.contentAttributes.of({ 'aria-label': 'Script', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
         Prec.lowest(EditorView.updateListener.of(u => this.updated(u)))],
@@ -270,6 +272,51 @@ class VtesScript extends HTMLElement {
     }
     this.view.dispatch({ changes: { from, to, insert: before + text + after }, selection: EditorSelection.cursor(from + before.length + text.length), scrollIntoView: true, userEvent: 'input' });
     this.view.focus();
+  }
+
+  // what is between the quotes of the card's text: {from, to}, or null
+  text() {
+    const { traits } = this.body() || {};
+    if (!traits) return null;
+    const m = this.value.slice(0, traits.to < 0 ? undefined : traits.to).slice(traits.from)
+      .match(/^(?:"""[^]*?(?:"""|$)|"(?:[^"\\\n]|\\.)*"|[^"])*?\btext\s*:\s*(?:"""([^]*?)(?:"""|$)|"((?:[^"\\\n]|\\.)*)")/);
+    if (!m) return null;
+    const inner = m[1] ?? m[2];
+    const to = traits.from + m[0].length - (m[1] == null ? 1 : m[0].endsWith('"""') ? 3 : 0);
+    return { from: to - inner.length, to };
+  }
+
+  // changes the card's text around what is selected: does({from, to}) with the text and the selection; no selection outside of the text is taken
+  inText(does) {
+    const t = this.text();
+    const { from, to } = this.view.state.selection.main;
+    if (!t || from < t.from || to > t.to) {
+      this.dispatchEvent(new CustomEvent('script-no-text'));
+      return;
+    }
+    this.view.dispatch({ ...does(this.value, from, to, t), scrollIntoView: true, userEvent: 'input' });
+    this.view.focus();
+  }
+
+  // puts the marks around what is selected, or takes them off when they are there
+  mark(open, close) {
+    this.inText((doc, from, to, t) => {
+      while (from < to && /\s/.test(doc[from])) from++;
+      while (to > from && /\s/.test(doc[to - 1])) to--;
+      const inside = to - from >= open.length + close.length && doc.startsWith(open, from) && doc.slice(to - close.length, to) === close;
+      if (inside) {
+        const text = doc.slice(from + open.length, to - close.length);
+        return { changes: { from, to, insert: text }, selection: EditorSelection.range(from, from + text.length) };
+      }
+      if (from - open.length >= t.from && doc.slice(from - open.length, from) === open && doc.slice(to, to + close.length) === close) {
+        return { changes: [{ from: from - open.length, to: from }, { from: to, to: to + close.length }], selection: EditorSelection.range(from - open.length, to - open.length) };
+      }
+      return { changes: [{ from, insert: open }, { from: to, insert: close }], selection: EditorSelection.range(from + open.length, to + open.length) };
+    });
+  }
+
+  icon(marker) {
+    this.inText((doc, from, to) => ({ changes: { from, to, insert: marker }, selection: EditorSelection.cursor(from + marker.length) }));
   }
 
   // puts the caret there and the line in sight

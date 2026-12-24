@@ -271,7 +271,7 @@ final class CardWriterTools implements Toolbox {
 
     private String line(Word w) {
         String cards = help.cards(w.name()).stream().filter(p -> !hidden.contains(p.id())).limit(3).map(Ir.CardProgram::name).collect(Collectors.joining("; "));
-        return "- `" + w.sign() + "` (" + w.kind().label() + ")" + (w.doc().isEmpty() ? "" : ": " + w.doc()) + (cards.isEmpty() ? " Used by no official card." : " Used by: " + cards + ".");
+        return "- `" + w.sign() + "` (" + w.kind().label() + ")" + (w.doc().isEmpty() ? "" : ": " + w.doc()) + w.values(false).stream().map(v -> " " + v + ".").collect(Collectors.joining()) + (cards.isEmpty() ? " Used by no official card." : " Used by: " + cards + ".");
     }
 
     // ---- writing ----------------------------------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import com.github.enerccio.vtes.app.cards.ScriptHelp;
 import com.github.enerccio.vtes.app.cards.ScriptHelp.Word;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -133,6 +134,11 @@ class HelpPanel extends Div {
         Div head = new Div(sign, kind);
         Div d = new Div(head, new Div(w.doc()));
         d.addClassName("help-word");
+        w.values(true).forEach(v -> {
+            Div line = new Div(new Span(v.substring(0, v.indexOf(':'))), new Text(v.substring(v.indexOf(':'))));
+            line.addClassName("help-values");
+            d.add(line);
+        });
         Div buttons = new Div();
         if (insert != null && w.kind() != ScriptHelp.Kind.PROPERTY) {
             buttons.add(small("Insert", VaadinIcon.ARROW_LEFT, () -> insert.accept(example(w))));

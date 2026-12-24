@@ -10,7 +10,7 @@ card 101061 "Kiss of Lachesis" {
   }
   mode [ser] {
     act other directed { stealth(+1) }
-    target c: card where c.in_play and (c.of_kind("retainer") or c.card_type == Equipment and not c.unique)
+    target c: card where c.in_play and (c.card_type == Retainer or c.card_type == Equipment and not c.unique)
     effect { burn(c) }
   }
   mode [tem] {

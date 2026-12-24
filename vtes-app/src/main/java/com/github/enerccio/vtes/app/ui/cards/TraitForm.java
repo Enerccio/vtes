@@ -154,7 +154,7 @@ class TraitForm extends Div {
             set(life, t.life());
             set(strength, t.strength());
             set(bleed, t.bleed());
-            set(text, t.text());
+            set(text, t.written());
             set(burn, t.burnOption());
             set(path, t.path());
 

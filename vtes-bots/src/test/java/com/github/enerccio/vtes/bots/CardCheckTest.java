@@ -92,6 +92,35 @@ class CardCheckTest {
         assertFalse(custom(burned.formatted("cost { burn(self) } effect { gain_pool(you, 0) }")).passed());
     }
 
+    /** What is done as a cost is paid, and what others do with the card: they need cards that cost something, and a table where it is another's. */
+    @Test
+    void costsArePaidAndLocationsStolen() {
+        CardCheck.Report r = custom("""
+                traits { type: [MASTER] text: \"""Unique location. During your master phase, lock this card to reduce the cost of a master card you play by 1 pool. Any vampire can steal this location as a (D) action.\""" }
+                tags unique, location
+                ability "discount" {
+                  when paying_cost if played.controller == you and played.card_type == Master and played.pool_cost >= 1 and in_phase("master", you)
+                  cost { lock(self) }
+                  effect { reduce_cost(played, 1) }
+                }
+                ability "steal" { act other directed { cannot_be_blocked(this, by: allies) } requires this.is_vampire and self.controller != you effect { take_control(self, you) } }""");
+        assertTrue(r.passed(), r.toString());
+        CardCheck.Use discount = r.uses().stream().filter(u -> u.what().contains("discount")).findFirst().orElseThrow();
+        assertEquals("while you pay for a card", discount.when());
+        assertTrue(discount.changes().stream().anyMatch(c -> c.contains("pool")), discount.toString());
+        assertEquals(List.of("the card is yours now"), r.uses().stream().filter(u -> u.what().contains("steal")).findFirst().orElseThrow().changes());
+        for (String name : List.of("Powerbase: Tshwane", "Skaald")) {
+            r = check(name);
+            assertTrue(r.passed(), r.toString());
+        }
+        String blood = "traits { type: [VAMPIRE] clan: Caitiff capacity: 5 group: 2 sect: Camarilla text: \"\"\"Camarilla.\"\"\" } ability \"less\" { when paying_cost if played.played_by == self "
+                + "and played.card_type == %s and played.blood_cost >= 1 effect { reduce_cost(played, 1) } }";
+        for (String type : List.of("Combat", "Action", "Action_Modifier", "Equipment", "Retainer")) {
+            r = custom(blood.formatted(type));
+            assertTrue(r.passed(), type + r);
+        }
+    }
+
     /** A card that only shows other cards, or gives one for a turn, does something. */
     @Test
     void whatLeavesNoTraceCounts() {

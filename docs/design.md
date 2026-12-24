@@ -2095,6 +2095,17 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
+  - **Found by the words of parameters** (`ParameterValuesTest`; the words are in the catalog, `docs/dsl.md`): the kinds of minion that a
+    restriction or an intercept names are read in one place, `Statics.is` (Righteous Endeavor's intercept is against infernal minions,
+    not against non-vampires); `kind_cost` knows weapons, off each cost the weapon has (Izhim abd Azrael, Jennifer "Flame61"
+    Vidisania, ENGINE-CONV-027); `of_kind` sees what an ally is instead (`kind_instead`, Pressing Flesh); Kiss of Lachesis burns any
+    retainer; Collapse the Arches follows any directed action (`combat.from_directed_action`). A trigger of a card is heard only
+    while the card is in play: Cobra Fangs [SER] sets one that waits for that vampire's next turn, and Grasp the Ghostly stays in
+    play with the equipment it marks (ENGINE-CONV-033).
+  - **Nobody steals from themselves** ("You cannot steal a card from yourself", Rulebook p. 44, Steal): an ability that is an action or
+    a referendum handing its card to the acting Methuselah whatever happens is not offered while they control it
+    (`Abilities.stealsFromItself`: the Powerbases, Chronicle of the Lost Tribe, The Line, Marrakesh Codex, The Shard). What stands
+    behind a condition or a choice is not looked at; Skaald, which is put on another vampire, says it in its script.
 
 ## Technology and modules (Design)
 Java web app, following marginalia's stack (now the library llm-vaadin-commons): Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +

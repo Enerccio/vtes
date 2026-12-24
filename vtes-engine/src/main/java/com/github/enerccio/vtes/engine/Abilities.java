@@ -479,6 +479,7 @@ final class Abilities {
                                 || play.condition() != null && !Eval.bool(g, play.condition(), env)
                                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
                                 || !payable(g, play.cost(), env)
+                                || stealsFromItself(g, play, card, seat)
                                 || play.act().kind().equals("political") && !CardPlays.termsPossibleFor(g, play.terms(), env, m, seat)
                                 || !exists(g, actionTargets(play), 0, env, e -> limitsOk(g, play.limits(), e, card, -1, seat))
                                 || !Choices.targetsExist(g, actionTargets(play), 0, env, seat)) {
@@ -515,6 +516,33 @@ final class Abilities {
             }
         }
         return out;
+    }
+
+    /**
+     * "You cannot steal a card from yourself" (Rulebook p. 44, Steal): an action, or a referendum, that hands the card to
+     * whoever controls it already is not offered (Powerbase: Tshwane, Powerbase: Berlin). Only what it does whatever
+     * happens counts, not what stands behind a condition or a choice.
+     */
+    private static boolean stealsFromItself(Game g, Ir.Play play, int card, int seat) {
+        return g.controller(card) == seat && (takesItself(play.effect()) || takesItself(play.passes()));
+    }
+
+    private static boolean takesItself(Ir.Effect e) {
+        return switch (e) {
+            case Ir.Seq s -> s.steps().stream().anyMatch(Abilities::takesItself);
+            case Ir.Together t -> t.parts().stream().anyMatch(Abilities::takesItself);
+            case Ir.Invoke i -> i.primitive().name().equals("take_control") && i.args().get(0) instanceof Ir.Var v && v.name().equals("self")
+                    && actors(i.args().get(1));
+            case null, default -> false;
+        };
+    }
+
+    /** The Methuselah whose minion acts: {@code you}, {@code this.controller}, {@code action.acting.controller}. */
+    private static boolean actors(Ir.Expr e) {
+        return e instanceof Ir.Var v && (v.name().equals("you") || v.name().equals("user"))
+                || e instanceof Ir.Prop p && p.property().name().equals("controller")
+                && (p.target() instanceof Ir.Var v && v.name().equals("this")
+                || p.target() instanceof Ir.Prop a && a.property().name().equals("acting") && a.target() instanceof Ir.Var x && x.name().equals("action"));
     }
 
     /**

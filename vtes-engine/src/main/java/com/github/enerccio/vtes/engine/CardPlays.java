@@ -2084,9 +2084,11 @@ final class CardPlays {
                 pool = Math.max(0, pool + e.amount());
             }
         }
-        // "Equipment costs Black Cat 1 less pool (but never less than 0 pool)": kind "equipment"
+        // "Equipment costs Black Cat 1 less pool (but never less than 0 pool)": kind "equipment"; "weapons cost him 1 fewer
+        // blood or pool" (Izhim abd Azrael): kind "weapon", off each cost the card has (ENGINE-CONV-027)
         for (Statics.Effect e : Statics.of(g, "kind_cost")) {
-            if (e.minion() == minion && "equipment".equalsIgnoreCase(e.cardName())
+            if (e.minion() == minion && ("equipment".equalsIgnoreCase(e.cardName())
+                    || "weapon".equalsIgnoreCase(e.cardName()) && program.tags().contains("weapon"))
                     && (e.by() == null || !program.tags().contains(e.by()))) {
                 if (!"blood".equals(e.value())) {
                     pool = Math.max(0, pool + e.amount());

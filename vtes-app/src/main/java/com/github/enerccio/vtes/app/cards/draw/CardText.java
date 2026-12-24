@@ -2,15 +2,20 @@ package com.github.enerccio.vtes.app.cards.draw;
 
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
+import com.github.enerccio.vtes.dsl.CardMarkup;
+import com.github.enerccio.vtes.dsl.CardMarkup.Mark;
+import com.github.enerccio.vtes.dsl.CardMarkup.Marked;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * The text of a card as it is printed: paragraphs of words, with icons for {@code [dom]}, {@code (D)}, {@code [ACTION MODIFIER]} and the
- * like, without the braces around errata, and with what official cards set in bold and in italics.
+ * like, without the braces around errata, and with what official cards set in bold and in italics. The marks of {@link CardMarkup} go before that:
+ * what they cover is drawn as they say, and a line in which something is marked bold has only that in bold.
  */
 record CardText(List<Paragraph> paragraphs) {
 
@@ -51,7 +56,7 @@ record CardText(List<Paragraph> paragraphs) {
     record Paragraph(List<Word> words) {
     }
 
-    private static final Pattern MARKER = Pattern.compile("\\[([^\\[\\]\\n]{1,20})]|\\(D\\)");
+    private static final Pattern MARKER = Pattern.compile("\\[([^\\[\\]\\n]{1,20})]|\\(D\\)|\\[D]");
     private static final Pattern CONVICTION = Pattern.compile("([1-9]) CONVICTION");
     private static final Pattern CARD_NAME = Pattern.compile("(?<![\\p{L}\\p{N}])/(\\p{L}[^/\\n]{0,40})/(?![\\p{L}\\p{N}])");
     /** A reminder in brackets; a word or two in brackets, as "(limited)", is no reminder. */
@@ -62,6 +67,10 @@ record CardText(List<Paragraph> paragraphs) {
     /** What a vampire is, behind what he does. */
     private static final Pattern KEYWORDS = Pattern.compile("(?<=[.:)] |^)(?:(?:[+-]\\d (?:bleed|strength|stealth|intercept|hand size)|Infernal|Sterile|Scarce|Red List|Black Hand"
             + "|Seraph|Blood [Cc]ursed|\\p{Lu}\\p{L}+ circle|Flight [\\uE000-\\uE0FF]|[\\p{L} ]{1,30} [Ss]lave)\\.\\s*)+$");
+    /** Words that say what a library card is; a line of these alone is bold wherever it stands: "Unique.", "Master: unique location. Hunting ground." */
+    private static final String KEYWORD = "(?:non-unique|unique|master|trifle|out-of-turn|location|title|discipline|hunting ground|haven|government|watchtower|investment|equipment|weapon|melee"
+            + "|gun|ammo|aim|vehicle|electronic|archetype|path|inconnu|(?:major |minor )?boon|frenzy|grapple|trophy|contract|condemnation|gehenna|transient|event|hunter-list)";
+    private static final Pattern KEYWORD_LINE = Pattern.compile("(?:" + KEYWORD + "(?:(?:, |: | )" + KEYWORD + ")*[.:] *)+", Pattern.CASE_INSENSITIVE);
     /** A longer first line is a text like any other. */
     private static final int HEADING = 160;
 
@@ -70,44 +79,84 @@ record CardText(List<Paragraph> paragraphs) {
         List<Paragraph> out = new ArrayList<>();
         for (String line : text.split("\n")) {
             if (!line.isBlank()) {
-                out.add(paragraph(line.strip(), List.of(), 0, line.length(), true));
+                out.add(paragraph(line.strip(), List.of(), 0, line.length(), true, null));
             }
         }
         return new CardText(List.copyOf(out));
     }
 
+    /** @param text with its marks, as its writer wrote it */
     static CardText of(String text, boolean crypt) {
         List<Paragraph> out = new ArrayList<>();
-        String[] lines = text.replace("{", "").replace("}", "").strip().split("\\n+");
-        for (int i = 0; i < lines.length; i++) {
-            List<Icon> icons = new ArrayList<>();
-            StringBuilder s = new StringBuilder();
-            Matcher m = MARKER.matcher(lines[i].strip());
-            while (m.find()) {
-                Icon icon = icon(m.group(1));
-                if (icon != null) {
-                    m.appendReplacement(s, "");
-                    s.append((char) (FIRST + icons.size()));
-                    icons.add(icon);
-                } else {
-                    m.appendReplacement(s, Matcher.quoteReplacement(m.group()));
-                }
-            }
-            m.appendTail(s);
-            String line = s.toString();
-            if (line.isBlank()) {
+        String all = text.replace("{", "").replace("}", "").strip();
+        Marked marked = CardMarkup.read(all);
+        boolean several = CardMarkup.plain(all).strip().contains("\n");
+        for (int from = 0, to; from <= all.length(); from = to + 1) {
+            to = all.indexOf('\n', from);
+            to = to < 0 ? all.length() : to;
+            Line l = line(all, from, to, marked);
+            if (l.text().isBlank()) {
                 continue;
             }
-            int from = leading(line);
-            int bold = crypt ? status(line, from) : heading(line, icons, from, i == 0 && lines.length > 1) ? line.length() : 0;
+            String line = l.text();
+            int begin = leading(line);
+            boolean own = !l.of(Mark.BOLD).isEmpty(); // the writer says what is bold in this line
+            int bold = crypt ? status(line, begin) : !own && (heading(line, l.icons(), begin, out.isEmpty() && several) || KEYWORD_LINE.matcher(line).matches()) ? line.length() : 0;
             int again = line.length();
             if (crypt) {
                 Matcher k = KEYWORDS.matcher(line);
                 again = k.find() ? k.start() : again;
             }
-            out.add(paragraph(line, icons, bold, again, false));
+            out.add(paragraph(line, l.icons(), bold, again, false, l));
         }
         return new CardText(List.copyOf(out));
+    }
+
+    /**
+     * A line without its marks, each icon in it a single character.
+     *
+     * @param styles which characters each {@link Mark} covers, in their order
+     */
+    private record Line(String text, List<Icon> icons, List<BitSet> styles) {
+
+        BitSet of(Mark mark) {
+            return styles.get(mark.ordinal());
+        }
+    }
+
+    private static Line line(String all, int from, int to, Marked marked) {
+        while (from < to && Character.isWhitespace(all.charAt(from))) {
+            from++;
+        }
+        while (to > from && Character.isWhitespace(all.charAt(to - 1))) {
+            to--;
+        }
+        List<Icon> icons = new ArrayList<>();
+        StringBuilder s = new StringBuilder();
+        List<BitSet> styles = List.of(new BitSet(), new BitSet(), new BitSet());
+        Matcher m = MARKER.matcher(all).region(from, to);
+        int next = m.find() ? m.start() : to;
+        for (int i = from; i < to; ) {
+            char c = all.charAt(i);
+            int end = i + 1;
+            if (i == next) {
+                Icon icon = marked.marks().get(i) ? null : icon(m.group(1));
+                if (icon != null) {
+                    c = (char) (FIRST + icons.size());
+                    icons.add(icon);
+                    end = m.end();
+                }
+                next = m.find() ? m.start() : to;
+            }
+            if (!marked.marks().get(i)) {
+                for (Mark k : Mark.values()) {
+                    styles.get(k.ordinal()).set(s.length(), marked.covers(k, i));
+                }
+                s.append(c);
+            }
+            i = end;
+        }
+        return new Line(s.toString(), icons, styles);
     }
 
     /** Icons are single characters while a line is read, from here on; no text of a card has these. */
@@ -129,13 +178,11 @@ record CardText(List<Paragraph> paragraphs) {
         if (c.matches()) {
             return new Conviction(Integer.parseInt(c.group(1)));
         }
-        if (!marker.equals(marker.toUpperCase(java.util.Locale.ROOT))) {
-            return null;
-        }
         return switch (marker) {
+            case "D" -> new Sign(Frames.DIRECTED, "D");
             case "MERGED" -> new Sign(Frames.MERGED, "M");
             case "REFLEX" -> new Sign(Frames.REFLEX, "R");
-            default -> CardType.find(marker).filter(t -> !t.crypt()).map(TypeIcon::new).orElse(null);
+            default -> CardMarkup.type(marker).map(TypeIcon::new).orElse(null);
         };
     }
 
@@ -168,8 +215,8 @@ record CardText(List<Paragraph> paragraphs) {
         return m.lookingAt() ? m.end() : 0;
     }
 
-    /** The words of a line, bold before {@code plain} and again from {@code bold} on. */
-    private static Paragraph paragraph(String line, List<Icon> icons, int plain, int bold, boolean allItalic) {
+    /** The words of a line, bold before {@code plain} and again from {@code bold} on, and what its marks say; {@code marks} is null without any. */
+    private static Paragraph paragraph(String line, List<Icon> icons, int plain, int bold, boolean allItalic, Line marks) {
         boolean[] italic = new boolean[line.length()];
         boolean[] drop = new boolean[line.length()];
         if (allItalic) {
@@ -194,7 +241,9 @@ record CardText(List<Paragraph> paragraphs) {
             char c = i == line.length() ? ' ' : line.charAt(i);
             boolean space = c == ' ' || c == '\t';
             boolean icon = !space && isIcon(c, icons);
-            Style next = i < line.length() ? Style.of(i < plain || i >= bold, italic[i]) : style;
+            boolean auto = marks == null || !marks.of(Mark.NORMAL).get(i);
+            Style next = i < line.length() ? Style.of(auto && (i < plain || i >= bold) || marks != null && marks.of(Mark.BOLD).get(i),
+                    auto && italic[i] || marks != null && marks.of(Mark.ITALIC).get(i)) : style;
             if (!run.isEmpty() && (space || icon || next != style)) {
                 word.add(new Piece(run.toString(), style, null));
                 run.setLength(0);

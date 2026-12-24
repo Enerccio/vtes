@@ -69,6 +69,18 @@ class ScriptHelpTest {
         }
     }
 
+    /** A parameter that takes only certain words names them, and its words are found by them. */
+    @Test
+    void theWordsOfParametersAreShown() {
+        assertTrue(HELP.find("master phase").stream().limit(2).anyMatch(w -> w.name().equals("in_phase")), HELP.find("master phase").stream().map(Word::name).toList().toString());
+        Word phase = HELP.named("in_phase").getFirst();
+        assertEquals(List.of("phase: a phase of the turn, one of \"unlock\", \"master\", \"minion\", \"influence\", \"discard\""), phase.values(false));
+        assertTrue(HELP.named("cannot_be_blocked").getFirst().values(true).stream().anyMatch(v -> v.startsWith("by: a kind of minion, one of vampires")));
+        assertEquals("phase", HELP.signature("in_phase").getFirst().params().getFirst().name());
+        String script = "card 1000000 \"X\" { static if in_phase(";
+        assertEquals(List.of("\"unlock\"", "\"master\"", "\"minion\"", "\"influence\"", "\"discard\""), HELP.at(script, script.length()).fits().stream().map(f -> f.text()).toList());
+    }
+
     /** What fits nothing whole is found by its rarer words; a card's text finds the cards most like it, whatever their Discipline. */
     @Test
     void whatIsNearIsFound() {

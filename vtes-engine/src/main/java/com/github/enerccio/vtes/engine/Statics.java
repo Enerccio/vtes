@@ -957,10 +957,9 @@ final class Statics {
         String name = stat.name().toLowerCase(java.util.Locale.ROOT);
         int total = 0;
         for (Effect e : all(g)) {
-            if (e.by() != null && name.equals("intercept")
-                    && (g.action == null || (e.by().equals("monsters") ? !Eval.monster(g, g.action.acting)
-                    : e.by().equals("vampires") != g.isVampire(g.action.acting)))) {
-                continue; // intercept against vampires (or monsters) only
+            if (e.by() != null && name.equals("intercept") && e.primitive().equals(name) && e.minion() == minion
+                    && (g.action == null || !is(g, e.by(), g.action.acting))) {
+                continue; // intercept against a kind of acting minion only
             }
             if (e.primitive().equals(name) && e.minion() == minion) {
                 if (name.equals("intercept") && e.source() >= 0 && g.action != null && !of(g, "no_equipment_intercept").isEmpty()
@@ -1075,6 +1074,30 @@ final class Statics {
                 && e.cardName().equals(key));
     }
 
+    /** Whether the minion is of the kind that a restriction names ({@code Catalog.MINION_KINDS}). */
+    static boolean is(Game g, String kind, int minion) {
+        boolean vampire = g.isVampire(minion);
+        return is(g, kind, minion, vampire, vampire ? g.capacity(minion) : -1);
+    }
+
+    /** @param vampire  whether it counts as a vampire, with that capacity: a card may block as one, a vampire as an ally */
+    private static boolean is(Game g, String kind, int minion, boolean vampire, int capacity) {
+        return switch (kind) {
+            case "vampires" -> vampire;
+            case "allies" -> g.isAlly(minion);
+            case "infernal" -> g.isMinion(minion) && g.infernal(minion);
+            case "untitled" -> g.isMinion(minion) && g.title(minion) == null;
+            case "titled_vampires" -> g.isVampire(minion) && g.title(minion) != null;
+            case "non_mortal_allies" -> g.isAlly(minion) && !Eval.mortal(g, minion);
+            case "non_zombie_allies" -> g.isAlly(minion) && !Eval.ofKind(g, minion, "zombie");
+            case "monsters" -> g.isMinion(minion) && Eval.monster(g, minion);
+            // "non-infernal vampires with capacity less than 6" (Notorious Brutality)
+            case "small_noninfernal" -> vampire && capacity < 6 && !g.infernal(minion);
+            case "small_monsters" -> vampire && capacity < 7 || g.isAlly(minion) && Eval.monster(g, minion) && CardPlays.poolCost(g.program(minion)) < 4;
+            default -> throw new IllegalArgumentException("no kind of minion: " + kind);
+        };
+    }
+
     /** Whether {@code blocker} cannot block {@code minion}'s action of this kind (except: that kind can; by: only those). */
     static boolean cannotBeBlocked(Game g, int minion, String kind, int blocker) {
         // "the vampire with this card cannot block this acting vampire" (Blood Bond)
@@ -1110,18 +1133,7 @@ final class Statics {
         }
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_be_blocked") && e.minion() == minion
                 && (e.except() == null || !e.except().equals(kind))
-                && (e.by() == null || (e.by().equals("vampires") ? vampire : e.by().equals("allies") ? g.isAlly(blocker)
-                : e.by().equals("infernal") ? g.isMinion(blocker) && g.infernal(blocker)
-                : e.by().equals("untitled") ? g.isMinion(blocker) && g.title(blocker) == null
-                : e.by().equals("titled_vampires") ? g.isVampire(blocker) && g.title(blocker) != null
-                : e.by().equals("non_mortal_allies") ? g.isAlly(blocker) && !Eval.mortal(g, blocker)
-                : e.by().equals("non_zombie_allies") ? g.isAlly(blocker) && !Eval.ofKind(g, blocker, "zombie")
-                : e.by().equals("monsters") ? g.isMinion(blocker) && Eval.monster(g, blocker)
-                // "non-infernal vampires with capacity less than 6" (Notorious Brutality)
-                : e.by().equals("small_noninfernal") ? vampire && capacity < 6 && !g.infernal(blocker)
-                : e.by().equals("small_monsters") ? vampire && capacity < 7 || g.isAlly(blocker) && Eval.monster(g, blocker)
-                        && CardPlays.poolCost(g.program(blocker)) < 4
-                : !vampire))
+                && (e.by() == null || is(g, e.by(), blocker, vampire, capacity))
                 // "vampires with capacity 8 or more cannot attempt to block the bearer" (The Signet of King Saul)
                 || e.primitive().equals("cannot_be_blocked_by_capacity") && e.minion() == minion && vampire
                 && (e.target() == 1 ? capacity < e.amount() : capacity >= e.amount())

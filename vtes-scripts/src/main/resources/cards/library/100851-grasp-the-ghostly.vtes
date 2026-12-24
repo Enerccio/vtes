@@ -12,6 +12,8 @@ card 100851 "Grasp the Ghostly" {
     effect {
       equip(this, e, free: true, ignore_requirements: true)
       add_counters(e, 3, kind: "pathos")
+      put_in_play(self)
+      mark(self, e)
     }
   }
   mode [NEC] {
@@ -19,14 +21,17 @@ card 100851 "Grasp the Ghostly" {
     effect {
       equip(this, e, free: true, ignore_requirements: true)
       add_counters(e, 3, kind: "pathos")
+      put_in_play(self)
+      mark(self, e)
     }
   }
-  // the pathos counters on the equipment: burned one each unlock phase, removed from the game at none (the card stays in
-  // play to hold the rule, as Vampiric Disease's, ENGINE-CONV-033)
+  // the pathos counters on that equipment: one burned each unlock phase of the Methuselah who played this, removed from the
+  // game at none (this card stays in play to hold the rule until then, ENGINE-CONV-033)
   on unlock_phase(you) {
-    for each q: card where q.in_play and q.counters_of("pathos") >= 1 and q.controller == you {
+    for each q: card where q.in_play and q == self.marked_card and q.counters_of("pathos") >= 1 {
       remove_counters(q, 1, kind: "pathos")
       if q.counters_of("pathos") == 0 { remove_from_game(q) }
     }
+    if not self.marked_card.in_play { burn(self) }
   }
 }

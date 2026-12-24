@@ -97,7 +97,7 @@ public final class ScriptTraits {
         out.put("strength", text(t.strength()));
         out.put("bleed", text(t.bleed()));
         out.put("plays_as_capacity", text(t.playsAsCapacity()));
-        out.put("text", cardText(t.text()));
+        out.put("text", cardText(t.written()));
         out.values().removeIf(Objects::isNull);
         return out;
     }
@@ -235,7 +235,7 @@ public final class ScriptTraits {
         for (String t : ORDER) {
             Span has = spans.stream().filter(s -> s.name().equals(t)).findFirst().orElse(null);
             String v = want.get(t);
-            if (Objects.equals(v, was.get(t)) && (has != null || v == null || t.equals("text") && now.text().isEmpty() || t.equals("disciplines") && v.equals("none"))) {
+            if (Objects.equals(v, was.get(t)) && (has != null || v == null || t.equals("text") && now.written().isEmpty() || t.equals("disciplines") && v.equals("none"))) {
                 continue;
             }
             if (has != null && v != null) {

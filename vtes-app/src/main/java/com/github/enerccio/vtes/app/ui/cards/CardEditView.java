@@ -234,7 +234,7 @@ public class CardEditView extends VerticalLayout {
         buttons.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         buttons.addClassName("deck-buttons");
 
-        Div scriptPart = new Div(editor, messages);
+        Div scriptPart = new Div(new TextTools(editor), editor, messages);
         scriptPart.addClassNames("card-part", "part-script");
         Div formPart = new Div(form);
         formPart.addClassNames("card-part", "part-form");

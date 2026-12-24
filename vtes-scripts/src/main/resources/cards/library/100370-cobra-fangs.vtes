@@ -26,14 +26,14 @@ card 100370 "Cobra Fangs" {
         let r = combat.round
         if o.is_ally { on damage_inflicted if minion == o and combat.round == r { on action_resolved { burn(o) } } }
         if o.is_vampire {
-          on damage_inflicted if minion == o and combat.round == r { mark(self, o) }
+          // "the opposing vampire goes to torpor during their next unlock phase": as that turn begins
+          on damage_inflicted if minion == o and combat.round == r {
+            on turn_begins if whose_turn() == o.controller {
+              if o.ready { send_to_torpor(vampire(o)) }
+            }
+          }
         }
       }
     }
-  }
-  // "the opposing vampire goes to torpor during their next unlock phase": the vampire this card marked
-  on unlock_phase(any: true) if self.marked.controller == turn_player and self.marked.ready {
-    send_to_torpor(vampire(self.marked))
-    mark(self, self)
   }
 }

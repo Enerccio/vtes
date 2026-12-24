@@ -322,7 +322,13 @@ run into the clan icon in the maker; here the column gets smaller.
 
 **The text.** The card text of `traits` is turned into runs: `[dom]`, `[DOM]` and `(D)` become icons, `[MERGED]` the merged icon, `[ACTION MODIFIER]` and the like the
 type icon; `{…}` loses its braces. Bold: a line that begins with a superior discipline, the first line of several when it is short and has no icon in front ("+1 stealth action."), and on a crypt card what the vampire is, up to the first colon, and
-the words at the end ("+1 bleed. Infernal."). Italic: a reminder of three words or more in brackets, and a card's name between slashes. A line of the text is a paragraph.
+the words at the end ("+1 bleed. Infernal."). Italic: a reminder of three words or more in brackets, and a card's name between slashes. A line of the text is a paragraph. A line of a library card that has only keywords ("Unique.", "Master: unique location. Hunting ground.") is bold
+wherever it stands, also alone.
+
+The writer's own marks (`CardMarkup` in `vtes-dsl`) go before that: `[B]…[b]` bold, `[I]…[i]` italic, `[N]…[n]` normal, in which nothing is bold or italic by itself. In a line of a library card with something marked bold, only that is
+bold. A mark has one letter and every icon has more (but `[D]`, the same as `(D)`), so they can't be taken for each other. A mark that isn't closed holds to the end of its line; crossed marks each say what they say; both give a warning, and so
+does a marker that is no icon, with the ones it may have meant. **The marks are only drawn.** `Ir.Traits.text()` is the text without them and with `(D)` for `[D]`: that is what the checks, the games, the search, the deck pages and the models
+read. `Ir.Traits.written()` is the text as it stands in the script, for the picture, the form and `ScriptTraits`.
 
 | | The maker | Built ("fitted") |
 |---|---|---|
@@ -400,13 +406,20 @@ Official images are cached for a day. A custom one has a key, a hash of its scri
 that `ETag` and `no-cache`. A draft's picture is at `card-image/draft/<uuid>.jpg` and its whole art at `card-image/art/<uuid>.jpg`, for its owner only; the drafts drawn last are kept in memory. Files in the data folder: `custom-cards/<number>/card-<key>.jpg`, drawn at 752×1050 when first asked for (the table scales), and `art-<hash>.jpg`; what
 no draft and no version needs is deleted.
 
+The buttons over the script (`TextTools`) and Ctrl or Cmd with B and I put the marks and the icons into the card's text, and only there.
+
+**What an editor can ask** (`ScriptHelp`, on `com.github.enerccio.vtes.dsl.assist`): `signature(word)` gives a word's parameters with the type in plain words, whether they are optional, what is written about them, and the words they take
+(`Signature`); `at(script, offset)` gives what is at a place of a script (`ScriptPlace`): the call and the parameter the caret is in, what fits there, which parameters have no value yet, and which part of the text a proposal takes the place
+of. It reads words and brackets only and never compiles, so a script half written will do; a place takes well under a millisecond.
+
 ## Trying a card
 
 Four steps, each quicker than the next one:
 
 1. **It compiles** (at once): the compiler, `ScriptChecks`, `CustomChecks`. `ScriptChecks` compares the script with the text (modes and markers, tags for keywords, "Do not replace until", a limit for "During"), which is as useful for a new card as for an official one.
 2. **It does something** (a second or two, 20 at most): *Test it*, `CardCheck` in `vtes-bots`. `TableSetup` in the engine lays a table by hand (`Scenario`, the engine's test class, uses it too): four players, a minion of the user's that fits the card's disciplines, clan and
-   title, and something of most things to aim at. The card is looked for in every situation the check knows: the phases, one's own action and somebody else's, a combat, a referendum. Each use offered is carried out in a copy of the game, and compared with a copy in
+   title, and something of most things to aim at. The card is looked for in every situation the check knows: the phases, one's own action and somebody else's, a combat, a referendum. A card with an ability that is used as a cost is paid is tried with cards of each kind that cost pool and blood in the hand
+   (stand-ins that do next to nothing), and a card in play whose abilities were not all seen is tried once more in the prey's control, for what the others may do with it (stealing). Each use offered is carried out in a copy of the game, and compared with a copy in
    which it was not used (`TableFacts`: pool, blood, places, stealth, bleed …): "Prey: pool 20 → 18". What is paid for it, printed or in the text, is no effect. What a card does as long as it is in play is found by comparing the table with and without it. The result says what was not seen, and why the card was not offered:
    "nobody at the test table can play it: it needs a prince".
 3. **A game** (`CardTries`): four seats, one with the bundled precon that fits the card best, 6 of its library cards (4 of its crypt) replaced by this one, and a deal with the card in the opening hand or the uncontrolled region, found by trying seeds. *Watch a game* opens
@@ -416,17 +429,17 @@ Four steps, each quicker than the next one:
 A game that a custom card stops (`GameStopped`) ends there, with the card and the reason as its result, watched or played; parts of a card that were left out (`Game.skipped()`, ENGINE-CONV-044) are named under the result.
 
 **The check over all official cards** (`CardCheckTest`; every eighth by default, all with `-Dcheck.all=true`, the report with `-Dcheck.out=<file>`) is its own test. Of the 2385
-library cards 2166 (91 %) are offered and carried out, and of 1598 (67 %) every part is seen at work; of the 1802 vampires 1576 (87 %) do something and of 1455 (81 %) everything is seen; 9 of the 20 imbued. No game stops. It takes three minutes.
+library cards 2166 (91 %) are offered and carried out, and of 1635 (69 %) every part is seen at work; of the 1802 vampires 1580 (88 %) do something and of 1462 (81 %) everything is seen; 9 of the 20 imbued. No game stops. It takes three to five minutes.
 
 | Type | Cards | Offered | Every part seen |
 |---|---|---|---|
-| Action | 469 | 428 | 298 |
+| Action | 469 | 428 | 306 |
 | Action modifier | 270 | 225 | 182 |
-| Ally | 125 | 124 | 80 |
+| Ally | 125 | 124 | 81 |
 | Combat | 379 | 329 | 280 |
 | Equipment | 165 | 165 | 112 |
-| Event | 40 | 39 | 30 |
-| Master | 534 | 488 | 316 |
+| Event | 40 | 39 | 31 |
+| Master | 534 | 488 | 343 |
 | Political action | 176 | 170 | 159 |
 | Reaction | 156 | 130 | 96 |
 | Retainer | 54 | 54 | 44 |

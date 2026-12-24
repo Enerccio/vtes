@@ -1,6 +1,8 @@
 package com.github.enerccio.vtes.app.cards;
 
 import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.dsl.assist.ScriptPlace;
+import com.github.enerccio.vtes.dsl.assist.Signature;
 import com.github.enerccio.vtes.dsl.catalog.Catalog;
 import com.github.enerccio.vtes.dsl.catalog.Param;
 import com.github.enerccio.vtes.dsl.catalog.Primitive;
@@ -49,8 +51,23 @@ public final class ScriptHelp {
     /**
      * @param sign how it is written, with what stands in its brackets; what may be left out has a question mark
      * @param doc  what it means, empty when its name says it
+     * @param params what stands in its brackets, with the words that each takes; empty for a word without
      */
-    public record Word(String name, Kind kind, String sign, String doc) {
+    public record Word(String name, Kind kind, String sign, String doc, List<Signature.Parameter> params) {
+
+        Word(String name, Kind kind, String sign, String doc) {
+            this(name, kind, sign, doc, List.of());
+        }
+
+        /**
+         * What the parameters that take certain words are given, a line for each: <code>phase: a phase of the turn, one of "unlock", "master"</code>.
+         *
+         * @param docs with what a word means, where that isn't plain
+         */
+        public List<String> values(boolean docs) {
+            return params.stream().filter(p -> !p.values().isEmpty()).map(p -> p.name() + ": " + p.means() + (p.only() ? ", one of " : ", such as ") + p.values().stream()
+                    .filter(v -> !v.text().equals("\"\"")).map(v -> v.text() + (docs && !v.doc().isEmpty() ? " (" + v.doc() + ")" : "")).collect(Collectors.joining(", "))).toList();
+        }
     }
 
     private static final Pattern TOKEN = Pattern.compile("\"\"\".*?\"\"\"|\"(?:[^\"\\\\\\n]|\\\\.)*\"|//[^\\n]*|/\\*.*?\\*/|#?[A-Za-z_]\\w*", Pattern.DOTALL);
@@ -91,6 +108,20 @@ public final class ScriptHelp {
         return words.stream().filter(w -> w.name().equals(word)).toList();
     }
 
+    /** How a word is called: its parameters with their types, explanations and words. More than one when several things have a property of that name. */
+    public List<Signature> signature(String word) {
+        return Signature.named(word);
+    }
+
+    /**
+     * What is at a place of a script: the call and the parameter, what fits there, and which parameters have no value yet.
+     *
+     * @param offset counted in characters from the beginning of the script
+     */
+    public ScriptPlace at(String script, int offset) {
+        return ScriptPlace.at(script, offset);
+    }
+
     /** The words that fit what is asked in plain words: by their names first, then by what is written about them; those that fit all of it before the others. */
     public List<Word> find(String asked) {
         List<String> parts = Arrays.stream(asked.toLowerCase(Locale.ROOT).split("[^a-z]+")).filter(p -> !p.isEmpty() && !SMALL.contains(p)).distinct().toList();
@@ -125,13 +156,19 @@ public final class ScriptHelp {
     }
 
     private static String text(Word w) {
-        return (w.name() + " " + w.doc()).toLowerCase(Locale.ROOT);
+        return (w.name() + " " + w.doc() + " " + given(w)).toLowerCase(Locale.ROOT);
+    }
+
+    /** The words its parameters take. */
+    private static String given(Word w) {
+        return w.params().stream().flatMap(p -> p.values().stream()).map(Signature.Value::text).collect(Collectors.joining(" "));
     }
 
     private static int rank(Word w, List<String> parts) {
         String name = w.name().toLowerCase(Locale.ROOT);
         List<String> of = List.of(name.split("_"));
-        return name.equals(String.join("_", parts)) ? 0 : of.size() == parts.size() && of.containsAll(parts) ? 1 : of.containsAll(parts) ? 2
+        Set<String> its = Arrays.stream((name + " " + given(w)).toLowerCase(Locale.ROOT).split("[^a-z]+")).collect(Collectors.toSet());
+        return name.equals(String.join("_", parts)) ? 0 : of.size() == parts.size() && of.containsAll(parts) || !of.containsAll(parts) && its.containsAll(parts) && parts.stream().anyMatch(of::contains) ? 1 : of.containsAll(parts) ? 2
                 : parts.stream().allMatch(name::contains) ? 3 : 4;
     }
 
@@ -273,16 +310,16 @@ public final class ScriptHelp {
                 case MODIFIER -> Kind.MODIFIER;
                 case QUERY -> Kind.QUERY;
             };
-            out.add(new Word(p.name(), kind, p.name() + brackets(p.params()), p.doc() + (p.costable() ? " It can be a cost." : "")));
+            out.add(new Word(p.name(), kind, p.name() + brackets(p.params()), p.doc() + (p.costable() ? " It can be a cost." : ""), Signature.of(p).params()));
         }
         for (Property p : Catalog.properties()) {
-            out.add(new Word(p.name(), Kind.PROPERTY, p.owner().dslName() + "." + p.name() + (p.callable() ? brackets(p.params()) : ""), p.doc()));
+            out.add(new Word(p.name(), Kind.PROPERTY, p.owner().dslName() + "." + p.name() + (p.callable() ? brackets(p.params()) : ""), p.doc(), Signature.of(p).params()));
         }
         for (Timing t : Catalog.timings().values()) {
             String use = (t.usableAsWindow() ? "when" : "") + (t.kind() == Timing.Kind.WINDOW_AND_EVENT ? " or " : "") + (t.usableAsEvent() ? "on" : "");
             out.add(new Word(t.name(), Kind.TIMING, use + " " + t.name() + (t.params().isEmpty() ? "" : brackets(t.params())),
                     t.doc() + (t.bindings().isEmpty() ? "" : (t.doc().isEmpty() ? "" : " ") + "Names it gives: " + t.bindings().entrySet().stream()
-                            .map(b -> b.getKey() + " (" + b.getValue().dslName() + ")").collect(Collectors.joining(", ")) + ".")));
+                            .map(b -> b.getKey() + " (" + b.getValue().dslName() + ")").collect(Collectors.joining(", ")) + "."), Signature.of(t).params()));
         }
         Map<String, List<Type>> names = new LinkedHashMap<>();
         Catalog.constants().values().stream().sorted(Comparator.comparing(Catalog.Const::name)).forEach(c -> names.computeIfAbsent(c.name(), x -> new ArrayList<>()).add(c.type()));

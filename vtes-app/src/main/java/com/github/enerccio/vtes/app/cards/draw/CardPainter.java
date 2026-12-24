@@ -40,7 +40,7 @@ public class CardPainter {
     public static final int WIDTH = 752;
     public static final int HEIGHT = 1050;
     /** Changes when cards are drawn differently, so that pictures drawn before are drawn again. */
-    static final int VERSION = 1;
+    static final int VERSION = 2;
 
     static final int ART_WIDTH = 572;
     static final int ART_HEIGHT = 495;
@@ -251,7 +251,7 @@ public class CardPainter {
     TextLayout.Fitted fitted(Ir.Traits t, Look look) {
         double most = look.textSize() != null ? look.textSize() : t.crypt() ? CRYPT_TEXT : LIBRARY_TEXT;
         double least = look.textSize() != null ? look.textSize() : Look.LEAST_TEXT;
-        return new TextLayout(new Measured(), t.crypt() ? CRYPT_STEP : LIBRARY_STEP, centered(t, look)).fit(CardText.of(t.text(), t.crypt()), look.flavor() == null ? null : CardText.flavor(look.flavor()),
+        return new TextLayout(new Measured(), t.crypt() ? CRYPT_STEP : LIBRARY_STEP, centered(t, look)).fit(CardText.of(t.written(), t.crypt()), look.flavor() == null ? null : CardText.flavor(look.flavor()),
                 textBox(t), most, least);
     }
 
