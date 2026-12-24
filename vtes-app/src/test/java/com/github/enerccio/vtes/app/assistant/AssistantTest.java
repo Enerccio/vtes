@@ -296,6 +296,31 @@ class AssistantTest {
         assertTrue(all.contains("The custom card " + hers.getNumber() + " is not shared") && !all.contains("Quixotic"), all);
     }
 
+    /** An answer that can't be kept is no silence: the person is told. */
+    @Test
+    void anAnswerThatIsLost() throws Exception {
+        as(anna);
+        String id = deck("v5-toreador");
+        java.lang.reflect.Field f = Assistant.class.getDeclaredField("talks");
+        f.setAccessible(true);
+        Object real = f.get(assistant);
+        f.set(assistant, Proxy.newProxyInstance(TalkService.class.getClassLoader(), new Class<?>[]{TalkService.class}, (p, m, args) -> {
+            if (m.getName().equals("change")) {
+                throw new java.io.IOException("the disk is full");
+            }
+            return m.invoke(real, args);
+        }));
+        try {
+            model = _ -> Said.text("Yes.");
+            Work w = assistant.ask(id, null, null, annas, "Is it kept?");
+            assertNull(w.over().get(120, TimeUnit.SECONDS));
+            assertEquals("Something went wrong on the server.", w.failure());
+            assertEquals(List.of(), assistant.open(id));
+        } finally {
+            f.set(assistant, real);
+        }
+    }
+
     /** A proposal changes nothing; what the person did with it, and to the deck by hand, is told with the next question. */
     @Test
     void aChangeIsProposedAndDecided() throws Exception {

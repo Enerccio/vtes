@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.app.images.CardImages.Progress;
 import com.github.enerccio.vtes.app.suggestions.WinningDeckArchive;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
+import com.vaadin.flow.component.HasText;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -55,8 +56,10 @@ public class AdminPanel extends VerticalLayout {
     private final ProgressBar archiveBar = new ProgressBar();
     private final Span archiveStatus = new Span();
     private final Button archiveDownload = new Button("Download the archive", VaadinIcon.DOWNLOAD.create(), e -> {
-        archive.download();
-        show(archive.progress());
+        if (admin(archiveStatus)) {
+            archive.download();
+            show(archive.progress());
+        }
     });
     private Runnable unlistenArchive;
 
@@ -137,10 +140,7 @@ public class AdminPanel extends VerticalLayout {
     }
 
     private void importAssets() {
-        try {
-            guard.requireAdmin();
-        } catch (Exception e) {
-            assetsStatus.setText("Only administrators can do this.");
+        if (!admin(assetsStatus)) {
             return;
         }
         String folder = maker.getValue();
@@ -174,7 +174,21 @@ public class AdminPanel extends VerticalLayout {
                 + (files.size() > 20 ? " and " + (files.size() - 20) + " more" : "");
     }
 
+    /** Whether the user is still an administrator, which can end while the page is open; else says so. */
+    private boolean admin(HasText said) {
+        try {
+            guard.requireAdmin();
+            return true;
+        } catch (Exception e) {
+            said.setText("Only administrators can do this.");
+            return false;
+        }
+    }
+
     private void start() {
+        if (!admin(status)) {
+            return;
+        }
         if (!images.download(cardIds)) {
             status.setText("A download is already running.");
         }

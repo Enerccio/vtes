@@ -371,6 +371,9 @@ public class Trials implements InitializingBean, DisposableBean {
         synchronized (jobs) {
             jobs.add(job);
         }
+        if (job.stopped) { // while it was not among the jobs yet
+            stopWaiting(job);
+        }
         next();
         return job;
     }

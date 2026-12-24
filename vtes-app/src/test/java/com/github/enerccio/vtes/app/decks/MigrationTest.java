@@ -4,12 +4,16 @@ import com.github.enerccio.llm.commons.domain.model.impl.Webhook;
 import com.github.enerccio.llm.commons.domain.model.impl.WebhookDelivery;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.UserService;
+import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.CleanupService;
 import jakarta.persistence.EntityManager;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -23,6 +27,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A database of an earlier version of the app comes along: the context starts on it (Hibernate checks the schema) and finds everything. */
 class MigrationTest {
@@ -60,6 +65,60 @@ class MigrationTest {
             EntityManager em = app.spring.getBean("em", EntityManager.class);
             assertEquals(0L, em.createQuery("select count(w) from " + Webhook.class.getName() + " w", Long.class).getSingleResult());
             assertEquals(0L, em.createQuery("select count(d) from " + WebhookDelivery.class.getName() + " d", Long.class).getSingleResult());
+        }
+    }
+
+    /** A database that has been used for long, upgraded in one go or after an upgrade that ended half way: every row is as it was, and new ones find free ids. */
+    @ParameterizedTest
+    @ValueSource(ints = {4, 5, 6, 7, 8, 9, 10, 11})
+    void manyRowsComeAlong(int already) throws Exception {
+        String url = "jdbc:sqlite:" + data.resolve("vtes.sqlite");
+        Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target("4").load().migrate();
+        List<String> before;
+        try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement()) {
+            s.execute("INSERT INTO users (id, creation, is_deleted, uuid, isAdmin, login) VALUES (1, 1000, 0, 'u-1', 1, 'anna'), (2, 1000, 0, 'u-2', 0, 'bob'), (3, 1000, 1, 'u-3', 0, 'carl#u-3')");
+            // some are in the trash, some have no owner any more, and what may be empty is empty in every other one
+            s.execute("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 170) INSERT INTO decks (id, creation, is_deleted, modification, uuid, userId, name, author, description,"
+                    + " tags, shared, plan, built) SELECT i, 1798044236251 + i, i % 17 = 0, 1798044236251 + i, 'd-' || i, CASE WHEN i % 50 = 0 THEN NULL ELSE 1 + i % 3 END, 'Deck \"' || i || '\" \u017d',"
+                    + " CASE WHEN i % 2 THEN 'Someone' END, CASE WHEN i % 2 THEN 'Two' || char(10) || 'lines' END, CASE WHEN i % 2 THEN 'a, b' END, i % 5 = 0, CASE WHEN i % 7 = 0 THEN 'crypt: [' END, i % 3 = 0 FROM n");
+            s.execute("INSERT INTO deck_versions (id, creation, is_deleted, modification, uuid, deckId, number, label, crypt, library, missing) SELECT (d.id - 1) * 3 + v.n, 1000, 0, 2000,"
+                    + " 'v-' || d.id || '-' || v.n, d.id, v.n, CASE WHEN v.n = 2 THEN 'kept' END, '200107:12', CASE WHEN v.n = 1 THEN NULL ELSE '101:1,102:' || v.n END, CASE WHEN v.n = 3 THEN '2x No such card' END"
+                    + " FROM decks d, (SELECT 1 AS n UNION SELECT 2 UNION SELECT 3) v");
+            s.execute("INSERT INTO collections (id, is_deleted, uuid, userId, crypt, library, missing) VALUES (1, 0, 'c-1', 1, '200107:12', '102:9', ''), (2, 0, 'c-2', 2, '', '', null)");
+            s.execute("INSERT INTO ais (id, is_deleted, uuid, name, userId, ai_type, shared) VALUES (1, 0, 'a-1', 'A model', 1, 0, 0)");
+            s.execute("INSERT INTO ais_openaicompat (id, uri, model) VALUES (1, 'http://localhost:1/v1', 'm')");
+            s.execute("UPDATE users_SEQ SET next_val = 53");
+            s.execute("UPDATE decks_SEQ SET next_val = 221");
+            s.execute("UPDATE deck_versions_SEQ SET next_val = 561");
+            s.execute("UPDATE collections_SEQ SET next_val = 53");
+            before = rows(s);
+        }
+        Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target(String.valueOf(already)).load().migrate();
+        try (AppContext app = new AppContext(data)) {
+            try (var kept = Files.list(data.resolve("db-backups"))) {
+                assertEquals(1, kept.filter(f -> f.getFileName().toString().startsWith("pre-migration-")).count(), "a copy from before");
+            }
+            app.as(app.bean(UserService.class).findByName("anna"));
+            try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement()) {
+                assertEquals(before, rows(s));
+                try (ResultSet r = s.executeQuery("SELECT count(*), sum(shared), sum(built), count(plan), count(userId) FROM decks")) {
+                    assertEquals(List.of(170, 34, 56, 24, 167), List.of(r.getInt(1), r.getInt(2), r.getInt(3), r.getInt(4), r.getInt(5)));
+                }
+            }
+            DeckService decks = app.bean(DeckService.class);
+            int own = decks.own().size();
+            assertTrue(own > 45, "own: " + own);
+            DeckService.Shelved old = decks.visible("d-3");
+            assertEquals("Deck \"3\" \u017d", old.deck().getName());
+            assertEquals(List.of(3, 2, 1), decks.versions("d-3").stream().map(StoredDeckVersion::getNumber).toList());
+            assertEquals(List.of("2x No such card"), old.cards().missing());
+            for (int i = 0; i < 60; i++) { // more than the ids that are taken at a time
+                decks.addVersion("d-3", new Cards(Map.of(200107, 12), Map.of(102, i + 4), List.of()), null);
+                decks.create("New", null, null, Cards.NONE);
+            }
+            assertEquals(own + 60, decks.own().size());
+            assertEquals(63, decks.versions("d-3").size());
+            assertEquals(1, app.bean(AIService.class).findAllForUser().size());
         }
     }
 

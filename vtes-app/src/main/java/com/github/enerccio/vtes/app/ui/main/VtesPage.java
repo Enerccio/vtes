@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.app.ui.main;
 
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.ui.components.RunCorner;
 import com.github.enerccio.llm.commons.ui.main.LoginCheckRoute;
 import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
@@ -59,7 +60,25 @@ public abstract class VtesPage extends LoginCheckRoute {
 
     @Override
     protected String authenticatedSessionUser() {
-        return user.getId() == null ? null : user.getLogin();
+        try {
+            return login(user, userService);
+        } catch (Exception e) {
+            throw new IllegalStateException("The user of the session could not be read", e);
+        }
+    }
+
+    /**
+     * What the user of a session is called now, null when nobody is logged in or the user was deleted, which ends the session's login. A
+     * login can belong to another user by now, so the user is found by the id.
+     */
+    static String login(User session, UserService users) throws Exception {
+        User is = session.getId() == null ? null : users.find(session.getId());
+        if (is == null || is.isDeleted()) {
+            session.setId(null);
+            session.setLogin(null);
+            return null;
+        }
+        return is.getLogin();
     }
 
     @Override

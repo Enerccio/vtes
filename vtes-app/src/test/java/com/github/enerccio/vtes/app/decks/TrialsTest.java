@@ -218,6 +218,25 @@ class TrialsTest {
         assertEquals(List.of(), Runs.ofUser(anna.getId()));
     }
 
+    /** A trial stopped while it begins, as by its deck being deleted at that moment, ends like any other and doesn't stay open. */
+    @Test
+    void stoppedAsItBegins() throws Exception {
+        context.as(anna);
+        String id = shelf.copy("bundled:v5-ventrue").deck().getUuid();
+        var stopping = Runs.addListener(() -> Runs.ofUser(anna.getId()).forEach(Runs.Run::stop));
+        Job j;
+        try {
+            j = trials.start(request(id, null, 5000));
+        } finally {
+            stopping.remove();
+        }
+        end(j);
+        assertEquals(List.of(), trials.open(id));
+        assertEquals(List.of(), kept.ended(id));
+        assertNull(kept.findForUser(j.stored().getUuid()));
+        assertEquals(List.of(), Runs.ofUser(anna.getId()));
+    }
+
     /** Deleting a deck stops its trial; its results come back with it from the trash, and are gone when it is gone for good. */
     @Test
     void theTrialsGoWithTheDeck() throws Exception {

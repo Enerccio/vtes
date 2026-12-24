@@ -515,6 +515,8 @@ class AssistantPanel extends Div {
                 } else if (w.failure() != null) {
                     Notification.show("No review: " + w.failure());
                 }
+            } else if (kept == null && w.failure() != null) {
+                Notification.show("The answer is not kept: " + w.failure());
             }
             fill(read());
         } else if (w == live) {

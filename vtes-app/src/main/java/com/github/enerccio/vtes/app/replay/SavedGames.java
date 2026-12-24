@@ -13,8 +13,10 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -35,6 +37,9 @@ public class SavedGames {
     private final String override;
     private final Configuration configuration;
     private volatile Path folder;
+    /** The second of the last new ids, and those given in it: their games are on the disk only once they are saved. */
+    private String second;
+    private final Set<String> given = new HashSet<>();
 
     /** @param override a folder for the saves; blank for {@code games} in the app's data folder */
     public SavedGames(String override, Configuration configuration) {
@@ -146,13 +151,18 @@ public class SavedGames {
         return out;
     }
 
-    /** A fresh id for a save: the time, to the second, then a number if taken. */
-    public String newId() {
+    /** A fresh id for a save: the time, to the second, then a number if a saved game or another new one has it. */
+    public synchronized String newId() {
         String base = "game-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        if (!base.equals(second)) {
+            second = base;
+            given.clear();
+        }
         String id = base;
-        for (int i = 2; Files.exists(folder().resolve(id + EXT)); i++) {
+        for (int i = 2; given.contains(id) || Files.exists(folder().resolve(id + EXT)); i++) {
             id = base + "-" + i;
         }
+        given.add(id);
         return id;
     }
 

@@ -561,6 +561,7 @@ public class Assistant implements DisposableBean {
                 work(w, seen, models);
             } catch (Exception e) {
                 log.error("The work of the assistant on {} was lost", w.title, e);
+                w.failure = "Something went wrong on the server.";
                 end(w, null);
             }
         });

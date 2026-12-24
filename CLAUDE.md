@@ -133,6 +133,7 @@ membership lives only in `data/decks/`. A card script that is misplaced, does no
 replacement, no rules for a card with rules, an action card that does nothing), cites a ruling that is not the card's, or drifts from the CSV fails the build.
 
 ## Working rules
+- Migrations are frozen up to V12 (`vtes-app/src/main/resources/vtes-migration`, deployed): never edit them, a change of the schema is a new file, V13 or later.
 - Ground every rules claim in the rulebook text and cite the page. Don't answer rules questions from memory.
 - When the rules leave something undefined and the engine has to pick, record it as a named
   **engine convention** (`ENGINE-CONV-NNN`) in `docs/design.md`. Never mix a convention into the
