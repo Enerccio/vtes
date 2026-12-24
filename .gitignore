@@ -7,6 +7,10 @@ target/
 # card art (copyrighted): local use only, never commit (CLAUDE.md)
 /data/images/
 
+# the frames, icons and fonts of custom cards (copyrighted, vtes.card-assets), and what is drawn with them
+card-assets/
+custom-cards/
+
 # Vaadin's generated frontend (vtes-app, made by the build and the dev server)
 /vtes-app/node_modules/
 /vtes-app/src/main/frontend/generated/

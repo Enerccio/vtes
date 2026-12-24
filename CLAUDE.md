@@ -96,6 +96,8 @@ mvn test -pl vtes-app -am -Dtest=AssistantRunTest -Dsurefire.failIfNoSpecifiedTe
 mvn test -pl vtes-bots -am -Dtest=LlmGameTest -Dsurefire.failIfNoSpecifiedTests=false -Dllm=llm,rules,rules,rules,rules
                                               # a game with seats played by Claude (claude -p, uses the login's allowance; see the test)
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
+mvn test -pl vtes-app -am -Dtest='CustomCardServiceTest,CardPainterTest,ArtReaderTest' -Dsurefire.failIfNoSpecifiedTests=false
+                                              # the users' own cards: rights and versions, drawing without any graphics, uploaded art
 cd vtes-app && mvn jetty:run                  # the app on http://localhost:8080 (after mvn install); data in ~/.vtes,
                                               # -Dvtes.data=target/dev-data for a throwaway one; the decks and
                                               # images of data/ (-Ddecks.dir=..., -Dimages.dir=... for others)
@@ -107,6 +109,8 @@ any servlet container (Tomcat too): the deck lists of `data/decks` are bundled i
 `-Dvtes.decks=<folder>` reads a folder instead (`jetty:run` sets it to `data/decks`). Resources are read by index files
 (`cards/index.txt`, written by the vtes-scripts build; `data/decks/index.txt`, committed), never by scanning a folder or the classpath. Vaadin's
 generated frontend files in `vtes-app/` are not committed (`.gitignore`).
+Custom cards are drawn with frames, icons and fonts of the user's card maker, which an administrator imports on the home page into `card-assets` in the data folder (or
+`-Dvtes.card-assets=<folder>`). They are copyrighted: never commit them, bundle them or use them in a test, nor pictures drawn with them. On headless Linux Java needs fontconfig and freetype for drawing.
 Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or precon deck files>"`
 (add `--update` to refresh the traits of existing scripts after a CSV refresh; also run `scripts/sets.py` then, for the sets, the precons and the names of cards without a script).
 Tests read the CSVs and `data/rulings` from the repository root (system property `vtes.root`, set by the parent POM) from

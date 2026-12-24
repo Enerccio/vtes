@@ -36,6 +36,9 @@
         <class>com.github.enerccio.vtes.app.decks.StoredCollection</class>
         <class>com.github.enerccio.vtes.app.trials.StoredTrial</class>
         <class>com.github.enerccio.vtes.app.assistant.StoredTalk</class>
+        <class>com.github.enerccio.vtes.app.cards.CustomCard</class>
+        <class>com.github.enerccio.vtes.app.cards.CustomCardVersion</class>
+        <class>com.github.enerccio.vtes.app.cards.CustomCardNumber</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

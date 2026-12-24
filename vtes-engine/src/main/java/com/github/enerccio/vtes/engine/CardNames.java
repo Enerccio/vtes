@@ -209,7 +209,7 @@ public final class CardNames {
     }
 
     /** What two spellings of one name have in common. */
-    static String key(String name) {
+    public static String key(String name) {
         String n = Normalizer.normalize(name.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
                 .replace("ł", "l").replace("ø", "o").replace("đ", "d").replace("æ", "ae").replace("œ", "oe").replace("ß", "ss").replace("ı", "i");
         n = n.strip().replaceFirst("^(.*), the$", "the $1").replaceFirst("^the\\s+", "");

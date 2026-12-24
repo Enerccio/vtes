@@ -1,0 +1,111 @@
+package com.github.enerccio.vtes.app.cards;
+
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * The cards the users make. The owner works on a draft and publishes versions of it; what others get, of a shared card, is its last
+ * published version ({@link Published}) and nothing else. What a user can't do is refused with an {@link IllegalArgumentException} whose text is for people.
+ */
+public interface CustomCardService extends OwnedService<CustomCard, CustomCardRepository> {
+
+    /**
+     * A card of the current user.
+     *
+     * @param published its last published version, null when there is none
+     * @param changed   the draft is another one than that version
+     */
+    record Own(CustomCard card, CustomCardVersion published, boolean changed) {
+    }
+
+    /**
+     * A card as others may use it.
+     *
+     * @param uuid  the card's, which links to it
+     * @param owner the login of who made it
+     * @param mine  it is the user's own
+     */
+    record Published(String uuid, int number, String owner, boolean mine, boolean shared, boolean crypt, CustomCardVersion version) {
+        public String name() {
+            return version.getName();
+        }
+    }
+
+    // ---- reading ------------------------------------------------------------------------------------------------
+
+    /** The cards of the current user, by name. */
+    List<Own> own() throws Exception;
+
+    /** A card of the current user, null for any other. */
+    Own own(String uuid) throws Exception;
+
+    /** The cards other users share, by name. */
+    List<Published> shared() throws Exception;
+
+    /** The card behind a link: the current user's own once published, or a shared one; null for any other. */
+    Published visible(String uuid) throws Exception;
+
+    /** Every published card the user may use: their own and the shared ones. */
+    List<Published> usable(User user) throws Exception;
+
+    /** Of these numbers, the published cards the user may use. */
+    List<Published> usable(User user, Collection<Integer> numbers) throws Exception;
+
+    /**
+     * Why the user can't use the card of that number, for people, null when they can. A card that was never shared is not
+     * named to anyone but its maker.
+     */
+    String why(User user, int number) throws Exception;
+
+    /** The versions of a card of the current user, the last one first; none for a card of others. */
+    List<CustomCardVersion> versions(String uuid) throws Exception;
+
+    // ---- making -------------------------------------------------------------------------------------------------
+
+    /** A new card of the current user, with little in it. */
+    Own create(String name, boolean crypt) throws Exception;
+
+    /**
+     * A new card that begins as a copy: of an official card, or of a custom one the current user may use, with its look. The art of a custom card is
+     * copied by {@link CustomCardImages#copy}, which calls this.
+     */
+    Own copy(int number) throws Exception;
+
+    /**
+     * Keeps the draft, whatever state the script is in. The number in it is the card's own, which publishing checks.
+     *
+     * @param look null leaves it as it is
+     */
+    Own draft(String uuid, String script, Look look) throws Exception;
+
+    /** Gives the draft art that {@link CustomCardImages} keeps, or takes it away with null. */
+    void art(String uuid, String art) throws Exception;
+
+    void notes(String uuid, String notes) throws Exception;
+
+    /** Why the draft can't be published, for people; empty when it can. */
+    List<String> obstacles(String uuid) throws Exception;
+
+    /** Makes the draft the version that decks use; the last version is returned when nothing changed. */
+    CustomCardVersion publish(String uuid, String label) throws Exception;
+
+    /** Gives a version a label, or takes it away. */
+    void label(String uuid, int version, String label) throws Exception;
+
+    /** Lets every user see, copy and use the published card, or no longer. */
+    void share(String uuid, boolean shared) throws Exception;
+
+    // ---- the trash ----------------------------------------------------------------------------------------------
+
+    /** Puts a card of the current user in the trash, or takes it out again. */
+    void trash(String uuid, boolean trashed) throws Exception;
+
+    /** The cards of the current user that are in the trash, the last deleted first. */
+    List<CustomCard> thrown() throws Exception;
+
+    /** Removes a card of the current user that is in the trash for good, with its versions, art and pictures. Its number stays taken. */
+    void remove(String uuid) throws Exception;
+}

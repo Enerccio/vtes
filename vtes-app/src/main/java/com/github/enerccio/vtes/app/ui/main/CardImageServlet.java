@@ -1,10 +1,14 @@
 package com.github.enerccio.vtes.app.ui.main;
 
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.vtes.app.cards.CustomCardImages;
 import com.github.enerccio.vtes.app.images.CardImages;
+import com.github.enerccio.vtes.engine.CardRegistry;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 
@@ -15,14 +19,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * {@code /card-image/<card id>.jpg}: a card's image from {@link CardImages}, for the table canvas. Only for a logged-in
- * user (the art is copyrighted, for local use only: never served to anyone who isn't signed in to this app).
+ * {@code /card-image/<card id>.jpg}: a card's image, for the table canvas and the deck pages: an official card's from {@link CardImages}, a
+ * custom one's from {@link CustomCardImages}, which only those see who may use the card. {@code /card-image/draft/<uuid>.jpg} is the draft of a
+ * custom card, for its owner alone. Only for a logged-in user (the art is copyrighted, for local use only: never served to anyone who isn't signed in to this app).
  */
 public class CardImageServlet extends HttpServlet {
 
     public static final String PATH = "/card-image/*";
 
+    private static final Logger log = LoggerFactory.getLogger(CardImageServlet.class);
+
     private static final Pattern NAME = Pattern.compile("/(\\d{1,9})\\.jpg");
+    private static final Pattern DRAFT = Pattern.compile("/draft/([0-9a-fA-F-]{36})\\.jpg");
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -36,12 +44,24 @@ public class CardImageServlet extends HttpServlet {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
-        Matcher m = NAME.matcher(req.getPathInfo() == null ? "" : req.getPathInfo());
-        if (!m.matches()) {
+        String path = req.getPathInfo() == null ? "" : req.getPathInfo();
+        Matcher m = NAME.matcher(path);
+        Matcher draft = DRAFT.matcher(path);
+        CustomCardImages custom = ctx.getBean(CustomCardImages.class);
+        if (draft.matches()) {
+            String uuid = draft.group(1);
+            custom(req, resp, () -> custom.draftKey(uuid), () -> custom.draft(uuid));
+        } else if (!m.matches()) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
+        } else if (CardRegistry.custom(Integer.parseInt(m.group(1)))) {
+            int number = Integer.parseInt(m.group(1));
+            custom(req, resp, () -> custom.key(user, number), () -> custom.picture(user, number));
+        } else {
+            official(resp, ctx.getBean(CardImages.class).file(Integer.parseInt(m.group(1))));
         }
-        Path file = ctx.getBean(CardImages.class).file(Integer.parseInt(m.group(1)));
+    }
+
+    private static void official(HttpServletResponse resp, Path file) throws IOException {
         if (file == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
@@ -50,5 +70,46 @@ public class CardImageServlet extends HttpServlet {
         resp.setContentLengthLong(Files.size(file));
         resp.setHeader("Cache-Control", "private, max-age=86400");
         Files.copy(file, resp.getOutputStream());
+    }
+
+    interface Asked<T> {
+        T get() throws Exception;
+    }
+
+    /**
+     * A picture that changes: under its own address ({@code ?v=<key>}) a browser keeps it, under the plain one it asks each time whether it is still
+     * the same. Whether the user may see it is asked first, and a card they may not see is as one that isn't there.
+     */
+    static void custom(HttpServletRequest req, HttpServletResponse resp, Asked<String> key, Asked<CustomCardImages.Picture> picture) throws IOException {
+        try {
+            String is = key.get();
+            String tag = "\"" + is + "\"";
+            if (is != null && tag.equals(req.getHeader("If-None-Match"))) {
+                headers(resp, tag, false);
+                resp.setStatus(HttpServletResponse.SC_NOT_MODIFIED);
+                return;
+            }
+            CustomCardImages.Picture p = is == null ? null : picture.get();
+            if (p == null) {
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            headers(resp, "\"" + p.key() + "\"", p.key().equals(req.getParameter("v")));
+            resp.setContentType("image/jpeg");
+            resp.setContentLength(p.jpeg().length);
+            resp.getOutputStream().write(p.jpeg());
+        } catch (IOException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("The picture of a custom card could not be made ({})", req.getPathInfo(), e);
+            resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private static void headers(HttpServletResponse resp, String tag, boolean forever) {
+        resp.setHeader("ETag", tag);
+        resp.setHeader("Vary", "Cookie"); // another user of the same browser asks anew
+        resp.setHeader("X-Content-Type-Options", "nosniff");
+        resp.setHeader("Cache-Control", forever ? "private, max-age=31536000, immutable" : "private, no-cache");
     }
 }

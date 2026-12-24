@@ -1,4 +1,4 @@
-# Custom cards (design; steps 1 and 2 are built)
+# Custom cards (design; steps 1 to 4 are built)
 
 A user designs a card in the web app, writes how it works in the card language, sees it drawn as a real card, and plays it. The engine
 needs no new rules for this: it only ever runs compiled scripts (`dsl.md`), and a custom card is one more script. What has to be built
@@ -24,7 +24,7 @@ them: the app reads them from a folder on the server, like the card images.
 
 ## Data model
 
-Migration V10 (each table with its `_SEQ`, entities listed in `META-INF/vtes-persistence.xml`):
+**Built** (`app.cards`; migration V10, each table with its `_SEQ`, entities listed in `META-INF/vtes-persistence.xml`):
 
 **`custom_cards`** (`cards.CustomCard`, an `OwnedEntity` as `StoredDeck`)
 
@@ -38,12 +38,19 @@ Migration V10 (each table with its `_SEQ`, entities listed in `META-INF/vtes-per
 | `copiedFrom` | the number of the card it was copied from (custom or official), or null |
 
 **`custom_card_versions`** (`cards.CustomCardVersion`): `cardId` (nullable, as V9 made `deck_versions.deckId`, so that the platform's purge
-works), `number` from 1, `script`, `hash` (`Ir.CardProgram.version()`), `look`, `art`, `label`, `creation`. A row never changes but for its label.
+works), `number` from 1, `name`, `script`, `hash` (`Ir.CardProgram.version()`), `look`, `art`, `label`, `creation`. A row never changes but for its label.
+
+**`custom_card_numbers`** (`cards.CustomCardNumber`): every `number` ever given, with the card's last `name`, `crypt`, `madeBy` (the user's id) and `seen` (it was published and shared once, so its name is
+no secret). The next number is the highest here plus one, taken in the transaction that writes the card. The row stays when the card is purged.
+
+**`CustomCardService`** is the only way to them. The owner gets the card with its draft (`Own`); everyone else gets a `Published`: the last version of a shared card, never the draft, the notes or older
+versions. `obstacles` says all that keeps a draft from being published (errors by line, a taken name, a text that doesn't fit); `publish` refuses with the first of it, and gives the last version back when nothing changed. A copy of an
+official card is its script with another number and name and without its `ruling` lines (all 4,207 can be published as they are then); a copy of a custom card takes its look and art along.
 
 **The script is the truth.** `traits` has type, clan, disciplines, capacity, group, costs, title, sect, city, path, life, strength, bleed and the text, and
 the form edits exactly that block. The script holds the id in its first line; the app writes it, and refuses another one.
 
-**The look** is what only the picture needs, one JSON text: frame, crop (x, y, width, height as fractions of the art), flavour text,
+**The look** (`cards.Look`) is what only the picture needs, one JSON text: frame, crop (x, y, width, height as fractions of the art), flavour text,
 artist, copyright line, border colour, text size (`auto` or a number), text alignment (`auto`, left, centre), name size. The defaults give a
 card that looks official, so a user who never opens that section loses nothing.
 
@@ -54,7 +61,8 @@ there, so the check belongs to the service. An id means something on this server
 **Names.** A custom card may not have the name of an official card (compared by `CardNames.key`): a deck list would be ambiguous,
 and two unique cards of one name contest. The exception is an advanced version of an official vampire, which has to share the name and may
 exist once per group. Two custom cards of different users may share a name; a text export then writes `2x Name (custom 1000012)`, always, and
-the import reads the number. VDB can't read such lines; the export says so.
+the import reads the number. VDB can't read such lines; the export says so. A user's own published cards all have different names, and a name can't end in what lists write
+behind names: `(ADV)`, `(G2)`, `(custom 1000012)`. `CustomNames` checks it.
 
 ### Decks and games
 
@@ -66,7 +74,7 @@ the import reads the number. VDB can't read such lines; the export says so.
 - A card whose newest published version no longer compiles (the language moved on) makes the deck unplayable, with the reason. The card's page
   shows the errors.
 - **Deleting** puts a card in the trash, as decks; decks that hold it can't be played until it comes back. Removing it for good leaves a
-  row with number and name only, so that decks still name it and the id stays taken. The dialog lists the user's decks that hold the card and
+  row with number and name (`custom_card_numbers`), so that decks still name it and the id stays taken; its art and pictures are deleted once the purge is committed, whoever purges. The dialog lists the user's decks that hold the card and
   says how many other users' decks do.
 - **Unsharing** a card stops other users' decks that hold it. The owner is told how many before it happens. A user who wants to be
   safe copies the card.
@@ -91,13 +99,14 @@ public CardRegistry with(List<Ir.CardProgram> extra)
 It keeps the base, a small map of its own, `cards()` as both lists, and a `CardNames` over the base's. `version()` is the base's for no extra
 cards, else the base's with a hash over the extra ones. An extra id that the base has is an error. Making one costs microseconds.
 
-`app.cards.CustomCards` hands them out, cached by the set of (id, hash):
+`app.cards.CustomCards` (built) hands them out, the last 32 cached by the set of (id, hash):
 
 | Asks | Gets |
 |---|---|
-| `CustomCards.mine()` | official + the user's own + the shared ones: the deck pages, import, search. In a view, by the current user |
-| `CustomCards.of(Collection<Cards>)` | official + the custom cards those decks hold: games, trials, plans, the assistant. Takes the cards, not the user, as these run on worker threads |
-| `CustomCards.of(SavedGame)` | official + the save's scripts, compiled again |
+| `CustomCards.of(User)` | official + the user's own published ones + the shared ones: the deck pages, import, search |
+| `CustomCards.of(User, Collection<Cards>)` | official + the custom cards those decks hold, as far as that user may use them: games, trials, plans, the assistant. The user is given, not read from the session, as these run on worker threads; a deck that names a private card's number doesn't get at the card |
+| `CustomCards.of(Map<Integer, String>)` | official + a save's scripts by number, compiled again |
+| `CustomCards.why(User, int)` | why the user can't play a card: not published, in the trash, deleted, not shared, an error in it. Someone else's card that was never shared is told by its number only |
 
 `library.registry()` stays, for what is about official cards only (home page, winning decks, bundled lists). Each caller is moved to one of the three; the ones that need care:
 
@@ -179,9 +188,10 @@ or path from a user.
 **Models.** A shared card's text becomes part of what a model at the table or the deck assistant reads, so it can try to give orders. These models have the
 game's and the deck's tools only, and the assistant only proposes. No tool may be added there that acts without the user.
 
-**Uploads.** JPEG and PNG, up to 10 MB; the size is read from the header before decoding, up to 24 megapixels; the picture is decoded, cropped
-to what the frame needs at twice the size and written anew as JPEG, which drops metadata and whatever else the file held. The original isn't kept unless
-smaller than that (so the crop can be moved later: keep a copy of at most 2000 pixels on the longer side).
+**Uploads.** JPEG and PNG, up to 10 MB; the size is read from the header before decoding, up to 24 megapixels; the picture is decoded
+and written anew as JPEG, at most 2000 pixels on the longer side, which drops metadata and whatever else the file held; the original isn't kept, the crop stays movable.
+**Built** (`draw.ArtReader`): pictures above 12 megapixels are read at half their size, one picture at a time; transparency becomes white; grey, 16 bits, palettes, CMYK and YCCK come out right; a JPEG is turned as its EXIF
+says; metadata isn't read, so a compressed text in a PNG isn't unpacked; a JPEG of more than 60 passes is refused. 600 damaged files gave a picture or a refusal.
 
 ## Drawing
 
@@ -202,14 +212,27 @@ icons agree to within 2 of 255 on average; the text sits on the same lines with 
 | Scaled to 358×500 (own Lanczos code) | | 20 ms |
 | JPEG, quality 0.9, 752×1050 | | 14 to 17 ms, 160 to 215 KB |
 
+**Built** (`app.cards.draw`): a card takes 3.5 ms once warm (the first after a start 0.4 s), its JPEG 14 to 15 ms, and cutting art of 2000 pixels to its window 25 to 28 ms, which is done once
+for each art and crop: 45 ms from a change to the JPEG at most, 19 while one types. All 4,207 official texts fit; the smallest size is 20 px.
+
+| Class | Does |
+|---|---|
+| `CardAssets` | the folder, its import, the scaled pictures and fonts in memory |
+| `Frames` | which file is whose: clans, types, disciplines, paths, fonts |
+| `CardText` | the text as words, icons, bold and italic |
+| `TextLayout` | lines and the largest size that fits |
+| `CardPainter` | one card; each file that is missing has a plain stand-in |
+| `ArtReader`, `Pictures` | reading what users send; scaling, JPEG |
+| `cards.CustomCardImages` | art and finished pictures on disk, the address of a picture |
+
 Measured on the development Mac; headless Linux needs fontconfig and freetype installed for Java2D, which the server's install notes must say.
 Draw text as glyph outlines (`GlyphVector.getOutline`, filled with antialiasing), not with `drawString`: it needs no hinting and is the same on both systems.
 
 ### The assets folder
 
 `card-assets` in the app's data folder, or the setting `vtes.card-assets`, with an **import** in the administration (administrators only): it names the
-maker's folder on the server, copies the files of the list below by name, scales the frames and icons to their final size, and says what is missing. It
-never follows a link out of the folder and never writes there. `.gitignore` names the folder. Without assets the app draws a plain card (a rectangle, the
+maker's folder on the server, copies the files of the list below by name (190, 37 MB), and says what is missing and what it did not take, and why. It
+never follows a link out of the folder and never writes there. Pictures drawn before an import are drawn again when they are next asked for. `.gitignore` names the folder. Without assets the app draws a plain card (a rectangle, the
 JDK's own font, disciplines as `[dom]`), so everything else works on any server and tests need no graphics.
 
 | Needed for the modern frame (the maker's "Classic" variant) | Size |
@@ -219,10 +242,10 @@ JDK's own font, disciplines as `[dom]`), so everything else works on any server 
 | `Classic Minion/Alt*Frame.png`: 21 (19 used; `ActionAlly` and `ActionRetainer` are not) | 13.5 MB |
 | `Discipline Icons` (68), `Vampire/*Icon.png` (35), `Advanced`, `Capacity`, `Text Box Icons` | 2.0 MB |
 | `Minion/`: type icons, type words, `Blood`, `Pool` (without its frames) | 0.1 MB |
-| `Border/`: background, foreground, edge | 0.1 MB |
+| `Border/`: background, edge (its foreground is black, and would hide a coloured border) | 0.1 MB |
 | `Fonts/Latin`: the 7 below | 0.7 MB |
 
-Together 40 MB. The maker's `Old`, `FullBleed` and `Alternate` variants need the frames in `Old Vampire`, `Vampire` and `Minion` too (about 14 MB).
+The maker's `Old`, `FullBleed` and `Alternate` variants need the frames in `Old Vampire`, `Vampire` and `Minion` too (about 14 MB).
 
 | Font | Used for | Says about itself |
 |---|---|---|
@@ -236,7 +259,8 @@ unclear origin) are not needed. A letter that the name's font lacks is drawn fro
 A free set that could be shipped would be a choice of its own (open decisions).
 
 **What has no picture:** the disciplines Maleficia, Striga and the imbued's seven virtues; the creeds; Osebo, Akunanse and Abomination frames (Abomination has an icon);
-Osebo, Akunanse, Ishtarri, Gargoyle and True Brujah icons (the last three have a frame that shows it); the card types Power and Conviction. They are drawn as a small box with the abbreviation, on `AltClanFrame` or the event's frame.
+Osebo, Akunanse, Ishtarri, Gargoyle and True Brujah icons (the last three have a frame that shows it); the card types Power and Conviction. They are drawn as a small box with the abbreviation, a clan as its name, on `AltClanFrame` or the event's frame. `AltClanFrame` has the Caitiff's icon in it: for any other clan that
+place is covered with the empty column of another frame.
 Names differ between the maker and the app and need a table: Assamite and Banu Haqim → `BanuHaquim`, Follower of Set and Ministry → `Ministry`, Thaumaturgy →
 `BloodSorcery` (both exist, the app uses the current one), Daimoinon → `Daimonion`, Melpominee → `Melopomine`; `Cathari` and the other paths → `ACathari` and so on; "antitribu" → `<clan>Anti` frames, `A<clan>Icon`.
 
@@ -284,30 +308,33 @@ Clan icon: x and size (on a vampire; a library card has the same but Lasombra x 
 | event | icon 64×96 at (48, 138), word y 237 |
 | master | the word at (48, 205) only |
 
-**Disciplines.** On a library card: 64×64 at x 50, the first at y 471, each next 74 lower, sorted: path, disciplines by name, Flight, burn option (y − 13). A library
+**Disciplines.** On a library card: 64×64 at x 50, the first at y 471, each next 74 lower, sorted: path, disciplines by name, Flight, burn option. When clans, path and disciplines
+don't fit above the costs, all of them are made smaller. A library
 card shows its requirement as the basic (square) icon. A path stands above them: Caine 60×82
 at (51, 372), Cathari 80×67 (41, 384), Death and the Soul 73×81 (46, 381), Power and the Inner Voice 72×82 (46, 381); on a card with a clan too, path and disciplines move 74 down.
 On a vampire they stand in a column from the bottom up at x 47: basic ones above superior ones, each group by name, the last at y 858. A superior
 icon is 70×70 and takes 74 (Presence is 72×72 in the maker, a slip); a basic one is 56×56 at x 53 and takes 67; the first basic one above a superior one is 10 lower, and the lowest icon is 6 lower when it is basic. A path is at the top: Caine
 78×107 at (44, 269), Cathari 90×75 (36, 281), Death and the Soul 80×88 (43, 278), Power and the Inner Voice 78×89 (43, 278). More than 9 disciplines
-run into the clan icon (the maker doesn't look): shrink the column's step.
+run into the clan icon in the maker; here the column gets smaller.
 
 **The text.** The card text of `traits` is turned into runs: `[dom]`, `[DOM]` and `(D)` become icons, `[MERGED]` the merged icon, `[ACTION MODIFIER]` and the like the
-type icon; `{…}` loses its braces. Bold: a line that begins with a superior discipline, and on a crypt card everything up to the first colon (the whole text when it is sect and title only). A line of the text is a paragraph.
+type icon; `{…}` loses its braces. Bold: a line that begins with a superior discipline, the first line of several when it is short and has no icon in front ("+1 stealth action."), and on a crypt card what the vampire is, up to the first colon, and
+the words at the end ("+1 bleed. Infernal."). Italic: a reminder of three words or more in brackets, and a card's name between slashes. A line of the text is a paragraph.
 
-| | The maker | To build ("fitted") |
+| | The maker | Built ("fitted") |
 |---|---|---|
-| Area, library | x 168 to 688, y 664, 350 high | the same with 8 px inside each edge |
+| Area, library | x 168 to 688, y 664, 350 high | the same with 9 px inside each edge |
 | Area, vampire | x 157 to 696, wrapped at 544 px, y 835, 158 high | the same; the last lines keep clear of the capacity drop (x from 650, y from 915) |
-| Size | starts at 44, one down until it fits; no lower limit | starts at 34, down to 14 in halves; then an error "the text is too long" |
-| Line step | size + ceil(size × 2/19) | the same |
+| Size | starts at 44, one down until it fits; no lower limit | the largest that fits from 38 (vampires 37) down to 14, in halves; then an error "the text is too long" |
+| Line step | size + ceil(size × 2/19) | the size (vampires 1.05 of it) |
 | Height test | ceil(size × (lines + breaks × 4/19)) + lines | lines × step, plus 6/19 of the size between paragraphs |
-| Across | left; centred only for lines marked `[C]` | library centred, crypt left, as on official cards |
+| Across | left; centred only for lines marked `[C]` | library centred, its lines about equally long; crypt left, as on official cards |
 | Down | from the top | centred in the area |
 | Icon | superior 35/32 of the size, basic 1 × the size, up by 6/32 and 5/32 of it, 4 px left, taking the width of 3 or 4 spaces | the same sizes; it takes its own width and 0.12 em |
 | Justification, hyphens | none | none |
 
-The fitted numbers were read off the official cards' renders (`data/images`, 358×500, scale 2.1): text of 33 to 34 px at a step of 31 to 36, centred in the box both ways. The maker's 44 px
+The fitted numbers were measured on the official cards' renders (`data/images`, 358×500, scale 2.1), whose line steps were compared with those of the same cards drawn here, by length of the text: library cards agree to 0.3 px in every
+class (at most 37.8), vampires to about 0.5. The maker's 44 px
 start gives short texts that are far too large for a real card; both looks were compared side by side in the prototype.
 Flavour text goes below the card text, Gill Sans Italic 20, step 22, centred, wrapped at 458 px; the text's area gets shorter by it. On vampires official cards of today have none.
 
@@ -350,9 +377,10 @@ Markdown editor), with highlighting, marks at the errors, and completion from th
 **Help** beside the editor: a page of the language for people who design cards (written for them, shorter than `dsl.md`), the vocabulary with search from `Catalog` (what `CatalogExport` writes: primitives, properties, timings, tags, each with its doc
 sentence), and **examples**: every official script is one. "Cards that use `prevent`" searches the programs by primitive, timing or tag; the text search finds "card texts like this one". This is the best teacher of the language and costs a list and a dialog.
 
-**Pictures.** `CardImageServlet` gives `card-image/<id>.jpg` for ids from 1,000,000 from `CustomCardImages`: the last published version, for the owner or when shared, else 404 (the table then draws the card's name, as for any missing image).
-Official images are cached for a day; custom ones are sent with an `ETag` of the version and `no-cache`. A draft's picture is at `card-image/draft/<uuid>.jpg`, for its owner only. Files: `custom-cards/<number>/<version>.jpg` in the data folder,
-drawn at publishing at 752×1050 (the table scales). They can be drawn again from version and art, so a new assets folder or layout only empties that folder.
+**Pictures.** Built: `CardImageServlet` gives `card-image/<id>.jpg` for ids from 1,000,000 from `CustomCardImages`: the last published version, for the owner or when shared, else 404 (the table then draws the card's name, as for any missing image).
+Official images are cached for a day. A custom one has a key, a hash of its script, look, art, the assets and the way of drawing: `CustomCardImages.url` gives the address with it (`?v=<key>`), which a browser keeps; under the plain address it is sent with
+that `ETag` and `no-cache`. A draft's picture is at `card-image/draft/<uuid>.jpg`, for its owner only. Files in the data folder: `custom-cards/<number>/card-<key>.jpg`, drawn at 752×1050 when first asked for (the table scales), and `art-<hash>.jpg`; what
+no draft and no version needs is deleted.
 
 ## Trying a card
 
@@ -384,15 +412,15 @@ Each is one session, ends with a green build and is useful alone. Tests are agai
 |---|---|---|
 | 1 (built) | **Registry over the registry.** `CardRegistry.with`, `CardNames` over a base, the four static caches by id and version | An engine test plays two games at the same time with two scripts of one custom id (a vampire that merges, a placeholder, a gain window), each by its own script; the engine and bots suites pass; `with` for 100 cards takes under 1 ms |
 | 2 (built) | **Limits.** `CustomChecks`; a diagnostic for too large numbers; `Eval` arithmetic, division by zero, `draw`; the work limit, measured by the fuzzer; a custom card's failing statement | Every script of the table under Trust gives a diagnostic or ends its game within 2 s with the card named; the official scripts compile and every engine test passes unchanged; the fuzzer's numbers are in this document |
-| 3 | **Cards in the database.** V10, entities, `CustomCardService` (create, draft, publish, share, trash, remove, copy), ids, names, `CustomCards` with its three registries | Service tests with two users: rights, versions, a number never given twice, the trash and a real purge, refused names |
-| 4 | **Drawing.** The assets folder and its import, the name tables, `CardPainter` with the plain fallback, `CustomCardImages`, the servlet | Tests of line breaking and fitting with a font of the JDK, no graphics needed; the plain card in a test; by hand: one card of each type and clan beside its official image, listed in a page of the administration; under 50 ms from change to JPEG |
+| 3 (built) | **Cards in the database.** V10, entities, `CustomCardService` (create, draft, publish, share, trash, remove, copy), ids, names, `CustomCards` with its three registries | Service tests with two users: rights, versions, a number never given twice, the trash and a real purge, refused names |
+| 4 (built) | **Drawing.** The assets folder and its import, the name tables, `CardPainter` with the plain fallback, `CustomCardImages`, the servlet | Tests of line breaking and fitting with a font of the JDK, no graphics needed; the plain card in a test; by hand: one card of each type and clan beside its official image; under 50 ms from change to JPEG |
 | 5 | **The pages.** `/cards`, the card's page with form, script in a text area, errors, art and crop, live picture, publishing | A library card and a vampire are made from nothing in the running app, and a card copied from an official one; form and script stay in step (tests of the traits block's rewriting on all official scripts: written back unchanged, they compile to the same program) |
 | 6 | **Trying.** `TableSetup`, the check, *Try in a game* | The check run over all official cards as a test of itself: the share offered and carried out is written down and explained; a card that does nothing is told so |
 | 7 | **In decks and games.** Every caller of `library.registry()`, search, import and export, saved games with scripts, deck and trial fingerprints, notes in the deck's page, sharing rules | A deck with a custom vampire and a custom action is built, analysed, tested, played by a person and by bots, saved, the card changed, and the save replays as it was; the same deck seen by a second user |
 | 8 | **Help and editor.** Vocabulary and examples, the designers' page of the language, CodeMirror | Someone who knows the game and not the language makes a "+1 bleed action" from the help alone |
 | 9 | **A model's draft** (optional) | Measured on 30 official cards taken out of the examples |
 
-Steps 1 to 4 don't depend on the pages; 4 can be done first or at the same time as 2 and 3. If time is short, 1, 2, 3, 5 and 7 with the plain picture are a complete feature, and 4 makes it look right.
+Steps 1 to 4 don't depend on the pages. 5 and 7 make the feature complete.
 
 ## Open decisions
 

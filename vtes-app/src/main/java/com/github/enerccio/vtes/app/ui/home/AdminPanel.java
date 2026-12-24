@@ -1,5 +1,7 @@
 package com.github.enerccio.vtes.app.ui.home;
 
+import com.github.enerccio.llm.commons.domain.security.AdminGuard;
+import com.github.enerccio.vtes.app.cards.draw.CardAssets;
 import com.github.enerccio.vtes.app.images.CardImages;
 import com.github.enerccio.vtes.app.images.CardImages.Progress;
 import com.github.enerccio.vtes.app.suggestions.WinningDeckArchive;
@@ -18,6 +20,9 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextField;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -28,7 +33,7 @@ import java.util.List;
 /**
  * Administration (administrators only). Card images: how many of the scripted cards' images are on disk, and a
  * download of the missing ones from KRCG, in the background with its progress pushed to the page. The archive of winning decks,
- * which the suggestions for a deck come from, likewise.
+ * which the suggestions for a deck come from, likewise. The frames and fonts of custom cards are copied from a folder of the server.
  */
 @Configurable(preConstruction = true)
 public class AdminPanel extends VerticalLayout {
@@ -55,6 +60,19 @@ public class AdminPanel extends VerticalLayout {
     });
     private Runnable unlistenArchive;
 
+    private static final Logger log = LoggerFactory.getLogger(AdminPanel.class);
+
+    @Autowired
+    private CardAssets assets;
+
+    @Autowired
+    private AdminGuard guard;
+
+    private final Div assetsCount = new Div();
+    private final TextField maker = new TextField("Folder of the card maker on the server");
+    private final Div assetsStatus = new Div();
+    private final Button importAssets = new Button("Import frames and fonts", VaadinIcon.COPY_O.create(), e -> importAssets());
+
     public AdminPanel(List<Integer> cardIds) {
         this.cardIds = List.copyOf(cardIds);
         setPadding(false);
@@ -75,7 +93,18 @@ public class AdminPanel extends VerticalLayout {
                 credit(), archiveCount, archiveBar, archiveStatus, new Div(archiveDownload));
         decks.addClassName("vtes-tile");
         decks.setWidthFull();
-        add(new H2("Administration"), section, decks);
+        importAssets.addThemeVariants(ButtonVariant.PRIMARY);
+        maker.setWidth("30em");
+        maker.setMaxWidth("100%");
+        assetsStatus.getStyle().set("white-space", "pre-line");
+        Div custom = new Div(new H3("Frames of custom cards"),
+                new Paragraph("The frames, icons and fonts that custom cards are drawn with, copied from a folder of the card maker pyvtesmaker to " + assets.folder()
+                        + ". They are copyrighted: for local use only, and never sent to anyone but as part of a card's picture. Without them cards are drawn plainly."),
+                assetsCount, maker, assetsStatus, new Div(importAssets));
+        custom.addClassName("vtes-tile");
+        custom.setWidthFull();
+        add(new H2("Administration"), section, decks, custom);
+        showAssets();
         show(images.progress());
         show(archive.progress());
     }
@@ -99,6 +128,50 @@ public class AdminPanel extends VerticalLayout {
         archiveBar.setValue(p.total() == 0 ? 0 : Math.min(1, (double) p.done() / p.total()));
         archiveStatus.setText(p.message() == null ? "" : p.message() + (p.done() > 0 ? " (" + p.done() / 1_000_000 + (p.total() > 0 ? " of " + p.total() / 1_000_000 : "") + " MB)" : ""));
         archiveDownload.setEnabled(!p.running());
+    }
+
+    private void showAssets() {
+        int all = CardAssets.files().size();
+        int missing = assets.missing().size();
+        assetsCount.setText(missing == all ? "Not imported yet." : (all - missing) + " of " + all + " files are there.");
+    }
+
+    private void importAssets() {
+        try {
+            guard.requireAdmin();
+        } catch (Exception e) {
+            assetsStatus.setText("Only administrators can do this.");
+            return;
+        }
+        String folder = maker.getValue();
+        UI ui = UI.getCurrent();
+        importAssets.setEnabled(false);
+        assetsStatus.setText("Copying the files...");
+        Thread t = new Thread(() -> {
+            String result;
+            try {
+                CardAssets.Imported r = assets.importFrom(folder);
+                result = r.copied() + " files copied." + listed("Not in that folder", r.missing()) + listed("Not taken", r.refused());
+            } catch (IllegalArgumentException e) {
+                result = e.getMessage();
+            } catch (Exception e) {
+                log.error("The card assets could not be imported", e);
+                result = "The files could not be copied: " + e.getMessage();
+            }
+            String text = result;
+            ui.access(() -> {
+                assetsStatus.setText(text);
+                importAssets.setEnabled(true);
+                showAssets();
+            });
+        }, "card-assets");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static String listed(String what, List<String> files) {
+        return files.isEmpty() ? "" : "\n" + what + " (" + files.size() + "): " + String.join(", ", files.subList(0, Math.min(files.size(), 20)))
+                + (files.size() > 20 ? " and " + (files.size() - 20) + " more" : "");
     }
 
     private void start() {

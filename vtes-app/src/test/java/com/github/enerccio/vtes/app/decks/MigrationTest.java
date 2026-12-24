@@ -56,6 +56,7 @@ class MigrationTest {
             assertEquals(new Cards(Map.of(200107, 12), Map.of(101, 1, 102, 4), List.of()), decks.visible("d-1").cards());
             assertEquals(9, app.bean(CollectionService.class).cards().count(102));
             assertNotNull(decks.create("New deck", null, null, Cards.NONE).deck().getId());
+            assertEquals(1_000_000, app.bean(com.github.enerccio.vtes.app.cards.CustomCardService.class).create("New card", false).card().getNumber());
             EntityManager em = app.spring.getBean("em", EntityManager.class);
             assertEquals(0L, em.createQuery("select count(w) from " + Webhook.class.getName() + " w", Long.class).getSingleResult());
             assertEquals(0L, em.createQuery("select count(d) from " + WebhookDelivery.class.getName() + " d", Long.class).getSingleResult());

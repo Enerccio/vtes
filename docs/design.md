@@ -2123,8 +2123,9 @@ vtes/
   checks, and a game's registry is the official cards plus the custom cards its decks use. The rules need no change,
   since the engine only ever reads compiled programs. Custom card ids come from their own range so they never collide
   with VEKN ids, and the game log records each custom card's script hash like an official one, so replays still work
-  after the card is edited. The registry, the checks and the limits are built, the rest is planned: `docs/custom-cards.md`,
-  ENGINE-CONV-043 and 044.
+  after the card is edited. The registry, the checks and the limits, the cards in the database (`app.cards`: `CustomCardService`,
+  `CustomCards` for the registries) and their pictures (`app.cards.draw`, frames and fonts from the folder `card-assets`) are built,
+  the pages and the use in decks and games are planned: `docs/custom-cards.md`, ENGINE-CONV-043 and 044.
 - **Idea, not built (2026-11-27): a legacy script set, the cards exactly as printed.** A second set of scripts beside
   `vtes-scripts` (say `vtes-scripts-legacy`, the same one-file-per-card layout), for playing a card as it was originally
   written: the Jyhad printing and other pre-errata wordings, **with no rulings and no errata applied**: the script follows
@@ -2257,7 +2258,7 @@ vtes/
     At the table and in the models' notes an own deck is called `<name> (<login>)`, so its notes are apart from a bundled deck's; a copy and a
     renamed deck take the notes along.
     **Deleting** puts a deck in the platform's trash; "Trash" on `/decks` (`ui.decks.TrashDialog`) lists the user's own deleted decks, each to be restored or, asked once more, deleted for good
-    (`DeckService.thrown`, `remove`). `DeckTrash` (the platform's `TrashPolicy`) says what goes with a deck: its versions, tests and conversations. The reference of each of them to
+    (`DeckService.thrown`, `remove`). `DeckTrash` (the platform's one `TrashPolicy`) says what goes with a deck: its versions, tests and conversations, and with a custom card. The reference of each of them to
     its deck must be nullable (`V9__purge_versions.sql`): the cleanup clears references before it deletes. The trash is not emptied by age; the platform has nothing for that.
     **Import**: pasted text, text files or a ZIP of them, several decks in each (`DeckImport`, `DeckList.readAll`), with a preview before
     anything is kept. A line that names no card is shown with the nearest names to choose from; left alone, it is kept with the deck as an unknown

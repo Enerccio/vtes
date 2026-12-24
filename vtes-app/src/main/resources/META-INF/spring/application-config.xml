@@ -314,6 +314,31 @@
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" ref="deckService" />
     </bean>
+    <!-- the users' own cards: the frames, icons and fonts they are drawn with (card-assets in the data folder, or the folder vtes.card-assets), the cards, the
+         registries that hold them, and their pictures (custom-cards in the data folder) -->
+    <bean id="cardAssets" class="com.github.enerccio.vtes.app.cards.draw.CardAssets" depends-on="configuration">
+        <constructor-arg index="0" value="${vtes.card-assets:}" />
+        <constructor-arg index="1" ref="configuration" />
+    </bean>
+    <bean id="cardPainter" class="com.github.enerccio.vtes.app.cards.draw.CardPainter">
+        <constructor-arg index="0" ref="cardAssets" />
+    </bean>
+    <bean id="customCardRepository" class="com.github.enerccio.vtes.app.cards.JpaCustomCardRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="customCardService" class="com.github.enerccio.vtes.app.cards.CustomCardServiceImpl">
+        <property name="repository" ref="customCardRepository" />
+    </bean>
+    <bean id="customCards" class="com.github.enerccio.vtes.app.cards.CustomCards">
+        <constructor-arg index="0" ref="cardLibrary" />
+        <constructor-arg index="1" ref="customCardService" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.cards.CustomCardImages" init-method="start" destroy-method="stop">
+        <constructor-arg index="0" ref="configuration" />
+        <constructor-arg index="1" ref="customCardService" />
+        <constructor-arg index="2" ref="customCards" />
+        <constructor-arg index="3" ref="cardPainter" />
+    </bean>
     <!-- the trials of decks: what is kept of them, and their games, vtes.trial-threads at a time (half of the cores when not set) -->
     <bean id="trialRepository" class="com.github.enerccio.vtes.app.trials.JpaTrialRepository">
         <property name="entityManager" ref="em"/>
