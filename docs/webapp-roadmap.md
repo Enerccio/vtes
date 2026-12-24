@@ -1,7 +1,7 @@
 # Web app roadmap
 
 What `vtes-app` has around the game (`/play`), the replays (`/replay`) and the models' strategies (`/strategy`): decks of your own with an editor,
-analysis, tests, suggestions and an assistant (`/decks`), and a collection (`/collection`). Steps 0 to 7 are built; each names what is left for later.
+analysis, tests, suggestions and an assistant (`/decks`), and a collection (`/collection`). Steps 0 to 9 are built; each names what is left for later.
 
 ## The idea
 
@@ -88,6 +88,22 @@ The *Assistant* tab of a deck's page; how it works is in `docs/design.md` → Th
 **Marginalia's agent framework** is not used: its `AgentRunner` is built on that application's own entities, commands and files and is not in the platform library, and Claude (`claude -p`) runs a
 loop of its own beside it. The loop in `PlatformModels.Client` stays, with the rounds bounded by the tools and the run shown by the platform's `Runs`; when the platform gets a runner of its own, this is the place to change.
 
+### 8. The saved games of a deck (built)
+
+The *Games* tab of a deck's page; how it works is in `docs/design.md` → The saved games of a deck. Left for later:
+
+- Only games saved on `/play` count: the bot games of `/replay` are not kept, and those of the tests have their own numbers.
+- A save doesn't say who played it: "a person" is any user.
+- When every save is of the present format, the search by name and cards for those that don't name their decks can go.
+
+### 9. Decks shared by link (built)
+
+"Links" on a deck of one's own, and `/linked/<token>`; how it works is in `docs/design.md` → Decks shared by link. Left for later:
+
+- A link shows the deck as it is now; it can't be made to one version.
+- A visitor without a login sees no card images: the art is for signed-in users only.
+- A link can't be changed, only revoked and made anew.
+
 ## Open decisions
 
 | Question | Suggested |
@@ -96,8 +112,7 @@ loop of its own beside it. The loop in `PlatformModels.Client` stays, with the r
 
 ## Later
 
-Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, their use in decks, games and saves, the help and `/card-guide`, a model that drafts a script); what is left of them are the later choices under its open decisions. A statistics page over the saved games of a deck, and
-decks shared by link.
+Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, their use in decks, games and saves, the help and `/card-guide`, a model that drafts a script); what is left of them are the later choices under its open decisions.
 
 **Player entities:** a computer player with a name, a model and a memory of its own, seated at a table like a person. It keeps the notes
 that belong to a deck today (`DeckNotes`: strategies and lessons) and also what a deck's file can't hold: the opposing decks it has met (what they

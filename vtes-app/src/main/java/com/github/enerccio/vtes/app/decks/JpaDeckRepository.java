@@ -90,6 +90,32 @@ public class JpaDeckRepository extends JpaOwnedRepository<StoredDeck> implements
         getEntityManager().flush();
     }
 
+    @Override
+    public List<StoredLink> links(StoredDeck deck) throws Exception {
+        return getEntityManager().createQuery("SELECT l FROM StoredLink l WHERE l.deck.id = :deck ORDER BY l.id DESC", StoredLink.class)
+                .setParameter("deck", deck.getId()).getResultList();
+    }
+
+    @Override
+    public StoredLink link(String token) throws Exception {
+        return first(getEntityManager().createQuery("SELECT l FROM StoredLink l JOIN FETCH l.deck d JOIN FETCH d.owner o WHERE l.token = :token AND l.deleted = false"
+                + " AND d.deleted = false AND o.deleted = false", StoredLink.class).setParameter("token", token).setMaxResults(1).getResultList());
+    }
+
+    @Override
+    public StoredLink saveLink(StoredLink link) throws Exception {
+        link.setUuid(UUID.randomUUID().toString());
+        link.setCreation(new Date());
+        link.setModification(link.getCreation());
+        getEntityManager().persist(link);
+        return link;
+    }
+
+    @Override
+    public void removeLink(StoredLink link) throws Exception {
+        getEntityManager().remove(getEntityManager().contains(link) ? link : getEntityManager().merge(link));
+    }
+
     private static <E> E first(List<E> found) {
         return found.isEmpty() ? null : found.getFirst();
     }

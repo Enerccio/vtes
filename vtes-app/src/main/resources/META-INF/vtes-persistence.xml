@@ -33,6 +33,7 @@
         <class>com.github.enerccio.vtes.app.domain.VtesUserSetting</class>
         <class>com.github.enerccio.vtes.app.decks.StoredDeck</class>
         <class>com.github.enerccio.vtes.app.decks.StoredDeckVersion</class>
+        <class>com.github.enerccio.vtes.app.decks.StoredLink</class>
         <class>com.github.enerccio.vtes.app.decks.StoredCollection</class>
         <class>com.github.enerccio.vtes.app.trials.StoredTrial</class>
         <class>com.github.enerccio.vtes.app.assistant.StoredTalk</class>

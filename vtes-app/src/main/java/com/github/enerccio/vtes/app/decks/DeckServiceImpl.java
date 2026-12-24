@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -273,6 +274,24 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
             log.warn("The versions of the deck {} could not be read: {}", deck.getName(), e.toString());
             return List.of();
         }
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Map<String, List<Cards>> others(StoredDeck deck) {
+        Map<String, List<Cards>> out = new HashMap<>();
+        try {
+            List<StoredDeck> all = new ArrayList<>(getRepository().findAll(deck.getOwner()));
+            all.addAll(getRepository().findDeleted(deck.getOwner()));
+            for (StoredDeck d : all) {
+                if (!d.getId().equals(deck.getId())) {
+                    out.computeIfAbsent(d.playingName(), k -> new ArrayList<>()).addAll(getRepository().versions(d).stream().map(StoredDeckVersion::cards).toList());
+                }
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("The decks of a user could not be read", e);
+        }
+        return out;
     }
 
     private StoredDeck own(String uuid) throws Exception {

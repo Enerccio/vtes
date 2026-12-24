@@ -358,6 +358,14 @@ public class ReplayView extends VerticalLayout {
         saved.setItems(saves.list());
     }
 
+    /** Replays the saved game with that id ({@code /replay?game=<id>}). */
+    public void open(String id) {
+        saved.getListDataView().getItems().filter(g -> g.id().equals(id)).findFirst().ifPresentOrElse(g -> {
+            saved.setValue(g);
+            loadSaved();
+        }, () -> error("There is no saved game " + id + "."));
+    }
+
     /** A game saved in the play page, replayed from its answers. */
     private void loadSaved() {
         SavedGame g = saved.getValue();
@@ -500,7 +508,7 @@ public class ReplayView extends VerticalLayout {
     }
 
     private static void error(String message) {
-        Notification n = Notification.show(message, 5000, Notification.Position.MIDDLE);
+        Notification n = Notification.show(message, Math.max(5000, 60 * message.length()), Notification.Position.MIDDLE);
         n.addThemeVariants(NotificationVariant.ERROR);
     }
 

@@ -81,7 +81,7 @@ class TrialResult extends Div {
                 : d > 0 ? "Better than an average deck at these tables." : "Worse than an average deck at these tables."));
     }
 
-    private static Div tile(String value, String margin, String what, String than) {
+    static Div tile(String value, String margin, String what, String than) {
         Span v = new Span(value);
         v.addClassName("trial-value");
         Span m = new Span(margin);
@@ -210,12 +210,12 @@ class TrialResult extends Div {
         add(legend("trial-made", "it ousted someone (above)", "trial-lost", "it was ousted (below)"), close(s, height));
     }
 
-    private static StringBuilder open(int height) {
+    static StringBuilder open(int height) {
         int width = LEFT + 12 * COLUMN;
         return new StringBuilder("<svg class='trial-chart' role='img' aria-label='By round; the numbers are in the tooltips' viewBox='0 0 " + width + " " + height + "'>");
     }
 
-    private static Div close(StringBuilder s, int height) {
+    static Div close(StringBuilder s, int height) {
         for (int r = 1; r <= 12; r++) {
             s.append("<text class='trial-axis' text-anchor='middle' x='").append(x(r)).append("' y='").append(height + 14).append("'>").append(r).append("</text>");
         }
@@ -224,19 +224,19 @@ class TrialResult extends Div {
         return d;
     }
 
-    private static double x(int round) {
+    static double x(int round) {
         return LEFT + (round - 0.5) * COLUMN;
     }
 
-    private static double y(double pool, int top, int height) {
+    static double y(double pool, int top, int height) {
         return height - pool / top * (height - 6);
     }
 
-    private static String point(int round, double y) {
+    static String point(int round, double y) {
         return number(x(round), 1) + "," + number(y, 1) + " ";
     }
 
-    private static void path(StringBuilder s, String style, List<String> points) {
+    static void path(StringBuilder s, String style, List<String> points) {
         s.append("<polyline class='").append(style).append("' points='").append(String.join("", points)).append("'/>");
         if (points.size() == 1) {
             String[] at = points.getFirst().strip().split(",");
@@ -244,14 +244,14 @@ class TrialResult extends Div {
         }
     }
 
-    private static void grid(StringBuilder s, double y, String label, boolean base) {
+    static void grid(StringBuilder s, double y, String label, boolean base) {
         s.append("<line class='").append(base ? "trial-base" : "trial-grid").append("' x1='").append(LEFT).append("' x2='").append(LEFT + 12 * COLUMN)
                 .append("' y1='").append(number(y, 1)).append("' y2='").append(number(y, 1)).append("'/>");
         s.append("<text class='trial-axis' text-anchor='end' x='").append(LEFT - 5).append("' y='").append(number(y + 3, 1)).append("'>").append(label).append("</text>");
     }
 
     /** @param label where the number stands, -1 for none */
-    private static void bar(StringBuilder s, String style, double x, double y, double height, double label, double value) {
+    static void bar(StringBuilder s, String style, double x, double y, double height, double label, double value) {
         if (height > 0) {
             s.append("<rect class='").append(style).append("' rx='2' width='16' x='").append(x).append("' y='").append(number(y, 1)).append("' height='").append(number(height, 1)).append("'/>");
             if (label > 0) {
@@ -261,12 +261,12 @@ class TrialResult extends Div {
         }
     }
 
-    private static void hover(StringBuilder s, int round, int height, String text) {
+    static void hover(StringBuilder s, int round, int height, String text) {
         s.append("<rect class='trial-hover' x='").append(x(round) - COLUMN / 2.0).append("' y='0' width='").append(COLUMN).append("' height='").append(height)
                 .append("'><title>").append(text).append("</title></rect>");
     }
 
-    private static Div legend(String... of) {
+    static Div legend(String... of) {
         Div d = new Div();
         d.addClassNames("trial-legend", "analysis-less");
         for (int i = 0; i < of.length; i += 2) {
@@ -352,7 +352,7 @@ class TrialResult extends Div {
         return d;
     }
 
-    private static Div table(String style, String... heads) {
+    static Div table(String style, String... heads) {
         Div t = new Div();
         t.addClassNames("trial-table", style);
         for (String h : heads) {

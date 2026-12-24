@@ -579,6 +579,7 @@ vaadin-grid::part(current-step) {
 }
 
 .trial-tiles {
+    margin-top: var(--lumo-space-s);
     display: flex;
     flex-wrap: wrap;
     gap: var(--lumo-space-s) var(--lumo-space-xl);
@@ -691,6 +692,36 @@ circle.trial-others, rect.trial-lost {
 
 .analysis-role-cards {
     padding: 0 0 var(--lumo-space-xs) var(--lumo-space-m);
+}
+
+/* the saved games of a deck */
+.games-met {
+    grid-template-columns: minmax(0, 1fr) repeat(4, auto);
+}
+
+.games-cards {
+    grid-template-columns: minmax(0, 1fr) repeat(5, auto);
+    column-gap: 0.45em;
+}
+
+.games-cards > .analysis-head {
+    font-size: var(--lumo-font-size-xxs);
+    align-self: end;
+}
+
+.trial-table.games-met > *, .trial-table.games-cards > * {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.trial-table.games-met > :nth-child(5n + 1), .trial-table.games-cards > :nth-child(6n + 1) {
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+.games-game {
+    margin-top: var(--lumo-space-xs);
 }
 
 /* the suggestions for a deck */
@@ -917,6 +948,19 @@ circle.trial-others, rect.trial-lost {
     flex: 1 1 14em;
     min-width: 0;
     overflow-wrap: anywhere;
+}
+
+/* the links to a deck */
+.links-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--lumo-space-xs);
+    margin: var(--lumo-space-s) 0;
+}
+
+.links-link > .deck-facts {
+    display: block;
 }
 
 /* The card designer (ui.cards): the shelf of cards */

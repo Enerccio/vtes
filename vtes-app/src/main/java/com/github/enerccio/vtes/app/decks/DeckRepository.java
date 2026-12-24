@@ -36,4 +36,14 @@ public interface DeckRepository extends OwnedRepository<StoredDeck> {
     boolean tested(StoredDeckVersion version) throws Exception;
 
     void removeVersion(StoredDeckVersion version) throws Exception;
+
+    /** The links to a deck, the newest first. */
+    List<StoredLink> links(StoredDeck deck) throws Exception;
+
+    /** The link with that token, with its deck and the owner, null when there is none or the deck or its owner is deleted. */
+    StoredLink link(String token) throws Exception;
+
+    StoredLink saveLink(StoredLink link) throws Exception;
+
+    void removeLink(StoredLink link) throws Exception;
 }

@@ -47,7 +47,7 @@ public final class ReplayService {
         for (int i = 0; i < agents.length; i++) {
             agents[i] = bots.get(i).create(seed * 31 + i * 7 + 1, library::plan, null, false, library.plans(decks.get(i), library.botPlan(decks.get(i), registry), registry));
         }
-        return run(g, seed, q -> agents[q.seat()].choose(g.view(q.seat()), q));
+        return run(g, seed, q -> agents[q.seat()].choose(g.view(q.seat()), q), () -> false);
     }
 
     public Replay replay(SavedGame save) {
@@ -56,31 +56,121 @@ public final class ReplayService {
 
     /**
      * A saved game played again from its answers, which gives the same game; a game saved in the middle stops where it
-     * was, and one that a card's text stopped there. Fails when an answer is no longer one of the options (the card scripts changed since).
+     * was, and one that a card's text stopped there.
      *
      * @param registry the official cards with those of the save ({@link SavedGame#cards})
+     * @throws NoLongerReplays when an answer is no longer one of the options, or the game ends in another way
      */
     public Replay replay(SavedGame save, CardRegistry registry) {
         Game g = Game.start(registry, save.decks(), save.seed());
         g.bargains(save.bargains()).pleas(save.pleas());
-        java.util.Iterator<String> answers = save.answers().iterator();
+        if (save.human() < 0) {
+            g.turnLimit(TURN_LIMIT);
+        }
         String note = library.registry().version().equals(save.version()) ? null
                 : "the card scripts changed since this game was played";
+        Answers answers = new Answers(save, g, library.registry().version());
+        Replay r;
         try {
-            Replay r = run(g, save.seed(), q -> answers.hasNext() ? answers.next() : null);
-            // a game that stops where it once went on ends there all the same
-            boolean stops = r.result().startsWith(STOPPED);
-            String result = save.result() == null || stops && !save.result().startsWith(STOPPED) ? r.result() : save.result();
-            return new Replay(r.seed(), r.deckNames(), r.log(), r.steps(), r.answers(), r.scripts(),
-                    note == null ? result : result + " (" + note + ")");
-        } catch (IllegalArgumentException e) {
-            throw new IllegalStateException("The saved game no longer replays" + (note == null ? "" : " (" + note + ")")
-                    + ": " + e.getMessage(), e);
+            r = run(g, save.seed(), answers::next, answers::left);
+        } catch (NoLongerReplays e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw answers.misfit("the game breaks off with an error", e);
+        }
+        // a game that stops where it once went on ends there all the same
+        boolean stops = r.result().startsWith(STOPPED);
+        if (!stops) {
+            answers.end(r.answers().size() >= MAX_QUESTIONS);
+        }
+        String result = save.result() == null || stops && !save.result().startsWith(STOPPED) ? r.result() : save.result();
+        return new Replay(r.seed(), r.deckNames(), r.log(), r.steps(), r.answers(), r.scripts(),
+                note == null ? result : result + " (" + note + ")");
+    }
+
+    /** The answers of a save, given one after the other to the questions of its game; {@link NoLongerReplays} when one doesn't fit. */
+    public static final class Answers {
+        private final SavedGame save;
+        private final Game g;
+        private final String scripts;
+        private int given;
+
+        /** @param scripts the version of the official card scripts */
+        public Answers(SavedGame save, Game g, String scripts) {
+            this.save = save;
+            this.g = g;
+            this.scripts = scripts;
+        }
+
+        /** The answer to a question, null when the save has no more. */
+        public String next(Question q) {
+            if (given == save.answers().size()) {
+                return null;
+            }
+            String id = save.answers().get(given);
+            if (q.options().stream().noneMatch(o -> o.id().equals(id))) {
+                throw misfit("the decision made then can't be made any more", new IllegalArgumentException("no option " + id + " of " + q.kind()));
+            }
+            given++;
+            return id;
+        }
+
+        /** Whether the game was left here: the person is ousted, and what the others did afterwards was not played. */
+        public boolean left() {
+            return given == save.answers().size() && save.human() >= 0 && g.player(save.human()).ousted();
+        }
+
+        /**
+         * Looks whether the game ended as it did then, once it has no more questions or the save no more answers.
+         *
+         * @param cut the replay was broken off before that
+         */
+        public void end(boolean cut) {
+            if (cut) {
+                return;
+            }
+            if (given < save.answers().size()) {
+                throw misfit("the game is over", null);
+            }
+            if (save.result() != null && !save.result().startsWith(STOPPED)) {
+                boolean limit = g.turnLimit() > 0 && g.turnNumber() >= g.turnLimit();
+                String now = ending(g, save.human(), limit);
+                if (now == null || !alike(now, save.result())) {
+                    throw misfit("the game ends in another way", new IllegalStateException("then: " + save.result() + ", now: " + now));
+                }
+            }
+        }
+
+        /** On the same turn, and nobody else wins. */
+        private static boolean alike(String now, String then) {
+            return now.replaceFirst(".* on turn |.* by turn ", "").equals(then.replaceFirst(".* on turn |.* by turn ", ""))
+                    && (now.equals(then) || !now.contains(" wins on ") || !then.contains(" wins on "));
+        }
+
+        public NoLongerReplays misfit(String what, Throwable cause) {
+            return NoLongerReplays.at(save, scripts, g.turnNumber(), given, what, cause);
         }
     }
 
-    /** Steps the game, each question answered by {@code answerer} (null: stop here), a snapshot at each step. */
-    private Replay run(Game g, long seed, java.util.function.Function<Question, String> answerer) {
+    /**
+     * How a game played in the play page ended, null while it goes on.
+     *
+     * @param human the seat of the person, whose game is over when they are ousted, or -1
+     * @param limit it has come to its last turn
+     */
+    public static String ending(Game g, int human, boolean limit) {
+        if (human >= 0 && g.player(human).ousted()) {
+            return "You were ousted on turn " + g.turnNumber();
+        }
+        if (!g.over()) {
+            return limit ? "No winner by turn " + g.turnNumber() + " (the limit)" : null;
+        }
+        List<String> standing = g.players().stream().filter(p -> !p.ousted()).map(PlayerState::name).toList();
+        return standing.size() == 1 ? standing.getFirst() + " wins on turn " + g.turnNumber() : "Game over on turn " + g.turnNumber();
+    }
+
+    /** Steps the game until it is over or {@code left}, each question answered by {@code answerer} (null: stop here), a snapshot at each step. */
+    private Replay run(Game g, long seed, java.util.function.Function<Question, String> answerer, java.util.function.BooleanSupplier left) {
         List<Replay.Step> steps = new ArrayList<>();
         int logged = 0;
         String decision = null;
@@ -90,7 +180,7 @@ public final class ReplayService {
         for (int n = 0; ; n++) {
             Question q;
             try {
-                q = g.next();
+                q = left.getAsBoolean() ? null : g.next();
             } catch (GameStopped e) {
                 result = stopped(e);
                 q = null;

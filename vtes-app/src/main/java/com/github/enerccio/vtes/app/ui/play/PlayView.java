@@ -17,6 +17,7 @@ import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.GameCards;
 import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.replay.NoLongerReplays;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
 import com.github.enerccio.vtes.app.ui.replay.TableCanvas;
@@ -152,6 +153,8 @@ public class PlayView extends VerticalLayout {
     private GameRunner runner;
     private String saveId;
     private String saveTitle;
+    /** Which decks are at the table, for the save. */
+    private List<SavedGame.Origin> origins = List.of();
     private boolean savedAtEnd;
 
     public PlayView() {
@@ -334,7 +337,7 @@ public class PlayView extends VerticalLayout {
             LiveGame game = LiveGame.start(replays.library(), new GameCards(t.registry(), Map.of()), t.decks(), bots, 0, t.seed());
             trying = true;
             table.pictures(Map.of(card.id(), "card-image/draft/" + uuid + ".jpg?t=" + System.currentTimeMillis()));
-            begin(game, null, null);
+            begin(game, null, null, List.of());
             tryBar.add(new Span("You have " + card.name() + " as it is now " + (card.traits().crypt() ? "in your uncontrolled region." : "in your hand.") + (t.note() == null ? "" : " " + t.note())
                     + " The game is not saved."), new Button("Another deal", VaadinIcon.RANDOM.create(), e -> tryCard(uuid)), back);
         } catch (Exception e) {
@@ -372,6 +375,10 @@ public class PlayView extends VerticalLayout {
         } catch (SecurityException e) {
             error("Claude plays a seat of this game. " + e.getMessage() + " The game stays saved: it can be replayed, and an administrator can carry it on.");
             return;
+        } catch (NoLongerReplays e) {
+            log.info("The saved game {} can't be resumed: {}", save.id(), e.getMessage());
+            error("The game can't be carried on. " + e.getMessage());
+            return;
         } catch (RuntimeException e) {
             log.warn("The saved game {} can't be resumed", save.id(), e);
             String changed = replays.library().registry().version().equals(save.version()) ? ""
@@ -381,7 +388,7 @@ public class PlayView extends VerticalLayout {
         }
         seed.setValue(String.valueOf(save.seed()));
         pictures(save.cards());
-        begin(resumed, save.id(), save.title());
+        begin(resumed, save.id(), save.title(), save.origins());
         if (!live.frame().over()) {
             Notification.show("Carried on from turn " + live.frame().turn() + ".", 3000, Notification.Position.BOTTOM_START);
         }
@@ -452,7 +459,7 @@ public class PlayView extends VerticalLayout {
                     10_000, Notification.Position.TOP_CENTER);
         }
         begin(started, saves.newId(), String.join(" vs ", chosen.stream().map(Deck::name).toList()) + " ("
-                + (human < 0 ? "automatic" : "you: " + chosen.get(human).name()) + ", seed " + s + ")");
+                + (human < 0 ? "automatic" : "you: " + chosen.get(human).name()) + ", seed " + s + ")", decks.stream().limit(n).map(d -> shelf.origin(d.getValue())).toList());
     }
 
     /** A game nobody plays, or with a model at the table, runs in the background. */
@@ -484,12 +491,13 @@ public class PlayView extends VerticalLayout {
                 .anyMatch(r -> r.getValue() != null && r.getValue().bot != null && r.getValue().bot.model()));
     }
 
-    private void begin(LiveGame game, String id, String title) {
+    private void begin(LiveGame game, String id, String title, List<SavedGame.Origin> of) {
         stop();
         live = game;
         live.graceMs(grace.getValue().ms());
         saveId = id;
         saveTitle = title;
+        origins = of;
         savedAtEnd = false;
         logPanel.removeAll();
         logLines.clear();
@@ -610,7 +618,7 @@ public class PlayView extends VerticalLayout {
             return;
         }
         try {
-            saves.save(live.toSave(saveId, saveTitle, replays.library().registry().version()));
+            saves.save(live.toSave(saveId, saveTitle, replays.library().registry().version()).of(origins));
             saves.saveChat(saveId, live.chat());
             if (!leaving) {
                 refreshResumable();
@@ -628,7 +636,7 @@ public class PlayView extends VerticalLayout {
     }
 
     private static void error(String message) {
-        Notification n = Notification.show(message, 5000, Notification.Position.MIDDLE);
+        Notification n = Notification.show(message, Math.max(5000, 60 * message.length()), Notification.Position.MIDDLE);
         n.addThemeVariants(NotificationVariant.ERROR);
     }
 

@@ -80,7 +80,7 @@ class TrashDialog extends Dialog {
         Dialog d = new Dialog();
         d.setHeaderTitle("Delete " + t.deck().getName() + " for good?");
         d.setWidth("min(32em, 95vw)");
-        d.add(new Span("The deck, its " + versions(t) + ", and the tests and conversations about it are removed. This can't be undone."));
+        d.add(new Span("The deck, its " + versions(t) + ", the links to it, and the tests and conversations about it are removed. This can't be undone."));
         Button yes = new Button("Delete for good", e -> {
             d.close();
             act("deleted", () -> decks.remove(t.deck().getUuid()));

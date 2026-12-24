@@ -2172,7 +2172,7 @@ vtes/
   services and entities, the platform's two test migrations folded into the app's first one (`vtes-migration/V1__platform.sql`), and
   `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `vtes.data` names another folder.
   Packages: `ui.main` (the bootstrap: initializer, servlets, app shell, and the pages, each a `VtesPage` behind the
-  platform's login with the header: `/`, `/decks`, `/decks/<id>`, `/play`, `/replay` and `/strategy`), `ui.decks` (the deck pages), `decks` (the users' decks), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
+  platform's login with the header: `/`, `/decks`, `/decks/<id>`, `/play`, `/replay` and `/strategy`; and `/linked/<token>`, which needs no login), `ui.decks` (the deck pages), `decks` (the users' decks), `statistics` (the saved games of a deck), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
   replay view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
   `images` (the card images), `suggestions` (the archive of winning decks), `domain` (entities).
   - **Home (`/`)**: what the app has (scripted cards, playable decks, the ways to `/play` and `/replay`) and, for administrators, the
@@ -2241,8 +2241,11 @@ vtes/
   - **Saved games** (`replay.SavedGames`, `SavedGame`): a game is its decks (as card ids), its seed and every answer by
     option id, which replay it exactly, in a text file of `games` in the data folder (`vtes.games` names another). The play
     view saves on the Save button, when the game ends, when another game is started and when the page is left; `/replay`
-    lists them (the latest first) and plays one again to where it was saved (`ReplayService.replay`), failing with a
-    message if the card scripts changed so that an answer is no longer an option. A save names the bot of each seat too.
+    lists them (the latest first; `/replay?game=<id>` opens one) and plays one again to where it was saved (`ReplayService.replay`). A save names the bot of each seat too,
+    and by an `origin` line for each seat the deck's id and version (`SavedGame.Origin`; a save without them has the decks' names only).
+    **A save the game no longer fits** (other card scripts, or an engine that asks something else) ends in `NoLongerReplays`, whose message is for the person: whether the cards or
+    the rules differ, after which decision and on which turn. `ReplayService.Answers` finds it, for a replay, for carrying on in `/play` and for the numbers of a deck's games alike: an answer that is
+    no option, answers left over at the end, or another end than the one saved. The pages show the message; it is no error in the log.
     **The bots play to their decks' plans** (→ Bots, deck plans) on `/play` and in the bot games of `/replay`, as in the deck tests (`CardLibrary.botPlan`;
     a model has its notes instead). A save has the plan of each such seat as it was, with the cards it may name (`replay.BotPlan`, a `plan` line), so the bots decide
     alike when the game is carried on, whatever became of the deck; a save without such lines goes on with bots without plans. A plan that can't be used is
@@ -2265,7 +2268,7 @@ vtes/
     At the table and in the models' notes an own deck is called `<name> (<login>)`, so its notes are apart from a bundled deck's; a copy and a
     renamed deck take the notes along.
     **Deleting** puts a deck in the platform's trash; "Trash" on `/decks` (`ui.decks.TrashDialog`) lists the user's own deleted decks, each to be restored or, asked once more, deleted for good
-    (`DeckService.thrown`, `remove`). `DeckTrash` (the platform's one `TrashPolicy`) says what goes with a deck: its versions, tests and conversations, and with a custom card. The reference of each of them to
+    (`DeckService.thrown`, `remove`). `DeckTrash` (the platform's one `TrashPolicy`) says what goes with a deck: its versions, links, tests and conversations, and with a custom card. The reference of each of them to
     its deck must be nullable (`V9__purge_versions.sql`): the cleanup clears references before it deletes. The trash is not emptied by age; the platform has nothing for that.
     **Import**: pasted text, text files or a ZIP of them, several decks in each (`DeckImport`, `DeckList.readAll`), with a preview before
     anything is kept. A line that names no card is shown with the nearest names to choose from; left alone, it is kept with the deck as an unknown
@@ -2314,6 +2317,25 @@ vtes/
     the cards shown. Bundled decks can be tested too.
     A test can also be of a change nobody has saved (`Trials.Request.proposed`, "Test this swap"): the changed list against the version it is of, at the same
     tables. No version is made; the test keeps what was changed in words (`StoredTrial.proposal`).
+  - **The saved games of a deck** (the *Games* tab, `ui.decks.GamesPanel`; package `statistics`): what happened in the games saved on `/play` in which the deck sat, of every version
+    or of one: victory points with their spread, wins, ousts, who played it, its place at the table, the decks it met, its pool by round, and its cards seen, played and held against what chance would give.
+    Every figure has its number of games beside it, a row of fewer than three is faint, under 10 games the page says that they are too few, and the pool is a table instead of a chart. Victory points and
+    wins are counted as in the bots' tournaments (½ for being in at the limit, a win is two or more and more than anyone else).
+    *Which games*: every user can replay every save, so all saves count, for a deck the user may see; a deck they may not see is "A deck not shared with you" (`PlayedGames`). A save with an `origin` line
+    names its deck. Without one, a bundled deck is found by its name, a user's by its name at the table and the cards of one of its versions, or, renamed, by its owner and those cards as long as no other deck
+    of the owner has them too. What stays in doubt is left out and counted, and so is a game saved in the middle, one that no longer replays (shown with the reason), a game saved twice, and for the other
+    decks a game that ended when its person was ousted.
+    *How*: `GameFactsReader` plays a save through once, without bots, in the background (two threads of the lowest priority) and `GameFacts` are kept as `game-facts/<save>.json` in the data folder, by a key
+    of the save's content, the card scripts and the engine. The page shows the progress and what it has so far, and leaving it stops the work (`PlayedGamesTest`).
+  - **Decks shared by link** (`decks.LinkService`, table `deck_links`; "Links" on an own deck, `ui.decks.LinksDialog`): `/linked/<token>` shows one deck, as it is now, to whoever has the link. It is the
+    only page without a login, so it is a servlet of its own (`ui.main.LinkedDeckServlet`, `LinkedDeckPage`), not a Vaadin page: plain HTML without a script, no session for a visitor, and no work but
+    counting the deck. It has the cards, the main numbers of `DeckAnalysis`, and the list as text (`/deck.txt`); a signed-in user also gets the card images, from `/card-image/` by its own rules, and a copy of the deck
+    (`POST /copy`, with a key of the session against forged requests). **A visitor gets no images**: the art is served to signed-in users only.
+    The owner chooses when making a link: until when it works, whether it names them (by login) as the author, whether it has the description, and which of their own custom cards it shows with name
+    and text. Every other custom card (not chosen, added later, somebody else's) is a number, and so is one in the trash. The deck's author field, its tags and the bots' plan are never shown.
+    The token is 192 random bits. It is stored as it is, so that the owner can copy the link again: who can read the table can read the decks. A token that is wrong, revoked or expired and a deck that is in the trash or purged
+    give the same 404. Restored from the trash, a deck has its links again; purged, they go with it (`DeckTrash`). The answers forbid caching, search engines and the referrer, by which the address would get out;
+    a failure is logged without the address (`LinkedDeckServletTest`).
   - **The suggestions for a deck** (the *Suggestions* tab, `ui.decks.SuggestionPanel`; about 20 ms a deck, on every edit while the tab is in front).
     They come from `bots.DeckAdvisor.suggest(deck, free)`, plain records (`Suggestions`) with the reason of each in words, so that the assistant reads the same ones.
     All of it is a comparison with other decks and is said so; the words "better" and "worse" belong to a test alone.

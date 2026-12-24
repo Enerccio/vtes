@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  * The saved games, one text file each in {@code games} of the app's data folder (or the folder named by the setting
  * {@code vtes.games}): a header (title, time, script version, seed, the seat played by a person, the bot of each other
  * seat, the result), the decks
- * as card ids, the scripts of their custom cards, the plans the bots play them to, and the answers one per line. Plain text, so a save can be read and kept.
+ * as card ids, which decks of the app they are, the scripts of their custom cards, the plans the bots play them to, and the answers one per line. Plain text, so a save can be read and kept.
  */
 public class SavedGames {
 
@@ -77,6 +77,12 @@ public class SavedGames {
         for (Deck d : game.decks()) {
             b.append("deck\t").append(one(d.name())).append('\t').append(csv(d.crypt())).append('\t')
                     .append(csv(d.library())).append('\n');
+        }
+        for (int i = 0; i < game.origins().size(); i++) {
+            SavedGame.Origin o = game.origins().get(i);
+            if (o != null) {
+                b.append("origin\t").append(i).append('\t').append(one(o.deck())).append('\t').append(o.version()).append('\n');
+            }
         }
         game.cards().forEach((number, script) -> b.append("card\t").append(number).append('\t').append(hash(script)).append('\t').append(escaped(script)).append('\n'));
         for (int i = 0; i < game.plans().size(); i++) {
@@ -160,6 +166,7 @@ public class SavedGames {
         List<String> answers = new ArrayList<>();
         List<BotPlan> plans = new ArrayList<>();
         Map<Integer, String> cards = new TreeMap<>();
+        List<SavedGame.Origin> origins = new ArrayList<>();
         boolean inAnswers = false;
         for (String line : lines.subList(1, lines.size())) {
             if (inAnswers) {
@@ -183,6 +190,13 @@ public class SavedGames {
                 case "pleas" -> pleas = Boolean.parseBoolean(f[1]);
                 case "traitors" -> traitors = Boolean.parseBoolean(f[1]);
                 case "deck" -> decks.add(new Deck(f[1], ids(f[2]), ids(f[3])));
+                case "origin" -> {
+                    int seat = Integer.parseInt(f[1]);
+                    while (origins.size() <= seat) {
+                        origins.add(null);
+                    }
+                    origins.set(seat, new SavedGame.Origin(f[2], Integer.parseInt(f[3])));
+                }
                 case "card" -> {
                     String script = unescaped(f[3]);
                     if (!hash(script).equals(f[2])) {
@@ -203,7 +217,7 @@ public class SavedGames {
         }
         String name = file.getFileName().toString();
         return new SavedGame(name.substring(0, name.length() - EXT.length()), title, saved, version, seed, human, decks, bots,
-                answers, result, bargains, pleas, traitors, plans, cards);
+                answers, result, bargains, pleas, traitors, plans, cards, origins);
     }
 
     private static String one(String s) {

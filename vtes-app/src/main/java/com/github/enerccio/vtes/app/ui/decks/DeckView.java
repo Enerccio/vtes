@@ -9,6 +9,7 @@ import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.decks.Holdings;
 import com.github.enerccio.vtes.app.decks.Known;
+import com.github.enerccio.vtes.app.decks.LinkService;
 import com.github.enerccio.vtes.app.decks.StoredDeckVersion;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
@@ -69,6 +70,9 @@ import java.util.function.UnaryOperator;
 public class DeckView extends VerticalLayout implements CardFinder.Host, PageHistory.View {
 
     private static final Logger log = LoggerFactory.getLogger(DeckView.class);
+
+    @Autowired
+    private transient LinkService links;
 
     @Autowired
     private ReplayService replays;
@@ -134,6 +138,8 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             List<StoredDeckVersion> versions = stored == null ? List.of() : decks.versions(id);
             trial.show(new TrialPanel.Shown(id, stored == null ? 0 : older ? version.getNumber() : versions.getFirst().getNumber(), current, known, versions));
         }));
+        GamesPanel games = new GamesPanel(this);
+        tabs.add("Games", games, (deck, registry) -> run("shown", () -> games.show(id, known, stored == null ? List.of() : decks.versions(id))));
         tabs.add("Assistant", assistant, (deck, registry) -> run("shown", () -> assistant.show(beside())));
     }
 
@@ -566,6 +572,9 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             }));
         }
         b.add(new Button("Edit details", VaadinIcon.EDIT.create(), e -> details()));
+        Button link = new Button("Links", VaadinIcon.LINK.create(), e -> new LinksDialog(links, id, stored.deck().getOwner().getLogin(), known, List.copyOf(current.custom())).open());
+        link.setTooltipText("Show the deck to someone without a login");
+        b.add(link);
         b.add(new Button("New version from a list", VaadinIcon.UPLOAD.create(), e -> new ImportDialog(registry(), ImportDialog.For.VERSION, lists -> run("saved", () -> {
             decks.addVersion(id, Cards.of(lists.getFirst()), null);
             version = null;

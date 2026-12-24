@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * What the platform's trash may delete for good: decks, with their versions and everybody's trials and conversations about them, and
+ * What the platform's trash may delete for good: decks, with their versions, links and everybody's trials and conversations about them, and
  * custom cards with their versions (their numbers stay taken, and their pictures go with them: {@code cards.CustomCardImages}).
  */
 public class DeckTrash implements TrashPolicy {
@@ -22,6 +22,6 @@ public class DeckTrash implements TrashPolicy {
 
     @Override
     public Set<Class<?>> ownedOnDelete() {
-        return Set.of(StoredDeckVersion.class, StoredTrial.class, StoredTalk.class, CustomCardVersion.class);
+        return Set.of(StoredDeckVersion.class, StoredLink.class, StoredTrial.class, StoredTalk.class, CustomCardVersion.class);
     }
 }

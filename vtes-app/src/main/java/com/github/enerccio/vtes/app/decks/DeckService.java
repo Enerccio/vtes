@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.app.decks;
 import com.github.enerccio.llm.commons.domain.service.OwnedService;
 
 import java.util.List;
+import java.util.Map;
 
 /** The decks of the users. A user changes their own only; the decks others share can be read and copied. */
 public interface DeckService extends OwnedService<StoredDeck, DeckRepository> {
@@ -95,6 +96,9 @@ public interface DeckService extends OwnedService<StoredDeck, DeckRepository> {
 
     /** The deck with that playing name ({@link StoredDeck#playingName}), whoever's it is, for what the models are told; null for none. */
     StoredDeck named(String playingName);
+
+    /** The other decks of a deck's owner, those in the trash too, by {@link StoredDeck#playingName} with the cards of every version. */
+    Map<String, List<Cards>> others(StoredDeck deck);
 
     /** The cards of every version of a deck, whoever's it is, for the bots' plan of it. */
     List<Cards> lists(StoredDeck deck);

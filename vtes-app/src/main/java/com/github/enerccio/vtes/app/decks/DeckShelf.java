@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.app.replay.GameCards;
 import com.github.enerccio.vtes.app.cards.CustomCards;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
+import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.engine.Deck;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -104,6 +105,21 @@ public class DeckShelf {
     /** The option a link names, among {@link #options}; null when it is not there. */
     public static DeckOption find(List<DeckOption> options, String id) {
         return options.stream().filter(o -> o.source().equals(id) || id(o).equals(id) && !o.source().matches(UUID)).findFirst().orElse(null);
+    }
+
+    /** Which deck a choice is, for a game that is saved: with the version that has the cards it is played with. */
+    public SavedGame.Origin origin(DeckOption option) {
+        if (!option.source().matches(UUID)) {
+            return new SavedGame.Origin(id(option), 0);
+        }
+        int version = 0;
+        try {
+            Cards played = Cards.of(option.deck(), List.of());
+            version = decks.versions(option.source()).stream().filter(v -> v.cards().equals(played)).mapToInt(StoredDeckVersion::getNumber).findFirst().orElse(0);
+        } catch (Exception e) {
+            log.warn("The versions of the deck {} could not be read: {}", option.name(), e.toString());
+        }
+        return new SavedGame.Origin(option.source(), version);
     }
 
     /** Copies a deck the user may see to their own, with what the models know about it. */

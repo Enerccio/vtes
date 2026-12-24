@@ -253,8 +253,8 @@ public final class LiveGame {
      * A saved game carried on from where it was saved: the game is played again from its answers (the engine is
      * deterministic), the bots seeing each of their questions again so that what they remember (a block already tried,
      * their random numbers) is as it was, though the saved answer is the one given. Then it goes on to the person's next
-     * question, the one they were looking at. Fails when an answer is no longer one of the options (the card scripts
-     * changed since).
+     * question, the one they were looking at. Fails with {@link com.github.enerccio.vtes.app.replay.NoLongerReplays} when an answer is no longer
+     * one of the options.
      */
     public static LiveGame resume(CardLibrary library, SavedGame save) {
         return resume(library, save, List.of());
@@ -312,7 +312,7 @@ public final class LiveGame {
             }
         }
         try {
-            live.again(save, reasons, summaries);
+            live.again(save, library.registry().version(), reasons, summaries);
         } catch (GameStopped e) {
             live.stop(e);
             return live;
@@ -322,18 +322,21 @@ public final class LiveGame {
     }
 
     /** Plays the answers of a save, each bot seeing its questions. */
-    private void again(SavedGame save, Map<Integer, String> reasons, Map<List<Integer>, String> summaries) {
-        int n = 0;
-        for (String id : save.answers()) {
-            Question q = g.next();
+    private void again(SavedGame save, String scripts, Map<Integer, String> reasons, Map<List<Integer>, String> summaries) {
+        ReplayService.Answers answers = new ReplayService.Answers(save, g, scripts);
+        for (int n = 0; n < save.answers().size(); n++) {
+            Question q;
+            try {
+                q = g.next();
+            } catch (GameStopped e) {
+                throw e;
+            } catch (RuntimeException e) {
+                throw answers.misfit("the game breaks off with an error", e);
+            }
             if (q == null) {
-                throw new IllegalStateException("The saved game ended before its answers did (answer " + (n + 1) + " of "
-                        + save.answers().size() + ")");
+                throw answers.misfit("the game is over", null);
             }
-            if (q.options().stream().noneMatch(o -> o.id().equals(id))) {
-                throw new IllegalStateException("The saved game no longer replays: answer " + (n + 1) + " (" + id
-                        + ") is not an option of " + q.kind());
-            }
+            String id = answers.next(q);
             if (q.seat() != human) {
                 Agent a = agents[q.seat()]; // keeps the bot's memory; the saved answer stands
                 if (a instanceof LlmAgent llm) {
@@ -343,8 +346,13 @@ public final class LiveGame {
                     a.choose(g.view(q.seat()), q);
                 }
             }
-            g.answer(id);
-            n++;
+            try {
+                g.answer(id);
+            } catch (GameStopped e) {
+                throw e;
+            } catch (RuntimeException e) {
+                throw answers.misfit("the game breaks off with an error", e);
+            }
         }
     }
 
@@ -435,14 +443,7 @@ public final class LiveGame {
         if (stopped != null) {
             return stopped;
         }
-        if (human >= 0 && g.player(human).ousted()) {
-            return "You were ousted on turn " + g.turnNumber();
-        }
-        if (!g.over()) {
-            return ended ? "No winner by turn " + g.turnNumber() + " (the limit)" : null;
-        }
-        List<String> standing = g.players().stream().filter(p -> !p.ousted()).map(PlayerState::name).toList();
-        return standing.size() == 1 ? standing.getFirst() + " wins on turn " + g.turnNumber() : "Game over on turn " + g.turnNumber();
+        return ReplayService.ending(g, human, ended);
     }
 
     // ---- running ------------------------------------------------------------------------------------------------
