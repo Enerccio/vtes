@@ -83,6 +83,8 @@ final class Triggers {
                     // a condition naming something that doesn't exist does not hold (High Museum marking no Methuselah)
                 } catch (Unsupported e) {
                     g.log(g.name(card) + ": its " + timing + " trigger is not run yet (" + e.getMessage() + ")");
+                } catch (RuntimeException e) {
+                    g.leaveOut(e, card);
                 }
             }
         }

@@ -5,6 +5,7 @@ import com.github.enerccio.vtes.cards.CardDatabase;
 import com.github.enerccio.vtes.cards.Rulings;
 import com.github.enerccio.vtes.dsl.ast.Ast;
 import com.github.enerccio.vtes.dsl.compile.Compiler;
+import com.github.enerccio.vtes.dsl.compile.CustomChecks;
 import com.github.enerccio.vtes.dsl.compile.ScriptChecks;
 import com.github.enerccio.vtes.dsl.csv.CsvImport;
 import com.github.enerccio.vtes.dsl.ir.Ir;
@@ -71,6 +72,71 @@ public final class CardScripts {
     /** Sources in any layout (tests, tools). */
     public static Result compile(Map<String, String> sources, Rulings rulings) {
         return compile(sources, rulings, false);
+    }
+
+    /** How long a custom card's script may take to compile. */
+    private static final long CUSTOM_SECONDS = 3;
+    /** The stack of the thread a custom card is compiled in. */
+    private static final long CUSTOM_STACK = 16 << 20;
+
+    /**
+     * One custom card, written by a user of the server: with {@link CustomChecks} beside the checks of every card, in a thread of its
+     * own. Whatever the script, this ends soon and with diagnostics, never an exception. The result has the card when there was one
+     * to read, also with errors; it may be played only when {@link Result#ok}.
+     *
+     * @param id    the card's number
+     * @param crypt whether the card was begun as a crypt card, null when that is open
+     */
+    public static Result compileCustom(int id, String source, Boolean crypt) {
+        if (id < CustomChecks.FIRST_ID || id > CustomChecks.LAST_ID) {
+            throw new IllegalArgumentException("no custom card's number: " + id);
+        }
+        String file = id + ".vtes";
+        Ast.Pos top = new Ast.Pos(file, 1, 1);
+        Result[] result = new Result[1];
+        Thread t = new Thread(null, () -> {
+            try {
+                result[0] = custom(file, id, source, crypt);
+            } catch (StackOverflowError e) {
+                result[0] = failed(Diagnostic.error(top, "the script is nested too deep"));
+            } catch (RuntimeException e) {
+                result[0] = failed(Diagnostic.error(top, "the script can't be read (" + e.getClass().getSimpleName() + ")"));
+            }
+        }, "custom-card", CUSTOM_STACK);
+        t.setDaemon(true);
+        t.start();
+        try {
+            t.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return failed(Diagnostic.error(top, "interrupted"));
+        }
+        return result[0] != null ? result[0] : failed(Diagnostic.error(top, "the script can't be read"));
+    }
+
+    private static Result failed(Diagnostic... d) {
+        return new Result(new Ir.ScriptSet(List.of(), setVersion(List.of())), List.of(d));
+    }
+
+    private static Result custom(String file, int id, String source, Boolean crypt) {
+        List<Diagnostic> diagnostics = new ArrayList<>(CustomChecks.before(file, source));
+        if (!diagnostics.isEmpty()) {
+            return failed(diagnostics.toArray(Diagnostic[]::new));
+        }
+        ScriptParser.Result parsed = ScriptParser.parse(file, source, System.nanoTime() + CUSTOM_SECONDS * 1_000_000_000);
+        diagnostics.addAll(parsed.diagnostics());
+        if (parsed.cards().size() != 1) {
+            if (diagnostics.isEmpty()) {
+                diagnostics.add(Diagnostic.error(new Ast.Pos(file, 1, 1), "the script holds exactly one card, this one has " + parsed.cards().size()));
+            }
+            return failed(diagnostics.toArray(Diagnostic[]::new));
+        }
+        Ast.CardDecl decl = parsed.cards().getFirst();
+        Ir.CardProgram program = Compiler.compile(decl, diagnostics);
+        ScriptChecks.check(decl, program, null, diagnostics);
+        CustomChecks.check(decl, program, id, crypt, diagnostics);
+        List<Ir.CardProgram> cards = List.of(program);
+        return new Result(new Ir.ScriptSet(cards, setVersion(cards)), List.copyOf(diagnostics));
     }
 
     private static Result compile(Map<String, String> sources, Rulings rulings, boolean checkLayout) {

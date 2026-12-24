@@ -436,8 +436,8 @@ final class CardPlays {
                             if (legal(g, seat, w, type, program, p)) {
                                 out.add(p);
                             }
-                        } catch (Unsupported e) {
-                            // the kernel cannot run this mode yet: not offered
+                        } catch (RuntimeException e) {
+                            g.leaveOut(e, c); // the kernel cannot run this mode yet: not offered
                         }
                     }
                 }
@@ -462,8 +462,8 @@ final class CardPlays {
                             if (legal(g, seat, w, CardType.COMBAT, program, p)) {
                                 out.add(p);
                             }
-                        } catch (Unsupported e) {
-                            // not offered
+                        } catch (RuntimeException e) {
+                            g.leaveOut(e, c); // not offered
                         }
                     }
                 }
@@ -495,8 +495,8 @@ final class CardPlays {
                         if (legal(g, seat, w, CardType.MASTER, program, p)) {
                             out.add(p);
                         }
-                    } catch (Unsupported e) {
-                        // not offered
+                    } catch (RuntimeException e) {
+                        g.leaveOut(e, c); // not offered
                     }
                 }
             }
@@ -897,8 +897,8 @@ final class CardPlays {
                                 out.add(new ActionPlay(b.card(), b.mode(), b.minion(), b.kind(), b.target(), b.label(), ":own"));
                             }
                         }
-                    } catch (Unsupported e) {
-                        // not offered
+                    } catch (RuntimeException e) {
+                        g.leaveOut(e, c); // not offered
                     }
                 }
             }
@@ -2507,6 +2507,7 @@ final class CardPlays {
     }
 
     static Map<String, Object> env(Game g, int seat, Play p) {
+        g.reading = p.card;
         Map<String, Object> env = new HashMap<>();
         if (p.minion >= 0) {
             env.put("this", new Eval.CardRef(p.minion));

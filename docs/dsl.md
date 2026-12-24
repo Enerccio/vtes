@@ -773,6 +773,28 @@ Every compiled card carries `version`, a hash of its script text, and the script
 A game log records the set version (with the engine version) so a replay can tell when the scripts it was played with
 have changed (`design.md` → Bots, training data).
 
+## Limits
+
+For every script: a number must fit 32 bits. In a game (`design.md` → ENGINE-CONV-043) arithmetic stays within 1,000,000 either way,
+amounts within 10,000, and a division by zero is no value: a requirement that needs it doesn't hold, a statement that needs it can't be run.
+
+A **custom card**, a user's own (`CardScripts.compileCustom(id, source, crypt)`, `docs/custom-cards.md`), is checked further by `CustomChecks`. It
+is one card with an id from 1,000,000 to 8,388,607, and has at most:
+
+| What | At most |
+|---|---|
+| The script | 20,000 characters, 300 statements |
+| Brackets in each other; `else if` in a row; operators in one expression (a dot is one) | 40; 40; 200 |
+| A number; a text in quotes; the card's text | 999; 200 characters, without `@` and `\|`; 2,000 characters |
+| Modes | 12, or 4 with `combine_modes` (every set of them becomes a mode) |
+| Abilities, triggers, statics and strikes together; tags; targets of a play | 20; 20; 4 |
+| `for each` in each other; `choose` with a body in each other | 3; 6 |
+| Card types; clans; disciplines | 2; 12; 12 |
+| Capacity; costs, life, strength, bleed | 1 to 11; 20 |
+| The name | 60 characters, without `@`, `\|`, control and direction marks |
+
+It has no `native` and no `ruling`. Every official script but for its rulings passes these checks.
+
 ## Adding a card
 
 1. Import it (`ImportCards <id>`), then write its rules in `vtes-scripts/src/main/resources/cards/library/<id>-<slug>.vtes` (or `crypt/`), one statement per sentence of its `text`, "and" groups in `together`.

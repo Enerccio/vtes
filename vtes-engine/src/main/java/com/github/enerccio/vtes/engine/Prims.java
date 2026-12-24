@@ -844,8 +844,11 @@ final class Prims {
         return ((Eval.Meth) Eval.expr(g, e, env)).seat();
     }
 
+    /** The most of anything one effect gives, burns, draws or asks for, and the most pool or counters one can have (ENGINE-CONV-043). */
+    static final int MOST = 10_000;
+
     static int intArg(Game g, Ir.Expr e, Map<String, Object> env) {
-        return Eval.integer(g, e, env);
+        return Math.max(-MOST, Math.min(MOST, Eval.integer(g, e, env)));
     }
 
     /** What a primitive's pool change is logged with: the card whose effect it is. */
@@ -1025,7 +1028,7 @@ final class Prims {
                 if (GainWindow.applies(g, m, n)) {
                     g.push(new GainWindow(m, n, true)); // onto a vampire in play it is a gain like another
                 } else {
-                    g.card(m).counters += n;
+                    g.card(m).counters = Math.min(MOST, g.card(m).counters + n);
                 }
             }
             case "burn_conviction" -> g.burnConviction(cardArg(g, a.get(0), env), intArg(g, a.get(1), env));
@@ -1163,7 +1166,7 @@ final class Prims {
             }
             case "draw_crypt" -> {
                 int p = seatArg(g, a.get(0), env);
-                for (int i = intArg(g, a.get(1), env); i > 0; i--) {
+                for (int i = intArg(g, a.get(1), env); i > 0 && !g.player(p).zone(Zone.CRYPT).isEmpty(); i--) {
                     g.drawCrypt(p);
                 }
             }
@@ -1280,7 +1283,8 @@ final class Prims {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
                 int amount = Math.min(from.counters, intArg(g, a.get(2), env));
                 from.counters -= amount;
-                g.card(cardArg(g, a.get(1), env)).counters += amount;
+                CardInstance onto = g.card(cardArg(g, a.get(1), env));
+                onto.counters = Math.min(MOST, onto.counters + amount);
             }
             case "move_counters" -> {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
@@ -2063,7 +2067,7 @@ final class Prims {
             }
             case "draw" -> {
                 int p = seatArg(g, a.get(0), env);
-                for (int i = intArg(g, a.get(1), env); i > 0; i--) {
+                for (int i = intArg(g, a.get(1), env); i > 0 && !g.player(p).zone(Zone.LIBRARY).isEmpty(); i--) {
                     g.draw(p);
                 }
             }
@@ -2276,11 +2280,11 @@ final class Prims {
                 int n = intArg(g, a.get(1), env);
                 if (a.size() > 2 && a.get(2) != null) {
                     String kind = String.valueOf(Eval.expr(g, a.get(2), env));
-                    c.kinds.merge(kindKey(g, a, env), n, Integer::sum);
+                    c.kinds.merge(kindKey(g, a, env), n, (x, y) -> Math.min(MOST, x + y));
                     g.log(g.name(c.iid) + " gets " + n + " " + kind + " counter" + (n == 1 ? "" : "s")
                             + (a.size() > 3 && a.get(3) != null ? " of " + g.seatName(seatArg(g, a.get(3), env)) : ""));
                 } else {
-                    c.counters += n;
+                    c.counters = Math.min(MOST, c.counters + n);
                 }
                 g.handsDirty = true;
             }

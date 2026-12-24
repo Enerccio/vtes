@@ -71,6 +71,9 @@ final class NumbersTask extends Task {
     private static final String[] RPS = {"rock", "paper", "scissors"};
 
     NumbersTask(Game g, Kind kind, int you, int source, int youMax, int othersMax) {
+        if (othersMax < 1 || kind == Kind.GAME && youMax < 1) {
+            throw new Unsupported("no number to choose from");
+        }
         this.kind = kind;
         this.you = you;
         this.source = source;

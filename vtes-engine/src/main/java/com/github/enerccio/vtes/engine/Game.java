@@ -302,6 +302,8 @@ public final class Game {
     boolean handsDirty;
     /** Statics are being read: values read meanwhile see none (Statics.all). Never set between steps. */
     boolean readingStatics;
+    /** What the bodies of lasting effects give, by the body itself ({@link Statics}). */
+    final Map<Ir.Effect, java.util.Set<String>> lastingGives = new java.util.IdentityHashMap<>();
 
     /**
      * An event happened: the triggers of cards in play on {@code timing} are queued, with {@code bound} (and
@@ -337,13 +339,7 @@ public final class Game {
                     // once, when its condition holds (Chain of Command: when one of them bleeds successfully)
                     Map<String, Object> env = new HashMap<>(t.env());
                     env.putAll(bound);
-                    boolean holds;
-                    try {
-                        holds = t.condition() == null || Eval.bool(this, t.condition(), env);
-                    } catch (Unbound e) {
-                        holds = false; // a condition naming something that doesn't exist does not hold
-                    }
-                    if (holds) {
+                    if (holds(t, env)) {
                         triggers.remove(t);
                         queued.add(new Firing(t.source(), t.body(), env, t.seat(), t.timing(), t.action()));
                     }
@@ -635,14 +631,26 @@ public final class Game {
     void run(Trigger t, Map<String, Object> bindings) {
         Map<String, Object> env = new HashMap<>(t.env());
         env.putAll(bindings);
-        boolean holds;
-        try {
-            holds = t.condition() == null || Eval.bool(this, t.condition(), env);
-        } catch (Unbound e) {
-            holds = false; // a condition naming something that doesn't exist does not hold
-        }
-        if (holds) {
+        if (holds(t, env)) {
             push(new EffectTask(t.body(), env, t.seat(), t.source()));
+        }
+    }
+
+    /** Whether a delayed trigger's condition holds; one naming something that doesn't exist does not. */
+    boolean holds(Trigger t, Map<String, Object> env) {
+        if (t.condition() == null) {
+            return true;
+        }
+        try {
+            return Eval.bool(this, t.condition(), env);
+        } catch (Unbound e) {
+            return false;
+        } catch (RuntimeException e) {
+            if (e instanceof GameStopped || t.source() < 0 || !CardRegistry.custom(card(t.source()).cardId)) {
+                throw e;
+            }
+            leaveOut(e, t.source());
+            return false;
         }
     }
 
@@ -834,6 +842,12 @@ public final class Game {
         g.bloodGains = new ArrayList<>(bloodGains);
         g.lasting = new ArrayList<>(lasting);
         g.nextLastingId = nextLastingId;
+        // a copy goes on from the same count, so that a search can't take more than the game may
+        g.work = work;
+        g.workBefore = workBefore;
+        g.reading = reading;
+        g.broken = broken;
+        g.skipped = skipped;
         for (int[] m : combatsAfter) {
             g.combatsAfter.add(m.clone());
         }
@@ -902,16 +916,172 @@ public final class Game {
         push(new TurnTask(phase));
     }
 
+    /**
+     * What the cards may ask for between two questions (ENGINE-CONV-043), in evaluations of expressions and the like: about ten
+     * times the most that the official cards took in the random decks' games (docs/custom-cards.md, The work limit).
+     */
+    static final long WORK_LIMIT = 10_000_000;
+    /** And in the whole game. */
+    static final long GAME_WORK_LIMIT = 400_000_000L;
+    /** A line of the log counts as this much. */
+    private static final int LINE_WORK = 20;
+    /** A part of a card that fails counts as this much. */
+    private static final int FAILURE_WORK = 50;
+    /** Lines a game's log may have. */
+    static final int LOG_LIMIT = 20_000;
+    /** While a question is open: what is read then (by a view, a bot) is no part of the game, and doesn't count. */
+    private static final long IDLE = Long.MIN_VALUE / 2;
+    /** The work since the last answer, {@link #IDLE} while a question is open. */
+    long work = IDLE;
+    /** The work up to the last question. */
+    private long workBefore;
+    /** The card whose script is being read, the card itself (not its id); -1 for none. For the message of {@link GameStopped}. */
+    int reading = -1;
+    /** Why the game broke off, null while it runs. */
+    private GameStopped broken;
+    /** The parts of custom cards that could not be run. */
+    private List<Skipped> skipped = List.of();
+
+    /** A part of a custom card that could not be run, and why (ENGINE-CONV-044). */
+    public record Skipped(int card, String why) {
+    }
+
+    /** Counts work done: about one for each value read. */
+    void work(long n) {
+        if ((work += n) > WORK_LIMIT) {
+            throw stopped("it takes too much work");
+        }
+    }
+
+    /** What the game's cards took so far (ENGINE-CONV-043). */
+    public long workDone() {
+        return workBefore + Math.max(0, work);
+    }
+
+    private GameStopped stopped(String why) {
+        return stopped(why, null);
+    }
+
+    private GameStopped stopped(String why, Throwable cause) {
+        int card = blamed();
+        return new GameStopped(card, (card < 0 ? "the game stops: " : registry.get(card).name() + " stops the game: ") + why, cause);
+    }
+
+    /** The id of the card that is at work: a custom one if the script read, the effect or a task on the stack has one, else any; -1 for none. */
+    private int blamed() {
+        List<Integer> suspects = new ArrayList<>();
+        suspects.add(reading);
+        suspects.add(effectSource);
+        stack.stream().limit(100).forEach(t -> suspects.add(t instanceof EffectTask e ? e.source() : t instanceof PlayTask p ? p.card() : -1));
+        int any = -1;
+        for (int iid : suspects) {
+            if (iid >= 0 && iid < cards.size()) {
+                int id = card(iid).cardId;
+                if (CardRegistry.custom(id)) {
+                    return id;
+                }
+                any = any < 0 ? id : any;
+            }
+        }
+        return any;
+    }
+
+    /**
+     * A part of a card failed. A custom card's is left out and noted; what the kernel can't run yet is left out for every card;
+     * anything else is a fault of the engine and goes on.
+     */
+    void leaveOut(RuntimeException e, int card) {
+        if (e instanceof GameStopped) {
+            throw e;
+        }
+        work(FAILURE_WORK);
+        boolean custom = card >= 0 && CardRegistry.custom(card(card).cardId);
+        if (custom && !(e instanceof Unbound)) {
+            skip(card, e);
+        } else if (!(e instanceof Unsupported)) {
+            throw e;
+        }
+    }
+
+    /** Notes a part of a custom card that could not be run. @return why, in words */
+    String skip(int card, RuntimeException e) {
+        String why = misfit(e);
+        Skipped s = new Skipped(card(card).cardId, why);
+        if (skipped.size() < 100 && !skipped.contains(s)) {
+            List<Skipped> all = new ArrayList<>(skipped);
+            all.add(s);
+            skipped = List.copyOf(all);
+        }
+        return why;
+    }
+
+    private static String misfit(Throwable e) {
+        return e instanceof Unsupported ? e.getMessage() : "it does not fit the game here (" + e.getClass().getSimpleName() + ")";
+    }
+
+    /** The parts of custom cards that could not be run so far, each once. */
+    public List<Skipped> skipped() {
+        return skipped;
+    }
+
+    /**
+     * The game can't go on from here: what to throw, now and whenever it is asked to. A fault of the engine is thrown as it is,
+     * unless the game has custom cards: then one of them is the likely reason, named or not.
+     */
+    private RuntimeException ended(Throwable e) {
+        if (e instanceof GameStopped s) {
+            broken = s;
+        } else if (e instanceof StackOverflowError) {
+            broken = stopped("it goes on inside itself", e);
+        } else if (!registry.extra().isEmpty()) {
+            int card = blamed();
+            broken = card >= 0 && CardRegistry.custom(card) ? stopped(misfit(e), e) : new GameStopped(-1, "the game stops: " + misfit(e), e);
+        }
+        pending = null;
+        settle();
+        return broken != null ? broken : (RuntimeException) e;
+    }
+
+    /** The work since the last question is done: what is read from now on doesn't count. */
+    private void settle() {
+        if (work > 0) {
+            workBefore += work;
+        }
+        work = IDLE;
+    }
+
     /** Runs until the next question; null when the game is over or nothing is left to run. */
     public Question next() {
         if (pending != null) {
             return pending;
         }
+        if (broken != null) {
+            throw broken;
+        }
+        work = Math.max(0, work);
+        reading = -1;
+        try {
+            Question q = advance();
+            settle();
+            if (workBefore > GAME_WORK_LIMIT) {
+                throw stopped("the game has taken too much work");
+            }
+            return q;
+        } catch (RuntimeException | StackOverflowError e) {
+            throw ended(e);
+        }
+    }
+
+    private Question advance() {
         long steps = 0;
         while (!over && !stack.isEmpty()) {
             // a task that runs on and on without asking anything is a kernel bug: fail with where it is, rather than
             // hang a game (the fuzzer then reports its seed)
             if (++steps > 2_000_000 || stack.size() > 10_000) {
+                int card = blamed();
+                if (card >= 0 && CardRegistry.custom(card)) {
+                    throw stopped("it goes on and on");
+                }
                 throw new IllegalStateException("no question after " + steps + " steps (" + stack.size() + " tasks): "
                         + stack.stream().limit(20).map(x -> x.getClass().getSimpleName()).toList() + "; last log: "
                         + log.subList(Math.max(0, log.size() - 15), log.size()));
@@ -921,6 +1091,7 @@ public final class Game {
             }
             Task t = stack.peek();
             Task.Step s = t.step(this);
+            work(1); // also when a limit passed was taken for a value that can't be read
             if (over) {
                 break;
             }
@@ -938,6 +1109,7 @@ public final class Game {
                         throw new IllegalStateException(t.getClass().getSimpleName() + " pushed a task and asked");
                     }
                     pending = a.question();
+                    work(pending.options().size());
                     return pending;
                 }
             }
@@ -1117,7 +1289,13 @@ public final class Game {
         Question.Option o = q.option(optionId);
         pending = null;
         answers.add(optionId);
-        stack.peek().answer(this, q, o);
+        work = 0;
+        reading = -1;
+        try {
+            stack.peek().answer(this, q, o);
+        } catch (RuntimeException | StackOverflowError e) {
+            throw ended(e);
+        }
     }
 
     /** What the Methuselah in {@code seat} can see now: the view an agent is given with each question. */
@@ -1152,6 +1330,10 @@ public final class Game {
 
     void log(String line) {
         log.add(line);
+        work(LINE_WORK);
+        if (log.size() > LOG_LIMIT) {
+            throw stopped("the log is too long");
+        }
     }
 
     // ---- reading ------------------------------------------------------------------------------------------------
@@ -1213,7 +1395,7 @@ public final class Game {
         CardInstance c = card(iid);
         Ir.CardProgram p = registry.get(c.cardId);
         if (c.placeholder) {
-            return PLACEHOLDERS.computeIfAbsent(p.id(), k -> new Ir.CardProgram(p.id(), p.name(), p.file(), p.version(),
+            return PLACEHOLDERS.get(p, k -> new Ir.CardProgram(p.id(), p.name(), p.file(), p.version(),
                     p.traits(), List.of(), List.of(), null, List.of()));
         }
         if (c.merged < 0) {
@@ -1222,7 +1404,7 @@ public final class Game {
         Ir.CardProgram o = registry.get(card(c.merged).cardId);
         Ir.CardProgram adv = p.traits().advanced() ? p : o;
         Ir.CardProgram base = adv == p ? o : p;
-        return MERGED.computeIfAbsent(adv.id() + ":" + base.id(), k -> merge(adv, base));
+        return ProgramCache.get(MERGED, adv, base, Game::merge);
     }
 
     /** The card's program, the merged one for a merged vampire; empty for a card with no script. */
@@ -1230,10 +1412,10 @@ public final class Game {
         return registry.find(card(iid).cardId).map(p -> card(iid).merged < 0 && !card(iid).placeholder ? p : program(iid));
     }
 
-    /** The programs of merged vampires, by "advanced id:base id". */
-    private static final Map<String, Ir.CardProgram> MERGED = new java.util.concurrent.ConcurrentHashMap<>();
-    /** Textless programs of placeholder allies, by card id. */
-    private static final Map<Integer, Ir.CardProgram> PLACEHOLDERS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The programs of merged vampires. */
+    private static final ProgramCache<Ir.CardProgram> MERGED = new ProgramCache<>();
+    /** Textless programs of placeholder allies. */
+    private static final ProgramCache<Ir.CardProgram> PLACEHOLDERS = new ProgramCache<>();
 
     /**
      * A merged vampire (Rulebook p. 36): the advanced card applies in full, its [MERGED] text with it (members guarded by
@@ -2747,6 +2929,11 @@ public final class Game {
             log(name(iid) + " cannot be moved while its bearer is ready");
             return;
         }
+        for (int on = host; on >= 0; on = card(on).zone == Zone.ON_CARD ? card(on).host : -1) {
+            if (on == iid) {
+                throw new Unsupported("a card can't be put on itself");
+            }
+        }
         boolean wasInPlay = inPlay(c.zone);
         Zone from = c.zone;
         int oldHost = c.zone == Zone.ON_CARD ? c.host : -1;
@@ -3235,7 +3422,7 @@ public final class Game {
             log(name(iid) + " cannot gain blood");
             return;
         }
-        c.counters += amount;
+        c.counters = Math.min(Prims.MOST, c.counters + amount);
         if (isVampire(iid) && c.zone.controlled() && c.counters > capacity(iid)) {
             c.counters = capacity(iid);
         }
@@ -3293,7 +3480,7 @@ public final class Game {
             log(seatName(seat) + "'s " + amount + " pool goes to the blood bank (The Rising)");
             return;
         }
-        players.get(seat).pool += amount;
+        players.get(seat).pool = Math.min(Prims.MOST, players.get(seat).pool + amount);
         if (amount > 0) {
             raise("pool_gained", -1, -1, Map.of("gainer", new Eval.Meth(seat))); // The Realm of the Black Sun
         }

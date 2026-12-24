@@ -1,0 +1,124 @@
+package com.github.enerccio.vtes.dsl;
+
+import com.github.enerccio.vtes.dsl.compile.CustomChecks;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** What a user's card may not be ({@link CustomChecks}): each a message at its place, never an exception, and soon. */
+class CustomChecksTest {
+
+    private static final int ID = 1_000_000;
+
+    private static String script(String traits, String body) {
+        return "card " + ID + " \"Blood Tithe\" {\n  traits { " + traits + " }\n" + body + "\n}";
+    }
+
+    private static String master(String body) {
+        return script("type: [MASTER] text: \"Trifle.\"", "tags trifle\n" + body);
+    }
+
+    private static String effect(String body) {
+        return master("effect { " + body + " }");
+    }
+
+    private static String errors(String source) {
+        return assertTimeout(Duration.ofSeconds(2), () -> CardScripts.compileCustom(ID, source, null)).errors().stream()
+                .map(Diagnostic::toString).collect(Collectors.joining("\n"));
+    }
+
+    private static void refused(String source, String expected) {
+        String errors = errors(source);
+        assertTrue(errors.contains(expected), "expected \"" + expected + "\", got:\n" + errors);
+    }
+
+    @Test
+    void anOrdinaryCardPasses() {
+        assertEquals("", errors(effect("gain_pool(you, 1)")));
+        assertEquals("", errors(script("type: [VAMPIRE] clan: Caitiff capacity: 11 group: 5 sect: Camarilla text: \"Camarilla: +1 bleed.\"",
+                "static { bleed(self, +1) }")));
+    }
+
+    @Test
+    void whatWouldOverflowTheParser() {
+        refused(effect("gain_pool(you, " + "(".repeat(9000) + "1" + ")".repeat(9000) + ")"), "brackets are nested more than 40 deep");
+        refused(effect("gain_pool(you, 1" + "+1".repeat(9000) + ")"), "at most 200 operators");
+        refused(effect("gain_pool(you, " + "-".repeat(9000) + "1)"), "at most 200 operators");
+        refused(effect("if you.pool > 1 { ".repeat(900) + "}".repeat(900)), "brackets are nested");
+        refused(effect("if you.pool > 1 { }" + " else if you.pool > 1 { }".repeat(100)), "more than 40 'else if'");
+        refused("x".repeat(20_001), "at most 20000 are allowed");
+        assertEquals("", errors(effect("gain_pool(you, 1" + "+1".repeat(200) + ")")));
+    }
+
+    @Test
+    void garbageGetsAFewMessages() {
+        for (String s : new String[] {"", "\"".repeat(19_999), "\u0001%$".repeat(6000), "card ".repeat(3900), "}".repeat(19_999)}) {
+            CardScripts.Result r = assertTimeout(Duration.ofSeconds(2), () -> CardScripts.compileCustom(ID, s, null));
+            assertTrue(!r.ok() && r.errors().size() <= 60, r.errors().size() + " messages");
+        }
+    }
+
+    @Test
+    void numbers() {
+        refused(effect("gain_pool(you, 1000)"), "the number 1000 is too large: at most 999");
+        refused(effect("gain_pool(you, 99999999999999)"), ".vtes:4:25: error: the number 99999999999999 is too large");
+        assertEquals("", errors(effect("gain_pool(you, 999)")));
+    }
+
+    /** For every script, not only a custom one: a message instead of a NumberFormatException. */
+    @Test
+    void aNumberTooLargeForAnyScript() {
+        String s = CardScripts.compile(java.util.Map.of("t.vtes", effect("gain_pool(you, 99999999999999)")), null).errors().toString();
+        assertTrue(s.contains("99999999999999"), s);
+    }
+
+    @Test
+    void oneCardWithItsOwnNumberAndNoInternals() {
+        refused("// nothing", "exactly one card, this one has 0");
+        refused(effect("gain_pool(you, 1)") + "\n" + effect("gain_pool(you, 1)"), "exactly one card, this one has 2");
+        refused(effect("gain_pool(you, 1)").replace("" + ID, "100001"), "the card's number is 1000000, not 100001");
+        refused(master("native \"x\""), "'native' is not for custom cards");
+        assertThrows(IllegalArgumentException.class, () -> CardScripts.compileCustom(100_001, "", null));
+        assertThrows(IllegalArgumentException.class, () -> CardScripts.compileCustom(CustomChecks.LAST_ID + 1, "", null));
+    }
+
+    @Test
+    void aCardStaysOnItsSideOfTheDeck() {
+        assertTrue(CardScripts.compileCustom(ID, effect("gain_pool(you, 1)"), false).ok());
+        assertTrue(!CardScripts.compileCustom(ID, effect("gain_pool(you, 1)"), true).ok());
+    }
+
+    @Test
+    void howMuchACardHolds() {
+        String each = "for each %s: card in library(you) { ";
+        refused(effect(each.formatted("a") + each.formatted("b") + each.formatted("c") + each.formatted("d") + "gain_pool(you, 1) } } } }"),
+                "'for each' stands at most 3 deep in itself");
+        refused(effect("gain_pool(you, 1) ".repeat(301)), "300");
+        refused(master("on unlock_phase { gain_pool(you, 1) }\n".repeat(21)), "20");
+        refused(effect("add_counters(self, 1, \"" + "x".repeat(201) + "\")"), "at most 200 characters");
+        refused(effect("add_counters(self, 1, \"corruption@1\")"), "'@' and '|' are not allowed");
+    }
+
+    @Test
+    void printedValues() {
+        String v = "type: [VAMPIRE] clan: Caitiff group: 5 sect: Camarilla text: \"Camarilla.\" ";
+        refused(script(v + "capacity: 12", ""), "capacity");
+        refused(script(v + "capacity: 0", ""), "capacity");
+        refused(script("type: [MASTER] pool_cost: 21 text: \"Trifle.\"", "tags trifle"), "cost");
+        refused(script("type: [ALLY] life: 0 strength: 1 bleed: 1 text: \"\"", ""), "life");
+    }
+
+    @Test
+    void names() {
+        for (String bad : new String[] {"", " Tithe", "a\u202eb", "a\u0007b", "a|b", "a@b", "x".repeat(61)}) {
+            assertTrue(CustomChecks.nameProblem(bad).isPresent(), bad);
+        }
+        assertTrue(CustomChecks.nameProblem("Bolesław's Tithe, The (2nd)").isEmpty());
+    }
+}

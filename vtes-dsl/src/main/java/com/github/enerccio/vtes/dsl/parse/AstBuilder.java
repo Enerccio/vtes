@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.dsl.parse;
 
+import com.github.enerccio.vtes.dsl.Diagnostic;
 import com.github.enerccio.vtes.dsl.ast.Ast;
 import com.github.enerccio.vtes.dsl.grammar.VtesParser.*;
 import org.antlr.v4.runtime.ParserRuleContext;
@@ -14,17 +15,30 @@ final class AstBuilder {
 
     private final String file;
     private final String source;
+    private final List<Diagnostic> diagnostics;
 
-    AstBuilder(String file, String source) {
+    /** @param diagnostics takes the numbers that are too large to be one */
+    AstBuilder(String file, String source, List<Diagnostic> diagnostics) {
         this.file = file;
         this.source = source;
+        this.diagnostics = diagnostics;
+    }
+
+    private int integer(TerminalNode n) {
+        try {
+            return Integer.parseInt(n.getText());
+        } catch (NumberFormatException e) {
+            String s = n.getText();
+            diagnostics.add(Diagnostic.error(pos(n.getSymbol()), "the number " + (s.length() > 20 ? s.substring(0, 20) + "..." : s) + " is too large"));
+            return 0;
+        }
     }
 
     List<Ast.CardDecl> file(FileContext ctx) {
         List<Ast.CardDecl> out = new ArrayList<>();
         for (CardDeclContext c : ctx.cardDecl()) {
             String text = source.substring(c.getStart().getStartIndex(), c.getStop().getStopIndex() + 1);
-            out.add(new Ast.CardDecl(pos(c), Integer.parseInt(c.INT().getText()), string(c.STRING().getSymbol()),
+            out.add(new Ast.CardDecl(pos(c), integer(c.INT()), string(c.STRING().getSymbol()),
                     members(c.member()), text));
         }
         return out;
@@ -86,8 +100,8 @@ final class AstBuilder {
                     c.tname == null ? null : new Ast.Target(p, id(c.tname), id(c.ttype), null, opt(c.tcond), false),
                     c.block() == null ? null : block(c.block()));
             case ReplaceMemberContext c -> new Ast.Replace(p, timing(c.timing()));
-            case LimitMemberContext c -> new Ast.Limit(p, Integer.parseInt(c.INT().getText()), id(c.scope), id(c.subject), id(c.shared));
-            case HoldingLimitMemberContext c -> new Ast.HoldingLimit(p, Integer.parseInt(c.INT().getText()), id(c.tag));
+            case LimitMemberContext c -> new Ast.Limit(p, integer(c.INT()), id(c.scope), id(c.subject), id(c.shared));
+            case HoldingLimitMemberContext c -> new Ast.HoldingLimit(p, integer(c.INT()), id(c.tag));
             case StaticMemberContext c -> new Ast.Static(p, c.timing() == null ? null : timing(c.timing()),
                     c.expr() == null ? null : expr(c.expr()), block(c.block()));
             case TriggerMemberContext c -> new Ast.Trigger(p, timing(c.timing()), c.expr() == null ? null : expr(c.expr()), block(c.block()));
@@ -209,7 +223,7 @@ final class AstBuilder {
     private Ast.Expr primary(PrimaryContext ctx) {
         Ast.Pos p = pos(ctx);
         return switch (ctx) {
-            case IntLitContext c -> new Ast.IntLit(p, Integer.parseInt(c.INT().getText()));
+            case IntLitContext c -> new Ast.IntLit(p, integer(c.INT()));
             case StringLitContext c -> new Ast.StrLit(p, string(c.STRING().getSymbol()));
             case TextLitContext c -> new Ast.StrLit(p, c.TEXT().getText().substring(3, c.TEXT().getText().length() - 3));
             case BoolLitContext c -> new Ast.BoolLit(p, c.getText().equals("true"));

@@ -158,12 +158,14 @@ final class Abilities {
                 }
             }
         }
+        g.work(out.size());
         return out;
     }
 
     /** you (the card's controller), self, bearer, this (the minion using it), action, and the card's play bindings. */
     static Map<String, Object> env(Game g, int card, int minion) {
         CardInstance c = g.card(card);
+        g.reading = card;
         Map<String, Object> env = new HashMap<>(c.bindings);
         env.put("you", new Eval.Meth(g.controller(card)));
         env.put("self", new Eval.CardRef(card));
@@ -219,8 +221,8 @@ final class Abilities {
                     if (a.play().act() == null && usable(g, seat, w, card, i, a)) {
                         out.add(new Use(card, i, -1));
                     }
-                } catch (Unsupported e) {
-                    // the kernel cannot run it yet: not offered
+                } catch (RuntimeException e) {
+                    g.leaveOut(e, card); // not offered
                 }
             }
         }
@@ -231,8 +233,8 @@ final class Abilities {
                     if (usable(g, seat, w, l.source(), GRANT + l.id(), a)) {
                         out.add(new Use(l.source(), GRANT + l.id(), -1));
                     }
-                } catch (Unsupported e) {
-                    // not offered
+                } catch (RuntimeException e) {
+                    g.leaveOut(e, l.source()); // not offered
                 }
             }
         }
@@ -493,8 +495,8 @@ final class Abilities {
                                 : kind.equals("other") // what it does is the ability's name: "uses Creeping Sabotage "burn""
                                 ? g.name(m) + " uses " + g.name(card) + (a.label() == null || a.label().isEmpty() ? "" : " \"" + a.label() + "\"")
                                 : g.name(m) + " " + kind + "s " + g.name(card)));
-                    } catch (Unsupported e) {
-                        // not offered
+                    } catch (RuntimeException e) {
+                        g.leaveOut(e, card); // not offered
                     }
                 }
             }

@@ -31,11 +31,26 @@ public final class CardNames {
 
     private final Map<String, List<Ir.CardProgram>> crypt = new HashMap<>();
     private final Map<String, List<Ir.CardProgram>> library = new HashMap<>();
+    /** The names these lie over, null for those that stand alone. */
+    private final CardNames base;
+    /** Names a card had or is also known by, which no card has as its own. */
+    private final Set<String> alsoNames = new HashSet<>();
 
-    public CardNames(CardRegistry registry) {
-        for (Ir.CardProgram p : registry.cards()) {
+    /** The names of a registry's own cards over those of the one it lies over. */
+    CardNames(CardNames base, List<Ir.CardProgram> own) {
+        this.base = base;
+        add(own);
+    }
+
+    private void add(List<Ir.CardProgram> cards) {
+        for (Ir.CardProgram p : cards) {
             (p.traits().crypt() ? crypt : library).computeIfAbsent(key(p.name()), k -> new ArrayList<>()).add(p);
         }
+    }
+
+    public CardNames(CardRegistry registry) {
+        base = null;
+        add(registry.cards());
         Map<String, List<Ir.CardProgram>> alsoCrypt = new HashMap<>();
         Map<String, List<Ir.CardProgram>> alsoLibrary = new HashMap<>();
         for (String line : also()) {
@@ -47,8 +62,31 @@ public final class CardNames {
                 }
             });
         }
-        alsoCrypt.forEach(crypt::putIfAbsent);
-        alsoLibrary.forEach(library::putIfAbsent);
+        alsoCrypt.forEach((k, v) -> {
+            if (crypt.putIfAbsent(k, v) == null) {
+                alsoNames.add("crypt " + k);
+            }
+        });
+        alsoLibrary.forEach((k, v) -> {
+            if (library.putIfAbsent(k, v) == null) {
+                alsoNames.add("library " + k);
+            }
+        });
+    }
+
+    /** The cards of the name's {@link #key}. */
+    private List<Ir.CardProgram> named(String key, boolean inCrypt) {
+        List<Ir.CardProgram> own = (inCrypt ? crypt : library).getOrDefault(key, List.of());
+        if (base == null || !own.isEmpty() && base.alsoNames.contains((inCrypt ? "crypt " : "library ") + key)) {
+            return own;
+        }
+        List<Ir.CardProgram> below = base.named(key, inCrypt);
+        if (own.isEmpty()) {
+            return below;
+        }
+        List<Ir.CardProgram> all = new ArrayList<>(below);
+        all.addAll(own);
+        return all;
     }
 
     /** Lines of a card id, a tab and another name of the card. */
@@ -67,7 +105,7 @@ public final class CardNames {
     public List<Ir.CardProgram> find(String name, String group, boolean inCrypt) {
         String n = name.strip();
         if (!inCrypt) {
-            return exact(library.getOrDefault(key(n), List.of()), n);
+            return exact(named(key(n), false), n);
         }
         String g = group;
         Matcher m = GROUP.matcher(n);
@@ -85,7 +123,7 @@ public final class CardNames {
                 n = n.substring(0, m.start());
             }
         }
-        List<Ir.CardProgram> found = exact(crypt.getOrDefault(key(n), List.of()).stream()
+        List<Ir.CardProgram> found = exact(named(key(n), true).stream()
                 .filter(p -> p.traits().advanced() == advanced).toList(), n);
         if (found.size() > 1 && g != null) {
             String wanted = g;
@@ -144,12 +182,14 @@ public final class CardNames {
         record Hit(Ir.CardProgram card, double score) {
         }
         List<Hit> hits = new ArrayList<>();
-        (inCrypt ? crypt : library).forEach((k, cards) -> {
-            double score = similarity(wanted, pairs(k));
-            if (score >= 0.4) {
-                cards.forEach(c -> hits.add(new Hit(c, score)));
-            }
-        });
+        for (CardNames names = this; names != null; names = names.base) {
+            (inCrypt ? names.crypt : names.library).forEach((k, cards) -> {
+                double score = similarity(wanted, pairs(k));
+                if (score >= 0.4) {
+                    cards.forEach(c -> hits.add(new Hit(c, score)));
+                }
+            });
+        }
         return hits.stream().sorted(Comparator.comparingDouble(Hit::score).reversed().thenComparing(h -> h.card().name())
                 .thenComparing(h -> h.card().id())).limit(limit).map(Hit::card).toList();
     }

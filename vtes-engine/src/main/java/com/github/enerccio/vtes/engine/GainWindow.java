@@ -4,7 +4,6 @@ import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * During an action a vampire would gain blood (a hunt, a diablerie, a steal, a card's effect): before the blood moves,
@@ -77,11 +76,11 @@ final class GainWindow extends Task {
         return false;
     }
 
-    private static final Map<Integer, Boolean> TIMED = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final ProgramCache<Boolean> TIMED = new ProgramCache<>();
 
     private static boolean timed(Game g, int iid) {
         Ir.CardProgram p = g.find(iid).orElse(null);
-        return p != null && TIMED.computeIfAbsent(p.id(), k -> {
+        return p != null && TIMED.get(p, k -> {
             for (Ir.ModeProgram m : p.modes()) {
                 if (timed(m.play())) {
                     return true;

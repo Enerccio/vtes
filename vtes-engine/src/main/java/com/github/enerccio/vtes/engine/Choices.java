@@ -59,6 +59,7 @@ final class Choices {
             }
             default -> throw new Unsupported("choosing a " + type);
         }
+        g.work(all.size());
         if (where == null) {
             return all;
         }
@@ -90,6 +91,7 @@ final class Choices {
                 out.addAll(p.zone(z.zone()));
             }
         }
+        g.work(out.size() / 8);
         return out;
     }
 

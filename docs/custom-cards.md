@@ -1,4 +1,4 @@
-# Custom cards (design, not built)
+# Custom cards (design; steps 1 and 2 are built)
 
 A user designs a card in the web app, writes how it works in the card language, sees it drawn as a real card, and plays it. The engine
 needs no new rules for this: it only ever runs compiled scripts (`dsl.md`), and a custom card is one more script. What has to be built
@@ -106,17 +106,14 @@ cards, else the base's with a hash over the extra ones. An extra id that the bas
   `StrategyView`: today the library's own registry; they take one as a parameter.
 - `CardLibrary.search()` is one object. A second small `CardSearch` over the custom cards alone, its hits put before the official ones, avoids 30 ms per change.
 
-**Static caches keyed by card id** give a wrong answer as soon as one id has two scripts (two versions, two games). There are four:
+**Built** (`CardRegistry.with`, `CardNames`): `with` for 100 cards takes well under 1 ms. The same cards make the same `version()` in whatever order they are
+given; `extra()` lists them; `with` on such a registry adds to its cards. A card's own name is found before an official card's "also known as".
 
-| Cache | Key today | Key to use |
-|---|---|---|
-| `Game.MERGED` | `adv id:base id` | both ids with both versions |
-| `Game.PLACEHOLDERS` | id | id and version |
-| `GainWindow.TIMED` | id | id and version |
-| `CardSense.CALLS` (bots) | id | id and version |
-
-`CardProgram.version()` is a hash of the card's source, so a small record `(id, version)` is enough. `CardSets`, `DeckRules.BANNED` and
-`CardNames.Officials` are static too, but about official cards only.
+**Static caches keyed by card id** would give a wrong answer as soon as one id has two scripts (two versions, two games). The four there are, `Game.MERGED`,
+`Game.PLACEHOLDERS`, `GainWindow.TIMED` and the bots' `CardSense.CALLS`, are a `ProgramCache`: by id and `CardProgram.version()` (a hash of the card's source), the
+merged one by both cards'. Official cards stay in it; custom ones are thrown out once there are 1,000, so that editing a card all day doesn't fill the server's memory.
+`CardInstance.gives` belongs to a game's own card. The bots' plans, `CardRoles`, `CardRules`, `CryptFit` and `DeckAdvisor` keep nothing between registries.
+`CardSets`, `DeckRules.BANNED` and `CardNames.Officials` are static too, but about official cards only.
 
 ## Trust
 
@@ -124,40 +121,59 @@ A script comes from a user of the server and runs in the server's process. The l
 network. `native "id"` is only stored in the IR (`nativeId`); nothing in the engine runs it. Scripts were tried against the compiler and
 the engine to see what gives:
 
-| Script | What happens | Answer |
+| Script | What it would do | Answer |
 |---|---|---|
-| 20,000 nested parentheses, a sum of 20,000 terms, 3,000 nested `if` | `StackOverflowError` from the parser | limits before parsing; compile in a thread of its own and catch it |
-| `gain_pool(you, 99999999999999)` | `NumberFormatException` from `AstBuilder` | a diagnostic at that place (a fix for every script) |
-| `gain_pool(you, 2000000000)` twice, `99*99*99*99*99` | pool overflows to −294,967,266 | literals up to 999 in custom scripts; `Eval` arithmetic kept within ±1,000,000 |
-| `draw(you, 2000000000)` | **the loop goes on: 41 s in one step** | stop at an empty library; the work limit below |
-| `1 / (you.pool - you.pool)` | `ArithmeticException` ends the game | `Unsupported`, so the card isn't offered or the statement is skipped |
-| two triggers that feed each other | stopped by the kernel: 2,000,000 steps or 10,000 tasks (here after 0.1 s) | keep; a lower limit for tables with custom cards |
-| `choose x: int where x <= 2000000000` | 0 to 30 are offered (`Choices.MAX_INT`) | fine |
+| 20,000 nested parentheses, a sum of 20,000 terms, 3,000 nested `if`, a chain of 3,500 dots or `else if` | overflow the parser's stack | limits read from the tokens, before parsing; compiled in a thread with a stack of 16 MB, an overflow caught |
+| A script of 20,000 characters of garbage | thousands of messages, seconds of parsing | at most 50 messages, cut at 200 characters; parsing stops after 3 s. The worst of 3,000 took 4 ms |
+| Many odd scripts, one after another | fill the parser's shared cache | they don't: 120,000 damaged official scripts add under 0.1 MB |
+| `gain_pool(you, 99999999999999)` | `NumberFormatException` | a message at that place, for every script |
+| `99*99*99*99*99`, the same gain again and again | overflow the pool to a negative one | numbers up to 999; arithmetic within ±1,000,000, amounts, pool, blood and counters up to 10,000 |
+| `draw(you, 999*999)` | go on long after the library is empty | it stops there |
+| `1 / (you.pool - you.pool)` | `ArithmeticException` | no value: the card isn't offered, or the statement is left out |
+| Two triggers that feed each other | 2,000,000 steps, or a log without end | the work and log limits: 20 to 50 ms |
+| Nested `for each` over cards; the same in a static, read at every step | the product of the sizes, inside one step | at most 3 nested; the work or the log limit, 0.03 to 0.5 s; in a static the limit of the whole game, after 20 s |
+| `for each` with `lasting game` or `on` inside | effects piled up, each read at every step from then on | work grows with the lasting effects: the limit is met in the same or the next questions |
+| A card put on itself, or on a card that lies on it | overflow the stack wherever its place is asked | refused by `putOn` |
+| An effect that ends up inside itself | `StackOverflowError` | caught by `Game`: the game stops with the card named |
+| `choose x: int where x <= 999` | 0 to 30 are offered (`Choices.MAX_INT`) | fine |
+| A numbers game or a guess with no number to choose | a question without options | the statement is left out |
 | `tags combine_modes` with n modes | the registry makes 2^n modes | at most 4 modes with that tag |
-| `native`, no card in the file, two cards | compile without an error | refused |
-| nested `for each` over cards | the product of the sizes, inside one step (not run) | at most 3 nested; the work limit |
+| Hundreds of tags, modes, types, targets, markers | slow every question | limits of their own |
+| A text of 100,000 characters | slow the patterns that read card texts | at most 2,000 characters |
+| "with 99999999999 life" in the text | `NumberFormatException` where the text is read | no number of 5 digits or more in the text |
+| `"corruption@1"` as a kind of counter | forge another Methuselah's counters | `@` and `\|` are refused in quotes |
+| `native`, no card in the file, two cards, another card's number | compile without an error | refused |
+| An argument that the engine needs and the language lets out, or a value of the wrong kind | `NullPointerException`, `IndexOutOfBoundsException` inside a statement or a condition | left out as below; outside of both the game stops |
+| Copies or tokens without end | no primitive makes a card during a game | nothing to do |
 
-**`CustomChecks`** (in `vtes-dsl`, run after `ScriptChecks` for custom cards only), as diagnostics with their place:
+**`CustomChecks`** (in `vtes-dsl`, run by `CardScripts.compileCustom` around the ordinary compiler and `ScriptChecks`) holds the limits; they are listed in
+`dsl.md` → Limits. All 4,207 official scripts pass them once their `ruling` lines are out, so they leave room for what anyone writes. A `requirement` without a
+`requires` is a warning: the card can be saved, and isn't offered in a game.
 
-- before parsing: at most 20,000 characters, 40 levels of brackets, no single expression of more than 200 operators, name up to 60 characters;
-- exactly one card, with its own id; `type` as the draft was begun (crypt or library);
-- no `native`, no `ruling`; at most 12 modes (4 with `combine_modes`), 20 abilities, triggers and statics together, 300 statements;
-- literals up to 999, `for each` and `choose` nested at most 3 deep;
-- printed values that keep the game sane: capacity 1 to 11, costs up to 20, life and strength up to 20.
+**The work limit** covers what no check foresees (ENGINE-CONV-043). `Game` counts values read, cards looked at, statements, failures and log lines, and throws `GameStopped`
+with the card named. A count, not a time, so a replay stops at the same place. Measured with the rule bots on the official cards, 3,780 games of 3 to 5 seats and 60 turns (random and coherent decks of
+38 sets, and tables of the precons and tournament decks):
 
-**The work limit** is the one that covers what no check foresees. `Game` counts evaluations (`Eval`) and primitive calls since the last question,
-and throws `TooMuchWork` past a limit set per game. A count, not a time, so that a replay stops at the same place. Set it from measurement:
-run the random deck fuzzer on the official cards, take the most work between two questions, and allow ten times that. Bots search copies of
-the game, so `SearchBot` (which catches nothing today) has to take it from a sample as a line that is worth nothing.
+| | Most in an official game | Limit |
+|---|---|---|
+| Work between two questions | 1,142,000 (half of the games stay under 116,000) | 10,000,000 |
+| Work in a game | 41,985,000 | 400,000,000 |
+| Lines of the log | 1,866 | 20,000 |
 
-**Failing in a game.** `Unsupported` is caught where moves are listed, triggers and statics are read, and in combat, but not while an effect
-resolves; another `RuntimeException` ends the game (`GameRunner` shows "The game failed"), as does an `Error`, which it doesn't catch. For the effects
-of a card with a custom id `EffectTask` catches a `RuntimeException` of a statement, logs "Blood Tithe: this part could not be run (division by zero)" and goes on after that
-statement. The message goes to the card's page as well. `TooMuchWork` ends the game with the card named, and `GameRunner` catches `StackOverflowError` as `DeckTrial` does.
-The game up to there is kept and can be saved.
+The limits are about nine and ten times the most. A unit takes 10 to 200 ns on the development machine, so the largest question takes up to 2 s with all
+processors busy, mostly under half a second, and a game that reaches its limit 5 to 20 s in all. Of 32,000 scripts written at random
+from the whole vocabulary (`RandomScript`), 30,333 compiled and were played; 45 stopped their game; the longest single question took 1.9 s, and the answers of every game that ended or stopped led to the same place again.
+Counting costs the engine about 1% of its speed. 3,900 games (38 sets, precons, search bots) have the same log and the same answers with the limits and without. Every official script, compiled as a custom card and put into a game, runs: none stops it, and only Reanimated Corpse has a part left out (its cost of X where one is read as a number, as for the official card).
+
+Bots search copies of the game: a sample that stops is a line worth nothing to `SearchBot`, and after 12 of them it plays by its rules for the rest of the game.
+`DeckTrial` and `Tournament` count a stopped game among their errors.
+
+**Failing in a game** (ENGINE-CONV-044). A custom card's statement that fails is left out, with "Blood Tithe: this part could not be run (division by zero)" in the log, and its effect goes on; where moves are listed and
+triggers and statics are read, the part does nothing. `Game.skipped()` has the parts and the reasons, for the card's page. What fails anywhere else, or takes too much work, stops the game with
+`GameStopped`, a `RuntimeException`, which `GameRunner` shows as "The game failed". The game up to there is kept and can be saved; a replay of it meets the same exception at its last answer, which step 7 has to show as the game's end.
 
 **Text.** Name, text and flavour are shown through `Span`, `Div` and the canvas, never as HTML; `vtes-table.js` and the trial's SVG put no names into
-markup. `SafeMarkdown` shows model answers without raw HTML. New: control characters and bidirectional marks are refused in names. Images are given by number, never by a name
+markup. `SafeMarkdown` shows model answers without raw HTML. Control characters and bidirectional marks are refused in names and texts. Images are given by number, never by a name
 or path from a user.
 
 **Models.** A shared card's text becomes part of what a model at the table or the deck assistant reads, so it can try to give orders. These models have the
@@ -366,8 +382,8 @@ Each is one session, ends with a green build and is useful alone. Tests are agai
 
 | # | Step | Done when |
 |---|---|---|
-| 1 | **Registry over the registry.** `CardRegistry.with`, `CardNames` over a base, the four static caches by id and version | An engine test plays two games at the same time with two scripts of one custom id (a vampire that merges, a placeholder, a gain window), each by its own script; the engine and bots suites pass; `with` for 100 cards takes under 1 ms |
-| 2 | **Limits.** `CustomChecks`; a diagnostic for too large numbers; `Eval` arithmetic, division by zero, `draw`; the work limit, measured by the fuzzer; a custom card's failing statement | Every script of the table under Trust gives a diagnostic or ends its game within 2 s with the card named; the official scripts compile and every engine test passes unchanged; the fuzzer's numbers are in this document |
+| 1 (built) | **Registry over the registry.** `CardRegistry.with`, `CardNames` over a base, the four static caches by id and version | An engine test plays two games at the same time with two scripts of one custom id (a vampire that merges, a placeholder, a gain window), each by its own script; the engine and bots suites pass; `with` for 100 cards takes under 1 ms |
+| 2 (built) | **Limits.** `CustomChecks`; a diagnostic for too large numbers; `Eval` arithmetic, division by zero, `draw`; the work limit, measured by the fuzzer; a custom card's failing statement | Every script of the table under Trust gives a diagnostic or ends its game within 2 s with the card named; the official scripts compile and every engine test passes unchanged; the fuzzer's numbers are in this document |
 | 3 | **Cards in the database.** V10, entities, `CustomCardService` (create, draft, publish, share, trash, remove, copy), ids, names, `CustomCards` with its three registries | Service tests with two users: rights, versions, a number never given twice, the trash and a real purge, refused names |
 | 4 | **Drawing.** The assets folder and its import, the name tables, `CardPainter` with the plain fallback, `CustomCardImages`, the servlet | Tests of line breaking and fitting with a font of the JDK, no graphics needed; the plain card in a test; by hand: one card of each type and clan beside its official image, listed in a page of the administration; under 50 ms from change to JPEG |
 | 5 | **The pages.** `/cards`, the card's page with form, script in a text area, errors, art and crop, live picture, publishing | A library card and a vampire are made from nothing in the running app, and a card copied from an official one; form and script stay in step (tests of the traits block's rewriting on all official scripts: written back unchanged, they compile to the same program) |

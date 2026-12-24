@@ -1,11 +1,10 @@
 package com.github.enerccio.vtes.bots;
 
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.ProgramCache;
 
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -25,14 +24,14 @@ final class CardSense {
             "wake", "prevent", "stealth", "bleed", "strength", "intercept", "votes", "move_blood", "distribute_blood",
             "add_counters", "draw", "draw_crypt", "become_vampire", "capacity", "title");
 
-    private static final Map<Integer, Set<String>> CALLS = new ConcurrentHashMap<>();
+    private static final ProgramCache<Set<String>> CALLS = new ProgramCache<>();
 
     private CardSense() {
     }
 
     /** Every primitive the card's effects, costs, statics, triggers, abilities and strikes call. */
     static Set<String> calls(Ir.CardProgram p) {
-        return CALLS.computeIfAbsent(p.id(), id -> {
+        return CALLS.get(p, k -> {
             Set<String> out = new HashSet<>();
             for (Ir.ModeProgram m : p.modes()) {
                 play(m.play(), out);

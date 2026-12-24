@@ -165,7 +165,12 @@ final class Scenario {
     }
 
     static Scenario table(String... names) {
-        return new Scenario(Game.table(REGISTRY, Arrays.asList(names), 1));
+        return table(REGISTRY, names);
+    }
+
+    /** A table whose games know other cards too (custom ones); those are put on it by id, {@code g.newCard}. */
+    static Scenario table(CardRegistry registry, String... names) {
+        return new Scenario(Game.table(registry, Arrays.asList(names), 1));
     }
 
     int seat(String name) {

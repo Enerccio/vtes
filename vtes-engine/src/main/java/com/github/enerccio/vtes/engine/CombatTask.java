@@ -1693,8 +1693,8 @@ final class CombatTask extends Task {
                                 out.add(Question.Option.of("sability:" + src + ":" + j + ":" + k,
                                         "use " + g.name(src) + " \"" + (a.label() == null ? "maneuver" : a.label()) + "\""));
                             }
-                        } catch (Unsupported e) {
-                            // not offered
+                        } catch (RuntimeException e) {
+                            g.leaveOut(e, src); // not offered
                         }
                     }
                 }
@@ -1723,8 +1723,8 @@ final class CombatTask extends Task {
                                     out.add(Question.Option.of("hmaneuver:" + card + ":" + i + ":" + j + ":" + k,
                                             label(g, desc).replaceFirst("^strike with", "play") + " for its maneuver"));
                                 }
-                            } catch (Unsupported e) {
-                                // not offered
+                            } catch (RuntimeException e) {
+                                g.leaveOut(e, card); // not offered
                             }
                         }
                     }
@@ -1924,8 +1924,8 @@ final class CombatTask extends Task {
                         if (playable(g, seat, program, mode, p, step)) {
                             out.add(p);
                         }
-                    } catch (Unsupported e) {
-                        // not offered
+                    } catch (RuntimeException e) {
+                        g.leaveOut(e, card); // not offered
                     }
                 }
             }
@@ -2386,7 +2386,8 @@ final class CombatTask extends Task {
             return (s.play().condition() == null || Eval.bool(g, s.play().condition(), env))
                     && (s.play().requires() == null || Eval.bool(g, s.play().requires(), env))
                     && Abilities.limitsOk(g, s.play().limits(), env, src, 1000 + Integer.parseInt(desc.split(":")[desc.startsWith("card:") ? 3 : 2]), seat);
-        } catch (Unsupported e) {
+        } catch (RuntimeException e) {
+            g.leaveOut(e, sourceCard(desc));
             return false;
         }
     }

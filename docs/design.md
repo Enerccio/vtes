@@ -2120,10 +2120,11 @@ vtes/
   an immutable in-memory registry. Mutable data (decks, games, rulings) is persisted.
 - **Custom cards** (playtesting new cards, card design) are just scripts: a user writes a card in the same language, it is
   stored in the database (`CustomCard`: owner, script text, version hash) and compiled by the same compiler with the same
-  checks, and a game's registry is the official cards plus the custom cards its decks use. No engine change is needed,
+  checks, and a game's registry is the official cards plus the custom cards its decks use. The rules need no change,
   since the engine only ever reads compiled programs. Custom card ids come from their own range so they never collide
   with VEKN ids, and the game log records each custom card's script hash like an official one, so replays still work
-  after the card is edited.
+  after the card is edited. The registry, the checks and the limits are built, the rest is planned: `docs/custom-cards.md`,
+  ENGINE-CONV-043 and 044.
 - **Idea, not built (2026-11-27): a legacy script set, the cards exactly as printed.** A second set of scripts beside
   `vtes-scripts` (say `vtes-scripts-legacy`, the same one-file-per-card layout), for playing a card as it was originally
   written: the Jyhad printing and other pre-errata wordings, **with no rulings and no errata applied**: the script follows
@@ -4634,3 +4635,28 @@ it is asked only when someone has something to use in it.
   the bank. The replacing card's own gains open no window.
 - **A hunt whose gain is replaced is still successful.** One that would gain nothing (Vampiric Disease) opens no window.
 - **Blood moved one at a time** (Redistribution, Rave) makes one gain, once the moves are done.
+
+### ENGINE-CONV-043: how much a game's cards may ask for (Convention)
+The rules know no largest number and no end to what an effect repeats. The engine sets both, far above anything an official card
+reaches, so that a script (a user's own: `docs/custom-cards.md`) can't take the server's time:
+- **Numbers** in a script's arithmetic stay within 1,000,000 either way, amounts an effect is given within 10,000; a pool, a minion's
+  blood and a count of counters go up to 10,000. Drawing stops at the empty library or crypt. A division by zero is no value: what
+  reads it can't be run.
+- **A card is never put on itself**, nor on a card that lies on it.
+- **Work**: `Game` counts what the scripts make it do between two questions (a value read, a card looked at, a line of the log) and in
+  the whole game. Past the limit (`Game.WORK_LIMIT`, `GAME_WORK_LIMIT`, `LOG_LIMIT`), or past the depth of the stack, the game stops
+  with `GameStopped`, which names the card. It is a count and not a time, so the game's answers lead to the same place on every
+  machine. What is read while a question is open (a view, a bot) is no part of the game and doesn't count.
+- The game stays where it stopped: `next()` throws the same again, its log and answers can be read and saved. A copy counts from what the
+  original had, so a sampled line that stops tells a search bot that the line is worth nothing.
+
+### ENGINE-CONV-044: a part of a custom card that fails (Convention)
+A user's script can ask for what the engine can't do: a primitive where it has no meaning, a value that isn't there, a division by zero.
+For a card with a custom id (`CardRegistry.custom`):
+- **A statement of an effect** that fails is left out, the log says "Blood Tithe: this part could not be run (division by zero)", and the effect goes on
+  after it. What the statement did before it failed stays.
+- **A play, an ability or a strike** whose conditions fail is not offered; a static gives nothing; a trigger whose condition fails doesn't fire.
+- `Game.skipped()` lists these parts with the reasons, for the card's page.
+- A failure outside of all these stops the game as in ENGINE-CONV-043, since the engine can't tell what state the table is in.
+
+An official card's failure is a fault of the engine or of the script and is thrown, so that the tests find it.

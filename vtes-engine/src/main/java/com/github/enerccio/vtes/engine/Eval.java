@@ -67,6 +67,7 @@ final class Eval {
     }
 
     static Object expr(Game g, Ir.Expr e, Map<String, Object> env) {
+        g.work(1);
         return switch (e) {
             case Ir.Const c -> c.value();
             case Ir.Var v -> {
@@ -365,6 +366,13 @@ final class Eval {
         return (Integer) expr(g, e, env);
     }
 
+    /** Numbers go up to this, and as far below zero (ENGINE-CONV-043). */
+    static final int MOST = 1_000_000;
+
+    private static int within(long n) {
+        return (int) Math.max(-MOST, Math.min(MOST, n));
+    }
+
     private static Object binary(Game g, Ir.Binary b, Map<String, Object> env) {
         switch (b.op()) {
             case "and" -> {
@@ -385,10 +393,15 @@ final class Eval {
         int l = integer(g, b.left(), env);
         int r = integer(g, b.right(), env);
         return switch (b.op()) {
-            case "+" -> l + r;
-            case "-" -> l - r;
-            case "*" -> l * r;
-            case "/" -> l / r;
+            case "+" -> within((long) l + r);
+            case "-" -> within((long) l - r);
+            case "*" -> within((long) l * r);
+            case "/" -> {
+                if (r == 0) {
+                    throw new Unsupported("division by zero");
+                }
+                yield within((long) l / r);
+            }
             case "<" -> l < r;
             case "<=" -> l <= r;
             case ">" -> l > r;

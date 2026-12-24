@@ -1,9 +1,16 @@
 package com.github.enerccio.vtes.engine;
 
 import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.dsl.compile.CustomChecks;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,26 +18,94 @@ import java.util.Optional;
 /**
  * The compiled card scripts, by id and name: the engine's only card source (it never reads the CSVs or images).
  * Immutable and shared between game copies.
+ * <p>
+ * A registry may lie over another ({@link #with}): the official cards, shared by every game, and a few custom ones of its own.
  */
 public final class CardRegistry {
 
-    private final Ir.ScriptSet scripts;
+    private final String version;
     private final List<Ir.CardProgram> cards;
+    /** The registry this one lies over, null for one that stands alone; never itself over another. */
+    private final CardRegistry base;
+    /** The cards laid over the base, as they were given. */
+    private final List<Ir.CardProgram> extra;
+    /** This registry's own cards. */
     private final Map<Integer, Ir.CardProgram> byId = new HashMap<>();
     private final Map<String, List<Ir.CardProgram>> byName = new HashMap<>();
     private final CardNames names;
 
     public CardRegistry(Ir.ScriptSet scripts) {
-        this.scripts = scripts;
-        List<Ir.CardProgram> all = new java.util.ArrayList<>();
-        for (Ir.CardProgram p0 : scripts.cards()) {
+        version = scripts.version();
+        base = null;
+        extra = List.of();
+        cards = List.copyOf(own(scripts.cards()));
+        names = new CardNames(this);
+    }
+
+    private CardRegistry(CardRegistry base, List<Ir.CardProgram> extra) {
+        this.base = base;
+        this.extra = List.copyOf(extra);
+        List<Ir.CardProgram> own = own(extra);
+        List<Ir.CardProgram> all = new ArrayList<>(base.cards.size() + own.size());
+        all.addAll(base.cards);
+        all.addAll(own);
+        cards = java.util.Collections.unmodifiableList(all);
+        names = new CardNames(base.names, own);
+        version = version(base.version, own);
+    }
+
+    private List<Ir.CardProgram> own(List<Ir.CardProgram> programs) {
+        List<Ir.CardProgram> all = new ArrayList<>();
+        for (Ir.CardProgram p0 : programs) {
             Ir.CardProgram p = p0.tags().contains("combine_modes") ? combined(p0) : p0;
             all.add(p);
             byId.put(p.id(), p);
-            byName.computeIfAbsent(p.name(), k -> new java.util.ArrayList<>()).add(p);
+            byName.computeIfAbsent(p.name(), k -> new ArrayList<>()).add(p);
         }
-        cards = List.copyOf(all);
-        names = new CardNames(this);
+        return all;
+    }
+
+    /**
+     * This registry with more cards: it shares everything of this one, and looks in its own first. The cards' ids must be new.
+     * The same cards make the same {@link #version}, in whatever order they are given; without any it is this registry.
+     */
+    public CardRegistry with(List<Ir.CardProgram> extra) {
+        if (extra.isEmpty()) {
+            return this;
+        }
+        List<Ir.CardProgram> own = new ArrayList<>(this.extra);
+        own.addAll(extra);
+        own.sort(Comparator.comparingInt(Ir.CardProgram::id));
+        for (int i = 0; i < own.size(); i++) {
+            int id = own.get(i).id();
+            if ((base == null ? this : base).byId.containsKey(id) || i > 0 && own.get(i - 1).id() == id) {
+                throw new IllegalArgumentException("card " + id + " is there already");
+            }
+        }
+        return new CardRegistry(base == null ? this : base, own);
+    }
+
+    private static String version(String base, List<Ir.CardProgram> own) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            md.update(base.getBytes(StandardCharsets.UTF_8));
+            for (Ir.CardProgram p : own) {
+                md.update(("\n" + p.id() + ":" + p.version()).getBytes(StandardCharsets.UTF_8));
+            }
+            return HexFormat.of().formatHex(md.digest(), 0, 8);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Whether the id is a custom card's: one that a user of the server made. */
+    public static boolean custom(int id) {
+        return id >= CustomChecks.FIRST_ID;
+    }
+
+    /** The cards this registry has beyond the one it lies over, by id; none for one that stands alone. */
+    public List<Ir.CardProgram> extra() {
+        return extra;
     }
 
     /** The cards by name as deck lists write them. */
@@ -101,11 +176,11 @@ public final class CardRegistry {
     }
 
     public String version() {
-        return scripts.version();
+        return version;
     }
 
     public Ir.CardProgram get(int id) {
-        Ir.CardProgram p = byId.get(id);
+        Ir.CardProgram p = program(id);
         if (p == null) {
             throw new IllegalArgumentException("card " + id + " has no script");
         }
@@ -114,20 +189,28 @@ public final class CardRegistry {
 
     /** The one script with this name; fails when none or several (advanced and base vampires share a name). */
     public Ir.CardProgram byName(String name) {
-        List<Ir.CardProgram> all = byName.getOrDefault(name, List.of());
+        List<Ir.CardProgram> all = new ArrayList<>(byName.getOrDefault(name, List.of()));
+        if (base != null) {
+            all.addAll(base.byName.getOrDefault(name, List.of()));
+        }
         if (all.size() != 1) {
             throw new IllegalArgumentException(all.isEmpty() ? "no script named " + name : "several scripts named " + name);
         }
         return all.getFirst();
     }
 
-    /** Every scripted card, in the script set's order. */
+    /** Every scripted card, in the script set's order, this registry's own after those it lies over. */
     public List<Ir.CardProgram> cards() {
         return cards;
     }
 
     public Optional<Ir.CardProgram> find(int id) {
-        return Optional.ofNullable(byId.get(id));
+        return Optional.ofNullable(program(id));
+    }
+
+    private Ir.CardProgram program(int id) {
+        Ir.CardProgram p = byId.get(id);
+        return p == null && base != null ? base.byId.get(id) : p;
     }
 
     static boolean is(Ir.CardProgram p, CardType t) {

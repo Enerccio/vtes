@@ -141,6 +141,7 @@ final class Statics {
      * there is nothing to evaluate, which is so for most of what the engine asks at every step.
      */
     private static boolean possible(Game g, String primitive) {
+        g.work(20 + 2L * g.lasting.size());
         for (PlayerState p : g.players) {
             for (Zone z : ZONES) {
                 for (int iid : p.zone(z)) {
@@ -156,9 +157,7 @@ final class Statics {
             }
         }
         for (Game.LastingEffect l : g.lasting) {
-            Set<String> gives = new HashSet<>();
-            gives(l.body(), gives);
-            if (gives.contains(primitive)) {
+            if (g.lastingGives.computeIfAbsent(l.body(), Statics::givenBy).contains(primitive)) {
                 return true;
             }
         }
@@ -175,6 +174,12 @@ final class Statics {
             c.givesPlaceholder = c.placeholder;
         }
         return !c.gives.isEmpty() && c.gives.contains(primitive);
+    }
+
+    private static Set<String> givenBy(Ir.Effect body) {
+        Set<String> gives = new HashSet<>();
+        gives(body, gives);
+        return gives;
     }
 
     /** The primitives of the effects that {@link #walk} can make of a body. */
@@ -207,6 +212,7 @@ final class Statics {
 
     private static List<Effect> collectAll(Game g) {
         List<Effect> out = new ArrayList<>();
+        g.work(50 + g.lasting.size());
         for (PlayerState p : g.players) {
             for (Zone z : ZONES) {
                 for (int iid : p.zone(z)) {
@@ -242,9 +248,10 @@ final class Statics {
         // lasting effects hold modifiers too, with the bindings they were made with
         for (Game.LastingEffect l : g.lastingAlive()) {
             try {
+                g.reading = l.source();
                 walk(g, l.body(), l.env(), out, l.source());
-            } catch (Unsupported e) {
-                // not applied yet
+            } catch (RuntimeException e) {
+                g.leaveOut(e, l.source());
             }
         }
         // equipment its bearer cannot use gives nothing (Hand of Conrad's Potence under Form of the Bat, RTR 20010711)
@@ -271,6 +278,7 @@ final class Statics {
                     && CardRegistry.is(g.program(e.source()), CardType.EQUIPMENT)
                     && !g.program(e.source()).tags().contains("not_equipment_in_play")); // a location (Living Manse)
         }
+        g.work(out.size());
         return out;
     }
 
@@ -287,6 +295,9 @@ final class Statics {
         if (mode.statics().isEmpty()) {
             return;
         }
+        g.work(5);
+        int before = g.reading;
+        g.reading = iid;
         Map<String, Object> env = new HashMap<>(c.bindings);
         env.put("self", new Eval.CardRef(iid));
         env.put("you", new Eval.Meth(g.controller(iid)));
@@ -331,10 +342,11 @@ final class Statics {
                     continue;
                 }
                 walk(g, s.body(), e, out, iid);
-            } catch (Unsupported e) {
-                // not applied yet
+            } catch (RuntimeException e) {
+                g.leaveOut(e, iid);
             }
         }
+        g.reading = before;
     }
 
     private static void walk(Game g, Ir.Effect e, Map<String, Object> env, List<Effect> out, int source) {
@@ -366,6 +378,7 @@ final class Statics {
         {
             {
                 List<Ir.Expr> a = inv.args();
+                g.work(2);
                 switch (inv.primitive().name()) {
                     case "stealth", "bleed" -> out.add(new Effect(inv.primitive().name(),
                             a.get(0) == null ? -1 : Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));

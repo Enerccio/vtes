@@ -45,6 +45,11 @@ final class PlayTask extends Task {
         this.env = Map.copyOf(CardPlays.env(g, seat, play));
     }
 
+    /** The card played. */
+    int card() {
+        return play.card();
+    }
+
     private Ir.ModeProgram mode(Game g) {
         return g.program(play.card()).modes().get(play.mode());
     }

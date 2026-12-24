@@ -102,6 +102,7 @@ final class EffectTask extends Task {
     @Override
     protected Step step(Game g) {
         g.effectSource = source;
+        g.reading = source;
         while (!work.isEmpty()) {
             Work w = work.getFirst();
             work = work.subList(1, work.size());
@@ -166,6 +167,15 @@ final class EffectTask extends Task {
                     } catch (Unbound u) {
                         g.log(about(g) + "nothing to do (" + u.getMessage() + ")");
                         s = null;
+                    } catch (GameStopped x) {
+                        throw x;
+                    } catch (RuntimeException x) {
+                        // a custom card's statement that can't be run is left out, the rest goes on (ENGINE-CONV-044)
+                        if (source < 0 || !CardRegistry.custom(g.card(source).cardId)) {
+                            throw x;
+                        }
+                        g.log(about(g) + "this part could not be run (" + g.skip(source, x) + ")");
+                        s = null;
                     }
                     if (s != null) {
                         return s;
@@ -183,7 +193,12 @@ final class EffectTask extends Task {
         return DONE;
     }
 
+    int source() {
+        return source;
+    }
+
     private Step run(Game g, Ir.Effect e) {
+        g.work(1);
         switch (e) {
             case null -> {
             }

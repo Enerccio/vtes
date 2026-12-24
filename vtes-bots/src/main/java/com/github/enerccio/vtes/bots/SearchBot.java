@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.bots;
 import com.github.enerccio.vtes.engine.ActionState;
 import com.github.enerccio.vtes.engine.Agent;
 import com.github.enerccio.vtes.engine.Game;
+import com.github.enerccio.vtes.engine.GameStopped;
 import com.github.enerccio.vtes.engine.PlayerView;
 import com.github.enerccio.vtes.engine.Question;
 
@@ -78,11 +79,17 @@ public final class SearchBot implements Agent {
 
     /** Questions a rollout to the end of an action may take at most, in case an action never ends. */
     static final int ACTION_ROLLOUT = 5_000;
+    /** The score of an option that stops the sampled game ({@link GameStopped}): worse than any position. */
+    private static final double WORTHLESS = -1e9;
+    /** Sampled games stopped before the bot searches no more in this game: each took as much work as a game may. */
+    static final int STOPPED = 12;
 
     private final long seed;
     private final Config config;
     private final RuleBot rules;
     private long searches;
+    /** Sampled games that stopped so far. */
+    int stopped;
 
     /** @param samples how many sampled games each option is played on */
     public SearchBot(long seed, int samples) {
@@ -99,7 +106,7 @@ public final class SearchBot implements Agent {
     public String choose(PlayerView v, Question q) {
         boolean turn = config.turn().contains(q.kind());
         boolean action = !turn && config.action().contains(q.kind()) && v.action() != null;
-        if (!turn && !action || q.options().size() < 2) {
+        if (!turn && !action || q.options().size() < 2 || stopped >= STOPPED) {
             return rules.choose(v, q);
         }
         rules.observe(v);
@@ -116,11 +123,19 @@ public final class SearchBot implements Agent {
         for (int k = 0; k < config.samples(); k++) {
             long s = mix(seed, search, k);
             for (int i = 0; i < total.length; i++) {
+                if (total[i] <= WORTHLESS / 2) {
+                    continue;
+                }
                 Game g = v.sample(s);
                 int actionId = g.action() == null ? -1 : g.action().id();
-                g.answer(options.get(i).id());
-                total[i] += turn ? rollout(g, s, v.turnNumber() + 1, v.seat())
-                        : actionRollout(g, s, actionId, v.turnNumber(), v.seat());
+                try {
+                    g.answer(options.get(i).id());
+                    total[i] += turn ? rollout(g, s, v.turnNumber() + 1, v.seat())
+                            : actionRollout(g, s, actionId, v.turnNumber(), v.seat());
+                } catch (GameStopped e) {
+                    total[i] = WORTHLESS + g.answers().size(); // of several such lines, the one that lasts longest
+                    stopped++;
+                }
             }
         }
         int best = 0;

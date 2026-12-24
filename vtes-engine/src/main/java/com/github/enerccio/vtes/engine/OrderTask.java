@@ -22,16 +22,9 @@ final class OrderTask extends Task {
     }
 
     private boolean holds(Game g, Game.Trigger t) {
-        if (t.condition() == null) {
-            return true;
-        }
         Map<String, Object> env = new HashMap<>(t.env());
         env.putAll(bindings);
-        try {
-            return Eval.bool(g, t.condition(), env);
-        } catch (Unbound e) {
-            return false;
-        }
+        return g.holds(t, env);
     }
 
     @Override
