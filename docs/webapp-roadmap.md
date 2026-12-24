@@ -121,6 +121,15 @@ The image, `rebuild.sh`, the update watcher and *Update* in the administration o
 - An update can't be started through an HTTP API: the platform has the call (`/api/v1/admin/update`), but the app has no API and no page for its keys.
 - The app makes a copy of its database only before a migration: the platform's backups by hand and on a schedule have no page here.
 
+### 12. The manual of the card language (built)
+
+A Retype site for people who design cards (`manual/`, published by the workflow `manual.yml` to `https://enerccio.github.io/vtes`): lessons, the kinds of card, wordings with their scripts, messages, and a reference made from the
+catalog; how it is kept right is in `docs/dsl.md` → The manual. `/card-guide` and *Help* link to it. Left for later:
+
+- It is about the language and the card designer only: decks, games and computer players have no pages yet.
+- The help shows a word's explanation in the app and has no link to its place in the reference.
+- An example in the manual can't be made a card with one press, as those of `/card-guide` can.
+
 ## Open decisions
 
 | Question | Suggested |

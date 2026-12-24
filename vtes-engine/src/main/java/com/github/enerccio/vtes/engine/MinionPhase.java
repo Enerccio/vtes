@@ -402,7 +402,7 @@ final class MinionPhase extends Task {
             int minion = Integer.parseInt(parts[3]);
             CardPlays.ActionPlay a = Abilities.actions(g, seat, List.of(minion)).stream()
                     .filter(x -> x.card() == card && x.mode() == index).findFirst().orElseThrow();
-            g.push(new ActionTask(minion, a.kind(), a.target(), card, index, true));
+            g.push(new ActionTask(minion, a.kind(), a.target(), card, index, true).ofBorne(g));
             return;
         }
         int minion = Integer.parseInt(parts[1]);

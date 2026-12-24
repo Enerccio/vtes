@@ -1,6 +1,6 @@
 # The card scripting language
 
-How a card's behaviour is written. Why an external DSL at all is in `design.md` → Card scripting. The grammar is
+How a card's behaviour is written, for developers; for people who design cards there is the [manual](#the-manual). Why an external DSL at all is in `design.md` → Card scripting. The grammar is
 `vtes-dsl/src/main/antlr4/.../Vtes.g4`, the vocabulary (primitives, properties, timings, constants, word lists) is
 `vtes-dsl/src/main/java/.../catalog/Catalog.java`, and the scripts are in the `vtes-scripts`
 module, `vtes-scripts/src/main/resources/cards/`: one file per card, `library/<id>-<slug>.vtes` or `crypt/<id>-<slug>.vtes` (the slug is the name in lowercase
@@ -833,3 +833,33 @@ Build and install: the Gradle wrapper needs a JDK 17+ to run (the plugin compile
 `./gradlew test` runs the plugin tests in a headless IDE. It builds against the IDE in `~/Applications/IntelliJ IDEA.app` on macOS,
 `~/.local/share/JetBrains/Toolbox/apps/intellij-idea-ultimate` elsewhere
 (`-PideaPath=...` to change). If `~/.gradle` is not writable, set `GRADLE_USER_HOME` to another folder.
+
+## The manual
+
+`manual/` holds the manual for people who design cards, a [Retype](https://retype.com) site: `manual/cards` teaches the language and the card designer and lists wordings with their scripts,
+`manual/reference` has every word. `tools/retype_build.sh` builds it into `site/` (ignored by git; Retype: `npm install --global retypeapp@4.6.0`), and the workflow `manual.yml` publishes it to GitHub
+Pages from `master`. A part about the rest of the app would be a folder beside `cards`.
+
+**One text for one thing.** The app's page `/card-guide` stays short and works without the site; it ends with links to the manual, whose address is `vtes.manual`. This document is about the compiler, the checks and the
+decisions. What a word means stands only in the `Catalog`, from where the app's help, the plugin and the reference take it: a new word needs its explanation there, and nothing by hand elsewhere.
+
+**The reference is written by `ManualReference`** (tests of `vtes-app`) and committed, so that the site needs neither Java nor Maven. After a change of the catalog, of a card script or of `ScriptHelp`:
+
+```bash
+mvn test -pl vtes-app -am -Dtest=ManualTest -Dsurefire.failIfNoSpecifiedTests=false -Dmanual.write=true
+```
+
+`ManualTest` fails while the pages in the repository are others. A new primitive finds its page by the patterns in `ManualReference.TOPICS`; one that lands on the wrong page is named in `ELSEWHERE`.
+
+**Every script in `manual/cards` is tried** by `ManualTest`: it compiles as a custom card without a message, and whole cards work at the test table (`CardCheck`). A block that begins with `card` is a whole card. Before a
+part of one, or before a table with scripts in its second column, stands a comment that says what it is a part of; readers don't see it:
+
+| Comment | For |
+|---|---|
+| `<!-- in MASTER -->` | parts of a card of that type |
+| `<!-- in EQUIPMENT ability -->` | parts of an ability; also `effect`, `static`, `cost`, `act`, `passes`, `strike` |
+| `<!-- in MASTER if -->` | a condition or a value |
+| `<!-- wrong -->`, `<!-- wrong in MASTER effect -->` | a mistake; the next block is the message it gives |
+| `<!-- part -->` | a whole card of which the test table doesn't see everything |
+
+In such parts `v`, `m`, `c` and `p` are a vampire, a minion, a card and a player that were chosen. The test also looks up the words named in the text and the links, and asks that `wordings/index.md` lists every heading of the wordings.

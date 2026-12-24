@@ -40,6 +40,9 @@ One `NAME=value` a line, in the file `.env` beside `docker-compose.yml`; all are
 | `VTES_NAME` | `vtes-app` | the name of the container and the image, for a second VTES on the same server |
 | `TZ` | `UTC` | the time zone, `Europe/Prague` |
 
+The pages about writing cards link to the manual at `https://enerccio.github.io/vtes`. `-Dvtes.manual=<address>` names another place for it, `-Dvtes.manual=` takes the links away; nothing
+in the app needs it.
+
 ### HTTPS
 
 The app speaks plain HTTP: put a reverse proxy with HTTPS before it. The proxy has to pass WebSockets on, not buffer the answers, let requests live long and be large (the import of custom cards takes files of up to 300 MB; nginx: `client_max_body_size 300m`), and send

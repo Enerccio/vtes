@@ -51,7 +51,7 @@ Words that are always there: `you` (who plays the card), `this` (the minion that
 
 ## Disciplines
 
-A line of the text that begins with an icon is a `mode`: one way to play the card. In the text field, write the icon as three letters in square brackets: `[obf]` for the inferior one, `[OBF]` for the superior one. The script says it the same way.
+A line of the text that begins with an icon is a `mode`: one way to play the card. In the text field, write the icon as three letters in square brackets: `[obf]` for the basic one (older cards say inferior), `[OBF]` for the superior one. The script says it the same way.
 
 ```vtes
 card 1000000 "Step Into Shade" {

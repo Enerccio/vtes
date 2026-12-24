@@ -29,3 +29,7 @@ custom-cards/
 /vtes-data/
 /.rebuild-deployed
 /.update-watcher.lock*
+
+# the manual's generated site (tools/retype_build.sh) and Retype's list of it
+/site/
+retype.manifest

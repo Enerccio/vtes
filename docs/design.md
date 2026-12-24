@@ -2443,6 +2443,8 @@ vtes/
 - `native "id"` is the escape hatch to a registered Java class, for cards the DSL can't express (aim for about 5%).
   Each native card is a sign the DSL is missing a primitive.
 - Card scripts are compiled at build time, so a broken script fails the build.
+- **The language is explained once.** What a word means is a sentence of the catalog; the app's help, the IDE plugin's word list and the reference of the manual (`manual/`, for people who design cards) are
+  made from it, and tests fail when a copy in the repository is older. The manual's examples are compiled and tried by a test (`docs/dsl.md` → The manual).
 - **Built** (`vtes-dsl`, language reference in `docs/dsl.md`). The primitives came from scripting the 62 Milestone 1 cards
   (both V5 precons) plus Rötschreck, instead of a made-up 50-card sample. Decisions:
   - **Every primitive is a plain call** checked against a catalog (`catalog/Catalog.java`: primitives, properties, timings,

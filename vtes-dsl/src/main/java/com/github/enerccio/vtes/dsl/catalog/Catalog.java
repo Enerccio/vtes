@@ -75,13 +75,136 @@ public final class Catalog {
     private static final Values COUNTERS = Values.free("the name of the counters: any word, the same wherever the card speaks of them");
     private static final Values CARD_NAME = Values.free("the name of a card, exactly as it is printed");
     private static final Values CITY = Values.free("the name of a city");
+    /** The tags that stand for a word printed on cards, with what they mean in the game. */
+    private static final Values PRINTED_TAGS = Values.only("a word printed on the card",
+            "unique", "Unique: while two copies are in play, they are contested.",
+            "location", "A location. A master card with it stays in play by itself.",
+            "hunting_ground", "A hunting ground. With \"limit 1 per turn per minion shared hunting_ground\" a vampire gains blood from only one of them each turn.",
+            "trifle", "A trifle: it gives back the master phase action it took, once each master phase.",
+            "out_of_turn", "An out-of-turn master card: it is played outside your own turn, at the time its \"when\" says.",
+            "limited", "What the text calls (limited): only one bleed modifier, or one additional strike, of that sort for an action or a round.",
+            "title", "The card gives its bearer a title.",
+            "boon", "A boon.",
+            "investment", "An investment.",
+            "archetype", "An archetype.",
+            "trophy", "A trophy: it does nothing until it is put on a vampire that burned a Red List minion.",
+            "contract", "A contract. The Assamite it names is found with contract_for.",
+            "watchtower", "A watchtower.",
+            "path", "A Path card.",
+            "government", "A Government event.",
+            "gehenna", "A Gehenna event.",
+            "inconnu", "An Inconnu event.",
+            "inquisition", "An Inquisition event.",
+            "hunter_list", "A hunter-list of the imbued.",
+            "weapon", "A weapon. Its strike stands in a \"strike\" block.",
+            "gun", "A gun (a weapon too: tag both). Ammo and aims look for it.",
+            "melee", "A melee weapon (a weapon too: tag both).",
+            "ammo", "Ammo, put on a gun.",
+            "vehicle", "A vehicle.",
+            "electronic", "An electronic equipment.",
+            "haven", "A haven.",
+            "aim", "An aim: played as the minion chooses a strike.",
+            "grapple", "A grapple.",
+            "frenzy", "A frenzy card, which other cards cancel or are immune to.",
+            "skin", "A Skin card.",
+            "condemnation", "A Condemnation.",
+            "derivative", "A derivative hunting ground, which the others of its sort don't count.",
+            "operation_antigen", "A card of Operation Antigen.",
+            "infernal", "An infernal minion: it doesn't unlock as normal; its controller burns 1 pool to unlock it.",
+            "black_hand", "A Black Hand vampire.",
+            "seraph", "A Seraph of the Black Hand (tag black_hand too).",
+            "red_list", "A Red List minion.",
+            "scarce", "A scarce clan: to influence the vampire out costs 3 pool for each vampire of the clan you already control.",
+            "slave", "A slave. Which clan it serves is read from its text.",
+            "bahari", "A Bahari.",
+            "mithraic", "A member or a card of the Mithraic Mysteries.",
+            "demon", "A demon. What counts for \"a demon\" is the first sentence of the text.",
+            "mage", "A mage. What counts for \"a mage\" is the first sentence of the text.",
+            "ghoul", "A ghoul. What counts for \"a ghoul\" is the first sentence of the text.");
+    /** The tags that say how a card is played or what is special about it, which its text says in a sentence. */
+    private static final Values OTHER_TAGS = Values.only("something special about the card",
+            "wake", "A reaction that wakes a locked minion; it may answer a card being played as one that is unlocked would.",
+            "cancel_as_played", "The card cancels another one as that is played, so the minion may play it at that moment.",
+            "first_strike", "On a mode or card with a strike: the strike has first strike.",
+            "undodgeable", "The strike can't be dodged.",
+            "usable_locked", "A locked minion can play or use it too. \"Only usable by a locked minion\" is \"requires this.locked\" instead.",
+            "from_torpor", "A vampire in torpor can play it in combat.",
+            "any_turn", "An out-of-turn master card that may be played in your own turn too.",
+            "own_minion_phase", "An out-of-turn master card that may be played in your own minion phase too.",
+            "no_action", "On a mode of a reaction: usable as a card is played even though there is no action.",
+            "acts_off_turn", "The minion can take its action in another Methuselah's minion phase.",
+            "acts_when_recruited", "The ally can act in the turn it is recruited.",
+            "bystander", "A combat card that a minion outside the combat can play.",
+            "outsider", "A combat card that any Methuselah can play, also without a minion in the combat.",
+            "combine_modes", "More than one Discipline can be used to play the card: every set of its modes is a way to play it. At most 4 modes.",
+            "announced_count", "An action card for which a number is chosen as it is played. The number is X.",
+            "announced_cost", "A lower cost that the card offers is chosen as the action is announced, not as the cost is paid.",
+            "announced_lock", "The card is locked as its action is announced, and stays locked when the action fails.",
+            "one_blood_less", "On a mode: \"as above, but this card costs 1 less blood\".",
+            "setite_discount", "On a mode: it costs the Ministry 1 less blood.",
+            "cancelable_for_pool", "Any other Methuselah can cancel the card as it is played by burning 2 pool; its cost isn't paid then.",
+            "cancelable_by_blocker", "The blocking minion's Methuselah can cancel the card as it is played by burning 1 pool.",
+            "discard_one_combat_to_cancel", "The opposing Methuselah can discard a combat card to cancel the card as it is played.",
+            "discard_two_combat_to_cancel", "The opposing Methuselah can discard two combat cards to cancel the card as it is played.",
+            "directed_all", "The action is directed at every Methuselah it does something to, not at one.",
+            "directed_ally_controllers", "The action is directed at everybody who controls an ally.",
+            "directed_clan_controllers", "The action is directed at everybody who controls a vampire of the clan that was chosen.",
+            "directed_discipline_controllers", "The action is directed at everybody who controls a card that requires the Discipline.",
+            "directed_bishop_controllers", "The action is directed at the controllers of the bishops that were chosen.",
+            "directed_predator_prey", "The action is directed at your predator and your prey, as far as their minions are chosen.",
+            "blockable_any_seat", "Every vampire at the table may try to block the action.",
+            "fizzles_if_all_targets", "An action with \"up to two\" targets has no effect only when all of them are gone.",
+            "forced_action", "The minion the card is on must take the card's action when it can (must_take_card_action).",
+            "repeatable_costlier", "On a mode: a minion may take the action again in the same turn, for 1 more blood each time.",
+            "hunt_burns_target", "A hunt that takes its blood from a target: \"+1 hunt\" comes from the blood bank all the same.",
+            "bleed_or_vote", "For \"limit … shared\": one limit for \"to get +1 bleed or an additional vote\".",
+            "either_ability", "For \"limit … shared\": one limit for several abilities of the card, \"once each turn … or …\".",
+            "thin_air", "For \"limit … shared\": Into Thin Air and Lost in Crowds, of which a minion plays one in an action.",
+            "bleed_intercept", "For \"limit … shared\": Elder Intervention and Pack Tactics, of which a minion plays one in an action.",
+            "split_the_veil", "For \"limit … shared\": Split the Veil.",
+            "two_lands", "For \"limit … shared\".",
+            "father_anthony", "For \"limit … shared\".",
+            "web_of_knives_recruit", "For \"limit … shared\".",
+            "not_additional", "For strikes that can't be used as an additional strike. What keeps them from it is \"requires not combat.additional\".",
+            "dream_world_superior", "For \"limit … shared\": Dream World at superior.",
+            "grant_once_each_turn", "What the card lets its bearer play as if it had a Discipline is played once each turn.",
+            "keeps_control", "Offered as control of a vampire of yours is about to change.",
+            "still_controlled", "Put on another Methuselah's minion, the card stays yours. Without it a card on a minion belongs to the minion's controller, but for master cards.",
+            "controlled_by_user", "Put on a minion, the card stays under the control of who used it.",
+            "stays_in_play", "Put on an uncontrolled vampire, the card stays there and works.",
+            "outlasts_oust", "The card in play stays when its player is ousted.",
+            "unmovable", "The equipment can't be moved or stolen.",
+            "unmovable_while_ready", "The equipment can't be moved or stolen while its bearer is ready.",
+            "burns_leaving_ready", "The card is burned as its vampire is about to leave the ready region.",
+            "removed_after_play", "The card is removed from the game once it is played.",
+            "removed_on_leaving", "The card is removed from the game as it leaves play.",
+            "kept_after_new_combat", "What it does at the end of combat waits when another combat follows.",
+            "end_of_combat", "What the card does \"at the end of combat\" can be done before or after other cards that are played then.",
+            "also_before_strikes", "A combat card played before strikes resolve that may be played before they are chosen too.",
+            "when_choosing_strike", "On a mode: it is played as strikes are chosen.",
+            "represents_equipment", "A combat card that lies on the minion as an equipment.",
+            "strike_from_hand", "With represents_equipment: the card is played as a strike and lies on the minion after it.",
+            "not_equipment_in_play", "An equipment in the hand that is something else in play, a location for example.",
+            "no_ammo", "A gun that takes no ammo.",
+            "restricts_equipment", "A frenzy card that keeps a minion from using equipment: cards that cancel such a one look for the tag.",
+            "restricts_strikes", "A card that keeps a minion from some strikes: cards that cancel such a one look for the tag.",
+            "affects_opponent", "The card works on the opposing minion, so one that is immune to such cards is spared.",
+            "burns_if_prevented", "The weapon is burned when all of its damage is prevented.",
+            "fortitude_burns", "The weapon is burned when all of its damage is prevented with Fortitude.",
+            "double_mend", "A vampire burns twice as much blood to mend the weapon's damage.",
+            "dodged_backlash", "The strike hurts the striking minion when it is dodged.",
+            "ghoul_weapon", "A retainer that may use a weapon of its employer.",
+            "beretta", "Beretta 9mm: two of them on one minion.",
+            "play_stored", "Cards that lie on this one (store) are played from there as from the hand.",
+            "play_stored_combat", "The combat card that lies on this one is used from there once each combat.",
+            "play_stored_magazine", "The ammo that lies on this card is used from there.",
+            "inscription", "The card that lies on this one is used from there, its cost already paid.",
+            "hold", "One of the Holds: cards with the name of the one that lies on it cost more.",
+            "no_transfers", "No transfers move blood to or from the vampire the card is on.",
+            "ordered_by_acting", "What the card does at the same time as others is put in order by the acting Methuselah.",
+            "no_entry_conviction", "The imbued gains no conviction as it enters play.");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("repeatable_costlier", "directed_predator_prey", "directed_bishop_controllers", "two_lands", "father_anthony", "web_of_knives_recruit", "burns_if_prevented", "affects_opponent", "announced_lock", "split_the_veil", "bleed_intercept", "thin_air", "either_ability", "operation_antigen", "mithraic", "burns_leaving_ready", "bahari", "blockable_any_seat", "acts_off_turn", "hunt_burns_target", "hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "setite_discount", "dream_world_superior", "discard_one_combat_to_cancel", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "directed_clan_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "outlasts_oust", "ordered_by_acting", "fizzles_if_all_targets", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
-            "weapon", "gun", "melee", "path", "derivative", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
-            "gehenna", "government", "trophy", "skin", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost", "announced_count", "kept_after_new_combat", "grant_once_each_turn",
-            "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
-            "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "unmovable", "double_mend",
-            "play_stored_magazine");
+    public static final Set<String> TAGS = java.util.stream.Stream.of(PRINTED_TAGS, OTHER_TAGS).flatMap(v -> v.names().stream()).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     public record Const(String name, Type type, Object value) {
     }
@@ -141,6 +264,16 @@ public final class Catalog {
 
     public static Map<String, Const> constants() {
         return Collections.unmodifiableMap(CONSTANTS);
+    }
+
+    /** Each tag with what it means: those that are words printed on cards, or the others. */
+    public static Map<String, String> tags(boolean printed) {
+        return (printed ? PRINTED_TAGS : OTHER_TAGS).words();
+    }
+
+    /** What a tag means, null when there is no such tag. */
+    public static String tag(String name) {
+        return PRINTED_TAGS.words().getOrDefault(name, OTHER_TAGS.words().get(name));
     }
 
     /** What fits a parameter when that is one of certain words: the words themselves, or null when any value of its type does. */
@@ -1702,13 +1835,13 @@ public final class Catalog {
                 + "just declared included (Glaser Rounds: \"not usable the first time the gun is used in a given combat\").");
         prop(CARD, "combat_damage", INT, "The damage the weapon has inflicted in the current combat, after prevention, "
                 + "environmental damage aside (Wooden Stake: \"if more than 1 damage is inflicted ... by this weapon in a given combat\").");
-        prop(CARD, "locked", BOOL, "");
+        prop(CARD, "locked", BOOL, "The card or minion is locked.");
         prop(CARD, "held_locked", BOOL, "The minion does not unlock as normal (Rötschreck, Sensory Deprivation): Fata Amria "
                 + "can't be burned then (LSJ 20020109).");
         prop(CARD, "unlocked_at_turn_start", BOOL, "The minion was ready and unlocked as its controller's turn began, "
                 + "before the unlock phase unlocked anything (Dr. Jest). Read in that turn.");
-        prop(CARD, "card_type", CARD_TYPE, "");
-        pred(CARD, "has_tag", BOOL, "", req("tag", TAG));
+        prop(CARD, "card_type", CARD_TYPE, "Its type: Equipment, Ally, Action_Modifier.");
+        pred(CARD, "has_tag", BOOL, "It has that tag: has_tag(#location).", req("tag", TAG));
         pred(CARD, "had_tagged", BOOL, "The card had a card with the tag on it as it was last burned (Husamettin: \"a vampire "
                 + "with a contract on them\").", req("tag", TAG));
         pred(CARD, "contract_for", BOOL, "The minion has a contract on it for which the vampire was chosen (The Khabar: "
@@ -1799,18 +1932,18 @@ public final class Catalog {
         prop(MINION, "starting_life", INT, "An ally's or retainer's starting life (Vagabond Mystic: \"fewer life than its "
                 + "starting life\").");
         prop(MINION, "ready", BOOL, "In the ready region.");
-        prop(MINION, "in_torpor", BOOL, "");
-        prop(MINION, "in_combat", BOOL, "");
+        prop(MINION, "in_torpor", BOOL, "In the torpor region.");
+        prop(MINION, "in_combat", BOOL, "In a combat that is under way.");
         prop(MINION, "going_to_torpor", BOOL, "Going to torpor at the end of this round of combat (\"not usable by a vampire "
                 + "going to torpor\").");
         prop(MINION, "being_diablerized", BOOL, "The vampire would be burned by a diablerie (Consume the Dead: \"by any means "
                 + "except diablerie\").");
         prop(MINION, "being_burned", BOOL, "Being burned at the end of this round of combat.");
-        prop(MINION, "is_ally", BOOL, "");
-        prop(MINION, "is_vampire", BOOL, "");
+        prop(MINION, "is_ally", BOOL, "An ally.");
+        prop(MINION, "is_vampire", BOOL, "A vampire.");
         prop(MINION, "equipped", BOOL, "The minion has an equipment card on it (Canine Horde [ANI]: no equipment, no strike).");
         prop(MINION, "titled", BOOL, "Has an active title.");
-        prop(MINION, "title", TITLE, "");
+        prop(MINION, "title", TITLE, "The title of the vampire.");
         prop(MINION, "clan", CLAN, "Layered attribute.");
         prop(MINION, "sect", SECT, "Layered attribute (Fall of the Camarilla rewrites it).");
         prop(MINION, "capacity", INT, "Zone-dependent (docs/design.md, Capacity outside play).");
@@ -1853,9 +1986,9 @@ public final class Catalog {
         pred(MINION, "meets_requirements", BOOL, "The minion could play the card (its requirements and costs).",
                 req("card", CARD));
 
-        prop(METHUSELAH, "pool", INT, "");
-        prop(METHUSELAH, "prey", METHUSELAH, "");
-        prop(METHUSELAH, "predator", METHUSELAH, "");
+        prop(METHUSELAH, "pool", INT, "The Methuselah's pool.");
+        prop(METHUSELAH, "prey", METHUSELAH, "The Methuselah's prey.");
+        prop(METHUSELAH, "predator", METHUSELAH, "The Methuselah's predator.");
         prop(METHUSELAH, "torpor_vampires", INT, "Vampires in torpor the Methuselah controls (Dragonbound, Augury of Doom).");
         pred(METHUSELAH, "oldest_capacity", INT, "The highest capacity among the ready vampires the Methuselah controls (of the "
                 + "clan, if given); 0 with none (Brujah Debate: \"one of the oldest Brujah they control\").", opt("clan", CLAN));
@@ -1895,12 +2028,12 @@ public final class Catalog {
         prop(METHUSELAH, "has_edge", BOOL, "The Methuselah has the Edge.");
         prop(METHUSELAH, "hand_size", INT, "Hand size with every modifier.");
 
-        prop(ACTION, "kind", ACTION_KIND, "");
-        prop(ACTION, "acting", MINION, "");
+        prop(ACTION, "kind", ACTION_KIND, "What kind of action it is: bleed, hunt, political.");
+        prop(ACTION, "acting", MINION, "The acting minion.");
         prop(ACTION, "target", METHUSELAH, "The Methuselah a directed action is directed at.");
-        prop(ACTION, "directed", BOOL, "");
-        prop(ACTION, "undirected", BOOL, "");
-        prop(ACTION, "blocked", BOOL, "");
+        prop(ACTION, "directed", BOOL, "It is a directed action, (D).");
+        prop(ACTION, "undirected", BOOL, "It is no directed action.");
+        prop(ACTION, "blocked", BOOL, "The action was blocked.");
         prop(ACTION, "blocker", MINION, "The minion that blocked it, if any; while a block is attempted, the minion attempting it.");
         prop(ACTION, "attempting", BOOL, "A block attempt is under way (state B, Rulebook p. 26), not yet resolved.");
         prop(ACTION, "diablerie", BOOL, "A diablerise action (Depravity: \"during diablerie actions\").");
@@ -1982,7 +2115,7 @@ public final class Catalog {
         pred(ACTION, "block_decided", BOOL, "The Methuselah has declined to block the action or has a block attempt under way or made "
                 + "(Netwar [aus]: the target declares first, LSJ 20100507).", req("player", METHUSELAH));
 
-        prop(REFERENDUM, "passed", BOOL, "");
+        prop(REFERENDUM, "passed", BOOL, "The referendum has passed.");
         prop(REFERENDUM, "auto_pass", BOOL, "The referendum passes automatically, with no polling (Vox Domini: \"not usable on "
                 + "a referendum that is automatically passing\").");
         prop(REFERENDUM, "political", BOOL, "Called by a political action, not by a blood hunt (\"only usable during the polling "
@@ -1995,7 +2128,7 @@ public final class Catalog {
                 + "action or a blood hunt).");
         pred(REFERENDUM, "has_cast", BOOL, "The vampire has cast votes or ballots in it.", req("minion", MINION));
 
-        pred(COMBAT, "involves", BOOL, "", req("minion", MINION));
+        pred(COMBAT, "involves", BOOL, "The minion is one of the two in the combat.", req("minion", MINION));
         pred(COMBAT, "played_named", INT, "How many cards of that name were played in this combat so far, by either "
                 + "combatant (Groaning Corpse: \"X is the number of Groaning Corpses already played this combat\"); by: only "
                 + "those that minion played this round (The Oath: \"a vampire gains blood from a Taste of Vitae\").",
@@ -2009,13 +2142,13 @@ public final class Catalog {
         prop(CARD, "redirects", BOOL, "The card changes the target of a bleed (Terra Incognita: \"a card that would retarget a bleed\").");
         pred(COMBAT, "blood_lost_to_damage", INT, "The blood (life, for an ally) the minion lost to damage this round "
                 + "(Taste of Vitae).", req("minion", MINION));
-        pred(COMBAT, "opponent_of", MINION, "", req("minion", MINION));
+        pred(COMBAT, "opponent_of", MINION, "The other minion in the combat.", req("minion", MINION));
         pred(COMBAT, "stole_from", BOOL, "This round, the thief stole blood or life from the victim with a strike (The "
                 + "Oath).", req("thief", MINION), req("victim", MINION));
         pred(COMBAT, "burned", BOOL, "The minion was burned in this combat: its opponent burned it (Soul Stealing [NEC], "
                 + "LSJ 20090922).", req("minion", MINION));
         pred(COMBAT, "strike_of", STRIKE, "The minion's pending (declared) strike this round.", req("minion", MINION));
-        prop(COMBAT, "round", INT, "");
+        prop(COMBAT, "round", INT, "Which round it is, 1 for the first.");
         prop(COMBAT, "queued", BOOL, "A combat is queued after this one (Psyche! [CEL]): no other can be (RTR 20020501), and no "
                 + "\"would end\" replacement can be played after it (ANK 20191219).");
         prop(COMBAT, "pending_combat", BOOL, "A combat begun by an effect in this one waits for it to end (Blissful Agony [VAL]): no "
@@ -2053,8 +2186,8 @@ public final class Catalog {
         prop(STRIKE, "weapon", CARD, "The weapon the strike is made with (none for a hand strike or a strike card): ammo is "
                 + "usable only on a gun's strike (`combat.strike_of(this).weapon.has_tag(#gun)`).");
 
-        prop(DAMAGE, "target", MINION, "");
-        prop(DAMAGE, "amount", INT, "");
+        prop(DAMAGE, "target", MINION, "The minion that takes the damage.");
+        prop(DAMAGE, "amount", INT, "How much damage it is.");
         prop(DAMAGE, "from_strike", BOOL, "Provenance: inflicted as a strike.");
         prop(DAMAGE, "initial", BOOL, "Inflicted by the round's initial strike, not an additional one (Superior Mettle [FOR]).");
         prop(DAMAGE, "aggravated", INT, "How much of the damage is aggravated.");
@@ -2411,8 +2544,8 @@ public final class Catalog {
         timing("being_ousted", Timing.Kind.WINDOW, "A Methuselah is about to be ousted (docs/design.md, Boons and ousting): "
                 + "out-of-turn cards that keep them in the game (Life Boon).", Map.of("ousted", METHUSELAH));
         timing("blocked", Timing.Kind.EVENT, "A block attempt succeeded.", ordered("action", ACTION, "blocker", MINION));
-        timing("combat_begins", Timing.Kind.EVENT, "", Map.of("combat", COMBAT));
-        timing("combat_ends", Timing.Kind.EVENT, "", Map.of("combat", COMBAT));
+        timing("combat_begins", Timing.Kind.EVENT, "A combat has begun, before range is determined in its first round.", Map.of("combat", COMBAT));
+        timing("combat_ends", Timing.Kind.EVENT, "A combat has ended.", Map.of("combat", COMBAT));
         timing("round_ends", Timing.Kind.WINDOW_AND_EVENT, "The end of a round of combat, after damage resolution (Taste of "
                 + "Vitae, Disarm), before presses; as an event, raised as it begins (Violet Tremain).", Map.of("combat", COMBAT));
         timing("influenced", Timing.Kind.WINDOW, "Right after you move a vampire from your uncontrolled region to your ready "
@@ -2463,7 +2596,7 @@ public final class Catalog {
         timing("minion_removed", Timing.Kind.EVENT, "A minion in play was removed from the game as its Methuselah was "
                 + "ousted (The Black Throne, ANK 20180129-2); the cards it had are read with had_tagged.",
                 ordered("minion", MINION, "was_ready", BOOL));
-        timing("successful_bleed", Timing.Kind.EVENT, "", act);
+        timing("successful_bleed", Timing.Kind.EVENT, "A bleed was successful, for 1 or more.", act);
         timing("bleed_would_succeed", Timing.Kind.WINDOW, "A bleed would be successful (for 1 or more): after action "
                 + "modifiers, once the other Methuselahs have declined to block and to play reactions, for the acting "
                 + "Methuselah (Spying Mission [OBF], FAQ p. 50); nothing else is played until the action resolves "

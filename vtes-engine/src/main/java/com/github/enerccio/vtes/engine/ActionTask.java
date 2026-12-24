@@ -40,6 +40,8 @@ final class ActionTask extends Task {
     private final int mode;
     /** An ability of a card in play (Pentex(TM) Subversion's burn action), not an action card. */
     private final boolean ability;
+    /** The ability is of equipment that the acting minion bore as the action was announced: not when another minion acts to steal it (Shaal Fragment). */
+    private boolean fromBorne;
     /** The vampire in torpor of a rescue or diablerise action, -1 for none. */
     private final int victim;
     /** An action ended as failed goes on to its after-resolution window (G00157). */
@@ -83,6 +85,12 @@ final class ActionTask extends Task {
     /** The same action, with its X chosen. */
     ActionTask withX(int x) {
         this.x = x;
+        return this;
+    }
+
+    /** The same action of an ability, whose card is asked now whether the acting minion bears it. */
+    ActionTask ofBorne(Game g) {
+        fromBorne = ability && g.card(card).zone == Zone.ON_CARD && g.card(card).host == acting;
         return this;
     }
 
@@ -1783,7 +1791,7 @@ final class ActionTask extends Task {
         }
         if (ability) {
             CardInstance c = g.card(card);
-            boolean equipmentMoved = CardRegistry.is(g.program(card), CardType.EQUIPMENT)
+            boolean equipmentMoved = fromBorne && CardRegistry.is(g.program(card), CardType.EQUIPMENT)
                     && !(c.zone == Zone.ON_CARD && c.host == acting);
             if (!Game.inPlay(c.zone) || equipmentMoved) {
                 return g.name(card) + " no longer provides it";

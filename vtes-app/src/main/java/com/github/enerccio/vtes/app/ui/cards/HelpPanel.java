@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.ui.cards;
 
+import com.github.enerccio.vtes.app.cards.Manual;
 import com.github.enerccio.vtes.app.cards.ScriptHelp;
 import com.github.enerccio.vtes.app.cards.ScriptHelp.Word;
 import com.github.enerccio.vtes.dsl.ir.Ir;
@@ -33,6 +34,8 @@ class HelpPanel extends Div {
 
     @Autowired
     private ScriptHelp help;
+    @Autowired
+    private Manual manual;
 
     /** Puts text at the caret. */
     private final Consumer<String> insert;
@@ -58,7 +61,13 @@ class HelpPanel extends Div {
         });
         Anchor guide = new Anchor("card-guide", "How cards are written");
         guide.setTarget(AnchorTarget.BLANK);
-        add(guide, asked, found);
+        Div guides = new Div(guide);
+        guides.addClassName("help-guides");
+        String wordings = manual.page("cards/wordings");
+        if (wordings != null) {
+            guides.add(new Anchor(wordings, "Manual on the web", AnchorTarget.BLANK));
+        }
+        add(guides, asked, found);
         begin();
     }
 

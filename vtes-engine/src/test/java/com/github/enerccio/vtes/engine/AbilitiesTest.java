@@ -212,4 +212,19 @@ class AbilitiesTest {
         assertEquals(1, s.asked("Bob", "action.block").size(), "a bleed can be blocked");
         assertFalse(s.labels().stream().anyMatch(l -> l.startsWith("Tamoszius")), "still locked: no action");
     }
+
+    /** Shaal Fragment: "Any vampire can steal this equipment as a (D) action". The acting vampire need not bear it, unlike in G00139. */
+    @Test
+    void equipmentStolenByItsOwnAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int angel = s.ready("Anna", "Angel", 2);
+        int anson = s.ready("Bob", "Anson", 3);
+        int shaal = s.on("Bob", "Shaal Fragment", anson);
+        s.turn("Anna", Phase.MINION).g.next();
+        String steal = s.labels().stream().filter(l -> l.contains("Shaal Fragment")).findFirst().orElseThrow(() -> new AssertionError(s.labels().toString()));
+        s.answer("Anna: " + steal);
+        s.run();
+        assertEquals(angel, s.c(shaal).host, String.join("\n", s.g.log()));
+        assertTrue(s.c(anson).attached.isEmpty());
+    }
 }

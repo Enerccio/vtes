@@ -278,6 +278,11 @@
         <constructor-arg index="1" value="${vtes.notes:}" />
         <constructor-arg index="2" ref="configuration" />
     </bean>
+
+    <!-- where the manual of the card language is on the web; an empty vtes.manual: no links to it -->
+    <bean id="manual" class="com.github.enerccio.vtes.app.cards.Manual">
+        <constructor-arg value="${vtes.manual:https://enerccio.github.io/vtes}" />
+    </bean>
     <!-- the card images: images in the data folder, or the folder vtes.images (-Dvtes.images=...) -->
     <bean class="com.github.enerccio.vtes.app.images.CardImages" depends-on="configuration">
         <constructor-arg index="0" value="${vtes.images:}" />

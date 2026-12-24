@@ -19,7 +19,7 @@ public enum Skeleton {
             [aus] A ready vampire you control gains 1 blood.
             [AUS] As above, but the vampire gains 2 blood.\"""
             """, """
-            // one mode for each level of the Discipline: [aus] is inferior, [AUS] superior
+            // one mode for each level of the Discipline: [aus] is the basic one, [AUS] superior
             mode [aus] {
               act other undirected { stealth(+1) }
               target v: vampire where v.ready and v.controller == you

@@ -437,6 +437,9 @@ that has changed since is thrown away. In a script of 20,000 characters `ScriptH
 `/card-guide` (`CardGuideView`, the text in `help/card-guide.md`) is **"How cards are written"**: the language for designers, from the action with +1 bleed over modes, reactions, combat, masters, permanents and votes to vampires, each with a whole card
 that *Make a card of it* turns into one's own. `ScriptHelpTest` compiles every example and has the test table use it.
 
+The guide is one page and is read by the model that writes scripts too, so it stays short. The **manual** goes on from there (`manual/`, on the web; `dsl.md` → The manual): the guide's end and the *Help* part
+link to it, at the address `vtes.manual` (`cards.Manual`; empty: no links).
+
 Not built: empty modes written from `[dom]` lines.
 
 **Pictures.** Built: `CardImageServlet` gives `card-image/<id>.jpg` for ids from 1,000,000 from `CustomCardImages`: the last published version, for the owner or when shared, else 404 (the table then draws the card's name, as for any missing image).

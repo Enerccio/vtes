@@ -276,7 +276,7 @@ public final class ScriptHelp {
         List<Word> out = new ArrayList<>();
         part(out, "traits", "traits { \u2026 }", "What is printed on the card: its type, its cost, its Disciplines, its text. The form beside the script writes them.");
         part(out, "tags", "tags unique, location", "The words on the card's first line that mean something in the rules: unique, location, gun, trifle.");
-        part(out, "mode", "mode [aus] { \u2026 }", "One way to play the card: [aus] with the inferior Discipline, [AUS] with the superior one, [REACTION] for a card of two types, or \"a name\" for a choice that has no icon.");
+        part(out, "mode", "mode [aus] { \u2026 }", "One way to play the card: [aus] with the basic Discipline, [AUS] with the superior one, [REACTION] for a card of two types, or \"a name\" for a choice that has no icon.");
         part(out, "requires", "requires this.titled", "What has to be true to play the card. \"this\" is the minion that plays it.");
         part(out, "when", "when during_action", "When it can be used, if its type doesn't say that already. Which times there are: look for \"time\" words.");
         part(out, "target", "target v: vampire where v.ready", "Something that is chosen as the card is played. It gets a name, here v, and \"where\" says what fits.");
@@ -326,7 +326,7 @@ public final class ScriptHelp {
         Catalog.constants().values().stream().sorted(Comparator.comparing(Catalog.Const::name)).forEach(c -> names.computeIfAbsent(c.name(), x -> new ArrayList<>()).add(c.type()));
         names.forEach((name, types) -> out.add(new Word(name, Kind.VALUE, name, "A name: " + types.stream().map(t -> t.dslName().replace('_', ' ')).distinct().collect(Collectors.joining(", ")) + ".")));
         for (String t : new TreeSet<>(Catalog.TAGS)) {
-            out.add(new Word(t, Kind.TAG, "tags " + t, "A tag of a card; in a condition it is written #" + t + "."));
+            out.add(new Word(t, Kind.TAG, "tags " + t, Catalog.tag(t) + " In a condition it is written #" + t + "."));
         }
         return List.copyOf(out);
     }

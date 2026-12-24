@@ -1,0 +1,21 @@
+# VTES manual - https://retype.com
+# Sources are in manual/, the generated site is written to site/ (not in the repository, ignored by git; docs/ holds sources here).
+# The Manual workflow (.github/workflows/manual.yml) builds it and publishes it to GitHub Pages
+# (Settings → Pages → Source: GitHub Actions). Build it locally with tools/retype_build.sh.
+# manual/reference is written by ManualTest (vtes-app) from the language itself.
+input: manual
+output: site
+
+url: https://enerccio.github.io/vtes
+
+branding:
+  title: VTES
+  label: Manual
+
+links:
+  - text: GitHub
+    link: https://github.com/Enerccio/vtes
+    icon: mark-github
+
+footer:
+  copyright: "Unofficial: not affiliated with the publishers of the game."

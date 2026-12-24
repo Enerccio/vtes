@@ -604,11 +604,11 @@ PROP	card	controller	methuselah	-	Derived on read (docs/design.md, Ownership vs 
 PROP	card	owner	methuselah	-	Fixed at deck load.
 PROP	card	combat_uses	int	-	How many times the weapon has been used for a strike in the current combat, the strike just declared included (Glaser Rounds: "not usable the first time the gun is used in a given combat").
 PROP	card	combat_damage	int	-	The damage the weapon has inflicted in the current combat, after prevention, environmental damage aside (Wooden Stake: "if more than 1 damage is inflicted ... by this weapon in a given combat").
-PROP	card	locked	bool	-	
+PROP	card	locked	bool	-	The card or minion is locked.
 PROP	card	held_locked	bool	-	The minion does not unlock as normal (Rötschreck, Sensory Deprivation): Fata Amria can't be burned then (LSJ 20020109).
 PROP	card	unlocked_at_turn_start	bool	-	The minion was ready and unlocked as its controller's turn began, before the unlock phase unlocked anything (Dr. Jest). Read in that turn.
-PROP	card	card_type	card_type	-	
-PROP	card	has_tag	bool	tag:tag:r	
+PROP	card	card_type	card_type	-	Its type: Equipment, Ally, Action_Modifier.
+PROP	card	has_tag	bool	tag:tag:r	It has that tag: has_tag(#location).
 PROP	card	had_tagged	bool	tag:tag:r	The card had a card with the tag on it as it was last burned (Husamettin: "a vampire with a contract on them").
 PROP	card	contract_for	bool	assassin:minion:r	The minion has a contract on it for which the vampire was chosen (The Khabar: Honor: "this Assamite has been chosen for a contract on the opposing minion").
 PROP	card	first_of_name_in_play	bool	-	The card is the earliest copy of its name in play (Illuminate: "not cumulative with any other Illuminate in play").
@@ -689,16 +689,16 @@ PROP	minion	follows	bool	path:string:r	The vampire follows the Sabbat Path ("Cat
 PROP	minion	blood	int	-	Blood, or life for an ally.
 PROP	minion	starting_life	int	-	An ally's or retainer's starting life (Vagabond Mystic: "fewer life than its starting life").
 PROP	minion	ready	bool	-	In the ready region.
-PROP	minion	in_torpor	bool	-	
-PROP	minion	in_combat	bool	-	
+PROP	minion	in_torpor	bool	-	In the torpor region.
+PROP	minion	in_combat	bool	-	In a combat that is under way.
 PROP	minion	going_to_torpor	bool	-	Going to torpor at the end of this round of combat ("not usable by a vampire going to torpor").
 PROP	minion	being_diablerized	bool	-	The vampire would be burned by a diablerie (Consume the Dead: "by any means except diablerie").
 PROP	minion	being_burned	bool	-	Being burned at the end of this round of combat.
-PROP	minion	is_ally	bool	-	
-PROP	minion	is_vampire	bool	-	
+PROP	minion	is_ally	bool	-	An ally.
+PROP	minion	is_vampire	bool	-	A vampire.
 PROP	minion	equipped	bool	-	The minion has an equipment card on it (Canine Horde [ANI]: no equipment, no strike).
 PROP	minion	titled	bool	-	Has an active title.
-PROP	minion	title	title	-	
+PROP	minion	title	title	-	The title of the vampire.
 PROP	minion	clan	clan	-	Layered attribute.
 PROP	minion	sect	sect	-	Layered attribute (Fall of the Camarilla rewrites it).
 PROP	minion	capacity	int	-	Zone-dependent (docs/design.md, Capacity outside play).
@@ -762,9 +762,9 @@ PROP	methuselah	used_discard_action	bool	-	It is the Methuselah's turn and they 
 PROP	methuselah	action_modifiers_in_hand	int	-	Action modifier cards in the Methuselah's hand (Glare of Lies [AUS][OBE]).
 PROP	methuselah	played_named_last_turn	bool	name:string:r	The Methuselah played a card of that name during their previous turn (Hanging Fermata).
 PROP	methuselah	others_control_kind	bool	kind:string:r	Another Methuselah controls a minion of the kind (Glass Walker Pact: a werewolf).
-PROP	methuselah	pool	int	-	
-PROP	methuselah	prey	methuselah	-	
-PROP	methuselah	predator	methuselah	-	
+PROP	methuselah	pool	int	-	The Methuselah's pool.
+PROP	methuselah	prey	methuselah	-	The Methuselah's prey.
+PROP	methuselah	predator	methuselah	-	The Methuselah's predator.
 PROP	methuselah	torpor_vampires	int	-	Vampires in torpor the Methuselah controls (Dragonbound, Augury of Doom).
 PROP	methuselah	oldest_capacity	int	clan:clan:o	The highest capacity among the ready vampires the Methuselah controls (of the clan, if given); 0 with none (Brujah Debate: "one of the oldest Brujah they control").
 PROP	methuselah	controls_prince_of	bool	city:string:r	The Methuselah controls the prince of the city, a ready vampire holding that title uncontested (The Louvre, Paris: "if you control the Prince of Paris").
@@ -806,12 +806,12 @@ PROP	action	targets_location_or_equipment	bool	-	The action targets a location o
 PROP	action	targets_non_mortal	bool	-	The action targets a minion that is not mortal (Orun).
 PROP	action	used_discipline	bool	minion:minion:r,discipline:discipline:r	The minion played a card requiring the Discipline in this action, a cancelled one included (Ossian).
 PROP	action	targets_card	bool	card:card:r	The action targets that card (Guard Duty, Haunt: an action directed at a location).
-PROP	action	kind	action_kind	-	
-PROP	action	acting	minion	-	
+PROP	action	kind	action_kind	-	What kind of action it is: bleed, hunt, political.
+PROP	action	acting	minion	-	The acting minion.
 PROP	action	target	methuselah	-	The Methuselah a directed action is directed at.
-PROP	action	directed	bool	-	
-PROP	action	undirected	bool	-	
-PROP	action	blocked	bool	-	
+PROP	action	directed	bool	-	It is a directed action, (D).
+PROP	action	undirected	bool	-	It is no directed action.
+PROP	action	blocked	bool	-	The action was blocked.
 PROP	action	blocker	minion	-	The minion that blocked it, if any; while a block is attempted, the minion attempting it.
 PROP	action	attempting	bool	-	A block attempt is under way (state B, Rulebook p. 26), not yet resolved.
 PROP	action	diablerie	bool	-	A diablerise action (Depravity: "during diablerie actions").
@@ -869,7 +869,7 @@ PROP	action	modifier_requiring	bool	discipline:discipline:r	A vampire played an 
 PROP	action	disciplines_used_by	int	minion:minion:r	How many Disciplines the minion used to play cards during this action, the cancelled ones included (Dabbler, ANK 20220411).
 PROP	referendum	chose	bool	card:card:r	The terms chose the card (Promise of 1528: "in the terms of which this Giovanni is chosen").
 PROP	referendum	chose_minion_of	bool	player:methuselah:r,clan:clan:o	The terms chose a minion the Methuselah controls; clan: of that clan (Yoruba Shrine).
-PROP	referendum	passed	bool	-	
+PROP	referendum	passed	bool	-	The referendum has passed.
 PROP	referendum	auto_pass	bool	-	The referendum passes automatically, with no polling (Vox Domini: "not usable on a referendum that is automatically passing").
 PROP	referendum	political	bool	-	Called by a political action, not by a blood hunt ("only usable during the polling step of a political action").
 PROP	referendum	blood_hunt_on	vampire	-	The diablerist a blood hunt is called on (The Hunt Club); unbound in a political action's referendum.
@@ -889,17 +889,17 @@ PROP	combat	mend_blood_of	int	minion:minion:r	The blood the combatant burned thi
 PROP	combat	aggravated_dealt_by	int	minion:minion:r	The aggravated damage the combatant dealt the other this round, before prevention.
 PROP	combat	damage_last_round	int	minion:minion:r	The damage the combatant took in the previous round of this combat, after prevention (Ecstatic Agony).
 PROP	combat	damage_this_round	int	minion:minion:r	The damage the combatant has taken in this round, after prevention (Ecstatic Agony).
-PROP	combat	involves	bool	minion:minion:r	
+PROP	combat	involves	bool	minion:minion:r	The minion is one of the two in the combat.
 PROP	combat	played_named	int	name:string:r,by:minion:o	How many cards of that name were played in this combat so far, by either combatant (Groaning Corpse: "X is the number of Groaning Corpses already played this combat"); by: only those that minion played this round (The Oath: "a vampire gains blood from a Taste of Vitae").
 PROP	combat	damage_inflicted_by	int	minion:minion:r	The damage the minion's strikes inflicted this round, after prevention (Disarm: "successfully inflicted more damage").
 PROP	combat	inflicted_in_combat_by	int	minion:minion:r	The damage the minion's strikes inflicted in this combat so far, after prevention, environmental damage aside (Transfusion [THN], ANK 20200517).
 PROP	combat	damage_taken_by	int	minion:minion:r	The damage the minion took in this combat so far, after prevention (Transfusion [THN]: "successfully inflicted any damage on the opposing minion during that combat").
 PROP	combat	blood_lost_to_damage	int	minion:minion:r	The blood (life, for an ally) the minion lost to damage this round (Taste of Vitae).
-PROP	combat	opponent_of	minion	minion:minion:r	
+PROP	combat	opponent_of	minion	minion:minion:r	The other minion in the combat.
 PROP	combat	stole_from	bool	thief:minion:r,victim:minion:r	This round, the thief stole blood or life from the victim with a strike (The Oath).
 PROP	combat	burned	bool	minion:minion:r	The minion was burned in this combat: its opponent burned it (Soul Stealing [NEC], LSJ 20090922).
 PROP	combat	strike_of	strike	minion:minion:r	The minion's pending (declared) strike this round.
-PROP	combat	round	int	-	
+PROP	combat	round	int	-	Which round it is, 1 for the first.
 PROP	combat	queued	bool	-	A combat is queued after this one (Psyche! [CEL]): no other can be (RTR 20020501), and no "would end" replacement can be played after it (ANK 20191219).
 PROP	combat	pending_combat	bool	-	A combat begun by an effect in this one waits for it to end (Blissful Agony [VAL]): no other combat can be queued (LSJ 19971003), though the combat may still go on (Telepathic Tracking, RTR 20020501).
 PROP	combat	acting	minion	-	The acting minion of the action the combat is part of.
@@ -925,8 +925,8 @@ PROP	strike	hand	bool	-	A hand strike (Rulebook p. 30), the default strike or a 
 PROP	strike	melee	bool	-	The strike is made with a melee weapon (Twisting the Knife).
 PROP	strike	effective_at_range	bool	-	The strike's damage is effective at the current range.
 PROP	strike	weapon	card	-	The weapon the strike is made with (none for a hand strike or a strike card): ammo is usable only on a gun's strike (`combat.strike_of(this).weapon.has_tag(#gun)`).
-PROP	damage	target	minion	-	
-PROP	damage	amount	int	-	
+PROP	damage	target	minion	-	The minion that takes the damage.
+PROP	damage	amount	int	-	How much damage it is.
 PROP	damage	from_strike	bool	-	Provenance: inflicted as a strike.
 PROP	damage	initial	bool	-	Inflicted by the round's initial strike, not an additional one (Superior Mettle [FOR]).
 PROP	damage	aggravated	int	-	How much of the damage is aggravated.
@@ -1004,8 +1004,8 @@ TIM	edge_lost	EVENT		loser:methuselah	A Methuselah lost the Edge: another gained
 TIM	edge_gained	EVENT		gainer:methuselah	A Methuselah gains the Edge anew (from another or the central area).
 TIM	being_ousted	WINDOW		ousted:methuselah	A Methuselah is about to be ousted (docs/design.md, Boons and ousting): out-of-turn cards that keep them in the game (Life Boon).
 TIM	blocked	EVENT		action:action,blocker:minion	A block attempt succeeded.
-TIM	combat_begins	EVENT		combat:combat	
-TIM	combat_ends	EVENT		combat:combat	
+TIM	combat_begins	EVENT		combat:combat	A combat has begun, before range is determined in its first round.
+TIM	combat_ends	EVENT		combat:combat	A combat has ended.
 TIM	round_ends	WINDOW_AND_EVENT		combat:combat	The end of a round of combat, after damage resolution (Taste of Vitae, Disarm), before presses; as an event, raised as it begins (Violet Tremain).
 TIM	influenced	WINDOW		vampire:vampire	Right after you move a vampire from your uncontrolled region to your ready region in your influence phase (Proxy Kissed), for out-of-turn master cards tagged any_turn. Binds vampire.
 TIM	blood_would_gain	WINDOW		gainer:vampire,gained:int,action:action	During an action, a vampire would gain blood: from a hunt, a diablerie, a steal, or any card's effect, outside combat, before the gain (ENGINE-CONV-042). Every Methuselah in sequencing order may play a card that replaces the gain (Final Loosening [aus]: "Only usable if the acting vampire would gain 1 or more blood. Instead, ..."), the acting one action modifiers, the others reactions; abilities too (Azrael). Binds gainer and gained (the blood it would gain), and the action.
@@ -1023,7 +1023,7 @@ TIM	retainer_burned	EVENT		retainer:card,former_controller:methuselah	A retainer
 TIM	referendum_cancelled	EVENT		caller:minion,canceller:methuselah	A referendum was cancelled (Johannes Castelein: "a referendum he calls is canceled"); caller: the vampire that called it; canceller: the Methuselah whose effect cancelled it.
 TIM	minion_burned	EVENT		minion:minion,was_ready:bool,former_controller:methuselah	A minion was burned from play (Tension in the Ranks). was_ready: it was in the ready region; former_controller: who controlled it.
 TIM	minion_removed	EVENT		minion:minion,was_ready:bool	A minion in play was removed from the game as its Methuselah was ousted (The Black Throne, ANK 20180129-2); the cards it had are read with had_tagged.
-TIM	successful_bleed	EVENT		action:action	
+TIM	successful_bleed	EVENT		action:action	A bleed was successful, for 1 or more.
 TIM	bleed_would_succeed	WINDOW		action:action	A bleed would be successful (for 1 or more): after action modifiers, once the other Methuselahs have declined to block and to play reactions, for the acting Methuselah (Spying Mission [OBF], FAQ p. 50); nothing else is played until the action resolves (LSJ 19980105).
 TIM	bleed_about_to_succeed	EVENT		action:action	The bleed is about to be successful, just before it resolves: triggers here may still change its amount (Spying Mission's +2).
 TIM	blood_hunt_burns	WINDOW		vampire:vampire	A blood hunt referendum has passed and would burn the vampire (Lay Low): played instead of the burn, by the vampire's controller; the other Methuselahs then play out-of-turn master cards there (Absolution of the Diabolist).

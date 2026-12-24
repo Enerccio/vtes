@@ -114,7 +114,7 @@ final class ScriptText {
         if (from < 0 || to < from) {
             return "";
         }
-        return own.substring(own.offsetByCodePoints(0, from), own.offsetByCodePoints(0, to)).stripIndent().strip() + "\n";
+        return own.substring(own.offsetByCodePoints(0, from), own.offsetByCodePoints(0, to)).stripTrailing().stripIndent().strip() + "\n";
     }
 
     /** The name in the script's first line, null when it has none that a card can have. */
