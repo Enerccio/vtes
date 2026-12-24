@@ -68,7 +68,7 @@ class AssistantTest {
     private static Choice annas;
 
     /** What the model does in a round: text, calls, or both; or a failure. */
-    private record Said(String text, List<LLMToolCall> calls, Throwable failure) {
+    record Said(String text, List<LLMToolCall> calls, Throwable failure) {
         static Said text(String text) {
             return new Said(text, List.of(), null);
         }
@@ -83,10 +83,10 @@ class AssistantTest {
     }
 
     /** The conversation as the server sees it, to what the model says next. */
-    private static volatile Function<List<LLMChatMessage>, Said> model;
-    private static final List<List<LLMChatMessage>> requests = java.util.Collections.synchronizedList(new ArrayList<>());
+    static volatile Function<List<LLMChatMessage>, Said> model;
+    static final List<List<LLMChatMessage>> requests = java.util.Collections.synchronizedList(new ArrayList<>());
 
-    private static InferenceServices server() {
+    static InferenceServices server() {
         InferenceService service = (InferenceService) Proxy.newProxyInstance(InferenceService.class.getClassLoader(), new Class<?>[]{InferenceService.class}, (p, m, args) -> {
             @SuppressWarnings("unchecked")
             List<LLMChatMessage> messages = List.copyOf((List<LLMChatMessage>) args[0]);
@@ -116,7 +116,7 @@ class AssistantTest {
     }
 
     /** Claude, who answers at once. */
-    private static final Models CLAUDE = (Models) Proxy.newProxyInstance(Models.class.getClassLoader(), new Class<?>[]{Models.class}, (p, m, args) -> new LlmClient() {
+    static final Models CLAUDE = (Models) Proxy.newProxyInstance(Models.class.getClassLoader(), new Class<?>[]{Models.class}, (p, m, args) -> new LlmClient() {
         private Listener listener;
 
         @Override
@@ -202,7 +202,7 @@ class AssistantTest {
     }
 
     /** A model that goes through these and says the last one, with what each tool told it. */
-    private static Function<List<LLMChatMessage>, Said> script(List<String> told, Said... steps) {
+    static Function<List<LLMChatMessage>, Said> script(List<String> told, Said... steps) {
         AtomicInteger at = new AtomicInteger();
         return messages -> {
             if (messages.getLast().getToolCallId() != null) {

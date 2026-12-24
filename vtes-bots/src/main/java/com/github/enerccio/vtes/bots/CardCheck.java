@@ -826,6 +826,11 @@ public final class CardCheck {
                 out.add(label("ability " + i) + " can be used, but nothing comes of it.");
             }
         }
+        if (modes().size() > 1 && !abilities.isEmpty() && uses.keySet().stream().noneMatch(k -> k.startsWith("ability"))) {
+            // each mode has its own copy of what the card says once, so they are not told apart
+            out.add((abilities.stream().map(Ir.Ability::label).distinct().count() == 1 && abilities.getFirst().label() != null ? "Its ability \u201c" + abilities.getFirst().label() + "\u201d" : "What it can do in play")
+                    + " was never offered at the test table.");
+        }
         boolean rules = modes().stream().anyMatch(m -> !m.statics().isEmpty() || !m.triggers().isEmpty());
         if (rules && always.isEmpty() && (crypt || stayed != null || program.traits().types().contains(CardType.ALLY))) {
             out.add("What it does by being in play changed nothing at the test table.");

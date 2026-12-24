@@ -32,6 +32,7 @@ The same page without the left part is the deck viewer. On a phone the three par
 | Suggestions with their reasons, the archive of winning decks | `DeckAdvisor`, `Suggestions`, `WinningDecks` (records, no UI); `WinningDeckArchive` in the app | |
 | Tools for a model | `Toolbox`: `PlayerTools`, `DeckTools`, `AssistantTools` in the app; `McpToolServer`, `ClaudeCli`, `PlatformModels` | |
 | The assistant and the full review | `Assistant`, `AssistantTools` in the app; `docs/llm-deck-evaluator-prompt.md` | |
+| A model that writes a card's script | `CardWriter`, `CardWriterTools` in the app; `help/card-writer-prompt.md` | |
 | Users, permissions, trash, tags, jobs, AI settings, charts, model calls | the platform | |
 
 ## Steps
@@ -95,7 +96,7 @@ loop of its own beside it. The loop in `PlatformModels.Client` stays, with the r
 
 ## Later
 
-Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, their use in decks, games and saves, the help and `/card-guide`); what is left of them is a model that drafts a script, and the later choices under its open decisions. A statistics page over the saved games of a deck, and
+Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, their use in decks, games and saves, the help and `/card-guide`, a model that drafts a script); what is left of them are the later choices under its open decisions. A statistics page over the saved games of a deck, and
 decks shared by link.
 
 **Player entities:** a computer player with a name, a model and a memory of its own, seated at a table like a person. It keeps the notes

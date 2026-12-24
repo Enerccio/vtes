@@ -54,7 +54,10 @@ public final class ScriptHelp {
     }
 
     private static final Pattern TOKEN = Pattern.compile("\"\"\".*?\"\"\"|\"(?:[^\"\\\\\\n]|\\\\.)*\"|//[^\\n]*|/\\*.*?\\*/|#?[A-Za-z_]\\w*", Pattern.DOTALL);
+    private static final Pattern ICON = Pattern.compile("\\[[A-Za-z]{3}]");
+    private static final Pattern SAID = Pattern.compile("[+-]?\\d+r?|[a-z]+");
     private static final int CARDS = 200;
+    private static final int WORDS = 20;
     /** Words of a sentence that say nothing about what is looked for. */
     private static final Set<String> SMALL = Set.of("a", "an", "the", "with", "of", "to", "for", "in", "on", "at", "your", "you", "this", "that", "is", "it", "its", "and", "or", "from",
             "gets", "get", "can", "card", "how", "do", "i", "s", "r");
@@ -63,6 +66,15 @@ public final class ScriptHelp {
     private final List<Word> words;
     /** The official cards whose rules use a word, those with the shortest scripts first. */
     private Map<String, List<Ir.CardProgram>> uses;
+    /** How many official cards use a word. */
+    private final Map<String, Integer> counts = new HashMap<>();
+    private List<Said> said;
+    /** In how many official texts a word, or two or three in a row, stand. */
+    private final Map<String, Integer> frequency = new HashMap<>();
+
+    /** What a card's text says: its words, and those that stand in a row. */
+    private record Said(Ir.CardProgram card, Set<String> parts) {
+    }
 
     public ScriptHelp(CardLibrary library) {
         this.library = library;
@@ -90,6 +102,26 @@ public final class ScriptHelp {
             all = words.stream().filter(w -> parts.stream().anyMatch(p -> List.of(w.name().split("_")).contains(p))).toList();
         }
         return all.stream().sorted(Comparator.comparingInt((Word w) -> rank(w, parts)).thenComparing(Word::kind).thenComparing(w -> w.name().length())).toList();
+    }
+
+    /** The words whose names and explanations share the most with what is asked, when none fits all of it; rarer words count more, and endings don't. */
+    public List<Word> near(String asked) {
+        Set<String> parts = stems(asked);
+        Map<String, Long> often = words.stream().flatMap(w -> stems(text(w)).stream()).collect(Collectors.groupingBy(x -> x, Collectors.counting()));
+        Map<Word, Double> near = new HashMap<>();
+        for (Word w : words) {
+            Set<String> its = stems(text(w));
+            double shared = parts.stream().filter(its::contains).mapToDouble(p -> Math.log((double) (words.size() + 1) / often.get(p))).sum();
+            if (shared > 0) {
+                near.put(w, shared / Math.sqrt(8 + its.size()));
+            }
+        }
+        return near.entrySet().stream().sorted(Comparator.comparing((Map.Entry<Word, Double> e) -> -e.getValue()).thenComparing(e -> e.getKey().sign())).limit(WORDS).map(Map.Entry::getKey).toList();
+    }
+
+    private static Set<String> stems(String text) {
+        return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^a-z]+")).filter(p -> p.length() > 1 && !SMALL.contains(p))
+                .map(p -> p.length() > 4 ? p.replaceFirst("(?:ing|ed|es|s)$", "") : p).collect(Collectors.toSet());
     }
 
     private static String text(Word w) {
@@ -120,6 +152,55 @@ public final class ScriptHelp {
                 .thenComparing(p -> p.traits().text().length())).limit(CARDS).toList();
     }
 
+    /**
+     * The official cards whose texts are most like this one, the nearest first: they share its rarer words and turns of phrase and say little else. Which
+     * Discipline an icon names makes no difference.
+     */
+    public synchronized List<Ir.CardProgram> like(String text) {
+        if (said == null) {
+            said = library.registry().cards().stream().map(p -> new Said(p, parts(p.traits().text()))).toList();
+            said.forEach(s -> s.parts().forEach(x -> frequency.merge(x, 1, Integer::sum)));
+        }
+        Set<String> asked = parts(text);
+        Map<Ir.CardProgram, Double> near = new HashMap<>();
+        for (Said s : said) {
+            double shared = s.parts().stream().filter(asked::contains).mapToDouble(this::weight).sum();
+            if (shared > 0) {
+                near.put(s.card(), shared / Math.sqrt(20 + s.parts().stream().mapToDouble(this::weight).sum()));
+            }
+        }
+        return near.entrySet().stream().sorted(Comparator.comparing((Map.Entry<Ir.CardProgram, Double> e) -> -e.getValue()).thenComparing(e -> e.getKey().id()))
+                .limit(CARDS).map(Map.Entry::getKey).toList();
+    }
+
+    private double weight(String part) {
+        return Math.log((double) (said.size() + 1) / frequency.getOrDefault(part, 1));
+    }
+
+    private static Set<String> parts(String text) {
+        List<String> w = SAID.matcher(ICON.matcher(text).replaceAll(" icon ").toLowerCase(Locale.ROOT)).results().map(m -> m.group()).toList();
+        Set<String> out = new HashSet<>(w);
+        for (int i = 0; i + 1 < w.size(); i++) {
+            out.add(w.get(i) + " " + w.get(i + 1));
+            if (i + 2 < w.size()) {
+                out.add(w.get(i) + " " + w.get(i + 1) + " " + w.get(i + 2));
+            }
+        }
+        return out;
+    }
+
+    /** The words of a kind that the most official cards use, by their names. */
+    public synchronized List<Word> common(Kind kind, int most) {
+        cards("");
+        return words.stream().filter(w -> w.kind() == kind && counts.containsKey(w.name())).sorted(Comparator.comparing((Word w) -> -counts.get(w.name())).thenComparing(Word::sign))
+                .limit(most).sorted(Comparator.comparing(Word::sign)).toList();
+    }
+
+    /** A script as that of the card with this number and name, without what is only for official cards. */
+    public String own(String script, int number, String name) {
+        return ScriptText.copied(script, number, name);
+    }
+
     /** The script of an official card. */
     public String script(Ir.CardProgram card) {
         return ScriptText.official(card);
@@ -144,6 +225,7 @@ public final class ScriptHelp {
                     in.add(t);
                 }
             }
+            in.forEach(w -> counts.merge(w, 1, Integer::sum));
             in.forEach(w -> out.computeIfAbsent(w, x -> new ArrayList<>()).add(p));
         }
         out.replaceAll((w, cards) -> cards.stream().sorted(Comparator.comparing((Ir.CardProgram p) -> length.get(p)).thenComparing(Ir.CardProgram::name)).limit(CARDS).toList());

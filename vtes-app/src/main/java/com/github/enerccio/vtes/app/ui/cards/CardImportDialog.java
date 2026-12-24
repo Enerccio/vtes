@@ -18,7 +18,11 @@ class CardImportDialog extends Dialog {
         setHeaderTitle("Import a card");
         setWidth("min(36em, 95vw)");
         problem.addClassName("deck-problem");
-        Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> read(images, bytes)));
+        Upload upload = new Upload();
+        upload.setUploadHandler(UploadHandler.inMemory((metadata, bytes) -> {
+            read(images, bytes);
+            upload.clearFileList(); // one that was refused doesn't stand in the way of the next
+        }));
         upload.setMaxFiles(1);
         upload.setMaxFileSize(CardFile.BYTES);
         upload.setAcceptedFileTypes(".zip");

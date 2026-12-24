@@ -31,6 +31,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
+import com.vaadin.flow.component.tabs.TabsVariant;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.server.streams.DownloadHandler;
@@ -91,10 +92,11 @@ public class CardEditView extends VerticalLayout {
     private final LookPanel looks = new LookPanel(this::lookChanged, this::artChanged);
     private final TryPanel tries = new TryPanel();
     private final HelpPanel help = new HelpPanel(this::insert);
+    private final WriterPanel writer = new WriterPanel(() -> script, this::written);
     private final Tabs tabs = new Tabs();
     private final Tab formTab = new Tab("Card");
     private final Tab scriptTab = new Tab("Script");
-    private final Tab pictureTab = new Tab("Picture and help");
+    private final Tab pictureTab = new Tab("Picture, help, assistant");
 
     public CardEditView() {
         setSizeFull();
@@ -240,14 +242,18 @@ public class CardEditView extends VerticalLayout {
         shown.addClassName("picture-content");
         Tab pictures = new Tab("Picture and tests");
         Tab helps = new Tab("Help");
-        Tabs beside = new Tabs(pictures, helps);
+        Tab writes = new Tab("Assistant");
+        Tabs beside = new Tabs(pictures, helps, writes);
         beside.addClassName("beside-tabs");
+        beside.addThemeVariants(TabsVariant.LUMO_SMALL, TabsVariant.LUMO_HIDE_SCROLL_BUTTONS);
         beside.addSelectedChangeListener(e -> {
             shown.setVisible(beside.getSelectedTab() == pictures);
             help.setVisible(beside.getSelectedTab() == helps);
+            writer.setVisible(beside.getSelectedTab() == writes);
         });
         help.setVisible(false);
-        Div picturePart = new Div(beside, shown, help);
+        writer.setVisible(false);
+        Div picturePart = new Div(beside, shown, help, writer);
         picturePart.addClassNames("card-part", "part-picture");
         Div parts = new Div(formPart, scriptPart, picturePart);
         parts.addClassName("card-parts");
@@ -261,6 +267,7 @@ public class CardEditView extends VerticalLayout {
         editor.value(script);
         looks.show(look);
         tries.show(uuid);
+        writer.show(uuid);
         show(true);
     }
 
@@ -273,6 +280,18 @@ public class CardEditView extends VerticalLayout {
     private void scriptChanged(String now) {
         script = now;
         keep(true);
+    }
+
+    /** Takes a script that a model wrote; false while another window's is in the way. */
+    private boolean written(String now) {
+        if (stale) {
+            Notification.show("Choose first which of the two cards stays.");
+            return false;
+        }
+        script = now;
+        editor.value(script);
+        keep(true);
+        return !stale;
     }
 
     private void formChanged(String name, Ir.Traits traits) {
@@ -358,6 +377,7 @@ public class CardEditView extends VerticalLayout {
         showPicture();
         refreshState();
         tries.changed(compiled.ok());
+        writer.changed();
     }
 
     private void showMessages() {

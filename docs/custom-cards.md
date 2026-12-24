@@ -1,4 +1,4 @@
-# Custom cards (built, but for a model that drafts them)
+# Custom cards (built)
 
 A user designs a card in the web app, writes how it works in the card language, sees it drawn as a real card, and plays it. The engine
 needs no new rules for this: it only ever runs compiled scripts (`dsl.md`), and a custom card is one more script. Around that stand
@@ -189,7 +189,7 @@ markup. `SafeMarkdown` shows model answers without raw HTML. Control characters 
 or path from a user.
 
 **Models.** A shared card's text becomes part of what a model at the table or the deck assistant reads, so it can try to give orders. These models have the
-game's and the deck's tools only, and the assistant only proposes. No tool may be added there that acts without the user.
+game's and the deck's tools only, and the assistant only proposes; so does the model that writes scripts, which reads nothing but the card at hand and official ones. No tool may be added there that acts without the user.
 
 **Uploads.** JPEG and PNG, up to 10 MB; the size is read from the header before decoding, up to 24 megapixels; the picture is decoded
 and written anew as JPEG, at most 2000 pixels on the longer side, which drops metadata and whatever else the file held; the original isn't kept, the crop stays movable.
@@ -367,7 +367,7 @@ empty one. A test compiles each and has the check pass it. *Copy an official car
 1. **Form** (`TraitForm`). Only the fields the type has. Then the look (`LookPanel`): art with its crop, flavour, artist, sizes, alignment, frame, bottom line, border. The art is dragged and zoomed under a window of the card's shape
    (`vtes-crop.js`; wheel, pinch, arrow keys). One user can store `vtes.card-art-mb` megabytes of art (200).
 2. **Script** (`ScriptField`): the editor below. Under it the compiler's messages; a click goes to the place.
-3. **Picture and help**: two tabs, the help (below) and the picture, drawn after each change and shown about 90 ms after the last key on the owner's Mac; what doesn't fit on it is said under it. When the script can't be read the last picture stays. Below: *Test it*, *Watch a game*, *Play a game*, and notes.
+3. **Picture, help and assistant**: three tabs, the help and the assistant (both below) and the picture, drawn after each change and shown about 90 ms after the last key on the owner's Mac; what doesn't fit on it is said under it. When the script can't be read the last picture stays. Below: *Test it*, *Watch a game*, *Play a game*, and notes.
 
 **Form and script are one text.** `ScriptTraits.read` (in `vtes-dsl`) gives the name and the traits of a script, or why they can't be read and in which line: then the form is locked with that reason. `ScriptTraits.write` changes only the values that
 changed, in their place: comments, order and everything outside stay. A test writes the traits of every official script back.
@@ -416,33 +416,65 @@ Four steps, each quicker than the next one:
 A game that a custom card stops (`GameStopped`) ends there, with the card and the reason as its result, watched or played; parts of a card that were left out (`Game.skipped()`, ENGINE-CONV-044) are named under the result.
 
 **The check over all official cards** (`CardCheckTest`; every eighth by default, all with `-Dcheck.all=true`, the report with `-Dcheck.out=<file>`) is its own test. Of the 2385
-library cards 2165 (91 %) are offered and carried out, and of 1671 (70 %) every part is seen at work; of the 1802 vampires 1583 (88 %) do something and of 1467 (81 %) everything is seen; 10 of the 20 imbued. No game stops. It takes three minutes.
+library cards 2166 (91 %) are offered and carried out, and of 1631 (68 %) every part is seen at work; of the 1802 vampires 1583 (88 %) do something and of 1467 (81 %) everything is seen; 10 of the 20 imbued. No game stops. It takes three minutes.
 
 | Type | Cards | Offered | Every part seen |
 |---|---|---|---|
-| Action | 469 | 428 | 344 |
-| Action modifier | 270 | 225 | 186 |
-| Ally | 125 | 123 | 81 |
-| Combat | 379 | 329 | 287 |
+| Action | 469 | 428 | 322 |
+| Action modifier | 270 | 225 | 182 |
+| Ally | 125 | 124 | 80 |
+| Combat | 379 | 329 | 280 |
 | Equipment | 165 | 165 | 112 |
 | Event | 40 | 39 | 29 |
 | Master | 534 | 488 | 326 |
 | Political action | 176 | 170 | 160 |
-| Reaction | 156 | 130 | 99 |
-| Retainer | 54 | 54 | 46 |
+| Reaction | 156 | 130 | 96 |
+| Retainer | 54 | 54 | 43 |
 | Conviction, Power | 17 | 14 | 1 |
 
 What is not offered waits for something rare (a vampire who would burn, a second copy, a werewolf to aim at) or for a requirement the table does not fulfil, and the check says which. So a fault it finds is a hint and no verdict, and does not forbid publishing.
 
 A user can write **examples** later: a few lines in the scenario language kept with the card and run at publishing. Not in the first version.
 
-## A model that writes the script (optional)
+## A model that writes the script
 
-*Draft from the text*: a model gets the card's traits and text, and writes the rest. It is the same loop as the deck assistant (`Toolbox` over a platform AI, or Claude for administrators), with these tools: `language(topic)` (sections of `dsl.md`), `vocabulary(query)`
-(the catalog), `similar_cards(query)` (official texts with their scripts: with 4,207 worked examples this matters most), `compile(script)` (the diagnostics) and `check(script)` (step 2 above). The language is too large to put into the prompt whole (`dsl.md` is 801 lines); the overview goes in,
-the rest is looked up. At most 12 rounds. The result is shown as a difference to the script, with what the model could not express, and is taken over by the user; nothing is published by a model.
+The *Assistant* tab of a card's page (`WriterPanel`, package `assistant`): the designer writes in game words what the card should do, or presses *Write it from the text* or *Repair it*. The model's steps are shown as they are made. Then comes
+what it wrote: a few sentences, what is **not** done as asked, the compiler's warnings, what the test table saw, and the difference to the script as it is now (`ScriptDiff`). *Use it* puts it into the editor, where it is saved like
+anything typed; *Put the old one back* undoes that. Nothing is changed without that click, and nothing is published by a model.
 
-It can be measured before it is offered: take official cards away from the examples, have them written from their text, and compare what compiles and passes the check. Only after step 6 below, since both tools come from there.
+`CardWriter` holds the work under way, `CardWriterTools` what the model can do. It has five tools, and none that writes:
+
+| Tool | Gives |
+|---|---|
+| `find_cards(text, word, type)` | Official cards whose texts are like this text (the rarer the shared words, the nearer: `ScriptHelp.like`), or that use a word of the language, the nearest three with their rules |
+| `read_cards(names)` | The scripts of official cards |
+| `find_words(queries)` | Primitives, properties, timings and tags with their sentences, by name or in plain words (`ScriptHelp.near`) |
+| `try_script(script)` | The compiler's messages, and when it compiles what the test table made of it (step 2 of *Trying a card*) |
+| `hand_over(script, summary, missing)` | Ends the work. A script that doesn't compile is refused; one that the test table finds fault with is given back once, with what it found, if the model has not seen that yet |
+
+- **`missing`** is what the language can't express or the model left out, in words for the designer. The prompt asks for it rather than for an invented word; an invented word doesn't compile. It is only as good as the model's own reading (below).
+- **The prompt** has a fixed part, the same bytes at each request so that it can be cached, of about 23 KB (6,500 tokens): `help/card-writer-prompt.md`, the card guide without what is said of the pages, the parts and statements of the language and its most used words. The
+  card, the script, the compiler's messages, the last four requests and the new one are the message. A local model needs a context of about 32,000 tokens for it and the results of its tools.
+- **What was written is data.** Every line of the card and of its script has "| " before it. A script gets the card's own number and name, and loses `ruling` and `native` lines, whatever the model writes.
+- **Limits** for a request: 4,000 characters, 24 calls, 10 minutes, a script of 20,000 characters, 60 seconds at the test table (20 for one test). One request at a time for a user. It goes on when the page is left (`Runs`), with Stop on every page.
+- **Kept in memory only:** the last four requests of a card with their results; a restart forgets them.
+- **Who writes:** as for the deck assistant, an AI of the platform, or Claude for administrators (`ClaudeAccess`); the choice is the same component (`AnswererPicker`).
+
+**Measured** (`CardWriterRunTest`, by hand) with Sonnet 5.6 at medium effort: 17 official cards of the different types, picked at random, each with its text only; the card itself was left out of the searches and had another name. A request took 8 to 40 seconds. All 17 scripts compile, which `hand_over` sees to.
+Whether they do what the text says was judged by reading them beside the official scripts, by running the engine's tests with them in place of the official ones, and by a few scenarios of their own.
+
+| Result | Cards |
+|---|---|
+| Does what the text says (13) | Celestial Harmony, Stygian Shroud, Voice of Madness, Aura Reading, War of Ages, Renegade Garou, Abombwe, Mitru, FBI Special Affairs Division, Reckless Agitation, Spectral Servitor, Mina Grotius; Dagger but for what becomes of it after a blocked equip action |
+| In part, and it said so (2) | Blood Trade (boons are burned as they come into play instead of being forbidden), Rant! (each anarch is asked once as it is played, not during the referendum) |
+| Wrong, and it did not say so (2) | Melange (its +1 bleed can never be used), Inside Dirt (the Edge was not burned: the script was right by the language's description, and the engine did not pay such a cost of an action card; it does) |
+
+Read these numbers as the best case. The language was made for these very cards, so there is a word for nearly everything they do, and the catalog's sentences name some of them; a card with a new idea has neither. The prompt and the tools were changed after the first ten cards, from what was seen there; the test table's
+message about abilities never offered and the prompt's line about cards on somebody else's minion came after all of them, so no number shows what they are worth. No local model was measured.
+
+Two tries on the page with Claude: an idea ("a vampire in torpor comes back with as much blood as another one burns, up to 3") gave a card that does it, with what it had read into the request; a script with two typing errors and an ability that could never be used was repaired in all three, and it named the ability as not seen at work.
+
+Not built: a conversation (each request stands alone, with the last ones as its memory); examples in the scenario language written by the model; requests kept over a restart.
 
 ## Steps
 
@@ -458,7 +490,7 @@ Each is one session, ends with a green build and is useful alone. Tests are agai
 | 6 (built) | **Trying.** `TableSetup`, the check, *Try in a game* | The check run over all official cards as a test of itself: the share offered and carried out is written down and explained; a card that does nothing is told so |
 | 7 (built) | **In decks and games.** Every caller of `library.registry()`, search, import and export, saved games with scripts, deck and trial fingerprints, notes in the deck's page, sharing rules | A deck with a custom vampire and a custom action is built, analysed, tested, played by a person and by bots, saved, the card changed, and the save replays as it was; the same deck seen by a second user |
 | 8 (built) | **Help and editor.** Vocabulary and examples, the designers' page of the language, CodeMirror | Someone who knows the game and not the language makes a "+1 bleed action" from the help alone |
-| 9 | **A model's draft** (optional) | Measured on 30 official cards taken out of the examples |
+| 9 (built) | **A model's draft.** `CardWriter` with its tools, the *Assistant* tab | Official cards taken out of the examples are written from their texts, and what came of each is written down, failures too; an idea and a broken script are tried on the page |
 
 The proof of step 7 is `CustomDecksTest`.
 

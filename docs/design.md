@@ -94,7 +94,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
 - **Abilities that are actions** (`act` in an ability: burn Pentex(TM) Subversion, Toreador Grand Ball, Wasserschloss) are
   offered to every ready unlocked minion of the turn player, `requires` deciding who may not (Pentex's bearer). Directed at
   the card's controller; at your own card the action is blocked like an undirected one, by prey and predator (p. 24). The
-  ability's cost is paid when the action succeeds (p. 25), and a blocked one burns nothing.
+  ability's cost is paid when the action succeeds (p. 25), and a blocked one burns nothing. So is the cost in an action card's
+  own text (`cost { … }`: Enticement burns the Edge, Panacea 1 blood), before its effect; when it can't be paid any more, the effect doesn't happen.
 - A master card in play is controlled by the Methuselah who played it, even on another Methuselah's minion (p. 9).
 - **Political actions** (`ReferendumTask`): any ready vampire, one each turn, undirected, +1 stealth (Rulebook p. 22). When
   the action succeeds its cost is paid, then the terms are chosen (p. 27): `allocate` asks point by point, offering only
@@ -2246,7 +2247,7 @@ vtes/
     a model has its notes instead). A save has the plan of each such seat as it was, with the cards it may name (`replay.BotPlan`, a `plan` line), so the bots decide
     alike when the game is carried on, whatever became of the deck; a save without such lines goes on with bots without plans. A plan that can't be used is
     logged and left out. A replay asks no bot: it needs the answers only.
-    **Claude is for administrators** (`play.ClaudeAccess`, asked by `/play`, `/strategy` and the assistant): `claude -p` runs on the login of whoever runs the server.
+    **Claude is for administrators** (`play.ClaudeAccess`, asked by `/play`, `/strategy`, the assistant and the card writer): `claude -p` runs on the login of whoever runs the server.
     `LiveGame` gets the models of its seats from the page (`Map<Bot, Models>`) and begins no game with a seat it has none for, so nobody else's game reaches Claude. For
     others the choice is off with the reason; a saved game with a seat of Claude stays saved and can be replayed, and says why it can't be carried on.
     What the models of a game were sent and answered is kept beside it (`<game>.chat.gz`, `llm.Chat`). `/replay` shows it in a *Model
@@ -2352,6 +2353,8 @@ vtes/
     - *Who answers:* an AI of the platform, found again among the user's at every question, or Claude (`claude -p`, `ClaudeCli.Config.ASSISTANT`) for administrators, checked by `Assistant` itself (`ClaudeAccess`). Failures are told in words (`Assistant.words`).
     - *It runs on* when the page is left: a run of the platform (`Runs`), Stop on every page, one question a deck and three works a user at a time. Conversations and reviews are rows of `deck_talks` that belong to
       the user and the deck, deleted with it.
+  - **The model that writes a card's script** (`CardWriter`, `CardWriterTools`; the *Assistant* tab of a card's page) is made like the assistant: it proposes a script that compiles, the person uses it or not. Its tools, limits and what it was
+    measured to be worth: `docs/custom-cards.md` → A model that writes the script. Both pages choose who answers with `ui.AnswererPicker`.
   - **The strategy page** (`/strategy`, `ui.strategy.StrategyView`): has a model work out the strategy it plays a deck by
     (`DeckStudy`, `docs/llm-player-prompt.md` → Working out a strategy), on a thread of its own, with every tool call shown as it is made. The
     result is a draft in the editor until it is kept (`DeckNotes.keep`); the lessons of the deck's games are on a tab beside it. Claude's

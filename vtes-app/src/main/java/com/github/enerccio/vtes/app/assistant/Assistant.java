@@ -112,7 +112,7 @@ public class Assistant implements DisposableBean {
             this.deckId = deckId;
             this.version = version;
             this.user = Assistant.this.user.getId();
-            this.scope = scopes.get();
+            this.scope = scope();
             this.title = deck.name();
             this.question = question;
             this.model = model;
@@ -507,7 +507,8 @@ public class Assistant implements DisposableBean {
                 .orElseThrow(() -> new IllegalArgumentException("that AI is not there any more, or it is not shared with you"));
     }
 
-    private Models models(Choice who) throws Exception {
+    /** Who answers, for the current user. */
+    Models models(Choice who) throws Exception {
         if (who == null) {
             throw new IllegalArgumentException("choose who answers");
         }
@@ -518,8 +519,14 @@ public class Assistant implements DisposableBean {
         return new PlatformModels(inference, ai(who.ai()));
     }
 
-    private String name(Choice who) throws Exception {
+    /** What the one who answers is called. */
+    String name(Choice who) throws Exception {
         return who.claude() ? "Claude Sonnet" : ai(who.ai()).getName();
+    }
+
+    /** What makes a thread the current user's. */
+    Scope scope() {
+        return scopes.get();
     }
 
     /** The deck as the current user sees it at this moment. */

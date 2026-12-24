@@ -94,7 +94,12 @@ public class CardTries {
 
     /** What the card does at the test table; takes a second or two, and twenty at most. */
     public CardCheck.Report check(Ir.CardProgram card) {
-        return CardCheck.run(cards.with(List.of(card)), card.id(), CHECK);
+        return check(card, CHECK);
+    }
+
+    /** @param millis how long it may take, twenty seconds at most */
+    public CardCheck.Report check(Ir.CardProgram card, long millis) {
+        return CardCheck.run(cards.with(List.of(card)), card.id(), Math.min(CHECK, millis));
     }
 
     /** A table where the card is at hand from the start. */

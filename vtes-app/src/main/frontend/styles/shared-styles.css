@@ -1017,6 +1017,85 @@ circle.trial-others, rect.trial-lost {
     font-size: var(--lumo-font-size-s);
 }
 
+.beside-tabs vaadin-tab {
+    padding-inline: var(--lumo-space-s);
+}
+
+.writer-panel, .writer-result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    font-size: var(--lumo-font-size-s);
+    overflow-wrap: anywhere;
+}
+
+.writer-panel > *, .writer-result > * {
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.writer-result > vaadin-button {
+    align-self: flex-start;
+}
+
+.writer-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--lumo-space-s);
+}
+
+.writer-buttons > :last-child, .writer-buttons > :nth-last-child(2) {
+    margin-inline-start: auto;
+}
+
+.writer-live {
+    padding: var(--lumo-space-s);
+    background: var(--lumo-contrast-5pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.writer-missing {
+    padding: var(--lumo-space-s);
+    border-inline-start: 3px solid var(--lumo-warning-color, #e0a000);
+    background: var(--lumo-contrast-5pct);
+}
+
+.script-diff {
+    overflow-x: auto;
+    padding: var(--lumo-space-xs) 0;
+    border: 1px solid var(--lumo-contrast-20pct);
+    border-radius: var(--lumo-border-radius-m);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.script-diff > div {
+    display: flex;
+    padding-inline-end: var(--lumo-space-s);
+    white-space: pre-wrap;
+}
+
+.script-diff > div > span:first-child {
+    flex: 0 0 1.8em;
+    text-align: center;
+    user-select: none;
+}
+
+.script-diff .diff-in {
+    background: var(--lumo-success-color-10pct);
+}
+
+.script-diff .diff-out {
+    background: var(--lumo-error-color-10pct);
+}
+
+.script-diff .diff-gap {
+    color: var(--lumo-secondary-text-color);
+}
+
 .help-panel h4 {
     margin: var(--lumo-space-m) 0 var(--lumo-space-xs);
 }

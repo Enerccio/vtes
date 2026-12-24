@@ -6,6 +6,7 @@ import static com.github.enerccio.vtes.engine.AnarchsRulingsTest.offered;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The rulings of the Bloodlines cards (2001) that no other scenario covers, one scenario each. */
@@ -156,6 +157,36 @@ class BloodlinesRulingsTest {
         s.turn("Anna", Phase.MINION);
         assertFalse(s.labels().stream().anyMatch(l -> l.startsWith("Ariel plays Panacea [aus]")), s.labels().toString());
         assertFalse(s.labels().stream().anyMatch(l -> l.startsWith("Ariel plays Rayzeel's Song [ani]")), s.labels().toString());
+    }
+
+    /** What an action card says is burned "to" do something is paid when its action succeeds, before the effect (Rulebook p. 25): Panacea [aus], Enticement. */
+    @Test
+    void theCostInAnActionCardsTextIsPaid() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ariel = s.ready("Anna", "Ariel", 6);
+        int young = s.ready("Anna", "Tamoszius", 3);
+        s.c(young).locked = true;
+        s.hand("Anna", "Panacea");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariel plays Panacea [aus]", "Anna: Tamoszius");
+        assertEquals(5, s.c(ariel).counters, log(s));
+        assertFalse(s.c(young).locked, log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Cao Nguyen", 3);
+        t.ready("Bob", "Kathy Glens", 5);
+        t.edge("Anna");
+        t.hand("Anna", "Enticement");
+        Scenario blocked = Scenario.table("Anna", "Bob");
+        blocked.ready("Anna", "Cao Nguyen", 3);
+        blocked.ready("Bob", "Kathy Glens", 5);
+        blocked.edge("Anna");
+        blocked.hand("Anna", "Enticement");
+        t.turn("Anna", Phase.MINION).run("Anna: Cao Nguyen plays Enticement [SER]", "Anna: Bob");
+        assertEquals(27, t.pool("Bob"), log(t));
+        assertNull(t.edge(), log(t));
+        blocked.turn("Anna", Phase.MINION).run("Anna: Cao Nguyen plays Enticement [SER]", "Anna: Bob", "Bob: Kathy Glens blocks");
+        assertEquals(30, blocked.pool("Bob"), log(blocked));
+        assertEquals("Anna", blocked.edge(), "a blocked action is not paid for: " + log(blocked));
     }
 
     /** Riddle Phantastique with no counters burns at once (LSJ 20070307). */

@@ -10,9 +10,8 @@ import com.github.enerccio.vtes.app.assistant.StoredTalk.Kind;
 import com.github.enerccio.vtes.app.assistant.Talk;
 import com.github.enerccio.vtes.app.assistant.TalkService;
 import com.github.enerccio.vtes.app.decks.Cards;
-import com.github.enerccio.vtes.app.play.ClaudeAccess;
 import com.github.enerccio.vtes.app.trials.Trials;
-import com.github.enerccio.vtes.app.ui.AiPicker;
+import com.github.enerccio.vtes.app.ui.AnswererPicker;
 import com.github.enerccio.vtes.app.ui.SafeMarkdown;
 import com.github.enerccio.vtes.app.ui.decks.SuggestionPanel.Shown;
 import com.github.enerccio.vtes.bots.DeckTrial;
@@ -84,9 +83,7 @@ class AssistantPanel extends Div {
 
     private final CardFinder.Host host;
     private final Predicate<Cards> apply;
-    private final Select<Boolean> claude = new Select<>();
-    private final AiPicker ai = new AiPicker("AI");
-    private final NativeDetails models = new NativeDetails();
+    private final AnswererPicker answerer = new AnswererPicker();
     /** The conversations and reviews of the deck; the first one is null, a conversation not begun yet. */
     private final Select<StoredTalk> which = new Select<>();
     private final Button fresh = small(new Button(VaadinIcon.PLUS.create(), e -> open(null)));
@@ -131,27 +128,6 @@ class AssistantPanel extends Div {
         this.host = host;
         this.apply = apply;
         addClassName("assistant");
-        boolean admin = assistant.mayUseClaude();
-        claude.setLabel("Who");
-        claude.setItems(admin ? List.of(false, true) : List.of(false));
-        claude.setItemLabelGenerator(c -> c ? "Claude Sonnet" : "One of my AIs");
-        claude.setValue(false);
-        claude.setWidth("10em");
-        claude.setVisible(admin);
-        claude.addValueChangeListener(e -> {
-            ai.needed(!e.getValue());
-            answers();
-        });
-        ai.onChange(this::answers);
-        claude.setTooltipText(ClaudeAccess.WHY);
-        ai.needed(true);
-        ai.setWrap(true);
-        Div who = new Div(claude, ai);
-        who.addClassName("trial-form");
-        models.setContent(who);
-        answers();
-        models.setOpen(ai.value() == null);
-        models.addClassName("trial-setup");
 
         which.setItemLabelGenerator(AssistantPanel::label);
         which.setEmptySelectionAllowed(true);
@@ -199,7 +175,7 @@ class AssistantPanel extends Div {
         asking.add(ready, question, line);
         reviewing.addClassNames("trial-progress", "assistant-reviewing");
         endReview.setTooltipText("Nothing is kept of a review that is stopped");
-        add(models, bar, reviewing, lines, asking);
+        add(answerer, bar, reviewing, lines, asking);
     }
 
     void show(Shown deck) {
@@ -436,24 +412,8 @@ class AssistantPanel extends Div {
 
     // ---- asking -------------------------------------------------------------------------------------------------------------
 
-    private void answers() {
-        boolean its = Boolean.TRUE.equals(claude.getValue());
-        models.setSummaryText("Answered by: " + (its ? "Claude Sonnet" : ai.value() == null ? "no AI yet" : ai.value().getName()));
-    }
-
-    private Choice who() {
-        if (claude.isVisible() && Boolean.TRUE.equals(claude.getValue())) {
-            return Choice.CLAUDE;
-        }
-        if (ai.value() == null) {
-            Notification.show("Choose the AI that answers, or add one.");
-            return null;
-        }
-        return new Choice(ai.value().getUuid());
-    }
-
     private void ask(String text) {
-        Choice who = who();
+        Choice who = answerer.value();
         if (who == null) {
             return;
         }
@@ -594,7 +554,7 @@ class AssistantPanel extends Div {
     // ---- the reviews ---------------------------------------------------------------------------------------------------------------
 
     private void review() {
-        Choice who = who();
+        Choice who = answerer.value();
         if (who == null) {
             return;
         }

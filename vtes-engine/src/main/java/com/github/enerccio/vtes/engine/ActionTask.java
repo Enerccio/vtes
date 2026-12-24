@@ -1612,18 +1612,18 @@ final class ActionTask extends Task {
             default -> g.log(g.name(acting) + "'s action" + (card >= 0 ? " with " + g.name(card) : "") + " succeeds");
         }
         if (ability && !g.over) {
-            // the ability's cost, paid when the action succeeds (p. 25), then its effect
-            Ir.Play p = play(g);
-            g.push(new EffectTask(p.effect(), env, seat, card));
-            if (!CardPlays.empty(p.cost())) {
-                g.push(new EffectTask(p.cost(), env, seat, card, true));
-            }
+            g.push(new EffectTask(play(g).effect(), env, seat, card));
         } else if (card >= 0 && !g.over && !CardRegistry.is(g.program(card), CardType.EQUIPMENT)
                 && !kind.equals("recruit") && (!kind.equals("employ") || directedEmploy(g))) {
             Ir.Play p = play(g);
             if (p != null && !CardPlays.empty(p.effect())) {
                 g.push(new EffectTask(p.effect(), env, seat, card));
             }
+        }
+        Ir.Play paid = card >= 0 && !g.over ? play(g) : null;
+        if (paid != null && !CardPlays.empty(paid.cost())) {
+            // what the ability or the card says is burned or locked "to" do it: paid when the action succeeds (p. 25), before its effect
+            g.push(new EffectTask(paid.cost(), env, seat, card, true));
         }
     }
 

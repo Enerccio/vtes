@@ -334,7 +334,7 @@
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" ref="customCardService" />
     </bean>
-    <bean class="com.github.enerccio.vtes.app.cards.ScriptHelp">
+    <bean id="scriptHelp" class="com.github.enerccio.vtes.app.cards.ScriptHelp">
         <constructor-arg ref="cardLibrary" />
     </bean>
     <bean class="com.github.enerccio.vtes.app.cards.CustomCardImages" init-method="start" destroy-method="stop">
@@ -343,7 +343,7 @@
         <constructor-arg index="2" ref="customCards" />
         <constructor-arg index="3" ref="cardPainter" />
     </bean>
-    <bean class="com.github.enerccio.vtes.app.cards.CardTries">
+    <bean id="cardTries" class="com.github.enerccio.vtes.app.cards.CardTries">
         <constructor-arg index="0" ref="customCardService" />
         <constructor-arg index="1" ref="customCards" />
         <constructor-arg index="2" ref="replayService" />
@@ -370,6 +370,12 @@
     </bean>
     <bean class="com.github.enerccio.vtes.app.assistant.Assistant">
         <constructor-arg index="0" ref="cardLibrary" />
+    </bean>
+    <!-- has a model write or repair the script of a custom card -->
+    <bean class="com.github.enerccio.vtes.app.assistant.CardWriter">
+        <constructor-arg index="0" ref="cardLibrary" />
+        <constructor-arg index="1" ref="scriptHelp" />
+        <constructor-arg index="2" ref="cardTries" />
     </bean>
 
 </beans>

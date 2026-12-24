@@ -69,6 +69,17 @@ class ScriptHelpTest {
         }
     }
 
+    /** What fits nothing whole is found by its rarer words; a card's text finds the cards most like it, whatever their Discipline. */
+    @Test
+    void whatIsNearIsFound() {
+        assertTrue(HELP.near("no more boons can be put in play").stream().limit(10).anyMatch(w -> w.name().equals("no_more")), HELP.near("no more boons can be put in play").toString());
+        assertEquals(List.of(), HELP.near("xyzzy"));
+        assertTrue(HELP.like("Cards that require Dominate [dom] cost Miller 1 less blood.").getFirst().name().startsWith("Miller Delmardigan"));
+        assertTrue(HELP.like("Vampires can call a referendum to burn this card.").stream().limit(5).allMatch(p -> p.traits().text().contains("call a referendum to burn")));
+        assertEquals(10, HELP.common(Kind.EFFECT, 10).size());
+        assertTrue(HELP.common(Kind.EFFECT, 10).stream().anyMatch(w -> w.name().equals("burn")));
+    }
+
     /** The official cards are the examples: those that use a word, and those whose text says something, the simplest first. */
     @Test
     void officialCardsAreExamples() {
