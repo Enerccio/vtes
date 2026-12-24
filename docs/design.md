@@ -2176,6 +2176,9 @@ vtes/
   login of clients and no card arbiter. `VaadinSessionScope` is declared: a `ui.access` task runs on whichever thread unlocks the
   session, often a game's or a model's, and there too the session beans (`user`) are those of the page. `MigrationTest` starts the
   app on a database of version 4 with a user, a deck and a collection.
+  The library is the Git submodule `llm-vaadin-commons`, so a commit of VTES names the commit of the library it is built with. It is a module of the
+  reactor only with the profile `platform`: every application on it installs the same version 1.1.0 into `~/.m2`, so a plain `mvn install` must not put
+  VTES's pin there unasked. The Docker build installs the pin into its own repository.
   **Only `vtes-app` (and the LLM agents in `vtes-bots`, behind an interface) may depend on it.** `vtes-cards`, `vtes-dsl` and `vtes-engine` stay
   platform-free, so the engine remains plain, fast Java for bulk simulation.
 - **Built: `vtes-app`, a first view** (a WAR, `mvn jetty:run` in `vtes-app/`). Its Spring XML, persistence unit and
@@ -2187,7 +2190,10 @@ vtes/
   replay view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
   `images` (the card images), `suggestions` (the archive of winning decks), `domain` (entities).
   - **Home (`/`)**: what the app has (scripted cards, playable decks, the ways to `/play` and `/replay`) and, for administrators, the
-    administration. Its first part is **card images**: how many of the scripted cards' images are on disk, and a download
+    administration. **Update** (`UpdateTile`, the platform's `UpdatePanel` and `UpdateService`) is there on a Docker server whose update
+    watcher has run: the version that runs (`git.properties`, written into the WAR by `git-commit-id-plugin`), the newest commit, the button, the log;
+    app and watcher meet in the files of `update` in the data folder (`docs/deploy.md`). There is no HTTP API for it: the app has no page for API keys.
+    `/health` (the platform's `HealthServlet`) is the container's health check. **Card images**: how many of the scripted cards' images are on disk, and a download
     of the missing ones. The download reads KRCG's card data (`static.krcg.org/data/vtes.json`, about 10 MB, streamed for
     each card's `id` and `url` only; the URLs aren't derived from names, e.g. `catalinavegag6.jpg`), then fetches each
     image in a background thread, its progress pushed to the page. The images are kept in `images` in the app's data

@@ -22,3 +22,10 @@ custom-cards/
 /vtes-app/types.d.ts
 /vtes-app/vite.config.ts
 /vtes-app/vite.generated.ts
+
+# a server's own (docs/deploy.md): its settings, Claude's login, the data folder, and what the update scripts note
+/.env
+/claude.env
+/vtes-data/
+/.rebuild-deployed
+/.update-watcher.lock*

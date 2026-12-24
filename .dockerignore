@@ -1,0 +1,40 @@
+# Only what the image is built from is sent to Docker: no card images, card CSVs, rulings, app data, .env or claude.env
+*
+!pom.xml
+!.mvn
+!.git
+!llm-vaadin-commons
+!vtes-cards
+!vtes-dsl
+!vtes-scripts
+!vtes-engine
+!vtes-bots
+!vtes-app
+!data/decks
+!docker-entrypoint.sh
+
+# build output, and what Vaadin generates in the sources: the build makes its own
+**/target
+**/node_modules
+**/.DS_Store
+**/*.iml
+**/.idea
+vtes-app/src/main/frontend/generated
+vtes-app/src/main/frontend/index.html
+vtes-app/src/main/bundles
+vtes-app/package.json
+vtes-app/package-lock.json
+vtes-app/tsconfig.json
+vtes-app/types.d.ts
+vtes-app/vite.config.ts
+vtes-app/vite.generated.ts
+
+# what every git fetch writes: with it the app would be built again though no commit is new
+.git/**/FETCH_HEAD
+.git/**/ORIG_HEAD
+.git/**/logs
+
+# copyrighted: the frames, icons and fonts of custom cards and what is drawn with them; archives left beside the decks
+**/card-assets
+**/custom-cards
+data/decks/*.zip

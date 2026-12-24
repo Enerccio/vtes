@@ -1,0 +1,39 @@
+# VTES on a server (docs/deploy.md). What differs between servers is not changed here but in the file .env beside this one, which is
+# not in Git (the variables below, one NAME=value a line).
+name: ${VTES_NAME:-vtes-app}
+
+services:
+  vtes:
+    build:
+      context: .
+      args:
+        # VTES_CLAUDE_CODE=1: Claude Code in the image, for the players and assistants that Claude plays
+        CLAUDE_CODE: ${VTES_CLAUDE_CODE:-0}
+    image: ${VTES_NAME:-vtes-app}
+    container_name: ${VTES_NAME:-vtes-app}
+    restart: unless-stopped
+    # a small init as the first process: it ends what Claude Code and the health check leave behind
+    init: true
+    stop_grace_period: 30s
+    ports:
+      # This computer only: the FIRST visitor makes the administrator's account, and the app speaks plain HTTP. Put a reverse proxy with
+      # HTTPS in front, or set VTES_LISTEN=0.0.0.0:8080 for a home network once the account exists.
+      - "${VTES_LISTEN:-127.0.0.1:8080}:8080"
+    volumes:
+      # Everything the app keeps (database, saved games, images, custom cards, backups). Not ./data: that folder of the repository
+      # holds the deck lists and rulings. Owned by the user jetty of the image (uid 999).
+      - ${VTES_DATA_DIR:-./vtes-data}:/var/vtes
+    environment:
+      TZ: ${TZ:-UTC}
+      VTES_DATA: /var/vtes
+      JAVA_TOOL_OPTIONS: ${VTES_JAVA_OPTIONS:--Djava.awt.headless=true -Xms256m -Xmx1536m}
+    env_file:
+      # the login of Claude Code, only for an image with it: CLAUDE_CODE_OAUTH_TOKEN=... (made by `claude setup-token`)
+      - path: claude.env
+        required: false
+    mem_limit: 3g
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"

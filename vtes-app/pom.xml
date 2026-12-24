@@ -18,6 +18,7 @@
   <name>vtes-app</name>
 
   <properties>
+    <!-- the submodule of the repository (the profile platform of the parent builds it) -->
     <llm-vaadin-commons.version>1.1.0</llm-vaadin-commons.version>
     <vaadin.version>25.2.3</vaadin.version>
     <spring.version>7.0.8</spring.version>
@@ -106,6 +107,35 @@
       </resource>
     </resources>
     <plugins>
+      <!-- git.properties, the commit the app is built from (BuildInfo): the version pages show and what an update compares. Without a
+           Git repository around (a copy of the sources) there is no such file, and the app shows its version alone -->
+      <plugin>
+        <groupId>pl.project13.maven</groupId>
+        <artifactId>git-commit-id-plugin</artifactId>
+        <version>4.0.0</version>
+        <executions>
+          <execution>
+            <id>commit</id>
+            <phase>initialize</phase>
+            <goals>
+              <goal>revision</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <failOnNoGitDirectory>false</failOnNoGitDirectory>
+          <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>
+          <generateGitPropertiesFile>true</generateGitPropertiesFile>
+          <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+          <includeOnlyProperties>
+            <includeOnlyProperty>^git.commit.id.abbrev$</includeOnlyProperty>
+            <includeOnlyProperty>^git.commit.id.full$</includeOnlyProperty>
+            <includeOnlyProperty>^git.commit.time$</includeOnlyProperty>
+          </includeOnlyProperties>
+          <commitIdGenerationMode>full</commitIdGenerationMode>
+        </configuration>
+      </plugin>
+
       <!-- the UI classes are @Configurable (created with new, their fields autowired): compile-time weaving -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>

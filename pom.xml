@@ -21,6 +21,20 @@
     <module>vtes-app</module>
   </modules>
 
+  <profiles>
+    <!-- The platform llm-vaadin-commons (vtes-app is built on it) from the submodule, at the commit this repository names: with
+         -Pplatform it is built before the app, else the app takes it from the local Maven repository. It is not in every build on
+         purpose: `mvn install -Pplatform` puts it into ~/.m2, where the other applications on the platform find it under the same
+         version. `git submodule update` checks it out. -->
+    <profile>
+      <id>platform</id>
+      <modules>
+        <module>llm-vaadin-commons/protocol</module>
+        <module>llm-vaadin-commons</module>
+      </modules>
+    </profile>
+  </profiles>
+
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <java.version>25</java.version>

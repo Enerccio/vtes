@@ -1,0 +1,3 @@
+[submodule "llm-vaadin-commons"]
+	path = llm-vaadin-commons
+	url = ../llm-vaadin-commons

@@ -88,6 +88,15 @@ vaadin-grid::part(current-step) {
     flex: none;
 }
 
+/* The platform's update panel in a tile of the administration: at the tile's edge, with the tile's own words instead of its first line */
+.vtes-update > vaadin-vertical-layout {
+    padding: 0;
+}
+
+.vtes-update > vaadin-vertical-layout > span:first-child {
+    display: none;
+}
+
 .vtes-tiles {
     gap: var(--lumo-space-m);
 }

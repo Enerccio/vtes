@@ -1,7 +1,7 @@
 # Web app roadmap
 
 What `vtes-app` has around the game (`/play`), the replays (`/replay`) and the models' strategies (`/strategy`): decks of your own with an editor,
-analysis, tests, suggestions and an assistant (`/decks`), and a collection (`/collection`). Steps 0 to 10 are built; each names what is left for later.
+analysis, tests, suggestions and an assistant (`/decks`), and a collection (`/collection`). Steps 0 to 11 are built; each names what is left for later.
 
 ## The idea
 
@@ -113,6 +113,13 @@ and what a model is told and writes in `docs/llm-player-prompt.md` → Computer 
 - What it knows of the decks it met is in its prompt from the start of the game: a seat goes by its deck's name, so it knows a deck before a card of it is shown. Holding that back until enough cards are seen needs seats that go by another name.
 - With several people at a table each would need a memory of their own at it; now a game has one person.
 - A person can't be named to a player otherwise than by the login.
+
+### 11. A server that updates itself (built)
+
+The image, `rebuild.sh`, the update watcher and *Update* in the administration of the home page: `docs/deploy.md`. Left for later:
+
+- An update can't be started through an HTTP API: the platform has the call (`/api/v1/admin/update`), but the app has no API and no page for its keys.
+- The app makes a copy of its database only before a migration: the platform's backups by hand and on a schedule have no page here.
 
 ## Open decisions
 
