@@ -12,7 +12,7 @@ import org.springframework.web.context.support.XmlWebApplicationContext;
 
 /**
  * Starts the Spring context of the app (META-INF/spring/application-config.xml), as the platform's applications do, and the servlet
- * of the card images and the one of the decks shown by a link beside Vaadin's.
+ * of the card images, the one of the editor's hints and the one of the decks shown by a link beside Vaadin's.
  */
 public class WebappApplicationInitializer implements WebApplicationInitializer {
 
@@ -27,6 +27,7 @@ public class WebappApplicationInitializer implements WebApplicationInitializer {
         servletContext.addListener(new RequestContextListener());
         servletContext.addListener(new SessionTrackingListener(rootContext));
         servletContext.addServlet("CardImageServlet", new CardImageServlet()).addMapping(CardImageServlet.PATH);
+        servletContext.addServlet("ScriptHintServlet", new ScriptHintServlet()).addMapping(ScriptHintServlet.PATH);
         servletContext.addServlet("LinkedDeckServlet", new LinkedDeckServlet()).addMapping(LinkedDeckServlet.PATH);
     }
 }

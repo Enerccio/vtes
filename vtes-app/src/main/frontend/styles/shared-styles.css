@@ -1084,21 +1084,34 @@ circle.trial-others, rect.trial-lost {
     margin: var(--lumo-space-m) auto 0;
 }
 
-/* One custom card: its fields, its script and its picture side by side; with less room the fields and the script take turns beside the picture,
-   on a narrow window all three do. "front" is the part whose tab is chosen */
+/* One custom card: its parts in the tab sheets of the platform's TabDock; each part (vtes-part) scrolls by itself */
 .card-parts {
-    display: grid;
-    grid-template-columns: minmax(20em, 1fr) minmax(24em, 1.3fr) minmax(17em, 21em);
-    gap: var(--lumo-space-m);
     width: 100%;
     min-height: 0;
 }
 
+.card-parts .tab-dock-panel::part(content) {
+    --vaadin-scroller-padding-block: 0px;
+    --vaadin-scroller-padding-inline: 0px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.card-parts .tab-dock-tab {
+    padding-inline: var(--lumo-space-s);
+}
+
 .card-part {
-    min-width: 0;
-    min-height: 0;
+    display: block;
+    box-sizing: border-box;
+    height: 100%;
+    padding: var(--lumo-space-s);
     overflow-y: auto;
     overflow-x: hidden;
+}
+
+.card-part[hidden] {
+    display: none !important;
 }
 
 .part-script {
@@ -1119,15 +1132,6 @@ circle.trial-others, rect.trial-lost {
     flex: 0 0 auto;
 }
 
-.beside-tabs {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    flex-shrink: 0;
-    background: var(--lumo-base-color);
-    margin-bottom: var(--lumo-space-s);
-}
-
 .help-panel {
     display: flex;
     flex-direction: column;
@@ -1135,8 +1139,38 @@ circle.trial-others, rect.trial-lost {
     font-size: var(--lumo-font-size-s);
 }
 
-.beside-tabs vaadin-tab {
+.help-tabs vaadin-tab {
     padding-inline: var(--lumo-space-s);
+}
+
+.lookup-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--lumo-space-s);
+    border-top: 1px solid var(--lumo-contrast-10pct);
+}
+
+.lookup-row vaadin-button::part(label) {
+    white-space: normal;
+    text-align: left;
+}
+
+.lookup-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--lumo-space-s);
+}
+
+.lookup-head h4 {
+    margin: 0;
+}
+
+.lookup-panel .card-image {
+    display: block;
+    max-width: 14em;
+    margin: var(--lumo-space-s) 0;
 }
 
 .writer-panel, .writer-result {
@@ -1283,12 +1317,6 @@ circle.trial-others, rect.trial-lost {
     padding: var(--lumo-space-s) var(--lumo-space-m);
     border-radius: var(--lumo-border-radius-m);
     background: var(--lumo-contrast-5pct);
-}
-
-.card-tabs {
-    display: none;
-    flex-shrink: 0;
-    width: 100%;
 }
 
 .trait-fields {
@@ -1443,36 +1471,7 @@ circle.trial-others, rect.trial-lost {
     overflow-y: auto;
 }
 
-@media (max-width: 1280px) {
-    .card-parts {
-        grid-template-columns: minmax(0, 1fr) minmax(16em, 20em);
-    }
-
-    .card-tabs {
-        display: flex;
-    }
-
-    .card-edit[front="form"] .part-script, .card-edit[front="picture"] .part-script, .card-edit[front="script"] .part-form {
-        display: none;
-    }
-}
-
-@media (min-width: 901px) {
-    /* the picture stands beside whatever is in front */
-    .card-tabs vaadin-tab:last-child {
-        display: none;
-    }
-}
-
 @media (max-width: 900px) {
-    .card-parts {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .card-edit[front="form"] .part-picture, .card-edit[front="script"] .part-picture, .card-edit[front="picture"] .part-form {
-        display: none;
-    }
-
     .picture-content > .card-image {
         margin: 0 auto;
     }

@@ -122,4 +122,4 @@ and what a model is told and writes in `docs/llm-player-prompt.md` → Computer 
 
 ## Later
 
-Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, their use in decks, games and saves, the help and `/card-guide`, a model that drafts a script); what is left of them are the later choices under its open decisions.
+Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, whose parts each user arranges, their use in decks, games and saves, the help and `/card-guide`, a model that drafts a script); what is left of them are the later choices under its open decisions.

@@ -7,7 +7,6 @@ import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.dsl.catalog.Catalog;
 import com.github.enerccio.vtes.dsl.catalog.Type;
 import com.github.enerccio.vtes.dsl.ir.Ir;
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -15,7 +14,6 @@ import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 
@@ -59,7 +57,7 @@ class TraitForm extends Div {
     private final IntegerField life = number("Life", 1, 20);
     private final IntegerField strength = number("Strength", 0, 20);
     private final IntegerField bleed = number("Bleed", 0, 20);
-    private final TextArea text = new TextArea("Card text");
+    private final MarkedArea text = new MarkedArea("Card text");
     private final Checkbox burn = new Checkbox("Burn option");
     private final ComboBox<String> path = new ComboBox<>("Path");
     private final Div fields = new Div();
@@ -118,9 +116,11 @@ class TraitForm extends Div {
         rare.addClassName("trait-fields");
         more.setWidthFull();
         name.addClassName("wide");
-        text.addClassName("wide");
+        text.setWidthFull();
+        Div written = new Div(new TextTools(text), text);
+        written.addClassName("wide");
         disciplines.addClassName("wide");
-        fields.add(name, types, kind, clan, clans, capacity, disciplines, how, pool, blood, conviction, sect, title, city, group, life, strength, bleed, text);
+        fields.add(name, types, kind, clan, clans, capacity, disciplines, how, pool, blood, conviction, sect, title, city, group, life, strength, bleed, written);
         rare.add(path, burn);
         add(fields, more);
     }
@@ -268,13 +268,5 @@ class TraitForm extends Div {
         f.setStepButtonsVisible(true);
         f.setValueChangeMode(ValueChangeMode.EAGER);
         return f;
-    }
-
-    /** Something of the page's own under the fields. */
-    void add(String title, Component what, boolean open) {
-        Details d = new Details(title, what);
-        d.setWidthFull();
-        d.setOpened(open);
-        add(d);
     }
 }

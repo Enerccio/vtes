@@ -1,5 +1,7 @@
 package com.github.enerccio.vtes.app.ui.cards;
 
+import com.github.enerccio.llm.commons.ui.widgets.TabDock;
+import com.github.enerccio.vtes.app.cards.CardPageLayout;
 import com.github.enerccio.vtes.app.cards.CustomCardImages;
 import com.github.enerccio.vtes.app.cards.CustomCardService;
 import com.github.enerccio.vtes.app.cards.CustomCardService.Own;
@@ -8,10 +10,12 @@ import com.github.enerccio.vtes.app.cards.Look;
 import com.github.enerccio.vtes.app.cards.ScriptHelp;
 import com.github.enerccio.vtes.app.cards.draw.CardPainter;
 import com.github.enerccio.vtes.app.decks.DeckService;
+import com.github.enerccio.vtes.app.ui.PageWidth;
 import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.dsl.Diagnostic;
 import com.github.enerccio.vtes.dsl.compile.ScriptTraits;
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.google.gson.JsonObject;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -29,9 +33,6 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.shared.Tooltip;
-import com.vaadin.flow.component.tabs.Tab;
-import com.vaadin.flow.component.tabs.Tabs;
-import com.vaadin.flow.component.tabs.TabsVariant;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.server.streams.DownloadHandler;
@@ -42,11 +43,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.io.ByteArrayInputStream;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * One card. For its designer: a form with what stands on it, its script with what the compiler says, and its picture as it is being written;
+ * One card. For its designer: a form with what stands on it, its script with what the compiler says, its picture as it is being written, and what helps
+ * with it, in parts that the user arranges ({@link TabDock}, {@link CardPageLayout}), on a narrow window one at a time;
  * every change is kept as the draft, whatever state it is in, and decks have the last version that was published. The form and the script
  * are two sides of one text ({@link ScriptTraits}). For others: the published card, to look at and to copy.
  */
@@ -57,6 +62,15 @@ public class CardEditView extends VerticalLayout {
 
     /** The decks named before the rest is only counted. */
     private static final int DECKS = 5;
+    /** Up to this many pixels the parts are plain tabs; the style sheet has the same number. */
+    private static final int NARROW = 900;
+    /** From here on there is room for three columns. */
+    private static final int WIDE = 1280;
+
+    private static final String FORM = "form";
+    private static final String SCRIPT = "script";
+    private static final String PICTURE = "picture";
+    private static final String LOOKUP = "cards";
 
     @Autowired
     private CustomCardService service;
@@ -69,6 +83,9 @@ public class CardEditView extends VerticalLayout {
 
     @Autowired
     private ScriptHelp words;
+
+    @Autowired
+    private CardPageLayout layout;
 
     private String uuid;
     private Own own;
@@ -86,17 +103,26 @@ public class CardEditView extends VerticalLayout {
     private final TraitForm form = new TraitForm(this::formChanged);
     private final Div locked = new Div();
     private final ScriptField editor = new ScriptField(this::scriptChanged);
+    private final TextTools tools = new TextTools(editor);
     private final Div messages = new Div();
     private final Image picture = new Image();
     private final Div pictureProblems = new Div();
     private final LookPanel looks = new LookPanel(this::lookChanged, this::artChanged);
     private final TryPanel tries = new TryPanel();
-    private final HelpPanel help = new HelpPanel(this::insert);
+    private final HelpPanel help = new HelpPanel(this::insert, this::look);
+    private final LookupPanel lookup = new LookupPanel(this::insert);
     private final WriterPanel writer = new WriterPanel(() -> script, this::written);
-    private final Tabs tabs = new Tabs();
-    private final Tab formTab = new Tab("Card");
-    private final Tab scriptTab = new Tab("Script");
-    private final Tab pictureTab = new Tab("Picture, help, assistant");
+    private final Button reset = quiet("Reset layout", VaadinIcon.GRID_BIG_O, this::reset);
+
+    /** The parts by their ids in the layout, which never change. */
+    private final Map<String, Part> parts = new LinkedHashMap<>();
+    private final Map<String, String> titles = new HashMap<>(Map.of(FORM, "Card", SCRIPT, "Script", PICTURE, "Preview", "look", "Look and art", "help", "Help",
+            LOOKUP, "Find a card", "assistant", "Assistant"));
+    /** Where the parts are. */
+    private final Div room = new Div();
+    private TabDock dock;
+    /** Of the window, 0 as long as that isn't known. */
+    private int width;
 
     public CardEditView() {
         setSizeFull();
@@ -111,28 +137,86 @@ public class CardEditView extends VerticalLayout {
         picture.setAlt("The card as it is now");
         editor.setSizeFull();
         editor.words(words.all());
+        editor.onNoText(() -> Notification.show("Put the caret into the card's text first: between the quotes after \u201ctext:\u201d."));
         editor.onWord(w -> {
-            if (help.isVisible()) {
+            if (Part.shown(help)) {
                 help.word(w);
             }
         });
         form.addComponentAsFirst(locked);
-        form.add("Picture and flavour text", looks, true);
-        tabs.add(formTab, scriptTab, pictureTab);
-        tabs.addClassName("card-tabs");
-        tabs.addSelectedChangeListener(e -> front());
+        reset.setTooltipText("Puts the parts of this page back where they were at first. Drag a tab to move its part, the lines between the parts to resize them; a double click on a tab "
+                + "lets its part fill the page");
+        room.addClassName("card-parts");
+        PageWidth.follow(this, this::width);
     }
 
     /** Puts text of the help into the script, which comes to the front to show it. */
     private void insert(String text) {
-        tabs.setSelectedTab(scriptTab);
+        front(SCRIPT);
         editor.insert(text);
     }
 
-    /** Which part is in front on a window too narrow for all: the style sheet hides the others ("card-edit"). */
-    private void front() {
-        Tab t = tabs.getSelectedTab();
-        getElement().setAttribute("front", t == scriptTab ? "script" : t == pictureTab ? "picture" : "form");
+    /** Shows an official card beside the script. */
+    private void look(Ir.CardProgram card) {
+        front(LOOKUP);
+        lookup.open(card);
+    }
+
+    /** Brings a part to the front, wherever the user has put it. */
+    private void front(String part) {
+        if (dock != null) {
+            dock.select(part);
+        }
+    }
+
+    private void width(int now) {
+        boolean first = width == 0;
+        boolean was = width <= NARROW;
+        width = now;
+        if (first || was != now <= NARROW) {
+            arrange();
+        }
+    }
+
+    /** Puts the parts on the page: as the user arranged them, on a narrow window as plain tabs, which change nothing of that. */
+    private void arrange() {
+        if (width == 0 || parts.isEmpty()) {
+            return;
+        }
+        boolean narrow = width <= NARROW;
+        String front = dock == null ? null : dock.getCurrentId();
+        TabDock d = new TabDock(!narrow);
+        d.setSizeFull();
+        if (!narrow) {
+            d.setMinimizable(SCRIPT, false);
+            d.setMinimizable(PICTURE, false);
+            JsonObject own = layout.read();
+            try {
+                d.setLayout(own == null ? CardPageLayout.usual(width >= WIDE) : own);
+            } catch (RuntimeException e) {
+                log.warn("The parts of the card page can't be arranged as they were kept", e);
+                d.setLayout(CardPageLayout.usual(width >= WIDE));
+            }
+        }
+        room.removeAll();
+        parts.forEach((id, part) -> {
+            part.removeFromParent();
+            d.add(id, titles.get(id), part);
+        });
+        dock = d;
+        if (front != null) {
+            d.select(front);
+        }
+        d.setOnLayoutChange(() -> layout.keep(d.getLayout()));
+        d.setOnStateChange(writer::seen);
+        reset.setVisible(!narrow);
+        room.add(d);
+    }
+
+    private void reset() {
+        layout.keep(null);
+        dock = null;
+        arrange();
     }
 
     public void show(String id) {
@@ -229,38 +313,29 @@ public class CardEditView extends VerticalLayout {
         });
         file.setTooltipText("The card as it is now with its art, as a file that \u201cImport a card\u201d reads in any copy of this app");
         export.add(file);
-        HorizontalLayout buttons = new HorizontalLayout(publish, share, versions, copy, export, delete, new Anchor("cards", "All custom cards"));
+        HorizontalLayout buttons = new HorizontalLayout(publish, share, versions, copy, export, delete, reset, new Anchor("cards", "All custom cards"));
         buttons.setWrap(true);
         buttons.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         buttons.addClassName("deck-buttons");
 
-        Div scriptPart = new Div(new TextTools(editor), editor, messages);
-        scriptPart.addClassNames("card-part", "part-script");
-        Div formPart = new Div(form);
-        formPart.addClassNames("card-part", "part-form");
         Div shown = new Div(picture, pictureProblems, tries, notes());
         shown.addClassName("picture-content");
-        Tab pictures = new Tab("Picture and tests");
-        Tab helps = new Tab("Help");
-        Tab writes = new Tab("Assistant");
-        Tabs beside = new Tabs(pictures, helps, writes);
-        beside.addClassName("beside-tabs");
-        beside.addThemeVariants(TabsVariant.LUMO_SMALL, TabsVariant.LUMO_HIDE_SCROLL_BUTTONS);
-        beside.addSelectedChangeListener(e -> {
-            shown.setVisible(beside.getSelectedTab() == pictures);
-            help.setVisible(beside.getSelectedTab() == helps);
-            writer.setVisible(beside.getSelectedTab() == writes);
-        });
-        help.setVisible(false);
-        writer.setVisible(false);
-        Div picturePart = new Div(beside, shown, help, writer);
-        picturePart.addClassNames("card-part", "part-picture");
-        Div parts = new Div(formPart, scriptPart, picturePart);
-        parts.addClassName("card-parts");
-        add(head, buttons, other, tabs, parts);
-        expand(parts);
-        front();
+        Part scriptPart = new Part(tools, editor, messages);
+        scriptPart.addClassName("part-script");
+        parts.clear();
+        parts.put(FORM, new Part(form));
+        parts.put("look", new Part(looks));
+        parts.put(SCRIPT, scriptPart);
+        parts.put(PICTURE, new Part(shown));
+        parts.put("help", new Part(help));
+        parts.put(LOOKUP, new Part(lookup));
+        parts.put("assistant", new Part(writer));
+        parts.forEach((id, part) -> part.keep(uuid + " " + id));
+        room.removeAll();
+        add(head, buttons, other, room);
+        expand(room);
 
+        editor.keep(uuid);
         seen = own.state();
         script = own.card().getDraft();
         look = own.card().look();
@@ -269,6 +344,7 @@ public class CardEditView extends VerticalLayout {
         tries.show(uuid);
         writer.show(uuid);
         show(true);
+        arrange();
     }
 
     private static Button quiet(String text, VaadinIcon icon, Runnable todo) {
@@ -391,7 +467,7 @@ public class CardEditView extends VerticalLayout {
         }
         for (Diagnostic d : all) {
             Button b = new Button("Line " + d.pos().line() + ": " + d.message(), e -> {
-                tabs.setSelectedTab(scriptTab);
+                front(SCRIPT);
                 editor.goTo(d.pos().line(), d.pos().column());
             });
             b.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
@@ -399,7 +475,10 @@ public class CardEditView extends VerticalLayout {
             messages.add(b);
         }
         long errors = compiled.errors().size();
-        scriptTab.setLabel(errors == 0 ? "Script" : "Script (" + errors + (errors == 1 ? " error)" : " errors)"));
+        titles.put(SCRIPT, errors == 0 ? "Script" : "Script (" + errors + (errors == 1 ? " error)" : " errors)"));
+        if (dock != null) {
+            dock.setCaption(SCRIPT, titles.get(SCRIPT));
+        }
     }
 
     private void showPicture() {

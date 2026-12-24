@@ -15,15 +15,20 @@ import java.util.function.Consumer;
 @JsModule("./vtes-crop.js")
 class CropField extends Component implements HasSize {
 
+    /** The part that is shown now, null for the middle. */
+    private Crop now;
+
     CropField(Consumer<Crop> chosen) {
         getElement().addEventListener("crop-change", e -> {
             JsonNode c = JsonMapper.shared().readTree(e.getEventData().get("event.detail.crop").asString());
             try {
-                chosen.accept(new Crop(c.path("x").asDouble(), c.path("y").asDouble(), c.path("width").asDouble(), c.path("height").asDouble()));
+                now = new Crop(c.path("x").asDouble(), c.path("y").asDouble(), c.path("width").asDouble(), c.path("height").asDouble());
+                chosen.accept(now);
             } catch (IllegalArgumentException outside) {
                 // not a part of the picture: nothing to keep
             }
         }).addEventData("event.detail.crop");
+        addAttachListener(e -> send());
     }
 
     /**
@@ -38,8 +43,15 @@ class CropField extends Component implements HasSize {
     }
 
     void crop(Crop c) {
+        now = c;
+        if (isAttached()) {
+            send();
+        }
+    }
+
+    private void send() {
         // not a property: it would not be sent again when the page has changed the part since
-        getElement().executeJs("this.crop = $0", c == null ? null : JsonMapper.shared().createObjectNode().put("x", c.x()).put("y", c.y())
-                .put("width", c.width()).put("height", c.height()).toString());
+        getElement().executeJs("this.crop = $0", now == null ? null : JsonMapper.shared().createObjectNode().put("x", now.x()).put("y", now.y())
+                .put("width", now.width()).put("height", now.height()).toString());
     }
 }

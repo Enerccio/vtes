@@ -368,12 +368,26 @@ To know when porting, since the numbers above come from there:
 over names and designers. *New card* asks for a name and a **skeleton** (`Skeleton`): a small card of a type which works already, an action with +1 bleed, a strike, a reaction with intercept, a master that gives pool, a vampire with an ability, or an
 empty one. A test compiles each and has the check pass it. *Copy an official card* copies script, traits and text under "A copy of …"; not the art. *Trash* restores a card if its name is still free, or deletes it for good; both that and *Delete* say how many decks hold the card.
 
-**`/cards/<uuid>`** (`CardEditView`) for its designer, three parts: beside each other from 1280 px, form and script behind tabs beside the picture from 900 px, three tabs below that. Somebody else's shared card is shown with its script, to be copied.
+**`/cards/<uuid>`** (`CardEditView`) for its designer, seven parts: *Card* (the form), *Look and art*, *Script*, *Preview* (the picture and the tests), *Help*, *Find a card* and *Assistant*. Somebody else's shared card is shown with its script, to be copied.
 
-1. **Form** (`TraitForm`). Only the fields the type has. Then the look (`LookPanel`): art with its crop, flavour, artist, sizes, alignment, frame, bottom line, border. The art is dragged and zoomed under a window of the card's shape
+**The user arranges the parts** (the platform's `TabDock`): a tab dragged onto another place moves its part, the lines between the parts resize them, the arrow on a tab minimizes its part to the edge, a double click lets it fill the page. The script and
+the preview can't be minimized, and no part can be closed. The layout is the user's own, for all their cards on every computer (`CardPageLayout`, the extended attribute `cardPageLayout` of `VtesUserSetting`, so it needs no column); *Reset layout* forgets it.
+It names the parts by ids that never change: a part it doesn't name shows up by itself, and a layout that can't be read or has another `VERSION` counts as none. At first there are three columns from 1280 px, two from 901 px. Up to 900 px the parts are plain
+tabs, which change nothing of the kept layout.
+
+A part that is moved or minimized is taken off the page and put back, so what the browser knows is kept there by keys: `vtes-script.js` keeps the editor's state (undo, caret, what isn't sent yet, scroll position) by the card, `<vtes-part>` (`Part`,
+`vtes-part.js`) the scroll position of each part. The assistant's answer goes on running and is shown when its part is back.
+
+What follows describes the parts.
+
+1. **Card** (`TraitForm`). Only the fields the type has. **Look and art** (`LookPanel`): art with its crop, flavour, artist, sizes, alignment, frame, bottom line, border. The art is dragged and zoomed under a window of the card's shape
    (`vtes-crop.js`; wheel, pinch, arrow keys). One user can store `vtes.card-art-mb` megabytes of art (200).
 2. **Script** (`ScriptField`): the editor below. Under it the compiler's messages; a click goes to the place.
-3. **Picture, help and assistant**: three tabs, the help and the assistant (both below) and the picture, drawn after each change and shown about 90 ms after the last key on the owner's Mac; what doesn't fit on it is said under it. When the script can't be read the last picture stays. Below: *Test it*, *Watch a game*, *Play a game*, and notes.
+3. **Preview**: the picture, drawn after each change and shown about 90 ms after the last key on the owner's Mac; what doesn't fit on it is said under it. When the script can't be read the last picture stays. Below: *Test it*, *Watch a game*, *Play a game*, and notes.
+4. **Find a card** (`LookupPanel`, `CardLookup`): any card one may see, by name, words of its text, type, Discipline and clan: one's own first (as they are now, also those with errors), then what others share (as published), then the official ones. A card
+   opens with its picture and its whole script, coloured and only to read: *Copy* takes what is selected or all of it, *Insert its rules* puts what it does without its traits into one's own script. The rights are asked again when a card is opened. The cards
+   named in the help open here too.
+5. **Help** and **Assistant**, below.
 
 **Form and script are one text.** `ScriptTraits.read` (in `vtes-dsl`) gives the name and the traits of a script, or why they can't be read and in which line: then the form is locked with that reason. `ScriptTraits.write` changes only the values that
 changed, in their place: comments, order and everything outside stay. A test writes the traits of every official script back.
@@ -386,27 +400,33 @@ changed, in their place: comments, order and everything outside stay. A test wri
 **Export and import** (`CardFile`): *Export* gives the designer a zip of the card as it is now, `card.vtes`, `look.json` and `art.jpg`. *Import a card* on `/cards` makes a new card of it, not published yet, with a number of this server. The file is
 an upload like any other: its size and that of each entry are bounded, the art goes through `ArtReader`, the script loses its `ruling` and `native` lines and is compiled as everything a user writes.
 
-**The editor component** (`ScriptField`, `vtes-script.js`) is CodeMirror 6 (MIT; its packages are declared with `@NpmPackage` and bundled by Vaadin, nothing is loaded from elsewhere): colours, line numbers, marks and messages at the errors, brackets, undo, and the
-words of the language offered as one types, after a dot only the properties. The server sends the vocabulary once; the compiler's messages come from the server as before.
+**The editor component** (`ScriptField`, `vtes-script.js`) is CodeMirror 6 (MIT; its packages are declared with `@NpmPackage` and bundled by Vaadin, nothing is loaded from elsewhere): colours, line numbers, marks and messages at the errors, brackets, undo, and hints.
+The server sends the vocabulary once; the compiler's messages come from the server as before.
 
-**Help** (`ScriptHelp`, `HelpPanel`) is a tab beside the script, on a narrow window with the picture. It knows the parts and statements of the language and what `Catalog` has: primitives, properties, timings, tags and named values, each with its sentence.
+**Hints** come from `ScriptHelp.at`: what fits at the caret (the values a parameter takes, after `==` those of the property, moments after `when` and `on`, properties after a dot, tags, parameters without a value by their names) and, over the line, the word whose
+brackets one is in with its parameters, the present one marked, those that can be left out with a question mark. In the card's text `[` offers the markers of the icons. Escape closes them. They go over a plain servlet, `POST /script-hint?at=<offset>` with the
+script as the body (`ScriptHintServlet`, `ScriptHints`; only with a login, up to 60,000 characters), so that they never wait for the page's other requests. One request runs at a time, 40 ms after the last key at the earliest, and an answer for a text or a place
+that has changed since is thrown away. In a script of 20,000 characters `ScriptHelp.at` takes about 0.3 ms, the whole way on one machine 4 ms (median).
+
+**Help** (`ScriptHelp`, `HelpPanel`) knows the parts and statements of the language and what `Catalog` has: primitives, properties, timings, tags and named values, each with its sentence.
 
 - What is **asked in plain words** ("burn pool") finds words by their names, then by their sentences; what looks like a **card's text** ("bleed with +1 bleed") finds first the official cards that say so, those with the same words in a row before
   the others, the shortest texts first.
 - The **word at the caret** is explained, with the official cards that use it, the simplest first.
-- A word is **inserted** at the caret as it is called; an official card opens with its picture and script, and its rules can be inserted without its traits. While the caret was never placed, they go before the card's last brace.
+- A word is **inserted** at the caret as it is called; an official card opens in *Find a card*, from where its rules can be inserted without its traits. While the caret was never placed, both go before the card's last brace.
+- The lists say how many there are and leave nothing out: twenty at first, more as one scrolls (`LongList`, `<vtes-more>`), or with *Show more* from the keyboard.
 
 `/card-guide` (`CardGuideView`, the text in `help/card-guide.md`) is **"How cards are written"**: the language for designers, from the action with +1 bleed over modes, reactions, combat, masters, permanents and votes to vampires, each with a whole card
 that *Make a card of it* turns into one's own. `ScriptHelpTest` compiles every example and has the test table use it.
 
-Not built: buttons for the icons in the text; empty modes written from `[dom]` lines; offering only what fits at the caret's place.
+Not built: empty modes written from `[dom]` lines.
 
 **Pictures.** Built: `CardImageServlet` gives `card-image/<id>.jpg` for ids from 1,000,000 from `CustomCardImages`: the last published version, for the owner or when shared, else 404 (the table then draws the card's name, as for any missing image).
 Official images are cached for a day. A custom one has a key, a hash of its script, look, art, the assets and the way of drawing: `CustomCardImages.url` gives the address with it (`?v=<key>`), which a browser keeps; under the plain address it is sent with
 that `ETag` and `no-cache`. A draft's picture is at `card-image/draft/<uuid>.jpg` and its whole art at `card-image/art/<uuid>.jpg`, for its owner only; the drafts drawn last are kept in memory. Files in the data folder: `custom-cards/<number>/card-<key>.jpg`, drawn at 752×1050 when first asked for (the table scales), and `art-<hash>.jpg`; what
 no draft and no version needs is deleted.
 
-The buttons over the script (`TextTools`) and Ctrl or Cmd with B and I put the marks and the icons into the card's text, and only there.
+The buttons over the script and over the form's card text (`TextTools`: bold, italic, neither, *Icons*) and Ctrl or Cmd with B and I put the marks and the icons into the card's text, and only there (`vtes-marks.js`, the same rules for both).
 
 **What an editor can ask** (`ScriptHelp`, on `com.github.enerccio.vtes.dsl.assist`): `signature(word)` gives a word's parameters with the type in plain words, whether they are optional, what is written about them, and the words they take
 (`Signature`); `at(script, offset)` gives what is at a place of a script (`ScriptPlace`): the call and the parameter the caret is in, what fits there, which parameters have no value yet, and which part of the text a proposal takes the place

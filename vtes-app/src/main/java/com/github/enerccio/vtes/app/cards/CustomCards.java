@@ -156,7 +156,8 @@ public class CustomCards {
         return compiled(card.number(), card.version().getScript());
     }
 
-    private CardScripts.Result compiled(int number, String script) {
+    /** A script of this number, compiled; kept too. */
+    CardScripts.Result compiled(int number, String script) {
         Source s = new Source(number, script);
         CardScripts.Result r = programs.get(s);
         if (r == null) {

@@ -100,7 +100,9 @@ class ScriptHelpTest {
         assertTrue(HELP.script(bleed.getFirst()).contains("burn_pool("));
         assertTrue(HELP.cards("unique").stream().anyMatch(p -> p.tags().contains("unique")));
         assertEquals(List.of(), HELP.cards("no_such_word"));
-        assertTrue(HELP.saying("+1 bleed").stream().allMatch(p -> p.traits().text().contains("+1") && p.traits().text().contains("bleed")));
+        List<Ir.CardProgram> more = HELP.saying("+1 bleed");
+        assertTrue(more.stream().allMatch(p -> p.traits().text().contains("+1") && p.traits().text().toLowerCase().contains("bleed")));
+        assertTrue(more.size() > 200 && HELP.cards("burn").size() > 200, "all there are, however many");
 
         Ir.CardProgram govern = LIBRARY.registry().byName("Govern the Unaligned");
         String rules = HELP.rules(HELP.script(govern));

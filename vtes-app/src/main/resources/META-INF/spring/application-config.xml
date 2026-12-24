@@ -348,6 +348,13 @@
     <bean id="scriptHelp" class="com.github.enerccio.vtes.app.cards.ScriptHelp">
         <constructor-arg ref="cardLibrary" />
     </bean>
+    <bean class="com.github.enerccio.vtes.app.cards.CardLookup">
+        <constructor-arg index="0" ref="cardLibrary" />
+        <constructor-arg index="1" ref="customCardService" />
+        <constructor-arg index="2" ref="customCards" />
+        <constructor-arg index="3" ref="user" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.cards.CardPageLayout" autowire="constructor" />
     <bean class="com.github.enerccio.vtes.app.cards.CustomCardImages" init-method="start" destroy-method="stop">
         <constructor-arg index="0" ref="configuration" />
         <constructor-arg index="1" ref="customCardService" />

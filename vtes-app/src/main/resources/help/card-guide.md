@@ -75,7 +75,7 @@ What a real card has in bold and in italics is drawn so by itself: a line that o
 - `[B]…[b]` is bold, `[I]…[i]` is italic. In a line with something marked bold, only that is bold.
 - `[N]…[n]` is neither: nothing in it is bold or italic by itself.
 
-The buttons over the script put them around what you select, and so do Ctrl (or Cmd) with B and I; once more takes them off. *Icons* beside them puts in the marker of a Discipline, of a card type or of a directed action, which you can write as `(D)` or `[D]`. The marks are only for the picture: nothing else on the card changes with them.
+The buttons **B**, *I* and N over the script and over the form's card text put them around what you select, and so do Ctrl (or Cmd) with B and I; once more takes them off. *Icons* beside them puts in the marker of a Discipline, of a card type or of a directed action, which you can write as `(D)` or `[D]`. The marks are only for the picture: nothing else on the card changes with them.
 
 ```vtes
 card 1000000 "The Back Room" {
@@ -295,12 +295,14 @@ This minion gets +1 strength for the rest of the game. If this minion has no blo
 
 ## Finding the right word
 
-You don't have to know the words. *Help* beside the script finds them two ways:
+You don't have to know the words. *Help* finds them two ways:
 
 - Ask in plain words: "burn pool", "unlock", "block". You get the words of the language, each with what it means and how it is written.
-- Or write what the card should say: the official cards whose text says that. Open one to see how it is written, and put its lines into yours. Nearly everything a card can do is on one of them.
+- Or write what the card should say: the official cards whose text says that. Open one to see how it is written beside your own script, and put its lines into yours. Nearly everything a card can do is on one of them.
 
-Put the caret on a word in a script, and the help shows what it means. While you type, the editor offers words that begin so; Ctrl and Space show them all.
+Put the caret on a word in a script, and the help shows what it means. While you type, the editor offers what fits there, and in the brackets of a word it shows its parts over the line, with the one you are at marked. Escape closes both; Ctrl and Space show what fits again.
+
+*Find a card* opens any card by its name: the official ones, yours and those that others share. Copy its script or a part of it, or insert its rules into yours.
 
 In the brackets of a word stand its parts, as in `damage(target: minion, amount: int, aggravated: bool?)`. Give them in that order. What has a question mark can be left out; give it by its name, `aggravated: true`, when it isn't next in line. An `int` is a number, a `bool` is `true` or `false`.
 

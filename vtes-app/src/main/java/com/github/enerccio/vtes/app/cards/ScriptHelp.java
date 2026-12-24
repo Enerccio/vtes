@@ -73,7 +73,8 @@ public final class ScriptHelp {
     private static final Pattern TOKEN = Pattern.compile("\"\"\".*?\"\"\"|\"(?:[^\"\\\\\\n]|\\\\.)*\"|//[^\\n]*|/\\*.*?\\*/|#?[A-Za-z_]\\w*", Pattern.DOTALL);
     private static final Pattern ICON = Pattern.compile("\\[[A-Za-z]{3}]");
     private static final Pattern SAID = Pattern.compile("[+-]?\\d+r?|[a-z]+");
-    private static final int CARDS = 200;
+    /** How many cards that are like a text are worth a look. */
+    private static final int LIKE = 200;
     private static final int WORDS = 20;
     /** Words of a sentence that say nothing about what is looked for. */
     private static final Set<String> SMALL = Set.of("a", "an", "the", "with", "of", "to", "for", "in", "on", "at", "your", "you", "this", "that", "is", "it", "its", "and", "or", "from",
@@ -186,7 +187,7 @@ public final class ScriptHelp {
         CardSearch.Query q = new CardSearch.Query();
         q.text = text;
         return library.search().find(q).stream().sorted(Comparator.comparing((Ir.CardProgram p) -> !p.traits().text().toLowerCase(Locale.ROOT).contains(whole))
-                .thenComparing(p -> p.traits().text().length())).limit(CARDS).toList();
+                .thenComparing(p -> p.traits().text().length())).toList();
     }
 
     /**
@@ -207,7 +208,7 @@ public final class ScriptHelp {
             }
         }
         return near.entrySet().stream().sorted(Comparator.comparing((Map.Entry<Ir.CardProgram, Double> e) -> -e.getValue()).thenComparing(e -> e.getKey().id()))
-                .limit(CARDS).map(Map.Entry::getKey).toList();
+                .limit(LIKE).map(Map.Entry::getKey).toList();
     }
 
     private double weight(String part) {
@@ -265,7 +266,7 @@ public final class ScriptHelp {
             in.forEach(w -> counts.merge(w, 1, Integer::sum));
             in.forEach(w -> out.computeIfAbsent(w, x -> new ArrayList<>()).add(p));
         }
-        out.replaceAll((w, cards) -> cards.stream().sorted(Comparator.comparing((Ir.CardProgram p) -> length.get(p)).thenComparing(Ir.CardProgram::name)).limit(CARDS).toList());
+        out.replaceAll((w, cards) -> cards.stream().sorted(Comparator.comparing((Ir.CardProgram p) -> length.get(p)).thenComparing(Ir.CardProgram::name)).toList());
         return out;
     }
 

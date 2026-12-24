@@ -7,15 +7,15 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.AnchorTarget;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
-import com.vaadin.flow.component.html.Image;
-import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.tabs.Tab;
+import com.vaadin.flow.component.tabs.Tabs;
+import com.vaadin.flow.component.tabs.TabsVariant;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,19 +31,19 @@ import java.util.function.Consumer;
 @Configurable(preConstruction = true)
 class HelpPanel extends Div {
 
-    private static final int WORDS = 20;
-    private static final int CARDS = 8;
-
     @Autowired
     private ScriptHelp help;
 
-    /** Puts text at the caret; null when there is no script to write in. */
+    /** Puts text at the caret. */
     private final Consumer<String> insert;
+    /** Shows an official card with its script. */
+    private final Consumer<Ir.CardProgram> open;
     private final TextField asked = new TextField();
     private final Div found = new Div();
 
-    HelpPanel(Consumer<String> insert) {
+    HelpPanel(Consumer<String> insert, Consumer<Ir.CardProgram> open) {
         this.insert = insert;
+        this.open = open;
         addClassName("help-panel");
         asked.setPlaceholder("burn pool, unlock, \"when blocked\"\u2026");
         asked.setAriaLabel("What the card should do");
@@ -87,8 +87,10 @@ class HelpPanel extends Div {
         found.removeAll();
         asked.setValue("");
         found.add(new H4(word));
-        all.stream().limit(6).forEach(w -> found.add(entry(w, false)));
-        cards("Official cards that use it, the simplest first", help.cards(word));
+        all.forEach(w -> found.add(entry(w, false)));
+        List<Ir.CardProgram> cards = help.cards(word);
+        found.add(new H4(cards.isEmpty() ? "No official card uses it" : cards.size() == 1 ? "1 official card uses it" : cards.size() + " official cards use it, the simplest first"),
+                new LongList<>(cards, this::card));
     }
 
     private void find() {
@@ -99,31 +101,27 @@ class HelpPanel extends Div {
         }
         found.removeAll();
         String plain = q.replace("\"", "");
+        List<Word> words = help.find(plain);
         List<Ir.CardProgram> saying = help.saying(plain);
-        if (plain.matches(".*\\s.*\\s.*|.*\\d.*")) { // a sentence of a card's text
-            says(saying);
-            words(plain);
-        } else {
-            words(plain);
-            says(saying);
-        }
-    }
-
-    private void says(List<Ir.CardProgram> saying) {
-        cards(saying.isEmpty() ? "No official card's text says that." : "Official cards whose text says that", saying);
-    }
-
-    private void words(String asked) {
-        List<Word> words = help.find(asked);
-        if (words.isEmpty()) {
-            found.add(line("No word of the language is called or explained so. Try another word, or one alone."));
-            return;
-        }
-        found.add(new H4("Words"));
-        words.stream().limit(WORDS).forEach(w -> found.add(entry(w, true)));
-        if (words.size() > WORDS) {
-            found.add(line("And " + (words.size() - WORDS) + " more: ask for something narrower."));
-        }
+        boolean sentence = plain.matches(".*\\s.*\\s.*|.*\\d.*"); // of a card's text
+        Tab wordTab = new Tab("Words: " + words.size());
+        Tab cardTab = new Tab("Cards whose text says it: " + saying.size());
+        Tabs both = new Tabs(wordTab, cardTab);
+        both.addThemeVariants(TabsVariant.LUMO_SMALL, TabsVariant.LUMO_HIDE_SCROLL_BUTTONS);
+        both.addClassName("help-tabs");
+        Div list = new Div();
+        Runnable show = () -> {
+            list.removeAll();
+            if (both.getSelectedTab() == wordTab) {
+                list.add(words.isEmpty() ? line("No word of the language is called or explained so. Try another word, or one alone.") : new LongList<>(words, w -> entry(w, true)));
+            } else {
+                list.add(saying.isEmpty() ? line("No official card's text says that.") : new LongList<>(saying, this::card));
+            }
+        };
+        both.setSelectedTab(saying.isEmpty() || !words.isEmpty() && !sentence ? wordTab : cardTab);
+        both.addSelectedChangeListener(e -> show.run());
+        show.run();
+        found.add(both, list);
     }
 
     private Component entry(Word w, boolean more) {
@@ -140,7 +138,7 @@ class HelpPanel extends Div {
             d.add(line);
         });
         Div buttons = new Div();
-        if (insert != null && w.kind() != ScriptHelp.Kind.PROPERTY) {
+        if (w.kind() != ScriptHelp.Kind.PROPERTY) {
             buttons.add(small("Insert", VaadinIcon.ARROW_LEFT, () -> insert.accept(example(w))));
         }
         if (more && !help.cards(w.name()).isEmpty()) {
@@ -160,47 +158,11 @@ class HelpPanel extends Div {
         };
     }
 
-    private void cards(String title, List<Ir.CardProgram> of) {
-        if (of.isEmpty()) {
-            found.add(line(title.startsWith("No") ? title : "No official card uses it."));
-            return;
-        }
-        found.add(new H4(title));
-        for (Ir.CardProgram p : of.stream().limit(CARDS).toList()) {
-            Button open = small(p.name(), VaadinIcon.FILE_TEXT_O, () -> open(p));
-            Div d = new Div(open, line(p.traits().text().length() > 220 ? p.traits().text().substring(0, 217) + "\u2026" : p.traits().text()));
-            d.addClassName("help-card");
-            found.add(d);
-        }
-        if (of.size() > CARDS) {
-            found.add(line("And " + (of.size() - CARDS) + (of.size() >= 200 ? " or more" : "") + " others."));
-        }
-    }
-
-    /** An official card with its script. */
-    private void open(Ir.CardProgram p) {
-        Dialog d = new Dialog();
-        d.setHeaderTitle(p.name());
-        d.setWidth("min(64em, 95vw)");
-        Image image = new Image("card-image/" + p.id() + ".jpg", p.name());
-        image.addClassName("card-image");
-        String script = help.script(p);
-        Pre text = new Pre(script);
-        text.addClassName("card-script");
-        Div both = new Div(new Div(image), text);
-        both.addClassName("card-read");
-        d.add(both);
-        if (insert != null) {
-            Button in = new Button("Insert its rules", VaadinIcon.ARROW_LEFT.create(), e -> {
-                d.close();
-                insert.accept(help.rules(script));
-            });
-            in.addThemeVariants(ButtonVariant.PRIMARY);
-            in.setTooltipText("What it does, without its traits, at the caret in your script");
-            d.getFooter().add(in);
-        }
-        d.getFooter().add(new Button("Close", e -> d.close()));
-        d.open();
+    private Component card(Ir.CardProgram p) {
+        Div d = new Div(small(p.name(), VaadinIcon.FILE_TEXT_O, () -> open.accept(p)),
+                line(p.traits().text().length() > 220 ? p.traits().text().substring(0, 217) + "\u2026" : p.traits().text()));
+        d.addClassName("help-card");
+        return d;
     }
 
     private static Button small(String text, VaadinIcon icon, Runnable todo) {

@@ -69,6 +69,8 @@ class WriterPanel extends Div {
     private String used;
     private String before;
     private Registration listening;
+    /** The script was changed since the panel was filled. */
+    private boolean behind;
 
     /**
      * @param script the script as it stands
@@ -104,17 +106,15 @@ class WriterPanel extends Div {
         fill();
     }
 
-    /** The script is another one now: the change is shown against it. */
+    /** The script is another one now: the change is shown against it, at once or when the panel is seen again. */
     void changed() {
-        if (card != null && isVisible()) {
-            fill();
-        }
+        behind = true;
+        seen();
     }
 
-    @Override
-    public void setVisible(boolean visible) {
-        super.setVisible(visible);
-        if (visible && card != null) {
+    /** The panel may have come to the front. */
+    void seen() {
+        if (behind && card != null && Part.shown(this)) {
             fill();
         }
     }
@@ -129,6 +129,7 @@ class WriterPanel extends Div {
     }
 
     private void fill() {
+        behind = false;
         now.removeAll();
         earlier.removeAll();
         List<Written> all = writer.written(card);
@@ -284,6 +285,9 @@ class WriterPanel extends Div {
                 });
             }
         });
+        if (card != null) {
+            fill(); // what came while it was away
+        }
     }
 
     @Override
