@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.bots;
 import com.github.enerccio.vtes.bots.llm.DeckCount;
 import com.github.enerccio.vtes.bots.llm.LlmClient;
 import com.github.enerccio.vtes.bots.llm.Chat;
+import com.github.enerccio.vtes.bots.llm.PlayerMind;
 import com.github.enerccio.vtes.bots.llm.PlayerTools;
 import com.github.enerccio.vtes.bots.llm.Story;
 import com.github.enerccio.vtes.dsl.ir.Ir;
@@ -86,6 +87,7 @@ public final class LlmAgent implements Agent, AutoCloseable {
     private final Story story = new Story();
     private Consumer<Chat.Entry> recorder = e -> { };
     private com.github.enerccio.vtes.bots.llm.DeckNotes.Writer summaries;
+    private PlayerMind.Self self;
     /** The model can't be asked any more: why, or null. */
     private String gone;
 
@@ -113,7 +115,13 @@ public final class LlmAgent implements Agent, AutoCloseable {
         return this;
     }
 
-    /** Told of everything the model is sent and answers. */
+    /** Who the model is, for a computer player with a name: the end of its system prompt, after what every seat with the deck is told. */
+    public LlmAgent self(PlayerMind.Self self) {
+        this.self = self;
+        return this;
+    }
+
+    /** Told of everything the model is sent and answers, but for what {@link PlayerMind.Self#shown} leaves out. */
     public LlmAgent recorder(Consumer<Chat.Entry> recorder) {
         this.recorder = recorder;
         return this;
@@ -332,8 +340,8 @@ public final class LlmAgent implements Agent, AutoCloseable {
                 deck = v.deck().keySet();
                 String system = system(v, plan).replace(MEMORY, config.story() ? BY_STORY : BY_NOTES)
                         .replace(WORD, config.traitor() ? TRAITOR : HONEST);
-                client = clients.apply(system, tools);
-                record(Chat.Kind.SYSTEM, v, "", system, List.of(), "", "", System.nanoTime());
+                client = clients.apply(self == null ? system : system + self.prompt(), tools);
+                record(Chat.Kind.SYSTEM, v, "", self == null ? system : system + self.shown(), List.of(), "", "", System.nanoTime());
             }
         } catch (RuntimeException e) {
             fail(e.getMessage(), true);

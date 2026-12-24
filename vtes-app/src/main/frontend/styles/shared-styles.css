@@ -950,6 +950,27 @@ circle.trial-others, rect.trial-lost {
     overflow-wrap: anywhere;
 }
 
+/* A seat of the play page: its deck and who plays it */
+.play-seat {
+    gap: 0 var(--lumo-space-s);
+    max-width: 100%;
+}
+
+/* The computer players (ui.players.PlayersView): a row as in the trash */
+.player-list {
+    width: 100%;
+    max-width: 60em;
+}
+
+.player-name {
+    font-weight: bold;
+}
+
+.player-buttons {
+    display: flex;
+    gap: var(--lumo-space-s);
+}
+
 /* the links to a deck */
 .links-form {
     display: flex;

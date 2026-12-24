@@ -40,6 +40,8 @@
         <class>com.github.enerccio.vtes.app.cards.CustomCard</class>
         <class>com.github.enerccio.vtes.app.cards.CustomCardVersion</class>
         <class>com.github.enerccio.vtes.app.cards.CustomCardNumber</class>
+        <class>com.github.enerccio.vtes.app.players.ComputerPlayer</class>
+        <class>com.github.enerccio.vtes.app.players.PlayerMemory</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

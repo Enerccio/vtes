@@ -1,11 +1,14 @@
 package com.github.enerccio.vtes.app.play;
 
+import com.github.enerccio.vtes.app.players.Learning;
+import com.github.enerccio.vtes.app.players.Seated;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BiConsumer;
 
 /**
  * Plays a {@link LiveGame} in the background, for a game with models at the table (a decision takes seconds) and for an
@@ -25,6 +28,13 @@ public final class GameRunner implements AutoCloseable {
     private long pauseMs;
     private volatile boolean closed;
     private volatile String failure;
+    private Remember remember = g -> { };
+
+    /** Has the players of a finished game learn from it. */
+    @FunctionalInterface
+    private interface Remember {
+        void of(LiveGame game);
+    }
 
     /** @param changed called on the game's thread whenever there is a new {@link LiveGame#frame} to show */
     public GameRunner(LiveGame game, CardLibrary library, Runnable changed) {
@@ -32,6 +42,17 @@ public final class GameRunner implements AutoCloseable {
         this.library = library;
         this.changed = changed;
         game.watched();
+    }
+
+    /**
+     * The computer players at the table write down what they learned when the game is over ({@link LiveGame#remember}).
+     *
+     * @param id   the game's id as it is saved
+     * @param done told of each that has, or could not
+     */
+    public GameRunner learning(Learning learning, String id, String about, BiConsumer<Seated, Learning.Outcome> done) {
+        remember = g -> g.remember(learning, id, about, done);
+        return this;
     }
 
     public void start() {
@@ -97,6 +118,7 @@ public final class GameRunner implements AutoCloseable {
                 lines = now;
             }
             if (game.over() && !closed) {
+                remember.of(game); // on threads of their own: it goes on when the page is left
                 try {
                     game.learn(library);
                 } catch (RuntimeException e) {

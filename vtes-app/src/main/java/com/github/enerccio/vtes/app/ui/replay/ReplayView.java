@@ -91,6 +91,8 @@ public class ReplayView extends VerticalLayout {
     private final TextField seed = new TextField("Seed");
     private final Select<SavedGame> saved = new Select<>();
     private final Span result = new Span();
+    /** Who played the seats of a saved game. */
+    private final Span playedBy = new Span();
 
     private final TableCanvas table = new TableCanvas();
     private final Div logPanel = new Div();
@@ -221,7 +223,9 @@ public class ReplayView extends VerticalLayout {
         tryBar.setVisible(false);
         tryBar.setWrap(true);
         tryBar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
-        add(tryBar, setup, split, footer);
+        add(tryBar, setup, playedBy, split, footer);
+        playedBy.addClassName("deck-facts");
+        playedBy.setVisible(false);
         expand(split);
 
         Shortcuts.addShortcutListener(this, () -> go(step - 1), Key.ARROW_LEFT).listenOn(this);
@@ -280,7 +284,7 @@ public class ReplayView extends VerticalLayout {
                 stopAutoplay();
                 replay = s.replay();
                 table.pictures(java.util.Map.of(card.id(), "card-image/draft/" + uuid + ".jpg?t=" + System.currentTimeMillis()));
-                show(s.table().decks().size(), List.of());
+                show(s.table().decks().size(), List.of(), List.of());
                 go(s.step());
             });
         });
@@ -341,7 +345,7 @@ public class ReplayView extends VerticalLayout {
             error("The game failed: " + e.getMessage());
             return;
         }
-        show(n, List.of());
+        show(n, List.of(), List.of());
     }
 
     /** The pictures of the custom cards as the game has them. */
@@ -381,7 +385,9 @@ public class ReplayView extends VerticalLayout {
             error(e.getMessage());
             return;
         }
-        show(g.decks().size(), saves.chat(g.id()));
+        show(g.decks().size(), saves.chat(g.id()), java.util.stream.IntStream.range(0, g.decks().size()).mapToObj(g::player).map(p -> p == null ? null : p.name()).toList());
+        playedBy.setText("Played by: " + String.join(", ", java.util.stream.IntStream.range(0, g.decks().size()).mapToObj(i -> "seat " + (i + 1) + " " + g.who(i)).toList()));
+        playedBy.setVisible(true);
     }
 
     /** Goes to the step an answer led to. */
@@ -394,10 +400,17 @@ public class ReplayView extends VerticalLayout {
         go(i);
     }
 
-    /** Shows the replay just made, from its first step. */
-    private void show(int n, List<Chat.Entry> said) {
+    /**
+     * Shows the replay just made, from its first step.
+     *
+     * @param players the names of its computer players by seat, null for a seat without one
+     */
+    private void show(int n, List<Chat.Entry> said, List<String> players) {
+        List<String> names = java.util.stream.IntStream.range(0, n).mapToObj(i -> replay.deckNames().get(i) + (i < players.size() && players.get(i) != null ? " \u00b7 " + players.get(i) : "")).toList();
+        table.players(players);
+        playedBy.setVisible(false);
         camera.setItems(java.util.stream.IntStream.range(0, n).boxed().toList());
-        camera.setItemLabelGenerator(i -> "Seat " + (i + 1) + ": " + replay.deckNames().get(i));
+        camera.setItemLabelGenerator(i -> "Seat " + (i + 1) + ": " + names.get(i));
         camera.setValue(0);
         camera.setEnabled(true);
         logPanel.removeAll();
@@ -419,7 +432,7 @@ public class ReplayView extends VerticalLayout {
         if (said.isEmpty()) {
             side.setSelectedIndex(0);
         }
-        chat.show(said, replay.deckNames());
+        chat.show(said, names);
         step = -1;
         go(0);
     }

@@ -122,7 +122,7 @@ public record DeckRecord(int games, List<Sitting> counted, int left, int unfinis
                 total.wins, total.winsOf, made, endings,
                 new Length(counted.stream().mapToInt(Sitting::rounds).average().orElse(0), counted.stream().mapToInt(Sitting::rounds).min().orElse(0),
                         counted.stream().mapToInt(Sitting::rounds).max().orElse(0)),
-                groups(counted, Sitting::player, Comparator.comparingInt(Group::results).reversed()),
+                players(counted),
                 groups(counted, s -> String.valueOf(s.seat() + 1), Comparator.comparing(Group::name)), opponents(counted), rounds(counted),
                 uses(counted, true), uses(counted, false), perGame(counted, Use::drawn), perGame(counted, Use::played), perGame(counted, Use::kept));
     }
@@ -137,6 +137,14 @@ public record DeckRecord(int games, List<Sitting> counted, int left, int unfinis
     private static Group group(String name, List<Sitting> of) {
         List<Boolean> won = of.stream().map(Sitting::won).filter(java.util.Objects::nonNull).toList();
         return new Group(name, of.size(), of.stream().mapToDouble(s -> s.vp(s.seat())).average().orElse(0), Collections.frequency(won, true), won.size());
+    }
+
+    /** By player; one that was renamed has the name of its last game. */
+    private static List<Group> players(List<Sitting> of) {
+        Map<String, Sitting> last = new LinkedHashMap<>();
+        of.forEach(s -> last.merge(s.playerKey(), s, (a, b) -> b.saved().isAfter(a.saved()) ? b : a));
+        return groups(of, Sitting::playerKey, Comparator.comparingInt(Group::results).reversed()).stream()
+                .map(g -> new Group(last.get(g.name()).player(), g.results(), g.vp(), g.wins(), g.winsOf())).toList();
     }
 
     private static List<Group> groups(List<Sitting> of, Function<Sitting, String> by, Comparator<Group> order) {

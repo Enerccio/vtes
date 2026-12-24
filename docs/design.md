@@ -2172,7 +2172,7 @@ vtes/
   services and entities, the platform's two test migrations folded into the app's first one (`vtes-migration/V1__platform.sql`), and
   `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `vtes.data` names another folder.
   Packages: `ui.main` (the bootstrap: initializer, servlets, app shell, and the pages, each a `VtesPage` behind the
-  platform's login with the header: `/`, `/decks`, `/decks/<id>`, `/play`, `/replay` and `/strategy`; and `/linked/<token>`, which needs no login), `ui.decks` (the deck pages), `decks` (the users' decks), `statistics` (the saved games of a deck), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
+  platform's login with the header: `/`, `/decks`, `/decks/<id>`, `/play`, `/computer-players`, `/replay` and `/strategy`; and `/linked/<token>`, which needs no login), `ui.decks` (the deck pages), `decks` (the users' decks), `statistics` (the saved games of a deck), `players` and `ui.players` (the computer players), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
   replay view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
   `images` (the card images), `suggestions` (the archive of winning decks), `domain` (entities).
   - **Home (`/`)**: what the app has (scripted cards, playable decks, the ways to `/play` and `/replay`) and, for administrators, the
@@ -2230,6 +2230,23 @@ vtes/
     the page or starting another game drops the decision in progress and ends the models' processes. A game of a person
     against the quick bots is played in the request, as before. `/replay` doesn't offer the model: it plays a whole game while
     the page waits.
+  - **Computer players** (`/computer-players`, `ui.players.PlayersView`; package `players`, tables `computer_players` and `player_memories`): a name, who plays (a bot, an AI of the
+    platform, or Claude for administrators), and for a model a few words on how it likes to play (300 characters). A player is its user's own or shared with every user, and goes to the trash first.
+    On `/play` "Played by" lists them after the kinds of bots, and a named one sits at one seat only; the table, the "Played by" line of `/replay`, the save (a `player` line: id, name, memory and
+    its version, never the text) and "Played by" in the numbers of a deck have its name, the last one it had. The page stands beside Play in the menu, since a player is made for a seat, while
+    `/strategy` stays with the decks: what is known of one deck is in `DeckNotes`, what a player learned with any deck is in its memory.
+    *A memory belongs to a player and a user* (`PlayerMemory`): a shared player remembers apart for each user it plays with. Only that user reads, changes, clears or forgets it and turns learning off, not even the
+    player's owner, so notes about a person are read by that person alone, and nobody writes into what another's game is played by. The versions are kept, the last 20 (`Memory`), each with where it came from:
+    a game, the person, or cleared. A bot has none, and the page says so.
+    *It doesn't change during a game.* The version the game began with is in the prompt, also when the save is carried on; for another user, or when the player or its memory is gone, the seat plays on under its
+    name without one and learns nothing.
+    *Learning* (`Learning`) begins when the game is over, on a thread of its own, so leaving the page doesn't lose it. A game teaches once (by the save's id); one left in the middle, one that failed, and one whose
+    model was lost teach nothing. A failed or useless answer keeps the memory as it was. Two games at once with one player are both learned from: one after the other for each memory, the second beginning from what the first wrote,
+    and when a person changes the text meanwhile, the learning starts again once from the changed one.
+    *Names are data*: letters, digits and a few signs, at most 40, unique for a user, and not the label of a bot. The text of a memory is in no log and in no exception (`Memory.toString`, `ComputerPlayersTest`), and in the kept
+    chat of a game its place says only that it is left out, since every user can read that chat.
+    *One local model a game*: a player's AI is the game's local model, also for the seats of "Local model"; two players with different ones are refused with their names, and the page warns while they are chosen. A shared player
+    whose AI the user can't use is played by the AI the user chooses. Purging a user removes their players with everybody's memories of them, and the user's own memories.
   - **The action on the table** (`TableSnapshot.Stack`, `ActionState.stack/aims`): while an action runs, the cards played in it
     (the action card first, then each modifier, reaction and combat card, with who played it) are drawn in a strip beside
     the acting minion, and a curved arrow runs from the action to each of its targets: a Methuselah's name line (a

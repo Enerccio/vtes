@@ -22,11 +22,22 @@ import java.util.Map;
  * @param plans    the plan each seat's bot played its deck to, null for none; empty for a game whose bots had none (saved before they did)
  * @param origins  which deck each seat's cards are, null where that isn't known; empty in a save that doesn't say (its decks have only the names
  *                 they had at the table)
+ * @param players  the computer player with a name at each seat, null for none; empty when there was none
  * @param cards    the scripts of its custom cards as it was played with them, by number: it is replayed with these, whatever the cards are now
  */
 public record SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks,
                         List<Bot> bots, List<String> answers, String result, boolean bargains, boolean pleas,
-                        boolean traitors, List<BotPlan> plans, Map<Integer, String> cards, List<Origin> origins) {
+                        boolean traitors, List<BotPlan> plans, Map<Integer, String> cards, List<Origin> origins, List<Player> players) {
+
+    /**
+     * A computer player with a name, as it was called then. What it remembered is not here: everybody can read a save.
+     *
+     * @param id      its uuid
+     * @param memory  the uuid of what it remembered of the user whose game it was, null for none
+     * @param version the version of it when the game began
+     */
+    public record Player(String id, String name, String memory, int version) {
+    }
 
     /**
      * A deck as it was chosen for a game.
@@ -44,16 +55,34 @@ public record SavedGame(String id, String title, Instant saved, String version, 
         plans = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(plans));
         cards = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(cards));
         origins = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(origins));
+        players = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(players));
     }
 
     public SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks, List<Bot> bots, List<String> answers, String result,
                      boolean bargains, boolean pleas, boolean traitors, List<BotPlan> plans, Map<Integer, String> cards) {
-        this(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, List.of());
+        this(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, List.of(), List.of());
     }
 
     /** The same with what is known of its decks. */
     public SavedGame of(List<Origin> origins) {
-        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins);
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players);
+    }
+
+    /** The same with the computer players at its table. */
+    public SavedGame with(List<Player> players) {
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players);
+    }
+
+    /** The computer player with a name at a seat, or null. */
+    public Player player(int seat) {
+        return seat < players.size() ? players.get(seat) : null;
+    }
+
+    /** Who played a seat, for people. */
+    public String who(int seat) {
+        Player p = player(seat);
+        String bot = seat == human ? "a person" : seat < bots.size() && bots.get(seat) != null ? bots.get(seat).label() : "a bot";
+        return p == null ? bot : p.name() + " (" + bot + ")";
     }
 
     /** Which deck a seat's cards are, or null. */

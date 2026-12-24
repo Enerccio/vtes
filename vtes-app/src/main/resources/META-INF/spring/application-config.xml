@@ -372,6 +372,16 @@
     </bean>
     <!-- who may use Claude, on every page -->
     <bean class="com.github.enerccio.vtes.app.play.ClaudeAccess" />
+    <!-- the computer players with a name, and their learning from finished games -->
+    <bean id="playerRepository" class="com.github.enerccio.vtes.app.players.JpaPlayerRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="playerService" class="com.github.enerccio.vtes.app.players.PlayerServiceImpl">
+        <property name="repository" ref="playerRepository" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.players.Learning" destroy-method="stop">
+        <constructor-arg index="0" ref="playerService" />
+    </bean>
     <!-- the assistant of the deck pages: what is kept of its conversations and reviews, and its work; ended before the trials it waits for -->
     <bean id="talkRepository" class="com.github.enerccio.vtes.app.assistant.JpaTalkRepository">
         <property name="entityManager" ref="em"/>

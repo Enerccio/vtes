@@ -4,6 +4,8 @@ import com.github.enerccio.vtes.bots.llm.Chat;
 import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.app.play.Prompt.Choice;
 import com.github.enerccio.vtes.app.play.Prompt.Mode;
+import com.github.enerccio.vtes.app.players.Learning;
+import com.github.enerccio.vtes.app.players.Seated;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.BotPlan;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
@@ -12,6 +14,7 @@ import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.TableSnapshot;
 import com.github.enerccio.vtes.bots.LlmAgent;
+import com.github.enerccio.vtes.bots.llm.PlayerMind;
 import com.github.enerccio.vtes.engine.Agent;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
@@ -19,6 +22,7 @@ import com.github.enerccio.vtes.engine.Game;
 import com.github.enerccio.vtes.engine.GameStopped;
 import com.github.enerccio.vtes.engine.Phase;
 import com.github.enerccio.vtes.engine.PlayerState;
+import com.github.enerccio.vtes.engine.PlayerView;
 import com.github.enerccio.vtes.engine.Question;
 
 import java.util.ArrayList;
@@ -107,6 +111,10 @@ public final class LiveGame {
     private Map<Bot, Models> models;
     /** The plan each seat's bot plays its deck to, null for none. */
     private List<BotPlan> plans = List.of();
+    /** The computer player with a name at each seat, null for none. */
+    private List<Seated> players = List.of();
+    /** The login of the person, for these players. */
+    private String login;
     private GameCards cards;
     /** What tells the game from others, for the models' caches: made of its seed and decks, so it is the same when carried on. */
     private String key;
@@ -160,18 +168,27 @@ public final class LiveGame {
      */
     public static LiveGame prepare(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed, Map<Bot, Models> models,
                                    boolean traitors) {
+        return prepare(library, cards, decks, bots, human, seed, models, traitors, List.of(), null);
+    }
+
+    /**
+     * @param players the computer player with a name at each seat, null for none; empty for none at all
+     * @param login   the login of the person, whom these players may know, or null
+     */
+    public static LiveGame prepare(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed, Map<Bot, Models> models,
+                                   boolean traitors, List<Seated> players, String login) {
         List<BotPlan> plans = new ArrayList<>();
         for (int i = 0; i < decks.size(); i++) {
             plans.add(i == human || bots.get(i) == null || bots.get(i).model() ? null : library.botPlan(decks.get(i), cards.registry()));
         }
-        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, traitors, models, plans); // new games strike bargains
+        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, traitors, models, plans, players, login); // new games strike bargains
         live.publish(null);
         return live;
     }
 
     private static LiveGame create(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed,
                                    boolean bargains, boolean pleas, boolean traitors, Map<Bot, Models> models,
-                                   List<BotPlan> plans) {
+                                   List<BotPlan> plans, List<Seated> players, String login) {
         if (bots.contains(Bot.LOCAL) && !models.containsKey(Bot.LOCAL)) {
             throw new IllegalArgumentException("Choose the AI the local model's seats are played by.");
         }
@@ -203,9 +220,14 @@ public final class LiveGame {
         live.plans = plans;
         live.cards = cards;
         live.key = game;
+        live.login = login;
+        live.players = java.util.Collections.unmodifiableList(new ArrayList<>(players));
         for (int i = 0; i < agents.length; i++) {
             if (agents[i] instanceof LlmAgent a) {
-                String name = g.seatName(i);
+                String name = live.named(i);
+                if (live.player(i) != null) {
+                    a.self(PlayerMind.self(live.player(i).name(), live.player(i).manner(), live.neighbours(i, login), live.player(i).text()));
+                }
                 a.recorder(e -> live.chat.add(e.at(g.answers().size())));
                 int seat = i;
                 a.summaries((system, message) -> live.models(seat).write(live.seat(seat), false, system, message));
@@ -226,6 +248,30 @@ public final class LiveGame {
         live.pleas = pleas;
         live.traitors = traitors;
         return live;
+    }
+
+    /** The computer player with a name at a seat, or null. */
+    public Seated player(int seat) {
+        return seat < players.size() ? players.get(seat) : null;
+    }
+
+    /** The name of a seat, with that of its player. */
+    private String named(int seat) {
+        return g.seatName(seat) + (player(seat) == null ? "" : " (" + player(seat).name() + ")");
+    }
+
+    /** Who plays the other seats, as a player sitting down is told. */
+    private List<PlayerMind.Neighbour> neighbours(int seat, String login) {
+        List<PlayerMind.Neighbour> out = new ArrayList<>();
+        for (int i = 0; i < decks.size(); i++) {
+            Bot b = bots.get(i);
+            if (i != seat) {
+                String kind = b == null ? null : b.model() ? "a language model" : "a scripted bot";
+                out.add(new PlayerMind.Neighbour(g.seatName(i), b == null ? login == null ? "whose name you don't know" : login
+                        : player(i) == null ? kind : player(i).name() + ", " + kind, b == null));
+            }
+        }
+        return out;
     }
 
     private Models models(int seat) {
@@ -292,6 +338,11 @@ public final class LiveGame {
 
     /** @param cards the official cards with those of the save ({@link SavedGame#cards}) */
     public static LiveGame restore(CardLibrary library, GameCards cards, SavedGame save, List<Chat.Entry> chat, Map<Bot, Models> models) {
+        return restore(library, cards, save, chat, models, List.of(), null);
+    }
+
+    /** @param players the players of the save, seated again; {@code login} as in {@link #prepare} */
+    public static LiveGame restore(CardLibrary library, GameCards cards, SavedGame save, List<Chat.Entry> chat, Map<Bot, Models> models, List<Seated> players, String login) {
         if (save.human() >= save.decks().size()) {
             throw new IllegalArgumentException("The saved game has no seat " + save.human() + ".");
         }
@@ -300,7 +351,7 @@ public final class LiveGame {
             bots.add(i == save.human() ? null : save.bot(i));
         }
         LiveGame live = create(library, cards, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
-                save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList());
+                save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList(), players, login);
         live.chat.addAll(chat);
         java.util.Map<Integer, String> reasons = new java.util.HashMap<>();
         java.util.Map<List<Integer>, String> summaries = new java.util.HashMap<>();
@@ -362,7 +413,7 @@ public final class LiveGame {
      */
     public SavedGame toSave(String id, String title, String scripts) {
         return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
-                bargains, pleas, traitors, plans, scripts());
+                bargains, pleas, traitors, plans, scripts()).with(players.stream().map(p -> p == null ? null : p.saved()).toList());
     }
 
     /** The scripts of the custom cards that a replay needs: those in the decks, and those a plan may name. */
@@ -490,6 +541,14 @@ public final class LiveGame {
         return true;
     }
 
+    /** Plays on to the person's next question, or to the end: for a game that no {@link GameRunner} plays. */
+    public LiveGame playOn() {
+        if (!ended) {
+            advance();
+        }
+        return this;
+    }
+
     private void advance() {
         for (int n = 0; n < MAX_QUESTIONS; n++) {
             if (!step(() -> true)) {
@@ -543,7 +602,7 @@ public final class LiveGame {
         }
         Agent a = agents[q.seat()];
         if (watched) {
-            publish(a instanceof LlmAgent && q.options().size() > 1 ? g.seatName(q.seat()) : null);
+            publish(a instanceof LlmAgent && q.options().size() > 1 ? named(q.seat()) : null);
         }
         String id = a.choose(g.view(q.seat()), q);
         if (!wanted.getAsBoolean()) {
@@ -564,7 +623,7 @@ public final class LiveGame {
         String warning = null;
         for (int i = 0; i < agents.length; i++) {
             if (agents[i] instanceof LlmAgent a && a.gone() != null) {
-                warning = g.seatName(i) + ": the model can't be asked (" + a.gone() + "); the rule bot plays on";
+                warning = named(i) + ": the model can't be asked (" + a.gone() + "); the rule bot plays on";
             }
         }
         if (!g.skipped().isEmpty()) {
@@ -579,7 +638,6 @@ public final class LiveGame {
         watched = true;
     }
 
-    /** Ends the models' processes; the game can't be played on. */
     /** Has each model draw its lessons from the finished game for its next ones with the deck, one after the other. */
     void learn(CardLibrary library) {
         if (!ended || library.notes("") == null) {
@@ -605,6 +663,69 @@ public final class LiveGame {
         }
     }
 
+    /**
+     * Has the players with a name write down what they learned, once the game is over: played to its end, or left because the person is out of it. A game a card's
+     * text stopped teaches nothing.
+     *
+     * @param id    the game's id as it is saved
+     * @param about the game, for people
+     * @param done  told how it went for each of them
+     */
+    void remember(Learning learning, String id, String about, java.util.function.BiConsumer<Seated, Learning.Outcome> done) {
+        if (!ended || stopped != null) {
+            return;
+        }
+        for (int i = 0; i < agents.length; i++) {
+            Seated p = player(i);
+            if (p != null && agents[i] instanceof LlmAgent a && a.gone() == null && !decisions.get(i).isEmpty()) {
+                int seat = i;
+                learning.learn(p, id, about, told(seat, a), (system, message) -> models(seat).write(seat(seat), true, system, message), o -> done.accept(p, o));
+            }
+        }
+    }
+
+    /** The game as the player of a seat saw it: nothing that was hidden from it. */
+    String told(int seat, LlmAgent a) {
+        PlayerView v = g.view(seat);
+        StringBuilder b = new StringBuilder("SEATS, in the order of play\n");
+        List<PlayerMind.Neighbour> others = neighbours(seat, login);
+        for (PlayerState p : g.players()) {
+            b.append(p.name()).append(": ").append(p.seat() == seat ? "you" : others.get(p.seat() < seat ? p.seat() : p.seat() - 1).who())
+                    .append(p.ousted() ? ", ousted" : ", still in, pool " + p.pool()).append(", VP ").append(p.vp()).append('\n');
+        }
+        boolean left = human >= 0 && g.player(human).ousted() && !g.over();
+        b.append("\nRESULT\n").append(left ? "The game was left on turn " + g.turnNumber() + ", when the person was ousted: nobody knows how it would have ended." : String.valueOf(result()))
+                .append("\n\nCARDS YOU SAW OF THE OTHER DECKS\n");
+        for (PlayerState p : g.players()) {
+            if (p.seat() != seat) {
+                Set<String> names = new java.util.TreeSet<>();
+                for (int iid = 0; iid < v.cards(); iid++) {
+                    if (v.sees(iid) && g.card(iid).owner() == p.seat()) {
+                        names.add(v.cardName(iid));
+                    }
+                }
+                b.append(p.name()).append(": ").append(names.isEmpty() ? "none" : String.join(", ", names)).append('\n');
+            }
+        }
+        List<String> said = decisions.get(seat);
+        List<String> log = v.log(0);
+        return b.append("\nYOUR NOTES\n").append(String.join("\n", a.notes())).append("\n\nYOUR DECISIONS\n").append(String.join("\n", last(said, 200, 24_000)))
+                .append("\n\nTHE END OF THE LOG\n").append(String.join("\n", last(log, 200, 14_000))).toString();
+    }
+
+    /** The last lines, at most {@code n} and so many characters. */
+    private static List<String> last(List<String> lines, int n, int characters) {
+        int from = lines.size();
+        for (int left = characters; from > 0 && lines.size() - from < n; from--) {
+            left -= lines.get(from - 1).length() + 1;
+            if (left < 0) {
+                break;
+            }
+        }
+        return lines.subList(from, lines.size());
+    }
+
+    /** Ends the models' processes; the game can't be played on. */
     void close() {
         for (Agent a : agents) {
             if (a instanceof LlmAgent llm) {

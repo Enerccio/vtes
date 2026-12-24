@@ -68,6 +68,7 @@ class VtesTable extends HTMLElement {
     this.zones = [];
     this.images = new Map();
     this._pictures = {};
+    this._players = [];
     this.pending = false;
     this.resizer = new ResizeObserver(() => this.draw());
     this._prompt = null;
@@ -116,6 +117,12 @@ class VtesTable extends HTMLElement {
   get flip() { return this._flip; }
   get viewSeat() { return this._view; }
   get state() { return this._state ? JSON.stringify(this._state) : null; }
+
+  // the names of the computer players, by seat
+  set players(json) {
+    this._players = json ? JSON.parse(json) : [];
+    this.draw();
+  }
 
   // where the images are of cards that have none under their number: {id: address}
   set pictures(json) {
@@ -673,7 +680,7 @@ class VtesTable extends HTMLElement {
     this.regions[p.seat + ':hand'] = { m: g.getTransform(), x: pad, y: ys[3] + 16, w: bw * SPLIT[3], h: hs[3] - 20 };
     g.fillStyle = 'rgba(0,0,0,0.3)';
     g.fillRect(0, infoY, w, infoH);
-    let info = `${p.name}   pool ${p.pool}   VP ${p.vp}`;
+    let info = `${p.name}${this._players[p.seat] ? ' · ' + this._players[p.seat] : ''}   pool ${p.pool}   VP ${p.vp}`;
     if (p.ousted) info += '   OUSTED';
     text(g, info, pad, infoY + infoH / 2, 14, '#ffffff', 'left', 'bold');
     let x = pad + measure(g, info, 14, 'bold') + 14;

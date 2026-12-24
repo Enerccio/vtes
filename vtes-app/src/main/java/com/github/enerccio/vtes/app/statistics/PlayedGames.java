@@ -197,7 +197,7 @@ public class PlayedGames implements DisposableBean {
             List<String> names = g.decks().stream().map(d -> name(w, d.name())).toList();
             for (Seat s : seats) {
                 if (s.save == g) {
-                    found.add(new Sitting(g.id(), g.saved(), s.seat, s.version, s.renamed, names, g.human(), g.bots(), Cards.of(g.decks().get(s.seat), List.of()), facts));
+                    found.add(new Sitting(g.id(), g.saved(), s.seat, s.version, s.renamed, names, g.human(), g.bots(), g.players(), Cards.of(g.decks().get(s.seat), List.of()), facts));
                 }
             }
         }

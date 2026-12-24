@@ -44,6 +44,11 @@ public class AiPicker extends HorizontalLayout {
         return model.getValue();
     }
 
+    /** Chooses the AI with that uuid, when it is there. */
+    public void choose(String uuid) {
+        model.getListDataView().getItems().filter(a -> a.getUuid().equals(uuid)).findFirst().ifPresent(model::setValue);
+    }
+
     /** @param run after another AI is chosen */
     public void onChange(Runnable run) {
         model.addValueChangeListener(e -> run.run());

@@ -136,7 +136,7 @@ class PlayedGamesTest {
 
     private static SavedGame with(SavedGame s, String id, List<String> answers, String result) {
         return new SavedGame(id, s.title(), s.saved(), s.version(), s.seed(), s.human(), s.decks(), s.bots(), answers, result, s.bargains(), s.pleas(), s.traitors(),
-                s.plans(), s.cards(), s.origins());
+                s.plans(), s.cards(), s.origins(), s.players());
     }
 
     private static PlayedGames.Found look(String deck) throws Exception {
@@ -194,6 +194,21 @@ class PlayedGamesTest {
         assertEquals(r.library().stream().mapToInt(DeckRecord.CardUse::drawn).sum(), r.library().stream().mapToDouble(DeckRecord.CardUse::expected).sum(), 1);
         assertEquals(3, DeckRecord.of(look("bundled:v5-tremere").sittings()).games());
         assertEquals(0, look("bundled:v5-ventrue").sittings().size());
+    }
+
+    /** A computer player with a name is counted by it, under its last one when it was renamed, and not together with another of that name. */
+    @Test
+    void aPlayerIsCountedByItsName() throws Exception {
+        List<Deck> table = table("v5-toreador", "v5-tremere");
+        String[][] who = {{"id-1", "Old"}, {"id-2", "New"}, {"id-1", "New"}, null};
+        for (int i = 0; i < who.length; i++) {
+            SavedGame s = automatic(table, 40 + i).toSave("p" + i, "a game", library.registry().version());
+            saves.save(new SavedGame(s.id(), s.title(), java.time.Instant.ofEpochSecond(1_000_000 + i), s.version(), s.seed(), s.human(), s.decks(), s.bots(), s.answers(), s.result(), s.bargains(),
+                    s.pleas(), s.traitors(), s.plans(), s.cards(), List.of(), who[i] == null ? List.of() : List.of(new SavedGame.Player(who[i][0], who[i][1], null, 0))));
+        }
+        DeckRecord r = DeckRecord.of(look("bundled:v5-toreador").sittings());
+        assertEquals(List.of("New 2", "New 1", "Rule bot 1"), r.players().stream().map(g -> g.name() + " " + g.results()).sorted(java.util.Comparator.reverseOrder()).sorted(
+                java.util.Comparator.comparing((String x) -> x.startsWith("Rule"))).toList());
     }
 
     private static DeckRecord.Opponent opponent(DeckRecord r, String name) {

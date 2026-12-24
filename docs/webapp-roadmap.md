@@ -1,7 +1,7 @@
 # Web app roadmap
 
 What `vtes-app` has around the game (`/play`), the replays (`/replay`) and the models' strategies (`/strategy`): decks of your own with an editor,
-analysis, tests, suggestions and an assistant (`/decks`), and a collection (`/collection`). Steps 0 to 9 are built; each names what is left for later.
+analysis, tests, suggestions and an assistant (`/decks`), and a collection (`/collection`). Steps 0 to 10 are built; each names what is left for later.
 
 ## The idea
 
@@ -104,6 +104,16 @@ The *Games* tab of a deck's page; how it works is in `docs/design.md` → The sa
 - A visitor without a login sees no card images: the art is for signed-in users only.
 - A link can't be changed, only revoked and made anew.
 
+### 10. Computer players (built)
+
+A named player with a model (or a bot) and a memory of its own, made at `/computer-players` and given a seat on `/play`; how it works is in `docs/design.md` → Computer players,
+and what a model is told and writes in `docs/llm-player-prompt.md` → Computer players. Left for later:
+
+- A player sits at one seat of a table, and only on `/play`: not in the bot games of `/replay` or the tests of a deck.
+- What it knows of the decks it met is in its prompt from the start of the game: a seat goes by its deck's name, so it knows a deck before a card of it is shown. Holding that back until enough cards are seen needs seats that go by another name.
+- With several people at a table each would need a memory of their own at it; now a game has one person.
+- A person can't be named to a player otherwise than by the login.
+
 ## Open decisions
 
 | Question | Suggested |
@@ -113,8 +123,3 @@ The *Games* tab of a deck's page; how it works is in `docs/design.md` → The sa
 ## Later
 
 Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, their use in decks, games and saves, the help and `/card-guide`, a model that drafts a script); what is left of them are the later choices under its open decisions.
-
-**Player entities:** a computer player with a name, a model and a memory of its own, seated at a table like a person. It keeps the notes
-that belong to a deck today (`DeckNotes`: strategies and lessons) and also what a deck's file can't hold: the opposing decks it has met (what they
-do, how to recognize them, which piece to stop; shown in a game only once the opponent has revealed enough), and how other players keep their
-deals.

@@ -5,6 +5,7 @@ import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.ui.main.CardsPage;
 import com.github.enerccio.vtes.app.ui.main.PlayPage;
+import com.github.enerccio.vtes.app.ui.main.PlayersPage;
 import com.github.enerccio.vtes.app.ui.main.ReplayPage;
 import com.github.enerccio.vtes.app.ui.main.StrategyPage;
 import com.github.enerccio.vtes.dsl.ir.Ir;
@@ -52,6 +53,8 @@ public class HomeView extends VerticalLayout {
         FlexLayout tiles = new FlexLayout(
                 tile("Play", "Play a game against bots with one of the decks: the options are written on the cards, "
                         + "and only what must be decided stops the game.", new RouterLink("Sit at the table", PlayPage.class)),
+                tile("Computer players", "Give a computer player a name, somebody who plays it and a way of playing. One played by a model remembers its games.",
+                        new RouterLink("See the players", PlayersPage.class)),
                 tile("Replay", "Watch bots play a game with the decks you choose, or a saved game, step by step on the table.",
                         new RouterLink("Open the replay", ReplayPage.class)),
                 tile("Strategy", "Have a model work out how to play a deck, with what you tell it, and change what it plays by.",

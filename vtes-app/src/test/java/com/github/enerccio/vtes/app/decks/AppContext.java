@@ -27,6 +27,10 @@ public final class AppContext implements AutoCloseable {
         return spring.getBean(type);
     }
 
+    public <T> T named(String name, Class<T> type) {
+        return spring.getBean(name, type);
+    }
+
     /** The session is this user's from here on. */
     public void as(User u) {
         User session = spring.getBean("user", User.class);

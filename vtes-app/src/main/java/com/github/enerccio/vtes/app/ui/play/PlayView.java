@@ -1,6 +1,8 @@
 package com.github.enerccio.vtes.app.ui.play;
 
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.vtes.app.ui.AiPicker;
 import com.github.enerccio.vtes.app.play.ClaudeAccess;
@@ -8,6 +10,10 @@ import com.github.enerccio.vtes.app.play.Models;
 import com.github.enerccio.vtes.app.play.PlatformModels;
 import com.github.enerccio.vtes.app.play.GameRunner;
 import com.github.enerccio.vtes.app.play.LiveGame;
+import com.github.enerccio.vtes.app.players.ComputerPlayer;
+import com.github.enerccio.vtes.app.players.Learning;
+import com.github.enerccio.vtes.app.players.PlayerService;
+import com.github.enerccio.vtes.app.players.Seated;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.cards.CardTries;
 import com.github.enerccio.vtes.app.cards.CustomCardImages;
@@ -55,7 +61,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Play a game against bots: choose the number of seats, a deck for each and which seat is yours (the others are bots),
+ * Play a game against bots: choose the number of seats, a deck for each and which seat is yours (the others are bots, or computer players with a name),
  * type a seed, press Start. The table is the one of the replay ({@link TableCanvas}), but the other Methuselahs' hands and
  * uncontrolled regions are face down, and what the game asks you is written on the cards ({@link LiveGame}): click a
  * highlighted card for its options, or drag a card from your hand onto the table to play it. Only what has to be
@@ -88,6 +94,36 @@ public class PlayView extends VerticalLayout {
         }
     }
 
+    /**
+     * What a seat can be given to.
+     *
+     * @param player a computer player with a name, else null
+     * @param mine   the player is the user's own
+     */
+    private record Who(Role role, ComputerPlayer player, boolean mine) {
+        static Who of(Role role) {
+            return new Who(role, null, false);
+        }
+
+        String label() {
+            return player == null ? role.label : player.getName() + (mine ? "" : " of " + player.getOwner().getLogin()) + " \u00b7 " + role.label;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Who w && w.role == role && java.util.Objects.equals(id(), w.id());
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(role, id());
+        }
+
+        private String id() {
+            return player == null ? null : player.getUuid();
+        }
+    }
+
     /** How long an optional play waits before the table passes for you. */
     private record Grace(String label, int ms) {
     }
@@ -112,6 +148,15 @@ public class PlayView extends VerticalLayout {
     private ClaudeAccess claude;
 
     @Autowired
+    private PlayerService players;
+
+    @Autowired
+    private Learning learning;
+
+    @Autowired
+    private AIService ais;
+
+    @Autowired
     private CardTries tries;
 
     @Autowired
@@ -123,9 +168,11 @@ public class PlayView extends VerticalLayout {
     @Autowired
     private User user;
 
-    private final Select<Integer> players = new Select<>();
+    private final Select<Integer> seats = new Select<>();
     private final List<Select<DeckOption>> decks = new ArrayList<>();
-    private final List<Select<Role>> roles = new ArrayList<>();
+    private final List<Select<Who>> roles = new ArrayList<>();
+    /** Who plays the local seats, or why the table can't be played as it is. */
+    private final Span about = new Span();
     private final AiPicker model = new AiPicker("AI of the local model's seats");
     private final Checkbox traitors = new Checkbox("Models may break their promises");
     private final HorizontalLayout seatRow = new HorizontalLayout();
@@ -164,6 +211,7 @@ public class PlayView extends VerticalLayout {
 
         List<DeckOption> options = shelf.options();
         boolean mayUseClaude = claude.allowed();
+        List<Who> who = who();
         List<DeckOption> playable = replays.library().decks().stream().filter(DeckOption::playable).toList(); // to begin with, the bundled ones
         for (int i = 0; i < MAX_SEATS; i++) {
             Select<DeckOption> d = new Select<>();
@@ -176,34 +224,34 @@ public class PlayView extends VerticalLayout {
                 d.setValue(playable.get(i % playable.size()));
             }
             decks.add(d);
-            Select<Role> r = new Select<>();
+            Select<Who> r = new Select<>();
             r.setLabel("Played by");
-            r.setItems(Role.values());
-            r.setItemLabelGenerator(x -> x == Role.CLAUDE && !mayUseClaude ? x.label + " (administrators only)" : x.label);
-            r.setItemEnabledProvider(x -> x != Role.CLAUDE || mayUseClaude);
+            r.setItems(who);
+            r.setItemLabelGenerator(x -> x.role == Role.CLAUDE && !mayUseClaude ? x.label() + " (administrators only)" : x.label());
+            r.setItemEnabledProvider(x -> x.role != Role.CLAUDE || mayUseClaude);
             if (!mayUseClaude) {
                 r.setTooltipText(ClaudeAccess.WHY);
             }
-            r.setValue(i == 0 ? Role.YOU : Role.RULES);
-            r.setWidth("10em");
+            r.setValue(Who.of(i == 0 ? Role.YOU : Role.RULES));
+            r.setWidth("12em");
             int seat = i;
             r.addValueChangeListener(e -> {
                 showModel();
-                if (e.getValue() == Role.YOU) { // one seat at most is yours
+                if (e.getValue() != null && (e.getValue().role == Role.YOU || e.getValue().player != null)) { // you, and a player with a name, sit once
                     for (int k = 0; k < MAX_SEATS; k++) {
-                        if (k != seat && roles.get(k).getValue() == Role.YOU) {
-                            roles.get(k).setValue(Role.RULES);
+                        if (k != seat && e.getValue().equals(roles.get(k).getValue())) {
+                            roles.get(k).setValue(Who.of(Role.RULES));
                         }
                     }
                 }
             });
             roles.add(r);
         }
-        players.setLabel("Players");
-        players.setItems(2, 3, 4, 5);
-        players.setValue(5);
-        players.setWidth("6em");
-        players.addValueChangeListener(e -> {
+        seats.setLabel("Players");
+        seats.setItems(2, 3, 4, 5);
+        seats.setValue(5);
+        seats.setWidth("6em");
+        seats.addValueChangeListener(e -> {
             showSeats();
             showModel();
         });
@@ -253,6 +301,7 @@ public class PlayView extends VerticalLayout {
         Button setupToggle = new Button("Setup", VaadinIcon.COG.create(), e -> {
             seatRow.setVisible(!seatRow.isVisible());
             model.setVisible(false);
+            about.setVisible(false);
             traitors.setVisible(false);
             if (seatRow.isVisible()) {
                 showModel();
@@ -261,6 +310,7 @@ public class PlayView extends VerticalLayout {
         setupToggle.setTooltipText("Show or hide the decks and who plays each seat");
         resumable.setLabel("Unfinished games");
         resumable.setWidth("26em");
+        resumable.setMaxWidth("100%");
         resumable.setEmptySelectionAllowed(false);
         resumable.setItemLabelGenerator(g -> g.title() + " · " + g.saved().atZone(java.time.ZoneId.systemDefault())
                 .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
@@ -273,11 +323,14 @@ public class PlayView extends VerticalLayout {
             }
         });
         resume.setTooltipText("Carry on a saved game from where it was saved");
-        HorizontalLayout top = new HorizontalLayout(players, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume);
+        HorizontalLayout top = new HorizontalLayout(seats, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         setup = new VerticalLayout(top, seatRow, traitors);
         setup.addComponentAtIndex(2, model);
+        setup.addComponentAtIndex(3, about);
+        about.addClassName("deck-facts");
+        about.setVisible(false);
         setup.setPadding(false);
         setup.setSpacing(false);
         setup.setWidthFull();
@@ -311,7 +364,7 @@ public class PlayView extends VerticalLayout {
     public void choose(String id) {
         int seat = 0;
         for (int i = 0; i < roles.size(); i++) {
-            if (roles.get(i).getValue() == Role.YOU) {
+            if (roles.get(i).getValue().role == Role.YOU) {
                 seat = i;
             }
         }
@@ -370,8 +423,16 @@ public class PlayView extends VerticalLayout {
         LiveGame resumed;
         try {
             GameCards cards = customs.game(save.cards());
-            resumed = background(save.human(), save.bots()) ? LiveGame.restore(replays.library(), cards, save, saves.chat(save.id()), models(save.bots()))
-                    : LiveGame.resume(replays.library(), cards, save, saves.chat(save.id()));
+            List<Seated> again = new ArrayList<>();
+            List<ComputerPlayer> sitting = new ArrayList<>();
+            for (SavedGame.Player p : save.players()) {
+                again.add(p == null ? null : players.seat(p));
+                sitting.add(p == null ? null : players.visible(p.id()));
+            }
+            resumed = LiveGame.restore(replays.library(), cards, save, saves.chat(save.id()), models(save.bots(), sitting), again, user.getLogin());
+            if (!background(save.human(), save.bots())) {
+                resumed.playOn();
+            }
         } catch (SecurityException e) {
             error("Claude plays a seat of this game. " + e.getMessage() + " The game stays saved: it can be replayed, and an administrator can carry it on.");
             return;
@@ -379,7 +440,7 @@ public class PlayView extends VerticalLayout {
             log.info("The saved game {} can't be resumed: {}", save.id(), e.getMessage());
             error("The game can't be carried on. " + e.getMessage());
             return;
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
             log.warn("The saved game {} can't be resumed", save.id(), e);
             String changed = replays.library().registry().version().equals(save.version()) ? ""
                     : " (the card scripts changed since it was saved)";
@@ -406,8 +467,12 @@ public class PlayView extends VerticalLayout {
 
     private void showSeats() {
         seatRow.removeAll();
-        for (int i = 0; i < players.getValue(); i++) {
-            seatRow.add(decks.get(i), roles.get(i));
+        for (int i = 0; i < seats.getValue(); i++) {
+            HorizontalLayout seat = new HorizontalLayout(decks.get(i), roles.get(i)); // a deck and its player stay together
+            seat.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+            seat.setWrap(true);
+            seat.addClassName("play-seat");
+            seatRow.add(seat);
         }
     }
 
@@ -419,7 +484,8 @@ public class PlayView extends VerticalLayout {
             error("The seed must be a whole number.");
             return;
         }
-        int n = players.getValue();
+        int n = seats.getValue();
+        List<ComputerPlayer> sitting = new ArrayList<>();
         List<Deck> chosen = new ArrayList<>();
         List<Bot> bots = new ArrayList<>();
         int human = -1;
@@ -429,9 +495,10 @@ public class PlayView extends VerticalLayout {
                 return;
             }
             chosen.add(decks.get(i).getValue().deck());
-            Role r = roles.get(i).getValue();
-            bots.add(r.bot);
-            if (r == Role.YOU) {
+            Who r = roles.get(i).getValue();
+            bots.add(r.role.bot);
+            sitting.add(r.player);
+            if (r.role == Role.YOU) {
                 human = i;
             }
         }
@@ -442,12 +509,22 @@ public class PlayView extends VerticalLayout {
         GameCards cards;
         try {
             cards = shelf.game(chosen);
-            started = background(human, bots) ? LiveGame.prepare(replays.library(), cards, chosen, bots, human, s, models(bots), traitors.getValue())
-                    : LiveGame.start(replays.library(), cards, chosen, bots, human, s);
+            Map<Bot, Models> models = models(bots, sitting);
+            List<Seated> seated = new ArrayList<>();
+            for (ComputerPlayer p : sitting) {
+                seated.add(p == null ? null : players.seat(p.getUuid()));
+            }
+            started = LiveGame.prepare(replays.library(), cards, chosen, bots, human, s, models, traitors.getValue(), seated, user.getLogin());
+            if (!background(human, bots)) {
+                started.playOn();
+            }
         } catch (SecurityException e) {
             error(e.getMessage());
             return;
-        } catch (RuntimeException e) {
+        } catch (IllegalArgumentException e) { // the table can't be played as it was chosen
+            error(e.getMessage());
+            return;
+        } catch (Exception e) {
             log.error("The game failed to start", e);
             error("The game failed: " + e.getMessage());
             return;
@@ -468,27 +545,104 @@ public class PlayView extends VerticalLayout {
     }
 
     /** What plays the seats of models; made here for the user of the page, who may not be allowed to use Claude. */
-    private Map<Bot, Models> models(List<Bot> bots) {
+    private Map<Bot, Models> models(List<Bot> bots, List<ComputerPlayer> sitting) {
         Map<Bot, Models> out = new EnumMap<>(Bot.class);
         if (bots.contains(Bot.CLAUDE)) {
             out.put(Bot.CLAUDE, claude.models());
         }
         if (bots.contains(Bot.LOCAL)) {
-            if (model.value() == null) {
-                model.needed(true);
-                throw new IllegalArgumentException("choose the AI that plays the local model's seats");
+            AI of = local(sitting);
+            if (of == null) {
+                of = model.value();
             }
-            out.put(Bot.LOCAL, new PlatformModels(inference, model.value()));
+            if (of == null) {
+                model.needed(true);
+                throw new IllegalArgumentException("Choose the AI that plays the local model's seats.");
+            }
+            out.put(Bot.LOCAL, new PlatformModels(inference, of));
         }
         return out;
     }
 
+    /** Everybody a seat can be given to. */
+    private List<Who> who() {
+        List<Who> out = new ArrayList<>(java.util.Arrays.stream(Role.values()).map(Who::of).toList());
+        try {
+            for (ComputerPlayer p : players.own()) {
+                out.add(new Who(role(p.getBot()), p, true));
+            }
+            for (ComputerPlayer p : players.shared()) {
+                out.add(new Who(role(p.getBot()), p, false));
+            }
+        } catch (Exception e) {
+            log.error("The computer players could not be read", e);
+            error("The computer players could not be read: " + e.getMessage());
+        }
+        return out;
+    }
+
+    private static Role role(Bot bot) {
+        return java.util.Arrays.stream(Role.values()).filter(r -> r.bot == bot).findFirst().orElseThrow();
+    }
+
+    /**
+     * The one AI that the game's local seats are played by, as its players with a name have it: null when none has one that is there for the user.
+     *
+     * @throws IllegalArgumentException when they have different ones
+     */
+    private AI local(List<ComputerPlayer> sitting) {
+        List<ComputerPlayer> with = sitting.stream().filter(p -> p != null && p.getBot() == Bot.LOCAL).toList();
+        if (with.isEmpty()) {
+            return null;
+        }
+        List<AI> mine;
+        try {
+            mine = ais.findAllForUser();
+        } catch (Exception e) {
+            throw new IllegalStateException("The AIs could not be read", e);
+        }
+        AI found = null;
+        String whose = null;
+        for (ComputerPlayer p : with) {
+            AI of = mine.stream().filter(a -> a.getUuid().equals(p.getAi())).findFirst().orElse(null);
+            if (of != null && found != null && !found.getUuid().equals(of.getUuid())) {
+                throw new IllegalArgumentException(whose + " is played by " + found.getName() + " and " + p.getName() + " by " + of.getName()
+                        + ". A game has one local model for all its seats: swapping them on the server at every decision would take longer than the answers. Give one of the seats to somebody else.");
+            }
+            if (of != null) {
+                found = of;
+                whose = p.getName();
+            }
+        }
+        return found;
+    }
+
     /** The choice of the AI is there when a seat needs it. */
     private void showModel() {
-        boolean needed = roles.stream().limit(players.getValue() == null ? 0 : players.getValue()).anyMatch(r -> r.getValue() == Role.LOCAL);
-        model.needed(needed);
-        traitors.setVisible(roles.stream().limit(players.getValue() == null ? 0 : players.getValue())
-                .anyMatch(r -> r.getValue() != null && r.getValue().bot != null && r.getValue().bot.model()));
+        List<Who> at = roles.stream().limit(seats.getValue() == null ? 0 : seats.getValue()).map(Select::getValue).filter(java.util.Objects::nonNull).toList();
+        List<Who> local = at.stream().filter(w -> w.role == Role.LOCAL).toList();
+        AI of = null;
+        String said = null;
+        boolean mixed = false;
+        try {
+            of = local(at.stream().map(Who::player).toList());
+            String id = of == null ? null : of.getUuid();
+            List<String> others = local.stream().filter(w -> w.player == null || !w.player.getAi().equals(id)).map(w -> w.player == null ? "the seats of \"" + w.role.label + "\"" : w.player.getName())
+                    .distinct().toList();
+            if (of != null && !others.isEmpty()) {
+                said = of.getName() + " plays " + String.join(" and ", others) + " too: a game has one local model.";
+            } else if (of == null && local.stream().anyMatch(w -> w.player != null)) {
+                said = local.stream().filter(w -> w.player != null).map(w -> w.player.getName()).collect(java.util.stream.Collectors.joining(" and "))
+                        + ": the AI chosen for this player is not there for you, so the one chosen here plays.";
+            }
+        } catch (RuntimeException e) {
+            said = e.getMessage();
+            mixed = true;
+        }
+        model.needed(!local.isEmpty() && of == null && !mixed);
+        about.setText(said == null ? "" : said);
+        about.setVisible(said != null);
+        traitors.setVisible(at.stream().anyMatch(w -> w.role.bot != null && w.role.bot.model()));
     }
 
     private void begin(LiveGame game, String id, String title, List<SavedGame.Origin> of) {
@@ -503,8 +657,10 @@ public class PlayView extends VerticalLayout {
         logLines.clear();
         logShown = 0;
         save.setEnabled(true);
+        table.players(java.util.stream.IntStream.range(0, live.game().players().size()).mapToObj(live::player).map(p -> p == null ? null : p.name()).toList());
         seatRow.setVisible(false); // the table needs the room
         model.setVisible(false);
+        about.setVisible(false);
         traitors.setVisible(false);
         boolean automatic = live.automatic();
         grace.setVisible(!automatic);
@@ -527,8 +683,18 @@ public class PlayView extends VerticalLayout {
                 }
             });
             runner = mine[0];
+            if (id != null) {
+                runner.learning(learning, id, title, (p, o) -> ui.access(() -> learnt(p, o)));
+            }
             runner.pace(automatic ? pace.getValue().ms() : 0);
             runner.start();
+        }
+    }
+
+    private static void learnt(Seated player, Learning.Outcome outcome) {
+        if (outcome != Learning.Outcome.NOT_ASKED) {
+            Notification.show(outcome == Learning.Outcome.LEARNED ? player.name() + " has written down what it learned from the game."
+                    : player.name() + " wrote down nothing about this game: its memory is as it was.", 6000, Notification.Position.BOTTOM_START);
         }
     }
 

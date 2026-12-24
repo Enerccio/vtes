@@ -60,6 +60,13 @@ public class TableCanvas extends Component implements HasSize {
         getElement().setProperty("pictures", all.toString());
     }
 
+    /** The names of the computer players, by seat, written beside the seats' own names; null for a seat without one. */
+    public void players(java.util.List<String> names) {
+        com.fasterxml.jackson.databind.node.ArrayNode all = com.fasterxml.jackson.databind.json.JsonMapper.builder().build().createArrayNode();
+        names.forEach(all::add);
+        getElement().setProperty("players", all.toString());
+    }
+
     public void show(TableSnapshot table) {
         getElement().setProperty("state", table == null ? null : table.toJson());
     }

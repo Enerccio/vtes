@@ -329,7 +329,7 @@ class GamesPanel extends Div {
     }
 
     private void players(DeckRecord r) {
-        title("Played by", "The save says whether a person or which bot played a seat, not which person");
+        title("Played by", "A computer player by its name, a bot without one by its kind. The save doesn't say which person played");
         groups(r.players(), "Player", Function.identity());
     }
 

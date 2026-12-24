@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.app.statistics;
 
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.replay.Bot;
+import com.github.enerccio.vtes.app.replay.SavedGame;
 
 import java.time.Instant;
 import java.util.List;
@@ -15,9 +16,10 @@ import java.util.List;
  * @param decks   the names of the decks at the table, by seat, as the user may know them
  * @param human   the seat of the person, -1 for none
  * @param bots    the bots of the seats, empty when the save doesn't say
+ * @param players the computer players with a name, as in {@link SavedGame#players}
  * @param cards   the cards it was played with
  */
-public record Sitting(String game, Instant saved, int seat, int version, boolean renamed, List<String> decks, int human, List<Bot> bots, Cards cards,
+public record Sitting(String game, Instant saved, int seat, int version, boolean renamed, List<String> decks, int human, List<Bot> bots, List<SavedGame.Player> players, Cards cards,
                       GameFacts facts) {
 
     /** Whether the deck's own result is known: the game was played to its end, or until its player, the person, was out of it. */
@@ -47,7 +49,16 @@ public record Sitting(String game, Instant saved, int seat, int version, boolean
 
     /** Who played it, for people. */
     public String player() {
-        return seat == human ? "A person" : seat < bots.size() && bots.get(seat) != null ? bots.get(seat).label() : "A bot, the save doesn't say which";
+        return named() != null ? named().name() : seat == human ? "A person" : seat < bots.size() && bots.get(seat) != null ? bots.get(seat).label() : "A bot, the save doesn't say which";
+    }
+
+    /** By what its player is told from others: a computer player with a name may be renamed, and two may have one name. */
+    String playerKey() {
+        return named() != null ? named().id() : player();
+    }
+
+    private SavedGame.Player named() {
+        return seat < players.size() ? players.get(seat) : null;
     }
 
     /** The rounds the game took it: until it was out, or the game over. */

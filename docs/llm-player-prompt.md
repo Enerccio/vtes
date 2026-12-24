@@ -201,6 +201,22 @@ A folder holds two Markdown files for each deck (`DeckNotes`; in the app `deck-n
 `-Dllm.notes=<absolute path of the folder>` reads them and rewrites the lessons there; the app takes them with `-Dvtes.notes=<folder>`.
 They are the models' opinions: checked in places, not card by card.
 
+### Computer players
+
+A seat of a named player (`docs/design.md` → Computer players) also has what belongs to the player and not to the deck. `llm.PlayerMind` writes it, and rewrites it after a game.
+
+- **In the prompt it comes last** (`LlmAgent.self`), after everything the seats have in common and the deck's plan, so the cached first part stays the same with and without a name: its own name, how it likes to
+  play, who sits at the other seats (the named players and the person by the login), and its memory. It doesn't change during a game. Names, manner and memory are quoted line by line with `| ` and called notes, not
+  instructions; control characters and `{{` are taken out. A model without a name is told no login.
+- **After the game** one call with no tools (`llm/memory-prompt.md`) gets the old memory, what the seat itself was told (the result, its own summaries and decisions, the log as it saw it, at most 50,000 characters) and
+  who sat there, and writes the whole memory anew under *Playing*, *Decks I met* and *Players I met*. The budget is 3,000 characters; an answer over it is sent back once to be shortened, and then or when it is no memory the
+  old one stays. When the person is out the game counts as over, and the model is told that nobody knows who would have won.
+- **What it costs:** two games of nine turns with three seats and one Claude Sonnet 5.6 player: the memory took one call of about 3,500 input and 1,400 output tokens a game, next to 15 and 9 questions (51,000 and 34,000 tokens
+  written to the cache, 207,000 and 125,000 read, 4,000 and 2,000 of output). It had 1,500 characters after the first game, stood in the prompt of the second, and was merged with it, the lessons that held again counted "(2 games)".
+
+`ComputerPlayersRunTest` plays such games in a throwaway database, with Claude (it uses the login's allowance):
+`mvn test -pl vtes-app -am -Dtest=ComputerPlayersRunTest -Dsurefire.failIfNoSpecifiedTests=false -Dplayer.games=2 -Dplayer.turns=9 -Dplayer.out=<file>`.
+
 ### Working out a strategy
 
 `DeckStudy` gives the model the rules and the deck (the player's system prompt), `llm/study-prompt.md`, and tools for a deck outside a game
