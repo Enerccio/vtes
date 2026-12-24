@@ -145,6 +145,7 @@ public final class ScriptChecks {
         if (!traits.crypt()) {
             checkModes(decl, text, modes, out, traits.types().contains(com.github.enerccio.vtes.cards.CardType.POWER));
             checkDisciplines(traits, modes, out);
+            checkDraft(decl, program, cited, out);
         }
         String first = firstLine(text);
         if (traits.crypt() && first.contains(":")) {
@@ -204,6 +205,45 @@ public final class ScriptChecks {
                     out.add(Diagnostic.error(r.pos(), "ruling \"" + r.reference() + "\" is not a ruling of this card or its groups"));
                 }
             }
+        }
+    }
+
+    /** The draft modes require what the markers at the beginning of the draft text's lines say: "[cel] As [aus] above." */
+    private static void checkDraft(Ast.CardDecl decl, Ir.CardProgram program, List<Ast.Ruling> cited, List<Diagnostic> out) {
+        Ast.Draft draft = decl.members().stream().filter(Ast.Draft.class::isInstance).map(Ast.Draft.class::cast).findFirst().orElse(null);
+        if (draft == null || program.draft() == null || program.draft().text().isEmpty()) {
+            return;
+        }
+        for (Ast.Member m : draft.members()) {
+            List<Ast.Member> inner = m instanceof Ast.Repeat r ? r.members() : m instanceof Ast.Mode mode ? mode.members() : List.of();
+            inner.forEach(x -> collect(x, new ArrayList<>(), new HashSet<>(), cited));
+        }
+        Set<String> disciplines = new java.util.TreeSet<>();
+        boolean clan = false;
+        for (String line : program.draft().text().lines().map(String::trim).toList()) {
+            Matcher alt = ALTERNATIVES.matcher(line);
+            Matcher marks = MARKERS.matcher(line);
+            if (!alt.find() && !marks.find()) {
+                continue;
+            }
+            Matcher one = ONE_MARKER.matcher(alt.reset().find() ? alt.group() : marks.group());
+            while (one.find()) {
+                String s = one.group(1).trim();
+                if (DisciplineLevel.parse(s).isPresent()) {
+                    disciplines.add(DisciplineLevel.parse(s).get().toString());
+                } else if (!TWO_TYPE_MARKERS.contains(s)) {
+                    clan = true;
+                }
+            }
+        }
+        Set<String> required = new java.util.TreeSet<>();
+        program.draft().modes().forEach(m -> m.traits().disciplines().forEach(g -> g.forEach(d -> required.add(d.toString()))));
+        if (!disciplines.equals(required)) {
+            out.add(Diagnostic.error(draft.pos(), "the draft modes require " + required + ", the draft text " + disciplines));
+        }
+        if (clan != program.draft().modes().stream().anyMatch(m -> !m.traits().clans().isEmpty())) {
+            out.add(Diagnostic.error(draft.pos(), clan ? "the draft text requires a clan: write it into the mode's markers, mode [Tremere] as above"
+                    : "a draft mode requires a clan, the draft text does not"));
         }
     }
 

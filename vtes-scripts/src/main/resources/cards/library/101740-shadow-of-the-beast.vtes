@@ -20,4 +20,8 @@ card 101740 "Shadow of the Beast" {
       grant_optional_press(bearer, 1)
     }
   }
+  draft {
+    text: """[ani] As [pro] above."""
+    mode [ani] as [pro]
+  }
 }

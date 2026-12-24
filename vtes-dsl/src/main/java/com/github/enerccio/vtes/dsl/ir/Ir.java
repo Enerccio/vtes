@@ -26,9 +26,73 @@ public final class Ir {
     /**
      * @param version  hash of the card's script text; changes whenever the script does
      * @param nativeId the Java implementation that replaces the script (escape hatch), or null
+     * @param draft    its draft effect, null for none; the modes are among {@code modes} only in a program {@link #withDraft}
      */
     public record CardProgram(int id, String name, String file, String version, Traits traits, List<String> tags,
-                              List<ModeProgram> modes, String nativeId, List<RulingNote> rulings) {
+                              List<ModeProgram> modes, String nativeId, List<RulingNote> rulings, Draft draft) {
+
+        public CardProgram(int id, String name, String file, String version, Traits traits, List<String> tags,
+                           List<ModeProgram> modes, String nativeId, List<RulingNote> rulings) {
+            this(id, name, file, version, traits, tags, modes, nativeId, rulings, null);
+        }
+
+        /** The card in a game with draft effects: the modes of its draft block after its own. The card itself when it has none. */
+        public CardProgram withDraft() {
+            if (draft == null || drafted()) {
+                return this;
+            }
+            List<ModeProgram> all = new java.util.ArrayList<>(modes);
+            all.addAll(draft.modes());
+            return new CardProgram(id, name, file, version + "+draft", traits, tags, List.copyOf(all), nativeId, rulings,
+                    new Draft(draft.text(), draft.modes(), traits, tags));
+        }
+
+        /** Whether its draft effect can be used. */
+        public boolean drafted() {
+            return draft != null && draft.printed() != null;
+        }
+
+        /** The number of modes the card has without its draft effect: they come first. */
+        public int ownModes() {
+            return drafted() ? modes.size() - draft.modes().size() : modes.size();
+        }
+
+        /** The card as it is played, or in play, in the mode with that index: a draft mode has its own requirement, costs and tags. */
+        public CardProgram as(int mode) {
+            return drafted() ? as(mode < 0 || mode >= modes.size() ? null : modes.get(mode)) : this;
+        }
+
+        /** The same for one of its modes. */
+        public CardProgram as(ModeProgram mode) {
+            if (!drafted()) {
+                return this;
+            }
+            boolean own = mode == null || mode.traits() == null;
+            Traits t = own ? draft.printed() : mode.traits();
+            return t == traits ? this : new CardProgram(id, name, file, version, t, own ? draft.printedTags() : mode.tags(), modes, nativeId, rulings, draft);
+        }
+
+        /** What the card says in this game: its text, and its draft text when that can be used. */
+        public String says() {
+            String own = drafted() ? draft.printed().text() : traits.text();
+            return drafted() ? own + "\nDraft effect: " + draftText() : own;
+        }
+
+        /** What the draft block says; in words for an empty one. */
+        public String draftText() {
+            return draft.text().isEmpty() ? "playable as printed without its requirements." : draft.text();
+        }
+    }
+
+    /**
+     * A card's {@code draft} block: an effect printed for limited play, used only in a game with draft effects.
+     *
+     * @param text        what the card says, empty for a card with the mark and no text
+     * @param modes       each with its {@link ModeProgram#traits}
+     * @param printed     the card's own traits in a program {@link CardProgram#withDraft}, else null
+     * @param printedTags the card's own tags there, else null
+     */
+    public record Draft(String text, List<ModeProgram> modes, Traits printed, List<String> printedTags) {
     }
 
     /**
@@ -78,8 +142,14 @@ public final class Ir {
         public static final Selector BASIC = new Selector(List.of(), null, null);
     }
 
+    /** @param traits the card's data in this mode of a draft block (its requirement, costs, life); null for a mode of the card's own */
     public record ModeProgram(Selector selector, List<String> tags, Play play, List<StaticEffect> statics,
-                              List<Trigger> triggers, List<Ability> abilities, List<Strike> strikes, HoldingLimit holdingLimit) {
+                              List<Trigger> triggers, List<Ability> abilities, List<Strike> strikes, HoldingLimit holdingLimit, Traits traits) {
+
+        public ModeProgram(Selector selector, List<String> tags, Play play, List<StaticEffect> statics,
+                           List<Trigger> triggers, List<Ability> abilities, List<Strike> strikes, HoldingLimit holdingLimit) {
+            this(selector, tags, play, statics, triggers, abilities, strikes, holdingLimit, null);
+        }
     }
 
     /**

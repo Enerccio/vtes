@@ -140,6 +140,9 @@ Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dex
 Tests read the CSVs and `data/rulings` from the repository root (system property `vtes.root`, set by the parent POM) from
 `maven.multiModuleProjectDirectory`). The empty `.mvn/maven.config` marks the root for that, so a module built on its own
 (`-f vtes-cards/pom.xml`, the IDE) still finds the data; don't delete it.
+Draft effects (`docs/draft.md`): the texts for limited play are in `data/draft/draft-effects.tsv`, a card's `draft` block in its script; they count only in a game with the switch on (`CardRegistry.withDraft`).
+Their tests: `DraftBlockTest` (dsl), `DraftEffectsTest` (scripts, against the list), `DraftEffectsGameTest` (engine), `DraftCheckTest` (bots: every draft mode at the test table, one card: `-Dcheck.card=<id>`), `DraftGamesTest`
+(more games by hand: `-Dtest=DraftGamesTest#onTheBotsPlayThem -Ddraft.games=120`).
 Card scripts are one file per card in `vtes-scripts/src/main/resources/cards/`: `library/<id>-<slug>.vtes` or `crypt/<id>-<slug>.vtes`; deck
 membership lives only in `data/decks/`. A card script that is misplaced, does not compile, disagrees with its own `text` (modes, keyword tags, delayed
 replacement, no rules for a card with rules, an action card that does nothing), cites a ruling that is not the card's, or drifts from the CSV fails the build.

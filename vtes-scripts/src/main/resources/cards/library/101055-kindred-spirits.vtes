@@ -14,4 +14,8 @@ card 101055 "Kindred Spirits" {
     act bleed directed at m: methuselah where m != you { bleed(+1) }
   }
   effect { if action.bleed_successful { gain_pool(you, 1) } }
+  draft {
+    text: """[obf] As [dem] above."""
+    mode [obf] as [dem]
+  }
 }

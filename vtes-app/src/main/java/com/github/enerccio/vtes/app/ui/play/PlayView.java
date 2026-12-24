@@ -175,6 +175,7 @@ public class PlayView extends VerticalLayout {
     private final Span about = new Span();
     private final AiPicker model = new AiPicker("AI of the local model's seats");
     private final Checkbox traitors = new Checkbox("Models may break their promises");
+    private final Checkbox draft = new Checkbox("Draft effects");
     private final HorizontalLayout seatRow = new HorizontalLayout();
     private final TextField seed = new TextField("Seed");
     private final Select<Grace> grace = new Select<>();
@@ -299,11 +300,13 @@ public class PlayView extends VerticalLayout {
         showSeats();
         traitors.setVisible(false); // for models only
         traitors.setTooltipText("Table deals are not binding: with this, a model may break one when it decides something, though never lightly");
+        draft.setTooltipText("The effects printed for limited play, on the cards from Third Edition to Heirs to the Blood: a card that has one can be used with it too");
         Button setupToggle = new Button("Setup", VaadinIcon.COG.create(), e -> {
             seatRow.setVisible(!seatRow.isVisible());
             model.setVisible(false);
             about.setVisible(false);
             traitors.setVisible(false);
+            draft.setVisible(seatRow.isVisible());
             if (seatRow.isVisible()) {
                 showModel();
             }
@@ -327,7 +330,7 @@ public class PlayView extends VerticalLayout {
         HorizontalLayout top = new HorizontalLayout(seats, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
-        setup = new VerticalLayout(top, seatRow, traitors);
+        setup = new VerticalLayout(top, seatRow, traitors, draft);
         setup.addComponentAtIndex(2, model);
         setup.addComponentAtIndex(3, about);
         about.addClassName("deck-facts");
@@ -449,6 +452,7 @@ public class PlayView extends VerticalLayout {
             return;
         }
         seed.setValue(String.valueOf(save.seed()));
+        draft.setValue(save.draft());
         pictures(save.cards());
         begin(resumed, save.id(), save.title(), save.origins());
         if (!live.frame().over()) {
@@ -509,7 +513,7 @@ public class PlayView extends VerticalLayout {
         LiveGame started;
         GameCards cards;
         try {
-            cards = shelf.game(chosen);
+            cards = shelf.game(chosen).withDraft(draft.getValue());
             Map<Bot, Models> models = models(bots, sitting);
             List<Seated> seated = new ArrayList<>();
             for (ComputerPlayer p : sitting) {
@@ -658,11 +662,13 @@ public class PlayView extends VerticalLayout {
         logLines.clear();
         logShown = 0;
         save.setEnabled(true);
+        table.drafts(GameCards.draftTexts(live.game().registry(), live.decks()));
         table.players(java.util.stream.IntStream.range(0, live.game().players().size()).mapToObj(live::player).map(p -> p == null ? null : p.name()).toList());
         seatRow.setVisible(false); // the table needs the room
         model.setVisible(false);
         about.setVisible(false);
         traitors.setVisible(false);
+        draft.setVisible(false);
         boolean automatic = live.automatic();
         grace.setVisible(!automatic);
         pace.setVisible(automatic);

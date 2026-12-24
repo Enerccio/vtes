@@ -15,4 +15,13 @@ card 101259 "My Enemy's Enemy" {
       change_target(action, you.predator.predator)
     }
   }
+  draft {
+    text: """Requires a ready vampire. As [AUS] above, but not usable on an older vampire."""
+    mode as [AUS] {
+      requires this.is_vampire
+      when blocks_declined if action.kind == bleed and action.target == you
+        and action.acting.controller == you.predator and methuselah_count() > 2
+        and not (action.acting.is_vampire and this.younger_than(action.acting))
+    }
+  }
 }

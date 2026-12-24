@@ -9,4 +9,8 @@ card 101613 "Restoration" {
   act other undirected { stealth(+1) }
   mode [for] { effect { gain_blood(this, 2) } }
   mode [FOR] { effect { gain_blood(this, 3) } }
+  draft {
+    text: """[dom] As [for] above."""
+    mode [dom] as [for]
+  }
 }

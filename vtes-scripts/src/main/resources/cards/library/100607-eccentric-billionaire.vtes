@@ -11,4 +11,8 @@ Billionaire may lock to reduce the cost of an equipment or location you or any o
     cost { lock(self) }
     effect { reduce_cost(played, 1) }
   }
+  draft {
+    text: """As above."""
+    mode as above
+  }
 }

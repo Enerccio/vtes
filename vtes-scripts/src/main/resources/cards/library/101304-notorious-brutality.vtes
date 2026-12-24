@@ -9,4 +9,10 @@ Non-infernal vampires with capacity less than 6 cannot block this action."""
   when action_announced if action.acting == this
   requires this.sect == Sabbat and this.capacity > 7
   effect { cannot_be_blocked(this, by: small_noninfernal) }
+  draft {
+    text: """As above, but usable by a Sabbat vampire with capacity above 5."""
+    mode as above {
+      requires this.sect == Sabbat and this.capacity > 5
+    }
+  }
 }

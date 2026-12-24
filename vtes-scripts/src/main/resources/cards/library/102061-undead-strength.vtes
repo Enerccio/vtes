@@ -7,4 +7,8 @@ card 102061 "Undead Strength" {
   }
   mode [pot] { strike { effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) } } } }
   mode [POT] { strike { effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 2, melee: true) } } } }
+  draft {
+    text: """[obt] As [pot] above."""
+    mode [obt] as [pot]
+  }
 }

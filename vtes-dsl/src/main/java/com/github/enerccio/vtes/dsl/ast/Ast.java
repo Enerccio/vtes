@@ -46,6 +46,21 @@ public final class Ast {
     public record Mode(Pos pos, List<String> selectors, String label, List<Member> members) implements Member {
     }
 
+    /**
+     * {@code mode [cel] as [aus] { ... }} in a draft block: the mode with the {@code base} markers once more, for another requirement.
+     *
+     * @param base    the markers (and {@code baseLabel}) of the mode it repeats; empty with {@code word}
+     * @param word    {@code above}: the card's only mode, null when the mode is named
+     * @param members what is different
+     */
+    public record Repeat(Pos pos, List<String> selectors, String label, List<String> base, String baseLabel, String word,
+                         List<Member> members) implements Member {
+    }
+
+    /** {@code draft { text: """...""" mode ... }}: what the card can do besides in a game with draft effects. */
+    public record Draft(Pos pos, List<Trait> traits, List<Member> members) implements Member {
+    }
+
     public record Requires(Pos pos, Expr condition) implements Member {
     }
 

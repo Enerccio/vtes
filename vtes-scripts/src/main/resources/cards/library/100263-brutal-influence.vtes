@@ -36,4 +36,8 @@ card 100263 "Brutal Influence" {
     }
   }
   ruling "ANK 20221208": "'when the action is announced .."
+  draft {
+    text: """[pre] As [pot] above."""
+    mode [pre] as [pot]
+  }
 }

@@ -15,4 +15,10 @@ card 100765 "Foreshadowing Destruction" {
     // read live, as the bleed's target is (ENGINE-CONV-014)
     effect { conditional_bleed(+3, target_pool_at_most: 9) }
   }
+  draft {
+    text: """[for] As [DOM] above but only for +1 bleed."""
+    mode [for] as [DOM] {
+      effect { conditional_bleed(+1, target_pool_at_most: 9) }
+    }
+  }
 }

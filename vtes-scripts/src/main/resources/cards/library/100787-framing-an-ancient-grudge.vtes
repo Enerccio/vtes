@@ -13,4 +13,13 @@ Choose a prince or primogen, or burn 3 pool to choose a justicar. The chosen vam
         choose v: vampire where v.ready and v.title == justicar { lose_title(v) }
     }
   }
+  draft {
+    text: """[!Ventrue] As above, but pay 1 pool to choose any titled vampire."""
+    mode [Ventrue antitribu] as above {
+      effect {
+        burn_pool(you, 1)
+        choose v: vampire where v.ready and v.titled { lose_title(v) }
+      }
+    }
+  }
 }

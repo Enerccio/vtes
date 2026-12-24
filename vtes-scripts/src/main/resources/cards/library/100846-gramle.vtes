@@ -23,4 +23,26 @@ Choose a card in play or in any ash heap by name. Search your library or crypt f
       shuffle(crypt(you))
     }
   }
+  draft {
+    text: """As above, but search for any card."""
+    mode {
+      replace until action_resolved
+      act other undirected { stealth(+1) }
+      effect {
+        either {
+          choose c: card in library(you) {
+            reveal(c)
+            move_to_hand(c)
+          }
+          shuffle(library(you))
+        } or {
+          choose c: card in crypt(you) {
+            reveal(c)
+            move_to_uncontrolled(c)
+          }
+          shuffle(crypt(you))
+        }
+      }
+    }
+  }
 }

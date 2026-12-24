@@ -21,4 +21,8 @@ card 101578 "Redirection" {
       change_target(action, m)
     }
   }
+  draft {
+    text: """[aus] As [dom] above."""
+    mode [aus] as [dom]
+  }
 }

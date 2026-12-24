@@ -27,4 +27,8 @@ card 101801 "Slaughtering the Herd" {
     on leaves_play(card: self.marked) { burn(self) }
     on goes_to_torpor if vampire == self.marked { burn(self) }
   }
+  draft {
+    text: """[pre] As [dom] above."""
+    mode [pre] as [dom]
+  }
 }

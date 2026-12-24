@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.app.play;
 
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.app.replay.GameCards;
 import com.github.enerccio.vtes.app.replay.Replay;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
@@ -131,6 +132,36 @@ class LiveGameTest {
             answerRandomly(live, a);
             answerRandomly(resumed, b);
             assertEquals(live.log(), resumed.log(), "after " + n + " answers past the save");
+        }
+    }
+
+    /** A game with draft effects keeps them: saved, carried on, replayed. A save that doesn't speak of them has none. */
+    @Test
+    void draftEffectsAreKept(@TempDir Path dir) throws IOException {
+        List<Deck> decks = List.of(deck("v5-toreador"), deck("Arika Turbo"), deck("Clown Car"));
+        List<Bot> bots = java.util.Arrays.asList(null, Bot.RULES, Bot.RULES);
+        for (boolean draft : new boolean[]{true, false}) {
+            LiveGame live = LiveGame.start(LIBRARY, GameCards.official(LIBRARY.registry()).withDraft(draft), decks, bots, 0, 31);
+            assertEquals(draft, live.game().draftEffects());
+            assertEquals(draft, !GameCards.draftTexts(live.game().registry(), decks).isEmpty());
+            Random rnd = new Random(31);
+            while (live.prompt() != null && live.game().turnNumber() < 7) {
+                answerRandomly(live, rnd);
+            }
+            SavedGames saves = new SavedGames(dir.resolve("" + draft).toString(), null);
+            String id = saves.newId();
+            saves.save(live.toSave(id, "test game", LIBRARY.registry().version()));
+            try (var files = java.nio.file.Files.walk(dir.resolve("" + draft))) {
+                Path file = files.filter(f -> f.getFileName().toString().startsWith(id)).findFirst().orElseThrow();
+                assertEquals(draft, java.nio.file.Files.readAllLines(file).contains("draft\ttrue"), "an older save has no such line and is read as off");
+            }
+            SavedGame loaded = saves.list().getFirst();
+            assertEquals(draft, loaded.draft());
+            assertEquals(draft, loaded.of(List.of()).with(List.of()).draft());
+            LiveGame resumed = LiveGame.resume(LIBRARY, loaded);
+            assertEquals(live.log(), resumed.log());
+            assertEquals(draft, resumed.toSave("x", "t", "v").draft());
+            assertEquals(live.log(), new ReplayService(LIBRARY).replay(loaded).log());
         }
     }
 

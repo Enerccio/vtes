@@ -10,4 +10,16 @@ Choose a clan. Successful referendum means each Methuselah gains 1 pool for each
   passes {
     for each m: methuselah { gain_pool(m, m.vampire_count(c)) }
   }
+  draft {
+    text: """As above, but choose two clans."""
+    mode as above {
+      terms {
+        choose c: clan
+        choose d: clan where d != c
+      }
+      passes {
+        for each m: methuselah { gain_pool(m, m.vampire_count(c) + m.vampire_count(d)) }
+      }
+    }
+  }
 }

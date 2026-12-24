@@ -18,4 +18,8 @@ card 101951 "Telepathic Vote Counting" {
     target v: vampire where v.ready
     effect { abstain(v) }
   }
+  draft {
+    text: """[pre] As [aus] above."""
+    mode [pre] as [aus]
+  }
 }

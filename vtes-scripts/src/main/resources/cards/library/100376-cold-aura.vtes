@@ -15,4 +15,8 @@ card 100376 "Cold Aura" {
       grant_optional_press(this, 1, end_only: true)
     }
   }
+  draft {
+    text: """[qui] As [nec] above."""
+    mode [qui] as [nec]
+  }
 }

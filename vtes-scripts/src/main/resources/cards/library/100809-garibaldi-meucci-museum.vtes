@@ -27,4 +27,15 @@ You can lock this location and burn 1 pool during your unlock phase to exchange 
     cost { lock(self) }
     effect { end_combat() }
   }
+  draft {
+    text: """As above, and you may tap this card to make a vampire you control an anarch."""
+    mode as above {
+      ability "anarch" {
+        when any_time
+        cost { lock(self) }
+        target v: vampire where v.controller == you and v.ready
+        effect { set_sect(v, Anarch) }
+      }
+    }
+  }
 }

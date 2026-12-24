@@ -8,4 +8,8 @@ card 101669 "Sacrament of Carnage" {
   }
   mode [pot] { strike { range ranged effect { damage(opponent, 2) } } }
   mode [POT] { strike { range ranged effect { damage(opponent, 3) } } }
+  draft {
+    text: """[obt] As [pot] above."""
+    mode [obt] as [pot]
+  }
 }

@@ -14,4 +14,15 @@ Put this card in play. Lock to cancel the votes and ballots of any vampire durin
     target v: vampire where v.ready
     effect { abstain(v) }
   }
+  draft {
+    text: """As above, but burn this card to cancel votes instead of tapping it."""
+    mode as above {
+      ability "cancel votes" {
+        when polling if referendum.political
+        cost { burn(self) }
+        target v: vampire where v.ready
+        effect { abstain(v) }
+      }
+    }
+  }
 }

@@ -6,4 +6,10 @@ Blood hunt referendums get an additional 2 votes against the referendum."""
   }
   tags inconnu
   static { blood_hunt_votes_against(2) }
+  draft {
+    text: """As above, and vampires get 2 additional votes in referendums they call."""
+    mode as above {
+      static during polling if referendum.caller.is_vampire { standing_votes(referendum.caller, 2) }
+    }
+  }
 }

@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.dsl.compile;
 
 import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.cards.Clans;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.dsl.Diagnostic;
 import com.github.enerccio.vtes.dsl.Near;
@@ -119,9 +120,17 @@ public final class Compiler {
         Set<String> tags = new LinkedHashSet<>();
         List<Ir.RulingNote> rulings = new ArrayList<>();
         String nativeId = null;
+        Ast.Draft draft = null;
         for (Ast.Member m : decl.members()) {
             switch (m) {
                 case Ast.Mode mode -> modes.add(mode);
+                case Ast.Repeat r -> error(r.pos(), "'mode ... as' repeats a mode for a draft effect: it stands in draft { }");
+                case Ast.Draft d -> {
+                    if (draft != null) {
+                        error(d.pos(), "draft given twice");
+                    }
+                    draft = d;
+                }
                 case Ast.Traits t -> {
                 }
                 case Ast.Native n -> {
@@ -139,18 +148,274 @@ public final class Compiler {
             programs.add(mode(Ir.Selector.BASIC, decl.pos(), common, List.of(), tags));
         } else {
             for (Ast.Mode mode : modes) {
+                if (mode.selectors().isEmpty() && mode.label() == null) {
+                    error(mode.pos(), "a mode needs its markers or a name: mode [aus] { ... }");
+                }
                 Set<String> modeTags = new LinkedHashSet<>(tags);
                 collectNotes(mode.members(), modeTags, rulings);
                 for (Ast.Member inner : mode.members()) {
-                    if (inner instanceof Ast.Mode || inner instanceof Ast.Native || inner instanceof Ast.Traits) {
-                        error(inner.pos(), "a mode cannot contain a mode, traits or native");
-                    }
+                    noInner(inner, true);
                 }
                 programs.add(mode(selector(mode), mode.pos(), common, mode.members(), modeTags));
             }
         }
+        Ir.Draft irDraft = draft == null ? null : new DraftModes(draft, decl, common, modes, tags, rulings).compile();
         return new Ir.CardProgram(decl.id(), decl.name(), decl.pos().file(), version(decl.source()), traits, List.copyOf(tags),
-                List.copyOf(programs), nativeId, List.copyOf(rulings));
+                List.copyOf(programs), nativeId, List.copyOf(rulings), irDraft);
+    }
+
+    private void noInner(Ast.Member m, boolean noTraits) {
+        if (m instanceof Ast.Mode || m instanceof Ast.Repeat || m instanceof Ast.Draft || m instanceof Ast.Native || noTraits && m instanceof Ast.Traits) {
+            error(m.pos(), "a mode cannot contain a mode, " + (noTraits ? "traits" : "draft") + " or native");
+        }
+    }
+
+    /**
+     * The modes of a {@code draft} block. One that repeats a mode of the card takes over all of it but its requirement of a clan, a Discipline or
+     * a path, which is the one in its own markers (none: none), and what it writes itself in place of the same thing there. One without
+     * {@code as} stands alone: nothing of the card is in it but its type and costs (ENGINE-CONV-045).
+     */
+    private final class DraftModes {
+        private static final List<String> CHANGEABLE = List.of("pool_cost", "blood_cost", "conviction_cost", "life", "strength", "bleed");
+
+        private final Ast.Draft draft;
+        private final Ast.CardDecl decl;
+        private final List<Ast.Member> common;
+        private final List<Ast.Mode> modes;
+        private final Set<String> tags;
+        private final List<Ir.RulingNote> rulings;
+        private final Ir.Traits printed = traits;
+
+        DraftModes(Ast.Draft draft, Ast.CardDecl decl, List<Ast.Member> common, List<Ast.Mode> modes, Set<String> tags, List<Ir.RulingNote> rulings) {
+            this.draft = draft;
+            this.decl = decl;
+            this.common = common;
+            this.modes = modes;
+            this.tags = tags;
+            this.rulings = rulings;
+        }
+
+        Ir.Draft compile() {
+            if (printed.crypt()) {
+                error(draft.pos(), "a draft effect is for library cards");
+                return null;
+            }
+            String text = "";
+            for (Ast.Trait t : draft.traits()) {
+                if (!t.name().equals("text") || !text.isEmpty()) {
+                    error(t.pos(), "a draft block has one text and modes: write a cost, life, strength or bleed that differs into the mode, as traits { " + t.name() + ": ... }");
+                } else if (t.values() != null && t.values().size() == 1 && t.values().getFirst() instanceof Ast.StrLit s && !s.value().isBlank()) {
+                    text = s.value();
+                } else {
+                    error(t.pos(), "text: the draft text in quotes, as the card has it");
+                }
+            }
+            List<Ir.ModeProgram> out = new ArrayList<>();
+            for (Ast.Member m : draft.members()) {
+                switch (m) {
+                    case Ast.Mode own -> out.add(own(own));
+                    case Ast.Repeat r -> {
+                        Ir.ModeProgram p = repeat(r);
+                        if (p != null) {
+                            out.add(p);
+                        }
+                    }
+                    default -> error(m.pos(), "a draft block has a text and modes: write mode { ... } around " + memberName(m));
+                }
+            }
+            if (draft.traits().isEmpty() && draft.members().isEmpty()) {
+                return new Ir.Draft("", asPrinted(), null, null);
+            }
+            if (text.isEmpty() && draft.traits().isEmpty()) {
+                error(draft.pos(), "the draft block needs its text: text: \"...\"");
+            }
+            if (draft.members().isEmpty()) {
+                error(draft.pos(), "the draft text needs a mode: mode [aus] as [cel] repeats a mode, mode [aus] { ... } is an effect of its own");
+            }
+            return new Ir.Draft(text, List.copyOf(out), null, null);
+        }
+
+        /** An empty block: each mode of the card without its requirements. */
+        private List<Ir.ModeProgram> asPrinted() {
+            if (!printed.types().equals(List.of(CardType.MASTER))) {
+                error(draft.pos(), "an empty draft block lets a card be played without its requirements: only a master card can have one. Write the draft text and its modes");
+                return List.of();
+            }
+            boolean required = !printed.clans().isEmpty() || !printed.disciplines().isEmpty() || printed.requirement() != null || printed.path() != null
+                    || common.stream().anyMatch(Ast.Requires.class::isInstance)
+                    || modes.stream().anyMatch(m -> !m.selectors().isEmpty() || m.members().stream().anyMatch(Ast.Requires.class::isInstance));
+            if (!required) {
+                error(draft.pos(), "the card has no requirement, so an empty draft block changes nothing");
+            }
+            List<Ir.ModeProgram> out = new ArrayList<>();
+            for (Ast.Mode m : modes.isEmpty() ? List.of(new Ast.Mode(draft.pos(), List.of(), null, List.of())) : modes) {
+                Set<String> modeTags = new LinkedHashSet<>(tags);
+                collectNotes(m.members(), modeTags, new ArrayList<>());
+                List<Ast.Member> all = new ArrayList<>(common);
+                all.addAll(m.members());
+                all.removeIf(Ast.Requires.class::isInstance);
+                Ir.Traits t = with(printed, printed.text().replaceAll("Requires [^.]*\\.\\s*", ""), List.of(), List.of(), null, null);
+                out.add(compiled(new Ir.Selector(List.of(), null, m.label() == null ? "draft" : m.label()), m.pos(), all, modeTags, t));
+            }
+            return List.copyOf(out);
+        }
+
+        private Ir.ModeProgram own(Ast.Mode m) {
+            Set<String> modeTags = new LinkedHashSet<>();
+            collectNotes(m.members(), modeTags, rulings);
+            m.members().forEach(x -> noInner(x, false));
+            Requirement r = requirement(m, null);
+            return compiled(r.selector, m.pos(), without(m.members()), modeTags, changed(m.members(), r, false));
+        }
+
+        private Ir.ModeProgram repeat(Ast.Repeat r) {
+            Ast.Mode base = base(r);
+            if (base == null) {
+                return null;
+            }
+            r.members().forEach(x -> noInner(x, false));
+            List<Ast.Member> all = new ArrayList<>(common);
+            all.addAll(base.members());
+            Set<String> modeTags = new LinkedHashSet<>();
+            boolean retagged = r.members().stream().anyMatch(Ast.Tags.class::isInstance);
+            if (!retagged) {
+                modeTags.addAll(tags);
+                collectNotes(base.members(), modeTags, new ArrayList<>());
+            }
+            collectNotes(r.members(), modeTags, rulings);
+            List<Ast.Member> mine = without(r.members());
+            for (Ast.Member m : mine) {
+                int at = all.size();
+                if (!(m instanceof Ast.Static) && !(m instanceof Ast.Ruling)) {
+                    for (int i = all.size() - 1; i >= 0; i--) {
+                        if (same(all.get(i), m) && !mine.contains(all.get(i))) {
+                            all.remove(i);
+                            at = i; // in its place: targets are chosen in their order
+                        }
+                    }
+                }
+                // an empty one takes away what was there
+                if (!(m instanceof Ast.Trigger t && t.block().statements().isEmpty()) && !(m instanceof Ast.Ability a && a.members().isEmpty())) {
+                    all.add(at, m);
+                }
+            }
+            Ir.Selector of = selector(base);
+            Requirement q = requirement(new Ast.Mode(r.pos(), r.selectors(), r.label(), List.of()), of.type());
+            return compiled(q.selector, r.pos(), all, modeTags, changed(r.members(), q, true));
+        }
+
+        /** What {@code m} is written in place of. */
+        private static boolean same(Ast.Member old, Ast.Member m) {
+            return switch (m) {
+                case Ast.Target t -> old instanceof Ast.Target o && o.name().equals(t.name());
+                case Ast.Trigger t -> old instanceof Ast.Trigger o && o.timing().name().equals(t.timing().name());
+                case Ast.Ability a -> old instanceof Ast.Ability o && java.util.Objects.equals(o.label(), a.label());
+                case Ast.Strike s -> old instanceof Ast.Strike o && java.util.Objects.equals(o.label(), s.label());
+                default -> old.getClass() == m.getClass();
+            };
+        }
+
+        private Ast.Mode base(Ast.Repeat r) {
+            Ast.Mode only = new Ast.Mode(decl.pos(), List.of(), null, List.of());
+            if (r.word() != null) {
+                if (!r.word().equals("above")) {
+                    error(r.pos(), "mode as " + r.word() + ": write 'as above', or the markers of a mode: as [aus]");
+                    return null;
+                }
+                if (modes.size() > 1) {
+                    error(r.pos(), "'as above' is for a card with one mode: say which, as " + names());
+                    return null;
+                }
+                return modes.isEmpty() ? only : modes.getFirst();
+            }
+            List<Ast.Mode> named = modes.stream().filter(m -> m.selectors().equals(r.base())
+                    && (r.baseLabel() == null || r.baseLabel().equals(m.label()))).toList();
+            if (named.size() == 1) {
+                return named.getFirst();
+            }
+            String asked = String.join("", r.base().stream().map(b -> "[" + b + "]").toList());
+            error(r.pos(), named.isEmpty() ? "the card has no mode " + asked + ": write " + (modes.size() < 2 ? "'as above'" : "as " + names())
+                    : "the card has several modes " + asked + ": add the name of one, as " + asked + " \"...\"");
+            return null;
+        }
+
+        private String names() {
+            return Messages.oneOf(modes.stream().map(m -> String.join("", m.selectors().stream().map(b -> "[" + b + "]").toList())
+                    + (m.label() == null ? "" : " \"" + m.label() + "\"")).toList());
+        }
+
+        /** The markers of a draft mode: Disciplines and a card type as anywhere, or a clan. */
+        private record Requirement(Ir.Selector selector, List<String> clans) {
+        }
+
+        private Requirement requirement(Ast.Mode m, CardType inherited) {
+            List<String> rest = new ArrayList<>();
+            List<String> clans = new ArrayList<>();
+            for (String s : m.selectors()) {
+                var clan = DisciplineLevel.parse(s).isPresent() || CardType.find(s).isPresent() ? java.util.Optional.<String>empty()
+                        : Clans.canonical(s.trim().replace(' ', '_'));
+                clan.ifPresentOrElse(clans::add, () -> rest.add(s));
+            }
+            Ir.Selector s = selector(new Ast.Mode(m.pos(), rest, m.label() == null ? "draft" : m.label(), List.of()));
+            return new Requirement(s.type() != null || inherited == null ? s : new Ir.Selector(s.disciplines(), inherited, s.label()), List.copyOf(clans));
+        }
+
+        /** The members the compiler of a mode takes. */
+        private static List<Ast.Member> without(List<Ast.Member> members) {
+            return members.stream().filter(m -> !(m instanceof Ast.Traits) && !(m instanceof Ast.Tags)).toList();
+        }
+
+        /** The card's traits as the mode has them. */
+        private Ir.Traits changed(List<Ast.Member> members, Requirement r, boolean repeats) {
+            List<Ast.Trait> changes = new ArrayList<>();
+            for (Ast.Member m : members) {
+                if (m instanceof Ast.Traits ts) {
+                    for (Ast.Trait t : ts.traits()) {
+                        if (CHANGEABLE.contains(t.name())) {
+                            changes.add(t);
+                        } else {
+                            error(t.pos(), "the traits of a draft mode change " + Messages.oneOf(CHANGEABLE)
+                                    + "; a clan or Discipline it requires stands in its markers: mode [Tremere] as above");
+                        }
+                    }
+                }
+            }
+            Ir.Traits t = printed;
+            if (!changes.isEmpty()) {
+                List<Ast.Trait> all = new ArrayList<>();
+                decl.members().stream().filter(Ast.Traits.class::isInstance).map(Ast.Traits.class::cast).forEach(x -> all.addAll(x.traits()));
+                all.removeIf(x -> changes.stream().anyMatch(c -> c.name().equals(x.name())));
+                all.addAll(changes);
+                List<Diagnostic> found = new ArrayList<>();
+                t = new TraitCompiler(found).compile(new Ast.CardDecl(decl.pos(), decl.id(), decl.name(), List.of(new Ast.Traits(draft.pos(), all)), decl.source()));
+                Set<Ast.Pos> mine = changes.stream().map(Ast.Trait::pos).collect(java.util.stream.Collectors.toSet());
+                found.stream().filter(d -> mine.contains(d.pos())).forEach(diagnostics::add);
+            }
+            List<List<DisciplineLevel>> disciplines = r.selector.disciplines().isEmpty() ? List.of() : List.of(r.selector.disciplines());
+            boolean requires = members.stream().anyMatch(Ast.Requires.class::isInstance);
+            // an effect of its own reads only its own text, the repeated one the card's
+            return with(t, repeats ? t.text() : draftText(), r.clans, disciplines, repeats && !requires ? t.requirement() : null, null);
+        }
+
+        private String draftText() {
+            return draft.traits().stream().filter(t -> t.values() != null && !t.values().isEmpty()).map(t -> t.values().getFirst())
+                    .filter(Ast.StrLit.class::isInstance).map(s -> ((Ast.StrLit) s).value()).findFirst().orElse("");
+        }
+
+        private static Ir.Traits with(Ir.Traits t, String text, List<String> clans, List<List<DisciplineLevel>> disciplines, String requirement, String path) {
+            return new Ir.Traits(t.types(), text, t.poolCost(), t.bloodCost(), t.convictionCost(), t.burnOption(), clans, disciplines, requirement,
+                    t.capacity(), t.sect(), t.title(), t.city(), t.group(), t.advanced(), t.life(), t.strength(), t.bleed(), t.playsAsCapacity(), path);
+        }
+
+        private Ir.ModeProgram compiled(Ir.Selector selector, Ast.Pos pos, List<Ast.Member> members, Set<String> modeTags, Ir.Traits t) {
+            traits = t;
+            try {
+                Ir.ModeProgram p = mode(selector, pos, List.of(), members, modeTags);
+                return new Ir.ModeProgram(p.selector(), p.tags(), p.play(), p.statics(), p.triggers(), p.abilities(), p.strikes(), p.holdingLimit(), t);
+            } finally {
+                traits = printed;
+            }
+        }
     }
 
     private void collectNotes(List<Ast.Member> members, Set<String> tags, List<Ir.RulingNote> rulings) {

@@ -12,4 +12,8 @@ card 101744 "Shadow Step" {
     cost { burn_blood(this, 2) }
     effect { either { set_range(close_range) } or { set_range(long_range) } }
   }
+  draft {
+    text: """[dom] As [obt] above."""
+    mode [dom] as [obt]
+  }
 }

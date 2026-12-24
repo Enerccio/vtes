@@ -1921,7 +1921,7 @@ final class Eval {
             }
         }
         // a card whose modes name no Discipline (a power: "a power that requires innocence") reads its traits
-        boolean noneInModes = g.program(iid).modes().stream().allMatch(md -> md.selector().disciplines().isEmpty());
+        boolean noneInModes = g.program(iid).modes().stream().limit(g.program(iid).ownModes()).allMatch(md -> md.selector().disciplines().isEmpty());
         for (var alt : g.program(iid).traits().disciplines()) {
             for (com.github.enerccio.vtes.cards.DisciplineLevel l : alt) {
                 found |= noneInModes && l.discipline().name().equals(want);

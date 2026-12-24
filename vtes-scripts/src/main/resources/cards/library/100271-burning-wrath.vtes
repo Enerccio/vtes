@@ -8,4 +8,8 @@ card 100271 "Burning Wrath" {
   }
   mode [pot] { strike { effect { hand_strike(bonus: 1, aggravated: true) } } }
   mode [POT] { strike { effect { hand_strike(bonus: 2, aggravated: true) } } }
+  draft {
+    text: """[cel] As [pot] above."""
+    mode [cel] as [pot]
+  }
 }

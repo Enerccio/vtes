@@ -4734,3 +4734,25 @@ For a card with a custom id (`CardRegistry.custom`):
 - A failure outside of all these stops the game as in ENGINE-CONV-043, since the engine can't tell what state the table is in.
 
 An official card's failure is a fault of the engine or of the script and is thrown, so that the tests find it.
+
+### ENGINE-CONV-045: draft effects (Convention)
+The rulebook has no draft text (`docs/draft.md`). In a game with draft effects (`Game.draftEffects`):
+- **It is one more way to play the card**, chosen as it is played, like a mode. A minion that can use the card's own modes can use it too when it meets its requirement.
+- **What it requires** is what stands before its text: a Discipline, a clan, or nothing, which is anyone. That takes the place of the card's clan, Discipline and path. A condition in the card's words
+  ("Requires a ready Anarch") is part of "above" and stays, unless the draft text gives another.
+- **The cost is the printed one**, unless the draft text changes it; so is the card's type. "As above" has everything else of the mode; an effect of its own has nothing else: not the card's
+  stealth, "Do not replace until", limits or keywords, which the draft texts repeat where they want them.
+- **The card is as it is in that mode** while it is played and in play: a retainer "as above, but with 1 life" has 1 life.
+- **Elsewhere the card is the printed one**: in the hand, library and ash heap its clan, cost and life are those printed; "a card that requires a Discipline" counts its draft modes too, as it does the others.
+
+### ENGINE-CONV-046: cards put in play by another effect, and draft effects (Convention)
+An effect that equips, recruits, employs or puts into play a card (not the card's own action) uses the card's own modes, never the draft one.
+
+### ENGINE-CONV-047: single draft texts (Convention)
+- **Research** ("As above, but place the card on the top of your library"): the three cards, which go on top after the shuffle, the first chosen uppermost. With fewer than three cards in the library nothing is moved.
+- **The three trophies** ("and gain 1 blood when you play this card"): a ready vampire you control, your choice, gains it.
+- **Potio Martyrium** and the like ("[Gargoyle] As above, but this card on this Gargoyle"): the acting Gargoyle is the target.
+- **Black Spiral Buddy** ("burns two life when he moves to the ready region"): as he enters play, after he has his life.
+- **Narrow Minds**: an action modifier that raises the bleed is one whose mode in use does.
+- **Urban Jungle** ("vampires get 2 additional votes in referendums they call"): the vampire whose action called it, for the polling.
+- **Consanguineous Boon** ("choose two clans"): two different ones.

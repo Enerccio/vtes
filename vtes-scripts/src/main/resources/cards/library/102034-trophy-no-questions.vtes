@@ -16,4 +16,13 @@ Put 2 counters on this card. When the vampire with this card announces an action
       if self.counters == 0 { burn(self) }
     }
   }
+  draft {
+    text: """As above, and gain 1 blood when you play this card."""
+    mode as above {
+      effect {
+        put_in_play(self)
+        choose v: vampire where v.ready and v.controller == you { gain_blood(v, 1) }
+      }
+    }
+  }
 }

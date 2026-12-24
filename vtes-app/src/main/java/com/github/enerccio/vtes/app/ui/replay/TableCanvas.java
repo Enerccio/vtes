@@ -70,6 +70,13 @@ public class TableCanvas extends Component implements HasSize {
         getElement().setProperty("pictures", all.toString());
     }
 
+    /** What the cards' draft effects say, by the card's number, shown with the card large; empty for a game without them. */
+    public void drafts(java.util.Map<Integer, String> texts) {
+        com.fasterxml.jackson.databind.node.ObjectNode all = com.fasterxml.jackson.databind.json.JsonMapper.builder().build().createObjectNode();
+        texts.forEach((id, text) -> all.put(String.valueOf(id), text));
+        getElement().setProperty("drafts", all.toString());
+    }
+
     /** The names of the computer players, by seat, written beside the seats' own names; null for a seat without one. */
     public void players(java.util.List<String> names) {
         com.fasterxml.jackson.databind.node.ArrayNode all = com.fasterxml.jackson.databind.json.JsonMapper.builder().build().createArrayNode();

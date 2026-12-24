@@ -13,4 +13,8 @@ This ally cannot perform actions. During an action directed at you (or a card yo
     effect { intercept(self, +1) }
   }
   on blocked if action.blocker == self and action.acting.is_vampire { burn(self) }
+  draft {
+    text: """[pre] As above."""
+    mode [pre] as above
+  }
 }

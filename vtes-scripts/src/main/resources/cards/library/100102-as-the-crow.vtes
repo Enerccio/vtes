@@ -10,4 +10,10 @@ card 100102 "As the Crow" {
   mode [FLIGHT] {
     effect { unlock(this) }
   }
+  draft {
+    text: """As above, but only usable on the first action of a turn."""
+    mode as above {
+      when after_resolution if action.successful and action.acting == this and actions_this_turn() == 1
+    }
+  }
 }

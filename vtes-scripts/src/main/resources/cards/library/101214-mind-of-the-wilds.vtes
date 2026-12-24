@@ -27,4 +27,8 @@ card 101214 "Mind of the Wilds" {
     }
   }
   ruling "LSJ 20100308": "'for the duration of the action': every round of every combat"
+  draft {
+    text: """[ani] As [ani][aus] above."""
+    mode [ani] as [ani][aus]
+  }
 }

@@ -5,4 +5,10 @@ card 101390 "Permanent Vacation" {
   }
   terms { choose a: minion where a.is_ally and a.ready }
   passes { remove_from_game(a) }
+  draft {
+    text: """As above, but choose a vampire with capacity less than 4 to remove from the game."""
+    mode as above {
+      terms { choose a: vampire where a.capacity < 4 and a.ready }
+    }
+  }
 }

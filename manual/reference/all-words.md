@@ -473,6 +473,7 @@ Every word of the language. A word that means several things stands here once fo
 | [double_mend](tags.md) | tag |
 | [double_votes](referendums-and-titles.md#double_votes) | modifier |
 | [double_votes_of](referendums-and-titles.md#double_votes_of) | modifier |
+| [draft](parts.md#draft) | part of a card |
 | [drain_at_strike_resolution](combat.md#drain_at_strike_resolution) | modifier |
 | [draw](cards.md#draw) | effect |
 | [draw_crypt](cards.md#draw_crypt) | effect |

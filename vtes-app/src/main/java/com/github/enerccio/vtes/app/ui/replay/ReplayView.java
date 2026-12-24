@@ -103,6 +103,8 @@ public class ReplayView extends VerticalLayout {
     private final List<Select<DeckOption>> decks = new ArrayList<>();
     private final List<Select<Bot>> bots = new ArrayList<>();
     private final Select<Integer> camera = new Select<>();
+    /** The draft effects of the game about to be shown, when it has them. */
+    private java.util.Map<Integer, String> drafts = java.util.Map.of();
     private final Checkbox follow = new Checkbox("Follow turn", true);
     private final Checkbox upright = new Checkbox("Upright layout", false);
     private final Checkbox flip = new Checkbox("Flip cards", false);
@@ -456,6 +458,7 @@ public class ReplayView extends VerticalLayout {
         stopAutoplay();
         try {
             replay = replays.replay(g, customs.of(g.cards()));
+            drafts = GameCards.draftTexts(g.registry(customs.of(g.cards())), g.decks());
             pictures(g.cards());
         } catch (RuntimeException e) {
             error(e.getMessage());
@@ -484,6 +487,8 @@ public class ReplayView extends VerticalLayout {
     private void show(int n, List<Chat.Entry> said, List<String> players) {
         List<String> names = java.util.stream.IntStream.range(0, n).mapToObj(i -> replay.deckNames().get(i) + (i < players.size() && players.get(i) != null ? " \u00b7 " + players.get(i) : "")).toList();
         table.players(players);
+        table.drafts(drafts);
+        drafts = java.util.Map.of();
         playedBy.setVisible(false);
         camera.setItems(java.util.stream.IntStream.range(0, n).boxed().toList());
         camera.setItemLabelGenerator(i -> "Seat " + (i + 1) + ": " + names.get(i));

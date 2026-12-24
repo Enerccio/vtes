@@ -100,6 +100,40 @@ card 1000000 "Step Into Shade" {
 - Two ways without an icon ("Maneuver. Alternatively, press.") are two modes with names: `mode "maneuver"` and `mode "press"`.
 - The player chooses one of the modes that the minion can use. With `tags combine_modes` several of them can be used together.
 
+## A draft effect
+
+Some cards have a second text for limited play, where decks are built from the cards of a few boosters. It goes into a `draft` block with a text of its own. It can be used only in a game with **Draft effects** switched on (on the play page, in the setup); in any other game the card is as if the block weren't there.
+
+```kotlin
+card 1000000 "Step Aside" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Maneuver.
+[CEL] Strike: dodge."""
+  }
+  mode [cel] {
+    when maneuver
+    effect { maneuver() }
+  }
+  mode [CEL] { strike { effect { dodge() } } }
+  draft {
+    text: """[aus] As [CEL] above.
+[dom] As [cel] above, but do not replace until after combat."""
+    mode [aus] as [CEL]
+    mode [dom] as [cel] { replace until combat_ends }
+  }
+}
+```
+
+- `mode [aus] as [CEL]` is the mode `[CEL]` for a vampire with `[aus]`. Nothing has to be written twice.
+- `as above` repeats the only mode of a card without modes: `mode as above` for anyone, `mode [Tremere] as above` for a clan.
+- What stands in the braces takes the place of the same thing in the mode: another `requires`, `when`, `effect`, `replace until`, an ability of the same name. Another cost or life is written `traits { pool_cost: 1 }`.
+- `mode [aus] { … }` without `as` is an effect of its own. It has the card's cost, and nothing else of the card.
+- An empty `draft { }` lets anyone play a master card, whatever clan or title it asks for.
+
+The form keeps the block as it is.
+
 ## Effects
 
 What stands in an `effect` happens in order, one line after the other. The words are calls: the word, and in brackets what it is about.

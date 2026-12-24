@@ -18,4 +18,8 @@ card 102131 "Voter Captivation" {
       }
     }
   }
+  draft {
+    text: """[aus] As [pre] above."""
+    mode [aus] as [pre]
+  }
 }

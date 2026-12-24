@@ -21,4 +21,17 @@ card 100162 "Biothaumaturgic Experiment" {
     static { strength(bearer, +1) }
     on combat_begins if combat.involves(bearer) { grant_optional_maneuver(bearer, 1) }
   }
+  draft {
+    text: """[tha] As [tha] above, but employ any retainer from your hand or library."""
+    mode [tha] as [tha] {
+      effect {
+        either {
+          choose r: card in hand(you) where r.card_type == Retainer { put_ally_in_play(r, minion: this) }
+        } or {
+          choose r: card in library(you) where r.card_type == Retainer { put_ally_in_play(r, minion: this) }
+          shuffle(library(you))
+        }
+      }
+    }
+  }
 }

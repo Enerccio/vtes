@@ -11,4 +11,10 @@ Lock an Orun on this Laibon to cancel an action card targeting this Laibon or a 
     and played.requires_any_discipline and not played.requires_discipline([cel]) and not played.requires_discipline([pot])
   cost { lock_named_on(this, "Orun", 1) }
   effect { cancel(played) }
+  draft {
+    text: """As above, but requires only two Orun."""
+    mode as above {
+      requires this.sect == Laibon and this.count_named_on("Orun") >= 2
+    }
+  }
 }

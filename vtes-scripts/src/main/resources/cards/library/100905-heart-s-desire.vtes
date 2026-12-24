@@ -31,4 +31,8 @@ card 100905 "Heart's Desire" {
       }
     }
   }
+  draft {
+    text: """[chi] As [aus][chi] above."""
+    mode [chi] as [aus][chi]
+  }
 }

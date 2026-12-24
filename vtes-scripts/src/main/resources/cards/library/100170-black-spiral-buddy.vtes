@@ -12,4 +12,11 @@ Damage from Black Spiral Buddy's hand strikes is aggravated. Once each combat, B
   ruling "PIB 20121028": "the additional strike is mandatory"
   on combat_begins if combat.involves(self) { additional_strike(self, 1, limited: true) }
   on unlock_phase(you) if self.blood < 3 { gain_blood(self, 1) }
+  draft {
+    text: """Requires a Sabbat vampires. As above, but Black Spiral Buddy burns two life when he moves to the ready region."""
+    mode as above {
+      requires this.sect == Sabbat
+      on enters_play { burn_blood(self, 2) }
+    }
+  }
 }

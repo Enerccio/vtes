@@ -20,4 +20,19 @@ Add 1 counter to this card after this Salubri performs a successful action. Burn
     }
   }
   ruling "LSJ 20100207-2": "equipping it is no such action"
+  draft {
+    text: """[Kyasid] As above, but for this Kyasid."""
+    mode [Kiasyd] as above {
+      on action_resolved if action.acting == bearer and action.successful and bearer.clan == Kiasyd and action.card != self { add_counters(self, 1) }
+      ability "pool" {
+        when any_time if not in_action() and bearer.ready and bearer.clan == Kiasyd
+        by bearer.controller
+        limit 1 per turn
+        effect {
+          gain_pool(bearer.controller, self.counters)
+          remove_from_game(bearer)
+        }
+      }
+    }
+  }
 }

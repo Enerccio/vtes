@@ -21,4 +21,8 @@ card 101795 "Skin Trap" {
       }
     }
   }
+  draft {
+    text: """[ani] As [vic] above."""
+    mode [ani] as [vic]
+  }
 }

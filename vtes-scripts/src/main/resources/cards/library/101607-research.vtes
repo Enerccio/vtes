@@ -11,4 +11,21 @@ Search your library for three cards (shuffle afterward) and place them face down
     for each c: card in select(library(you), 3, exact: true) { store(c, self) }
     shuffle(library(you))
   }
+  draft {
+    text: """As above, but place the card on the top of your library."""
+    mode as above {
+      effect {
+        choose a: card in library(you) {
+          choose b: card in library(you) where b != a {
+            choose c: card in library(you) where c != a and c != b {
+              shuffle(library(you))
+              move_to_library(c)
+              move_to_library(b)
+              move_to_library(a)
+            }
+          }
+        }
+      }
+    }
+  }
 }

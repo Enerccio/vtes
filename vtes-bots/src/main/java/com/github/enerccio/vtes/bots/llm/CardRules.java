@@ -64,7 +64,7 @@ public final class CardRules {
         if (t.bleed() != null) {
             b.append(", bleed ").append(t.bleed());
         }
-        return b.append("): ").append(t.text().replaceAll("\\s*\\n\\s*", " / ")).toString();
+        return b.append("): ").append(p.says().replaceAll("\\s*\\n\\s*", " / ")).toString();
     }
 
     /** How the engine plays the card, one line an item; empty for a card with nothing to say (a plain vampire). */

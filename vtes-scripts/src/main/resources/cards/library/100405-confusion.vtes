@@ -11,4 +11,8 @@ card 100405 "Confusion" {
   ruling "ANK 20171023": "[DEM] too only during a bleed action"
   mode [dem] { effect { bleed(+1) } }
   mode [DEM] { effect { together { stealth(+1); bleed(+1) } } }
+  draft {
+    text: """[dom] As [dem] above."""
+    mode [dom] as [dem]
+  }
 }

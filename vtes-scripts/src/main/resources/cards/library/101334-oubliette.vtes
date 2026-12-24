@@ -17,4 +17,8 @@ card 101334 "Oubliette" {
       }
     }
   }
+  draft {
+    text: """[dom] As [obt] above."""
+    mode [dom] as [obt]
+  }
 }

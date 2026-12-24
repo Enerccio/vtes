@@ -25,4 +25,21 @@ Put this card in play. You can burn five copies of this card in play to put up t
     }
   }
   ruling "LSJ 20090428": "five copies in play, whoever controls them"
+  draft {
+    text: """[Ministry] As above, but burn only two."""
+    mode [Ministry] as above {
+      ability "mummies" {
+        when minion_phase(you)
+        requires self.copies_in_play >= 2
+        effect {
+          choose s: card where s.in_play and s.name == "Spell of Life" { burn(s) }
+          choose s: card where s.in_play and s.name == "Spell of Life" { burn(s) }
+          for each c: card in select(uncontrolled(you), 5) where c.card_type == Vampire {
+            become_ally(c, c.crypt_capacity, 2, 1, unique: true, placeholder: true)
+            add_counters(c, 1, kind: "mummy")
+          }
+        }
+      }
+    }
+  }
 }

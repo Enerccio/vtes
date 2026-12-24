@@ -11,4 +11,14 @@ Lock this anarch and one other unlocked ready anarch you control to cancel a lib
   target o: vampire where o.controller == you and o.ready and not o.locked and o.sect == Anarch and o != this
   cost { together { lock(this); lock(o) } }
   effect { cancel(played) }
+  draft {
+    text: """As above, but you do not tap another anarch."""
+    mode {
+      tags cancel_as_played, no_action
+      requires this.sect == Anarch and this.ready
+      when as_played if played.library_card and whose_turn() != you
+      cost { lock(this) }
+      effect { cancel(played) }
+    }
+  }
 }

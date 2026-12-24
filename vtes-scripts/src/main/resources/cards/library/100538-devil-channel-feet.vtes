@@ -30,4 +30,9 @@ card 100538 "Devil-Channel: Feet" {
       }
     }
   }
+  draft {
+    text: """[cel] (combat) As [abo] or [ABO] above."""
+    mode [cel] as [abo]
+    mode [cel] "draft, with the Aye" as [ABO]
+  }
 }

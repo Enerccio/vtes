@@ -19,4 +19,8 @@ card 101950 "Telepathic Tracking" {
     effect { new_round() }
   }
   ruling "ANK 20191219": "not after a Psyche! has queued a combat"
+  draft {
+    text: """[cel] As [aus] above."""
+    mode [cel] as [aus]
+  }
 }

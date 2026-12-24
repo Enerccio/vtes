@@ -23,4 +23,10 @@ Put this card on a Gargoyle enslaved to this vampire's clan. If this Gargoyle is
     burn(self)
     burn(s)
   }
+  draft {
+    text: """[Gargoyle] As above, but this card on this Gargoyle."""
+    mode [Gargoyle] as above {
+      target g: vampire where g == this
+    }
+  }
 }

@@ -11,4 +11,14 @@ Play after resolving an action (successfully or not). Lock three Aye on this Lai
     lock_named_on(this, "Aye", 3)
     unlock(this)
   }
+  draft {
+    text: """As above, but requires (and you tap) only two Aye."""
+    mode as above {
+      requires this.sect == Laibon and this.count_named_on("Aye", unlocked: true) >= 2
+      effect {
+        lock_named_on(this, "Aye", 2)
+        unlock(this)
+      }
+    }
+  }
 }

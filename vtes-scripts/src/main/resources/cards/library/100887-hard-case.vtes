@@ -16,4 +16,8 @@ card 100887 "Hard Case" {
       choose w: card where w.bearer == action.acting and (w.has_tag(#weapon) or w.has_tag(#vehicle)) { burn(w) }
     }
   }
+  draft {
+    text: """[dom] As [for] above."""
+    mode [dom] as [for]
+  }
 }

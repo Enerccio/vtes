@@ -11,4 +11,8 @@ card 101698 "Scouting Mission" {
     target v: vampire in uncontrolled(you) where v.younger_than(this) hidden
     effect { add_blood(v, 2) }
   }
+  draft {
+    text: """[aus] As [dom] above."""
+    mode [aus] as [dom]
+  }
 }

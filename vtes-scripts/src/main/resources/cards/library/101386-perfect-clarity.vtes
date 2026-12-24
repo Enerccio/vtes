@@ -31,4 +31,8 @@ card 101386 "Perfect Clarity" {
       }
     }
   }
+  draft {
+    text: """[aus] As [tha] above."""
+    mode [aus] as [tha]
+  }
 }

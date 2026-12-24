@@ -50,5 +50,5 @@ public interface VtesTokens {
             "card", "traits", "tags", "mode", "requires", "when", "if", "else", "target", "in", "where", "hidden", "cost",
             "effect", "terms", "passes", "act", "at", "replace", "until", "limit", "per", "shared", "holding_limit", "tag",
             "static", "during", "on", "ability", "strike", "range", "by", "ruling", "native", "together", "choose", "for",
-            "each", "let", "may", "either", "or", "and", "not", "lasting", "grant", "true", "false");
+            "each", "let", "may", "either", "or", "and", "not", "lasting", "grant", "draft", "as", "true", "false");
 }

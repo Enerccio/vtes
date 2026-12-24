@@ -9,4 +9,10 @@ Only usable during a referendum. Usable by a locked Laibon. Gain 4 votes."""
   tags usable_locked
   when polling
   effect { votes(this, +4) }
+  draft {
+    text: """As above, but requires only two Orun."""
+    mode as above {
+      requires this.sect == Laibon and this.count_named_on("Orun") >= 2
+    }
+  }
 }

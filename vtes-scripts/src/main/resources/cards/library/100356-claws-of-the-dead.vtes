@@ -12,4 +12,8 @@ card 100356 "Claws of the Dead" {
   mode [PRO] {
     effect { maneuver() }
   }
+  draft {
+    text: """[vic] As [pro] above."""
+    mode [vic] as [pro]
+  }
 }

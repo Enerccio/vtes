@@ -6,4 +6,10 @@ The vampire with this equipment is immune to frenzy cards (including Brujah Fren
   }
   tags unique
   static { immune_to_tag(bearer, #frenzy) }
+  draft {
+    text: """As above, and if the equip action is successful, the acting minion untaps."""
+    mode as above {
+      effect { unlock(this) }
+    }
+  }
 }

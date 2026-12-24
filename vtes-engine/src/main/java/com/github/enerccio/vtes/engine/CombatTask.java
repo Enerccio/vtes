@@ -1933,7 +1933,8 @@ final class CombatTask extends Task {
         return out;
     }
 
-    private static boolean playable(Game g, int seat, Ir.CardProgram program, Ir.ModeProgram mode, CardPlays.Play p, String step) {
+    private static boolean playable(Game g, int seat, Ir.CardProgram card, Ir.ModeProgram mode, CardPlays.Play p, String step) {
+        Ir.CardProgram program = card.as(mode);
         Ir.Play play = mode.play();
         if (mode.selector().type() != null && mode.selector().type() != CardType.COMBAT) {
             return false;
@@ -2362,7 +2363,7 @@ final class CombatTask extends Task {
                 }
             }
             if (desc.startsWith("card:") && !c.strikeCards.contains(src)) {
-                Ir.CardProgram program = g.program(src);
+                Ir.CardProgram program = g.program(src).as(Integer.parseInt(desc.split(":")[2]));
                 Ir.ModeProgram mode = program.modes().get(Integer.parseInt(desc.split(":")[2]));
                 if (mode.selector().type() != null && mode.selector().type() != CardType.COMBAT
                         || !CardPlays.meetsRequirements(g, seat, program, mode, m)

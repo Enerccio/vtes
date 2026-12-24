@@ -19,4 +19,20 @@ This Nagaraja gets +1 hunt. This Nagaraja can inflict 1 unpreventable damage on 
       gain_blood(this, 2)
     }
   }
+  draft {
+    text: """[!Salubri] As above, but for this Salubri antitribu."""
+    mode [Salubri antitribu] as above {
+      static if bearer.clan == Salubri_antitribu { hunt_bonus(bearer, 1) }
+      ability "feed" {
+        act other directed at m: methuselah where m != you
+        requires this == bearer and this.clan == Salubri_antitribu
+        target t: card where t.in_play and t.controller == m and (t.card_type == Ally or t.card_type == Retainer)
+          and minion(t).mortal
+        effect {
+          if t.card_type == Retainer { damage_retainer(t, 1) } else { damage(minion(t), 1, unpreventable: true) }
+          gain_blood(this, 2)
+        }
+      }
+    }
+  }
 }

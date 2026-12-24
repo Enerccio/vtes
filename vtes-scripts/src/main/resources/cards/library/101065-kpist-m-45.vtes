@@ -18,4 +18,10 @@ card 101065 "Kpist m/45" {
       effect { maneuver() }
     }
   }
+  draft {
+    text: """As above, but this weapon costs 1 less pool."""
+    mode as above {
+      traits { pool_cost: 2 }
+    }
+  }
 }

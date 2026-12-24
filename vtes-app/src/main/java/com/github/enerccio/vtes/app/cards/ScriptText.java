@@ -20,6 +20,8 @@ final class ScriptText {
 
     /** A name is far shorter than what is taken here. */
     private static final Pattern HEADER = Pattern.compile("(?m)^\\s*card\\s+\\d+\\s+\"((?:[^\"\\\\\\n]|\\\\.){0,300})\"");
+    /** The block as the official scripts have it. */
+    private static final Pattern DRAFT = Pattern.compile("(?ms)^  draft \\{(?: }|.*?^  })\\n");
     private static final String COPY = "A copy of ";
     private static final int NAME = 60;
 
@@ -36,6 +38,11 @@ final class ScriptText {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** The script of an official card without its draft effect, which is no part of what the card does in most games. */
+    static String printed(Ir.CardProgram card) {
+        return card.draft() == null ? official(card) : DRAFT.matcher(official(card)).replaceFirst("");
     }
 
     static String copyName(String name) {

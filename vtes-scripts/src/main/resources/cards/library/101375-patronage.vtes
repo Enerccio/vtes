@@ -15,4 +15,10 @@ Unlock a younger Toreador antitribu and this acting vampire. You may play only o
       unlock(this)
     }
   }
+  draft {
+    text: """As above (targeting a younger Toreador antitribu), but do not replace until the end of this action."""
+    mode as above {
+      replace until action_resolved
+    }
+  }
 }

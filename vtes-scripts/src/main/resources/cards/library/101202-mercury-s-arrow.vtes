@@ -22,4 +22,8 @@ card 101202 "Mercury's Arrow" {
       effect { damage(opponent, 3) }
     }
   }
+  draft {
+    text: """As [cel] above."""
+    mode as [cel]
+  }
 }

@@ -6,4 +6,8 @@ card 101568 "Recruiting Party" {
   }
   act other undirected
   effect { for each v: vampire in uncontrolled(you) where v.clan == Ventrue_antitribu { add_blood(v, 1) } }
+  draft {
+    text: """As above (targeting Ventrue antitribu)."""
+    mode as above
+  }
 }

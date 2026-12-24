@@ -36,4 +36,8 @@ card 100565 "Divine Image" {
       }
     }
   }
+  draft {
+    text: """[obf] As [ser] above."""
+    mode [obf] as [ser]
+  }
 }

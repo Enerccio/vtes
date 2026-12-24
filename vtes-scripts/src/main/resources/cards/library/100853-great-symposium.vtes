@@ -17,4 +17,8 @@ Search your crypt for {a} Kiasyd (shuffle afterward), reveal them, and move them
     choose v: vampire in uncontrolled(you) where v.clan == Kiasyd { add_blood(v, 1) }
     choose v: vampire in uncontrolled(you) where v.clan == Kiasyd { add_blood(v, 1) }
   }
+  draft {
+    text: """As above."""
+    mode as above
+  }
 }

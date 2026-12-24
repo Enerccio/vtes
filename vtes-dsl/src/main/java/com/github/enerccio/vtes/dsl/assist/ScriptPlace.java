@@ -225,6 +225,9 @@ public record ScriptPlace(Kind kind, int from, int to, String typed, Signature c
             if (b.is("per")) {
                 return c != null && c.type() == T.NUMBER ? Catalog.LIMIT_SCOPES : Catalog.LIMIT_SUBJECTS;
             }
+            if (b.is("as")) {
+                return Set.of("above"); // mode [aus] as above
+            }
             if (b.is("range")) {
                 return Catalog.RANGES;
             }

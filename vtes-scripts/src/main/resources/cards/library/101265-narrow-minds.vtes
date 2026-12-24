@@ -9,4 +9,10 @@ Minion cards that change the target of a bleed action cost +1 blood or life."""
   // replaced before unlocking (G00025)
   effect { put_in_play(self) }
   static { retarget_cost(1) }
+  draft {
+    text: """As above, and action modifiers tha increace the bleed amount cost an additional blood or life."""
+    mode as above {
+      static { retarget_cost(1, bleed_modifiers: true) }
+    }
+  }
 }

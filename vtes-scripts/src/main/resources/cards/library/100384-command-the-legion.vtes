@@ -36,4 +36,8 @@ card 100384 "Command the Legion" {
       }
     }
   }
+  draft {
+    text: """[pre] As [dom] above."""
+    mode [pre] as [dom]
+  }
 }

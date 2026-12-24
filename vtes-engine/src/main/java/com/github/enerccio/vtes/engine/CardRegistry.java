@@ -33,10 +33,15 @@ public final class CardRegistry {
     private final Map<Integer, Ir.CardProgram> byId = new HashMap<>();
     private final Map<String, List<Ir.CardProgram>> byName = new HashMap<>();
     private final CardNames names;
+    /** This registry without draft effects, null for one that has none. */
+    private final CardRegistry plain;
+    /** This registry with them, made when it is first asked for. */
+    private CardRegistry drafted;
 
     public CardRegistry(Ir.ScriptSet scripts) {
         version = scripts.version();
         base = null;
+        plain = null;
         extra = List.of();
         cards = List.copyOf(own(scripts.cards()));
         names = new CardNames(this);
@@ -44,6 +49,7 @@ public final class CardRegistry {
 
     private CardRegistry(CardRegistry base, List<Ir.CardProgram> extra) {
         this.base = base;
+        this.plain = null;
         this.extra = List.copyOf(extra);
         List<Ir.CardProgram> own = own(extra);
         List<Ir.CardProgram> all = new ArrayList<>(base.cards.size() + own.size());
@@ -52,6 +58,43 @@ public final class CardRegistry {
         cards = java.util.Collections.unmodifiableList(all);
         names = new CardNames(base.names, own);
         version = version(base.version, own);
+    }
+
+    /** The same cards with their draft effects. */
+    private CardRegistry(CardRegistry plain) {
+        this.plain = plain;
+        base = plain.base == null ? null : plain.base.withDraft();
+        extra = plain.extra.stream().map(Ir.CardProgram::withDraft).toList();
+        version = plain.version;
+        names = plain.names;
+        int below = plain.base == null ? 0 : plain.base.cards.size();
+        List<Ir.CardProgram> all = new ArrayList<>(base == null ? List.of() : base.cards);
+        for (Ir.CardProgram p : plain.cards.subList(below, plain.cards.size())) {
+            Ir.CardProgram d = p.withDraft();
+            all.add(d);
+            byId.put(d.id(), d);
+            byName.computeIfAbsent(d.name(), k -> new ArrayList<>()).add(d);
+        }
+        cards = java.util.Collections.unmodifiableList(all);
+    }
+
+    /**
+     * These cards for a game with draft effects: the modes of each card's draft block stand after its own. The {@link #version} is the
+     * same, since the scripts are.
+     */
+    public synchronized CardRegistry withDraft() {
+        if (plain != null) {
+            return this;
+        }
+        if (drafted == null) {
+            drafted = new CardRegistry(this);
+        }
+        return drafted;
+    }
+
+    /** Whether the cards' draft effects can be used: the switch of the game that is played with this registry. */
+    public boolean draftEffects() {
+        return plain != null;
     }
 
     private List<Ir.CardProgram> own(List<Ir.CardProgram> programs) {
@@ -72,6 +115,9 @@ public final class CardRegistry {
     public CardRegistry with(List<Ir.CardProgram> extra) {
         if (extra.isEmpty()) {
             return this;
+        }
+        if (plain != null) {
+            return plain.with(extra).withDraft();
         }
         List<Ir.CardProgram> own = new ArrayList<>(this.extra);
         own.addAll(extra);
@@ -134,7 +180,7 @@ public final class CardRegistry {
             modes.add(merge(parts));
         }
         return new Ir.CardProgram(p.id(), p.name(), p.file(), p.version(), p.traits(), p.tags(), List.copyOf(modes),
-                p.nativeId(), p.rulings());
+                p.nativeId(), p.rulings(), p.draft());
     }
 
     private static Ir.ModeProgram merge(List<Ir.ModeProgram> parts) {

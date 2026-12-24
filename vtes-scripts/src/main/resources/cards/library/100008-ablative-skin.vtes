@@ -40,4 +40,8 @@ card 100008 "Ablative Skin" {
       }
     }
   }
+  draft {
+    text: """[pro] As [for] above."""
+    mode [pro] as [for]
+  }
 }

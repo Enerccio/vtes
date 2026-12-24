@@ -23,4 +23,8 @@ card 101627 "Revelations" {
       effect { burn(self) }
     }
   }
+  draft {
+    text: """[pre] As [aus] above."""
+    mode [pre] as [aus]
+  }
 }

@@ -8,4 +8,10 @@ Equip this vampire with a non-location equipment card from your hand (requiremen
   act equip undirected { stealth(+3) }
   target e: card in hand(you) where e.card_type == Equipment and not e.has_tag(#location)
   effect { equip(this, e) }
+  draft {
+    text: """As above, but ignore requirements of the equipment."""
+    mode as above {
+      effect { equip(this, e, ignore_requirements: true) }
+    }
+  }
 }

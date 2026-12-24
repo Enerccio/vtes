@@ -390,14 +390,15 @@ final class CardPlays {
         }
         Set<String> seen = new HashSet<>();
         for (int c : g.playable(seat)) {
-            Ir.CardProgram program = g.find(c).orElse(null);
-            if (program == null || !program.traits().types().contains(type)) {
+            Ir.CardProgram card = g.find(c).orElse(null);
+            if (card == null || !card.traits().types().contains(type)) {
                 continue;
             }
-            if (w == Window.COMBAT_STEP && !program.tags().contains("outsider") && !program.tags().contains("bystander")) {
-                continue;
-            }
-            for (int i = 0; i < program.modes().size(); i++) {
+            for (int i = 0; i < card.modes().size(); i++) {
+                Ir.CardProgram program = card.as(i);
+                if (w == Window.COMBAT_STEP && !program.tags().contains("outsider") && !program.tags().contains("bystander")) {
+                    continue;
+                }
                 for (int m : minions) {
                     if (w == Window.COMBAT_STEP && (m < 0 ? !program.tags().contains("outsider") : !program.tags().contains("bystander"))) {
                         continue;
@@ -448,11 +449,15 @@ final class CardPlays {
         if (w == Window.WOULD_BURN && type == CardType.MASTER && g.combat != null && g.wouldBurn >= 0
                 && g.controller(g.wouldBurn) == seat) {
             for (int c : g.playable(seat)) {
-                Ir.CardProgram program = g.find(c).orElse(null);
-                if (program == null || !program.traits().types().contains(CardType.COMBAT) || !program.tags().contains("bystander")) {
+                Ir.CardProgram card = g.find(c).orElse(null);
+                if (card == null || !card.traits().types().contains(CardType.COMBAT)) {
                     continue;
                 }
-                for (int i = 0; i < program.modes().size(); i++) {
+                for (int i = 0; i < card.modes().size(); i++) {
+                    Ir.CardProgram program = card.as(i);
+                    if (!program.tags().contains("bystander")) {
+                        continue;
+                    }
                     for (int m : g.readyMinions(seat)) {
                         if (g.combat.side(m) >= 0 || !seen.add(program.id() + ":" + i + ":" + m)) {
                             continue;
@@ -479,14 +484,17 @@ final class CardPlays {
         if (w != Window.MASTER && w != Window.DISCARD && (seat != g.turnPlayer || ownMinionPhase || anyTurn)
                 && !g.player(seat).outOfTurnPlayed) {
             for (int c : g.playable(seat)) {
-                Ir.CardProgram program = g.find(c).orElse(null);
-                if (program == null || !CardRegistry.is(program, CardType.MASTER) || !program.tags().contains("out_of_turn")
-                        && program.modes().stream().noneMatch(m -> m.tags().contains("out_of_turn"))
-                        || seat == g.turnPlayer && !program.tags().contains("own_minion_phase")
-                        && !(anyTurn && program.tags().contains("any_turn"))) {
+                Ir.CardProgram card = g.find(c).orElse(null);
+                if (card == null || !CardRegistry.is(card, CardType.MASTER)) {
                     continue;
                 }
-                for (int i = 0; i < program.modes().size(); i++) {
+                for (int i = 0; i < card.modes().size(); i++) {
+                    Ir.CardProgram program = card.as(i);
+                    if (!program.tags().contains("out_of_turn") && program.modes().stream().noneMatch(m -> m.tags().contains("out_of_turn"))
+                            || seat == g.turnPlayer && !program.tags().contains("own_minion_phase")
+                            && !(anyTurn && program.tags().contains("any_turn"))) {
+                        continue;
+                    }
                     Play p = new Play(c, i, -1);
                     if (!seen.add(program.id() + ":" + i + ":-1")) {
                         continue;
@@ -801,10 +809,11 @@ final class CardPlays {
         List<ActionPlay> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (int c : g.playable(seat)) {
-            Ir.CardProgram program = g.find(c).orElse(null);
-            if (program == null) {
+            Ir.CardProgram inHand = g.find(c).orElse(null);
+            if (inHand == null) {
                 continue;
             }
+            Ir.CardProgram program = inHand.as(0);
             boolean equipment = CardRegistry.is(program, CardType.EQUIPMENT);
             boolean political = CardRegistry.is(program, CardType.POLITICAL_ACTION);
             boolean ally = CardRegistry.is(program, CardType.ALLY);
@@ -826,7 +835,8 @@ final class CardPlays {
             if (banned(g, program)) {
                 continue;
             }
-            for (int i = 0; i < Math.max(1, program.modes().size()); i++) {
+            for (int i = 0; i < Math.max(1, inHand.modes().size()); i++) {
+                program = inHand.as(i);
                 for (int m : minions) {
                     if (g.card(c).playableBy >= 0 && g.card(c).playableBy != m) {
                         continue; // only the vampire it is stored on plays it (Echo of Harmonies [MEL])
@@ -855,7 +865,7 @@ final class CardPlays {
                         boolean own = retainer && !program.modes().isEmpty() && program.modes().get(i).play() != null
                                 && program.modes().get(i).play().act() != null;
                         ActionPlay a = own ? null : ally ? recruit(g, seat, program, c, i, m, xCost(program) ? 0 : -1) : retainer ? employ(g, seat, program, c, i, m)
-                                : equipment ? equip(g, seat, program, c, m)
+                                : equipment ? equip(g, seat, program, c, i, m)
                                 : political ? political(g, seat, program, c, i, m, xCost(program) ? 0 : -1)
                                 : action(g, seat, program, c, i, m, xCost(program) || program.tags().contains("announced_count") ? 0 : -1);
                         // a cost of X (Chain of Command): each X the acting minion can pay is an action of its own
@@ -951,7 +961,7 @@ final class CardPlays {
                 }
             }
         }
-        String sel = mode == null || program.modes().size() < 2 ? ""
+        String sel = mode == null || program.modes().size() < 2 ? "" : i >= program.ownModes() ? selector(mode)
                 : String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
         return new ActionPlay(c, i, m, "recruit", -1, g.name(m) + " recruits " + program.name() + (sel.isEmpty() ? "" : " " + sel));
     }
@@ -1074,8 +1084,11 @@ final class CardPlays {
         return new ActionPlay(c, 0, m, "equip", -1, g.name(m) + " gains the power " + program.name());
     }
 
-    private static ActionPlay equip(Game g, int seat, Ir.CardProgram program, int c, int m) {
-        Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().getFirst();
+    private static ActionPlay equip(Game g, int seat, Ir.CardProgram program, int c, int i, int m) {
+        if (i > 0 && i < program.ownModes()) {
+            return null; // the bearer uses it at its own level: one action for the card's own modes, one for each draft mode
+        }
+        Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().get(i);
         int[] cost = equipCost(g, program, m);
         if (mode != null && !meetsRequirements(g, seat, program, mode, m) || !g.canPay(seat, c, m, cost[0], cost[1])) {
             return null;
@@ -1083,7 +1096,10 @@ final class CardPlays {
         if (program.tags().contains("unique") && g.controlsCopy(seat, c)) {
             return null; // a unique equipment you control already: you cannot contest your own card (p. 17)
         }
-        return new ActionPlay(c, 0, m, "equip", -1, g.name(m) + " equips with " + program.name());
+        if (i > 0 && mode.play() != null && !requiresMet(g, mode.play(), env(g, seat, new Play(c, i, m)), m)) {
+            return null;
+        }
+        return new ActionPlay(c, i, m, "equip", -1, g.name(m) + " equips with " + program.name() + (i == 0 ? "" : " " + selector(mode)));
     }
 
     /**
@@ -1111,7 +1127,7 @@ final class CardPlays {
                 || !play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), i, seat)) {
             return null;
         }
-        return new ActionPlay(c, i, m, "political", -1, g.name(m) + " plays " + program.name());
+        return new ActionPlay(c, i, m, "political", -1, g.name(m) + " plays " + program.name() + (i < program.ownModes() ? "" : " " + selector(mode)));
     }
 
     /**
@@ -1351,7 +1367,8 @@ final class CardPlays {
      * A minion card: the minion meets its disciplines and clan. A master card: the Methuselah controls a ready minion
      * who does (Rulebook p. 8).
      */
-    static boolean meetsRequirements(Game g, int seat, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
+    static boolean meetsRequirements(Game g, int seat, Ir.CardProgram card, Ir.ModeProgram mode, int minion) {
+        Ir.CardProgram program = card.as(mode);
         if (minion >= 0 && CardRegistry.is(program, CardType.ALLY)) {
             // "She can recruit a werewolf ally as if she met the requirements of playing that card" (Petaniqua [ADV])
             String text = program.traits().text();
@@ -1836,7 +1853,8 @@ final class CardPlays {
      * The same, with an extra cost the card takes on as it is played, which its reductions then apply to: a strike card's
      * extra blood as it is chosen as the strike (Lucian's, LSJ 20090529: Jann Berger's -1 comes off it then).
      */
-    static int bloodCost(Game g, Ir.CardProgram program, int mode, int minion, int x, int extra) {
+    static int bloodCost(Game g, Ir.CardProgram card, int mode, int minion, int x, int extra) {
+        Ir.CardProgram program = card.as(mode);
         int cost = x >= 0 && "X".equals(program.traits().bloodCost()) ? x : bloodCost(program);
         if (minion < 0 || program.modes().isEmpty()) {
             return cost;
@@ -1871,7 +1889,7 @@ final class CardPlays {
             }
         }
         List<DisciplineLevel> sel = program.modes().get(Math.min(mode, program.modes().size() - 1)).selector().disciplines();
-        if (sel.isEmpty() && program.modes().size() == 1 && !program.traits().disciplines().isEmpty()) {
+        if (sel.isEmpty() && program.ownModes() == 1 && !program.traits().disciplines().isEmpty()) {
             sel = program.traits().disciplines().getFirst();
         }
         List<DisciplineLevel> required = sel;
@@ -1932,6 +1950,15 @@ final class CardPlays {
                 && program.modes().stream().anyMatch(m -> m.play() != null && Prims.contains(m.play().effect(), "change_target"))) {
             for (Statics.Effect e : Statics.of(g, "retarget_cost")) {
                 cost += e.amount();
+            }
+        }
+        // "and action modifiers that increase the bleed amount cost an additional blood or life" (Narrow Minds' draft effect)
+        if (g.action != null && g.action.kind.equals("bleed") && CardRegistry.is(program, CardType.ACTION_MODIFIER) && g.action.acting == minion) {
+            Ir.Play modifier = program.modes().get(Math.min(Math.max(mode, 0), program.modes().size() - 1)).play();
+            if (modifier != null && (Prims.contains(modifier.effect(), "bleed") || Prims.contains(modifier.effect(), "conditional_bleed"))) {
+                for (Statics.Effect e : Statics.of(g, "retarget_cost")) {
+                    cost += e.target() == 1 ? e.amount() : 0;
+                }
             }
         }
         // "the chosen action costs that Methuselah's vampires an additional blood" (the Holds of Anarchs)

@@ -10,4 +10,8 @@ card 101775 "Shroud of Night" {
     effect { stealth(+1) }
   }
   mode [OBT] { effect { stealth(+1) } }
+  draft {
+    text: """[dom] As [obt] above."""
+    mode [dom] as [obt]
+  }
 }

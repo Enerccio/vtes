@@ -232,6 +232,10 @@ public final class CardCheck {
             t.disciplines().forEach(g -> g.forEach(l -> known.add(l.discipline())));
         }
         modes().forEach(m -> m.selector().disciplines().forEach(l -> known.add(l.discipline())));
+        modes().stream().map(Ir.ModeProgram::traits).filter(java.util.Objects::nonNull).forEach(d -> { // a draft effect may be another clan's
+            d.disciplines().forEach(g -> g.forEach(l -> known.add(l.discipline())));
+            d.clans().forEach(c -> clans.add(c));
+        });
         boolean[] pays = {false};
         Set<String> kinds = new TreeSet<>();
         walk(modes(), o -> {

@@ -22,4 +22,8 @@ card 101798 "Slam" {
       }
     }
   }
+  draft {
+    text: """[ser] As [pot] above."""
+    mode [ser] as [pot]
+  }
 }

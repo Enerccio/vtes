@@ -31,4 +31,8 @@ card 101696 "Scourge of Alecto" {
       }
     }
   }
+  draft {
+    text: """[cel] As [cel][pre] above."""
+    mode [cel] as [cel][pre]
+  }
 }

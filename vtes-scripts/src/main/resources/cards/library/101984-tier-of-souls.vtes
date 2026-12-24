@@ -24,4 +24,8 @@ card 101984 "Tier of Souls" {
       effect { burn(self) }
     }
   }
+  draft {
+    text: """[vic] As [ani] above."""
+    mode [vic] as [ani]
+  }
 }

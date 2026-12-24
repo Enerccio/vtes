@@ -10,4 +10,10 @@ Put this card on a Kiasyd. Non-changelings cannot block this Kiasyd's undirected
   static during during_action if action.acting == bearer and action.kind == hunt {
     for each m: minion where not m.of_kind("changeling") { cannot_block(m) }
   }
+  draft {
+    text: """As above, but for any vampire."""
+    mode as above {
+      target v: vampire
+    }
+  }
 }

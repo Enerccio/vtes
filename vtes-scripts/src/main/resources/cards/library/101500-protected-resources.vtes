@@ -10,4 +10,10 @@ card 101500 "Protected Resources" {
   // a bleed for 0 is not a successful bleed, so it doesn't burn the card (LSJ 20030701-1)
   on successful_bleed if action.acting.controller == you { burn(self) }
   ruling "LSJ 20030701-1": "a bleed for 0 is not a successful bleed, so it doesn't burn the card"
+  draft {
+    text: """As above, but don't burn this card unless your minion bleeds for 2 or more."""
+    mode as above {
+      on successful_bleed if action.acting.controller == you and action.bleed_amount >= 2 { burn(self) }
+    }
+  }
 }

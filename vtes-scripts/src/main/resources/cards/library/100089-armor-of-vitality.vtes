@@ -16,4 +16,8 @@ card 100089 "Armor of Vitality" {
       prevent(damage, 3)
     }
   }
+  draft {
+    text: """[qui] As [for] above."""
+    mode [qui] as [for]
+  }
 }

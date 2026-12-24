@@ -38,13 +38,14 @@ class VtesTable extends HTMLElement {
       + '.stage{position:relative;flex:1;min-height:0;overflow:hidden}'
       + 'canvas{position:absolute;inset:0;width:100%;height:100%}'
       + 'img.preview{position:absolute;display:none;width:240px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.7);pointer-events:none;z-index:2}'
+      + '.drafted{position:absolute;display:none;box-sizing:border-box;width:240px;padding:8px 10px;border-radius:8px;background:#102a18;border:1px solid #d8c070;color:#e6f0e6;font:13px system-ui,sans-serif;white-space:pre-line;pointer-events:none;z-index:2}'
       + '.modal{position:absolute;inset:0;display:none;background:rgba(0,0,0,.6);z-index:3;align-items:center;justify-content:center}'
       + '.panel{background:#102a18;border:1px solid #8a8a5a;border-radius:10px;max-width:90%;max-height:85%;display:flex;flex-direction:column;color:#e6f0e6;font:14px system-ui,sans-serif}'
       + '.panel h3{margin:0;padding:10px 14px;display:flex;justify-content:space-between;font-size:15px}'
       + '.panel button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}'
       + '.grid{overflow:auto;padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:8px}'
       + '.grid img{position:static;display:block;width:130px;pointer-events:auto;box-shadow:none;border-radius:8px}'
-      + '.modal.whole{position:fixed;z-index:1000}.modal.whole .panel button{min-width:44px;min-height:44px}.modal .about{padding:0 14px 10px;color:#cfd8cf}'
+      + '.modal.whole{position:fixed;z-index:1000}.modal.whole .panel button{min-width:44px;min-height:44px}.modal .about{white-space:pre-line;max-width:340px;padding:0 14px 10px;color:#cfd8cf}'
       + '.modal.whole .panel h3{align-items:center;padding:2px 4px 2px 14px}.modal.whole .panel.one .grid{padding:0 14px 14px;justify-content:center}'
       + '.modal .grid img.large{width:min(340px,80vw,calc((100dvh - 130px)*.715))}'
       + '@media (pointer:coarse){.menu button,.bar button{min-height:44px;font-size:15px}}'
@@ -64,7 +65,7 @@ class VtesTable extends HTMLElement {
       + '.bar button[disabled]{opacity:.5;cursor:default}'
       + '.bar .timer{position:absolute;left:0;bottom:0;height:3px;background:#8fd3ff;width:100%}'
       + '@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(143,211,255,0)}50%{box-shadow:0 0 8px 2px rgba(143,211,255,.7)}}'
-      + '</style><div class="stage"><canvas></canvas><img class="preview" alt=""><div class="modal"><div class="panel"><h3><span></span><button>✕</button></h3><div class="about"></div><div class="grid"></div></div></div><div class="menu"></div></div><div class="bar"></div>';
+      + '</style><div class="stage"><canvas></canvas><img class="preview" alt=""><div class="drafted"></div><div class="modal"><div class="panel"><h3><span></span><button>✕</button></h3><div class="about"></div><div class="grid"></div></div></div><div class="menu"></div></div><div class="bar"></div>';
     this.stage = root.querySelector('.stage');
     this.menu = root.querySelector('.menu');
     this.bar = root.querySelector('.bar');
@@ -72,6 +73,7 @@ class VtesTable extends HTMLElement {
     this.modal.addEventListener('click', e => { if (e.target === this.modal || e.target.tagName === 'BUTTON') this.modal.style.display = 'none'; });
     this.canvas = root.querySelector('canvas');
     this.preview = root.querySelector('img.preview');
+    this.drafted = root.querySelector('.drafted');
     this._state = null;
     this._view = 0;
     this._flip = false;
@@ -82,6 +84,7 @@ class VtesTable extends HTMLElement {
     this.zones = [];
     this.images = new Map();
     this._pictures = {};
+    this._drafts = {};
     this._players = [];
     this.pending = false;
     this.resizer = new ResizeObserver(() => this.draw());
@@ -114,7 +117,7 @@ class VtesTable extends HTMLElement {
     this.onUp = ev => this.release(ev);
     this.canvas.addEventListener('wheel', e => this.wheel(e), { passive: false });
     this.canvas.addEventListener('dblclick', e => this.dbl(e));
-    this.canvas.addEventListener('mouseleave', () => { this.preview.style.display = 'none'; });
+    this.canvas.addEventListener('mouseleave', () => { this.hidePreview(); });
   }
 
   connectedCallback() { this.resizer.observe(this.stage); window.addEventListener('mouseup', this.onUp); this.small.addEventListener('change', this.onSmall); this.draw(); }
@@ -160,6 +163,9 @@ class VtesTable extends HTMLElement {
   get state() { return this._state ? JSON.stringify(this._state) : null; }
 
   // the names of the computer players, by seat
+  set drafts(json) { this._drafts = json ? JSON.parse(json) : {}; this.hidePreview(); }
+  get drafts() { return JSON.stringify(this._drafts); }
+
   set players(json) {
     this._players = json ? JSON.parse(json) : [];
     this.draw();
@@ -239,7 +245,7 @@ class VtesTable extends HTMLElement {
     if (hit && hit.kind === 'toggle') { this._stackOpen = this._stackOpen === false; this.draw(); return; }
     const opts = this.optionsAt(x, y, hit);
     this.down = { x, y, cx: ev.clientX, cy: ev.clientY, hit, opts, moved: false };
-    this.preview.style.display = 'none';
+    this.hidePreview();
     if (opts && opts.zone === 'hand') return; // a hand card with options is dragged to play it, not the table
     this.drag = { x: ev.clientX, y: ev.clientY };
     this.canvas.style.cursor = 'grabbing';
@@ -275,7 +281,7 @@ class VtesTable extends HTMLElement {
     if (d && d.moved && d.opts && d.opts.zone === 'hand') {
       const p = this.pointer(ev);
       this.ghost = { x: p.x, y: p.y, hit: d.hit };
-      this.preview.style.display = 'none';
+      this.hidePreview();
       this.redraw();
       return;
     }
@@ -297,7 +303,7 @@ class VtesTable extends HTMLElement {
     this.cam.x = x - (x - this.cam.x) * f;
     this.cam.y = y - (y - this.cam.y) * f;
     this.cam.k = k;
-    this.preview.style.display = 'none';
+    this.hidePreview();
     this.redraw();
   }
 
@@ -329,6 +335,11 @@ class VtesTable extends HTMLElement {
     }));
   }
 
+  // what the card's draft effect says, in a game with draft effects
+  draftOf(id) { return this._drafts[id] ? 'Draft effect: ' + this._drafts[id] : ''; }
+
+  hidePreview() { this.preview.style.display = 'none'; this.drafted.style.display = 'none'; }
+
   // a card large, with what is on it and how it stands
   openCard(hit) {
     let card = null;
@@ -340,6 +351,7 @@ class VtesTable extends HTMLElement {
       if (card.locked) about.push('locked');
       if ((card.attached || []).length) about.push('with ' + card.attached.map(c => c.back ? 'a card face down' : c.name).join(', '));
     }
+    const says = [about.join(' \u00b7 '), this.draftOf(hit.id)].filter(s => s).join('\n');
     const shown = [];
     if (hit.id && this.image(hit.id) !== false) {
       const im = document.createElement('img');
@@ -348,7 +360,7 @@ class VtesTable extends HTMLElement {
       im.src = this.address(hit.id);
       shown.push(im);
     }
-    this.openModal(hit.name, about.join(' \u00b7 '), true, shown);
+    this.openModal(hit.name, says, true, shown);
     this.modal.querySelector('.panel').classList.add('one');
   }
 
@@ -469,18 +481,24 @@ class VtesTable extends HTMLElement {
     const hit = this.hitAt(x, y);
     this.canvas.style.cursor = hit && hit.kind === 'toggle' || this.optionsAt(x, y, hit) ? 'pointer' : 'grab';
     const img = hit && !hit.back ? this.image(hit.id) : null;
-    if (!img) { this.preview.style.display = 'none'; return; }
+    if (!img) { this.hidePreview(); return; }
     if (this.preview.dataset.id !== String(hit.id)) {
       this.preview.src = img.src;
       this.preview.dataset.id = String(hit.id);
     }
+    const says = this.draftOf(hit.id);
+    this.drafted.textContent = says;
+    this.drafted.style.display = says ? 'block' : 'none';
+    const extra = says ? this.drafted.offsetHeight + 6 : 0;
     const pw = 240, ph = 240 * 1.4;
     let px = x + 18, py = y - ph / 2;
     if (px + pw > r.width) px = x - pw - 18;
-    py = Math.max(4, Math.min(r.height - ph - 4, py));
+    py = Math.max(4, Math.min(r.height - ph - extra - 4, py));
     this.preview.style.left = `${Math.max(4, px)}px`;
     this.preview.style.top = `${py}px`;
     this.preview.style.display = 'block';
+    this.drafted.style.left = this.preview.style.left;
+    this.drafted.style.top = `${py + ph + 6}px`;
   }
 
   // ---- playing: the prompt, the options on the cards, the bar, the timer ------------------------------------------

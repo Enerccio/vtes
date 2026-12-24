@@ -20,4 +20,14 @@ Put this card in play. You can lock this card during your minion phase to unlock
     requires this.is_vampire and this.titled
     passes { burn(self) }
   }
+  draft {
+    text: """As above, and you may tap this card during a referendum to gain 2 votes."""
+    mode as above {
+      ability "votes" {
+        when polling
+        cost { lock(self) }
+        effect { gain_votes(you, 2) }
+      }
+    }
+  }
 }

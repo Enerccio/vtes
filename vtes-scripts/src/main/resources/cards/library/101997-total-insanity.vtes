@@ -21,4 +21,8 @@ card 101997 "Total Insanity" {
     add_counters(self, 1)
     if self.counters >= 3 { burn(self) }
   }
+  draft {
+    text: """[ani] As [dem] above."""
+    mode [ani] as [dem]
+  }
 }

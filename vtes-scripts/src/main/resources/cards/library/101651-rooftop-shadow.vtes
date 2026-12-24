@@ -14,4 +14,8 @@ card 101651 "Rooftop Shadow" {
     requires not action.acting.has([CEL])
     effect { intercept(+1) }
   }
+  draft {
+    text: """[pot] As [cel] above."""
+    mode [pot] as [cel]
+  }
 }

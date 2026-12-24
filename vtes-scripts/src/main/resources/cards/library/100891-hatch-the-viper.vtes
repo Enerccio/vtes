@@ -23,4 +23,9 @@ card 100891 "Hatch the Viper" {
     limit 1 per combat
     effect { prevent(damage, 1) }
   }
+  draft {
+    text: """[pro] or [ser] As [pro][ser] above."""
+    mode [pro] as [pro][ser]
+    mode [ser] as [pro][ser]
+  }
 }

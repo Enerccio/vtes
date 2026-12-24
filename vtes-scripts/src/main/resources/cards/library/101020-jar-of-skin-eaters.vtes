@@ -30,4 +30,10 @@ The bearer may use this weapon only if it has a blood on it. Strike: 3R aggravat
     requires this.clan == Gargoyle and this.has_tag(#slave) and this.controller == bearer.controller and this.blood >= 1
     effect { move_blood_to_card(this, self, 1) }
   }
+  draft {
+    text: """[Gargoyle] As above, with 1 blood."""
+    mode [Gargoyle] as above {
+      effect { add_counters(self, 1) }
+    }
+  }
 }

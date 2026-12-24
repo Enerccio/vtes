@@ -102,7 +102,7 @@ final class EquipTask extends Task {
         // put on with its requirements ignored (Alastor, Bauble): the inferior version (G00110), and no "when equipped"
         // effect (LSJ 20090415)
         int mi = 0;
-        for (int i = program.modes().size() - 1; i > 0 && !put; i--) {
+        for (int i = program.ownModes() - 1; i > 0 && !put; i--) {
             if (CardPlays.meetsRequirements(g, seat, program, program.modes().get(i), minion)) {
                 mi = i;
                 break;

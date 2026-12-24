@@ -44,6 +44,17 @@ class ScriptHelpTest {
         assertTrue(CardGuide.parts().stream().filter(p -> !p.script()).noneMatch(p -> p.text().contains("```")));
     }
 
+    /** Every official script reads as without its draft block when only what is printed matters. */
+    @Test
+    void anOfficialScriptWithoutItsDraftEffect() {
+        LIBRARY.registry().cards().forEach(p -> {
+            CardScripts.Result r = CardScripts.compile(java.util.Map.of(p.file(), ScriptText.printed(p)), null);
+            assertEquals(1, r.scripts().cards().size(), p.name() + r.diagnostics());
+            assertEquals(null, r.scripts().cards().getFirst().draft(), p.name());
+        });
+        assertEquals("draft", HELP.named("draft").getFirst().name());
+    }
+
     private static String first(String asked) {
         return HELP.find(asked).getFirst().name();
     }

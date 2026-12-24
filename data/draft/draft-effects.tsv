@@ -1,0 +1,224 @@
+id	name	sets	kind	text
+100002	419 Operation	EK	own	Put this card on this Laibon and untap him or her. This card counts as an Aye or an Orun, even when not in play.
+100008	Ablative Skin	3E	mode	[pro] As [for] above.
+100020	Acrobatics	3E	own	Strike: dodge.
+100025	Agent of Power	LotN	changed	As above, but this card is not unique and is not burned during your discard phase.
+100029	Aid from Bats	3E,KoT	own	Do not replace until after combat. Maneuver.
+100032	AK-47	LotN	requirement	As above, but this weapon costs 1 less pool.
+100048	Amulet of Temporal Perception	HttB	own	This vampire gains 1 level of Temporis.
+100053	Anarch Manifesto, An	TR	added	As above, and a vampire becomes anarch when he or she equips this card.
+100072	Anonymous Freight	TR	changed	As above, but ignore requirements of the equipment.
+100077	Apportation	3E	own	[aus] Dodge.
+100089	Armor of Vitality	LotN	mode	[qui] As [for] above.
+100096	Art of Love, The	3E	own	Put this card on a vampire you control. You may burn this card to give this vampire +1 bleed for the current action.
+100099	Art Scam	3E	own	+1 stealth action.\nBurn the Edge to gain 2 pool.
+100102	As the Crow	HttB	time	As above, but only usable on the first action of a turn.
+100119	Awe	3E	own	[pot] This vampire gains X votes.
+100124	Backstab	3E	own	Additional strike.
+100162	Biothaumaturgic Experiment	SoC	changed	[tha] As [tha] above, but employ any retainer from your hand or library.
+100170	Black Spiral Buddy	3E	added	Requires a Sabbat vampires. As above, but Black Spiral Buddy burns two life when he moves to the ready region.
+100181	Blessed Resilience	HttB	own	Move a vampire in torpor to the ready region. That vampire gains 1 blood from the bank.
+100189	Bliss	HttB	changed	[pre] (combat) As [DOM][PRE] above.
+100227	Blur	3E	own	Maneuver.
+100230	Body Flare	3E	own	Only usable in combat with an ally or a younger vampire. Strike: 2 aggravated damage.
+100263	Brutal Influence	EK	mode	[pre] As [pot] above.
+100271	Burning Wrath	3E	mode	[cel] As [pot] above.
+100273	Burst of Sunlight	3E,KoT	own	[aus] Strike: combat ends.
+100301	Carrion Crows	3E,KoT	time	[pro] as [ani] above, but only for this round.
+100307	Catatonic Fear	3E	own	[obf] Strike: combat ends.
+100318	Chair of Hades	LotN	mode	[nec] As [NEC] above.
+100324	Changeling	3E	mode	[ani] As [vic] above.
+100333	Charismatic Aura	KoT	own	[aus] or [pre] Strike: dodge.
+100344	Chiropteran Marauder	3E	own	Do not replace until after combat. Maneuver.
+100356	Claws of the Dead	3E,KoT	mode	[vic] As [pro] above.
+100363	Clockwerx	HttB	own	[san] Strike: 2R damage.
+100376	Cold Aura	LotN	mode	[qui] As [nec] above.
+100378	Coma	3E	own	[obt] Strike: opposing younger vampire goes into torpor.
+100380	Command	3E	own	Only usable when the action is announced. Allies cannot block this action.
+100381	Command of the Beast	3E	own	[obt] +1 stealth.
+100383	Command Performance	HttB	added	As above, and you may tap this card during a referendum to gain 2 votes.
+100384	Command the Legion	LotN	mode	[pre] As [dom] above.
+100387	Community Justice	LotN	own	(D) Inflict one unpreventable damage on a vampire who successfully bled you since your last turn.
+100391	Conceal	LotN	own	[chi] (D) Burn an equipment of location.
+100405	Confusion	3E	mode	[dom] As [dem] above.
+100410	Consanguineous Boon	3E	target	As above, but choose two clans.
+100434	Courier	3E	requirement	As above, but the Courier has 0 bleed.
+100478	Cryptic Rider	3E	own	The next referendum a vampire you control calls before the end of your next turn passes automatically.
+100498	Darksight	3E	own	[dom] Reduce a bleed against you by 1.
+100500	Dauntain Black Magician	3E	requirement	As above, but with only 3 life.
+100510	Death Seeker	HttB	own	Strike: hand strike at +1 damage.
+100511	Decapitate	3E	mode	[ani] As [pot] above.
+100522	Demonstration	3E	changed	As above, but burn this card to cancel votes instead of tapping it.
+100530	Despiral	EK	own	Put this card on this Laibon and untap him or her. This card counts as an Aye or an Orun, even when not in play.
+100535	Development	HttB	own	Search your library for a card, shuffle your library, and put the chosen card on the top of your library.
+100538	Devil-Channel: Feet	EK	modes	[cel] (combat) As [abo] or [ABO] above.
+100544	Din of the Damned	HttB	above	[aus] As above.
+100558	Dissolution	3E	mode	[cel] As [pro] above.
+100561	Dive Bomb	HttB	above	[spi] As above.
+100565	Divine Image	LotN	mode	[obf] As [ser] above.
+100590	Drop Point Network	SoC	requirement	As above, but remove only 3 cards.
+100595	Dusk Work	EK	requirement	As above, but requires (and you tap) only two Aye.
+100607	Eccentric Billionaire	SoC	above	As above.
+100617	Elder Impersonation	3E	own	[dem] +1 stealth.
+100640	Enchant Kindred	3E	own	Do not replace until the end of this action.\n(D) Bleed at +1 bleed.
+100644	Enhanced Senses	3E	own	[ani] +1 intercept.
+100655	Epiphany	SoC	own	Gain 2 pool. Usable by any vampire (base, advance or merged).
+100667	Eternals of Sirius, The	LotN	own	Move 5 blood to any vampire in your uncontrolled region.
+100673	Exile	EK	mode	[for] As [pre] above.
+100687	Faceless Night	3E	own	This acting vampire burns 2 blood to get +1 stealth.
+100699	Familial Bond	EK	own	This Laibon gets +1 intercept.
+100703	Far Mastery	3E	own	Search your library for a retainer or ally and move that card to your hand (discard afterward).
+100748	Flesh Bond	LotN	mode	[ser] As [ani] above.
+100752	Flurry of Action	3E,KoT	own	+1 stealth action.\nDiscard up to three cards (draw afterward).
+100759	Force of Will	3E	own	[aus] +1 stealth action.\nThis vampire untaps.
+100762	Forced Vigilance	SoC,KoT	own	Reduce a bleed against you by 2.
+100765	Foreshadowing Destruction	3E	changed	[for] As [DOM] above but only for +1 bleed.
+100767	Forger's Hammer	3E	mode	[cel] As [pot] above.
+100769	Forgotten Labyrinth	3E	own	+1 stealth.
+100771	Form of Mist	3E,KoT	own	[cel] Strike: dodge.
+100787	Framing an Ancient Grudge	SoC	target	[!Ventrue] As above, but pay 1 pool to choose any titled vampire.
+100788	Freak Drive	3E	mode	[pro] As [for] above.
+100802	Gang Tactics	3E	time	As above, but do not replace until the end of this action.
+100809	Garibaldi-Meucci Museum	TR	added	As above, and you may tap this card to make a vampire you control an anarch.
+100846	Gramle	LotN	changed	As above, but search for any card.
+100853	Great Symposium	HttB	above	As above.
+100863	Guard Dogs	3E	own	This reacting vampire can play reaction cards and attempt to block as though untapped until the current action is concluded.
+100887	Hard Case	LotN	mode	[dom] As [for] above.
+100888	Harmony	HttB	own	[Daughters of Cacophony] (D) Your prey burns 3 pool.
+100891	Hatch the Viper	HttB	modes	[pro] or [ser] As [pro][ser] above.
+100896	Haven Hunting	TR	own	(D) Enter combat with a ready minion.
+100905	Heart's Desire	LotN	mode	[chi] As [aus][chi] above.
+100921	Hide the Mind	LotN	own	[obf] (modifier) +1 stealth.
+100931	Hive Mind	HttB	own	[san] (D) Bleed (without the restriction of [san] above).
+100959	Immortal Grapple	3E	own	[obt] Press.
+100978	Infernal Familiar	3E	requirement	As above, but with 1 life.
+100995	Instinctive Reaction	3E,KoT	own	[aus] +1 intercept.
+100999	Intimidation	3E	own	[pot] (D) Bleed with +1 bleed.
+101005	Invoke Poison Glands	EK	own	[aus] Strike: dodge.
+101020	Jar of Skin Eaters	HttB	added	[Gargoyle] As above, with 1 blood.
+101026	Journal of Hrorsh	HttB	target	[Kyasid] As above, but for this Kyasid.
+101027	Jua Vema	EK	own	[for] Prevent 1 damage.
+101046	Khazar's Diary (Endless Night)	LotN	own	[nec] Hunt for +2 blood.
+101051	Kindred Manipulation	3E	own	Cancel the votes of a younger vampire.
+101055	Kindred Spirits	3E	mode	[obf] As [dem] above.
+101065	Kpist m/45	LotN	requirement	As above, but this weapon costs 1 less pool.
+101066	Kraken's Kiss	3E	own	Strike: 1R damage.
+101098	Leverage	LotN,KoT	own	[dom] +1 stealth.
+101124	Loss	LotN	mode	[qui] As [QUI] above.
+101125	Lost in Crowds	3E	own	[pro] +1 stealth.
+101143	Magic of the Smith	3E,KoT	mode	As [tha] above.
+101149	Maleficia	HttB	target	Make a vampire you control infernal, and play this card as above.
+101161	Mantle of the Bestial Majesty	SoC	mode	[ani] As [pro] above.
+101169	Marked Path	3E	mode	[aus] As [obf] above.
+101193	Media Influence	3E	mode	[dom] As [pre] above.
+101196	Meld with the Land	3E	own	Do not replace until after combat. Strike: dodge.
+101197	Member of the Entourage	HttB	above	[pre] As above.
+101202	Mercury's Arrow	LotN	mode	As [cel] above.
+101214	Mind of the Wilds	HttB	mode	[ani] As [ani][aus] above.
+101223	Mirror Walk	3E,KoT	mode	[obf] As [tha] above.
+101224	Mirror's Visage	LotN	own	[nec] +1 stealth.
+101259	My Enemy's Enemy	3E	target	Requires a ready vampire. As [AUS] above, but not usable on an older vampire.
+101265	Narrow Minds	LotN	added	As above, and action modifiers tha increace the bleed amount cost an additional blood or life.
+101269	Neebi	EK	requirement	As above, but requires only two Aye.
+101280	New Management	3E,KoT	own	(D) Burn a location.
+101304	Notorious Brutality	SoC	requirement	As above, but usable by a Sabbat vampire with capacity above 5.
+101309	Obedience	3E	time	As [dom] above, but do not replace until your untap phase.
+101316	Off Kilter	HttB	own	Burn the Edge to gain 2 pool.
+101319	Olid Loa	HttB	own	Maneuver, only usable to go to long range.
+101322	Open Dossier	LotN	own	[Banu Haqim] +1 intercept.
+101327	Oppugnant Night	HttB	own	[for] (D) Enter combat with a ready minion.
+101334	Oubliette	3E	mode	[dom] As [obt] above.
+101375	Patronage	3E	time	As above (targeting a younger Toreador antitribu), but do not replace until the end of this action.
+101377	Patsy	TR	own	Requires any vampire (and the Edge). Successful referendum means your prey burns 3 pool.
+101378	Patterns in the Chaos	3E	mode	[OBF] As [DEM] above.
+101386	Perfect Clarity	3E	mode	[aus] As [tha] above.
+101390	Permanent Vacation	LotN	target	As above, but choose a vampire with capacity less than 4 to remove from the game.
+101407	Poison the Well of Life	LotN	own	[qui] (D) Burn a vampire in torpor.
+101425	Potio Martyrium	HttB	target	[Gargoyle] As above, but this card on this Gargoyle.
+101428	Power of All	TR	changed	As above, but you do not tap another anarch.
+101446	Praetorian Backer	SoC	target	As above, but put this card on any Sabbat vampire.
+101474	Precision	LotN	own	[cel] (D) Bleed.
+101475	Precognition	3E	own	[dem] +1 interpect.
+101494	Promise of 1528	LotN	own	[Giovanni] (modifier) +1 bleed.
+101495	Propaganda	3E	mode	[pot] As [pre] above.
+101500	Protected Resources	3E,KoT	changed	As above, but don't burn this card unless your minion bleeds for 2 or more.
+101507	Psyche!	3E	own	[obt] Press.
+101508	Psychic Assault	SoC	own	[pre] Strike: combat ends.
+101513	Public Trust	LotN	own	[obf] (D) Bleed at +1 stealth.
+101517	Pulse of the Canaille	3E	mode	[PRE] As [AUS] above.
+101523	Pursuit	3E	own	[pot] Maneuver.
+101524	Pushing the Limit	3E	mode	[ani] As [pot] above.
+101529	Quick Jab	LotN	own	Strike: make a hand or melee weapon strike at +1 damage.
+101530	Quick Meld	3E,KoT	own	[cel] Maneuver.
+101532	Quickness	3E	own	[aus] Additional strike.
+101542	Rapid Change	3E	own	[obf] (modifier) +1 stealth.
+101545	Raptor	3E	mode	As [ani] above.
+101548	Ravager	HttB	target	As above, but for any vampire.
+101559	Read the Winds	3E	own	[aus] +1 intercept.
+101568	Recruiting Party	3E	above	As above (targeting Ventrue antitribu).
+101571	Recure of the Homeland	3E	above	[Tzimisce] As above.
+101578	Redirection	3E	mode	[aus] As [dom] above.
+101607	Research	HttB	changed	As above, but place the card on the top of your library.
+101608	Resilience	3E	own	[pro] Prevent 1 damage.
+101613	Restoration	3E	mode	[dom] As [for] above.
+101615	Restructure	3E	own	[dem] (D) Bleed at +1 bleed. Allies cannot block this action.
+101627	Revelations	3E	mode	[pre] As [aus] above.
+101628	Revenant	3E	above	[!Tremere] As above.
+101640	Rising, The	HttB	requirement	As above, but does not require two other Gehenna cards in play.
+101643	Ritual Scalpel	HttB	target	[!Salubri] As above, but for this Salubri antitribu.
+101649	Rolling with the Punches	3E	mode	[cel] As [for] above.
+101651	Rooftop Shadow	3E	mode	[pot] As [cel] above.
+101669	Sacrament of Carnage	3E	mode	[obt] As [pot] above.
+101678	Sanguinary Wind	SoC	own	[cel] Additional strike.
+101683	Savannah Runner	EK	mode	[ani] As [cel] above.
+101693	Scorpion Sting	3E	mode	[pot] As [ani] above.
+101696	Scourge of Alecto	HttB	mode	[cel] As [cel][pre] above.
+101698	Scouting Mission	3E	mode	[aus] As [dom] above.
+101740	Shadow of the Beast	3E	mode	[ani] As [pro] above.
+101743	Shadow Play	3E	mode	[obf] As [obt] above.
+101744	Shadow Step	3E	mode	[dom] As [obt] above.
+101745	Shadow Strike	3E	mode	[pot] As [obt] above.
+101775	Shroud of Night	3E	mode	[dom] As [obt] above.
+101785	Sire's Index Finger	3E	added	As above, and if the equip action is successful, the acting minion untaps.
+101795	Skin Trap	3E	mode	[ani] As [vic] above.
+101798	Slam	LotN	mode	[ser] As [pot] above.
+101801	Slaughtering the Herd	3E	mode	[pre] As [dom] above.
+101827	Song of Serenity	3E	mode	[for] As [ani] above.
+101829	Soul Burn	3E	own	[cel] Strike: 1R damage.
+101845	Spell of Life	LotN	changed	[Ministry] As above, but burn only two.
+101857	Spying Mission	3E	own	[pro] +1 stealth.
+101859	Staredown	3E	own	[aus] Strike: dodge.
+101870	Stiff Contempt	HttB	above	[dem] As above.
+101884	Striga	HttB	target	Make a vampire you control infernal, and play this card as above.
+101888	Stunt Cycle	3E,KoT	own	[obt] Strike: 2R damage.
+101905	Superior Mettle	3E	own	[dom] Strike: dodge.
+101906	Supernatural Resistance	EK	requirement	As above, but requires only two Orun.
+101913	Swallowed by the Night	3E	own	(combat) Do not replace until after combat. Maneuver.
+101934	Taming the Beast	EK	own	[pot] Strike: hand strike at +1 damage.
+101949	Telepathic Misdirection	3E	own	[dom] +1 intercept
+101950	Telepathic Tracking	3E	mode	[cel] As [aus] above.
+101951	Telepathic Vote Counting	3E	mode	[pre] As [aus] above.
+101956	Tend the Flock	HttB	own	Choose a ready vampire you control. Move 2 pool from the bank to a younger vampire in your uncontrolled region.
+101966	Theft of Vitae	KoT	mode	[obt] As [tha] above.
+101968	Therbold Realty	LotN	added	As above, an you may tap this card to discard a card from your hand.
+101969	Thicker than Blood	HttB	own	[Blood brother] Put this card in play. It represents a non-unique Blood brother with the same circle, capacity and Disciplines as one you control.
+101976	Thoughts Betrayed	3E	mode	[aus] As [dom] above.
+101977	Threading the Path of Orpheus	HttB	own	[nec] Move a card from your ash heap to your hand (discard afterward).
+101984	Tier of Souls	3E	mode	[vic] As [ani] above.
+101985	Tinglestripe	HttB	mode	As [myt] above.
+101997	Total Insanity	3E	mode	[ani] As [dem] above.
+101999	Touch of Pain	SoC	mode	[vic] As [pot] above.
+102027	Trophy: Chosen	SoC	own	Master. (Not a trophy.) Add 2 blood to a Black Hand vampire.
+102033	Trophy: Library	LotN	added	As above, and gain 1 blood when you play this card.
+102034	Trophy: No Questions	LotN	added	As above, and gain 1 blood when you play this card.
+102037	Trophy: Revered	LotN	added	As above, and gain 1 blood when you play this card.
+102058	Uncontrollable Rage	3E	own	[ani] This vampire's hand strikes inflict +1 damage until the end of this action.
+102061	Undead Strength	3E	mode	[obt] As [pot] above.
+102073	Unholy Radiance	EK	requirement	As above, but requires only two Orun.
+102085	Urban Jungle	LotN	added	As above, and vampires get 2 additional votes in referendums they call.
+102093	Vaticination	HttB	above	[Nagaraja] As above.
+102112	Vermin Channel	SoC	own	[ani] (D) Bleed.
+102125	Visionquest	HttB	own	Hunt. If this hunt is successful, this vampire untaps.
+102131	Voter Captivation	3E	mode	[aus] As [pre] above.
+102139	Walk of Flame	3E,KoT	own	[obt] Strike: 2R damage.
+102148	Warrant	LotN	own	[Banu Haqim] (action) (D) Return this card to your hand (discard afterward) and enter combat with a younger vampire.

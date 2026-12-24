@@ -697,13 +697,14 @@ static { rescue_cost(-1, rescuer: self) }
 
 ### retarget_cost
 
-Minion cards that change the target of a bleed action cost more blood (life, for an ally): Narrow Minds. Only in `static`.
+Minion cards that change the target of a bleed action cost more blood (life, for an ally): Narrow Minds; `bleed_modifiers`: action modifiers that increase the bleed too (its draft effect). Only in `static`.
 
 ```kotlin
-retarget_cost(blood: int)
+retarget_cost(blood: int, bleed_modifiers: bool?)
 ```
 
 - `blood`: a number
+- `bleed_modifiers`: true or false, can be left out
 
 As in [Narrow Minds](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/library/101265-narrow-minds.vtes):
 

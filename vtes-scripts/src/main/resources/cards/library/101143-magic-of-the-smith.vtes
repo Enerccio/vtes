@@ -21,4 +21,8 @@ card 101143 "Magic of the Smith" {
       shuffle(library(you))
     }
   }
+  draft {
+    text: """As [tha] above."""
+    mode as [tha]
+  }
 }

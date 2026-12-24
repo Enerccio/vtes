@@ -23,4 +23,8 @@ card 101745 "Shadow Strike" {
       ability "optional maneuver" { when maneuver effect { maneuver() } }
     }
   }
+  draft {
+    text: """[pot] As [obt] above."""
+    mode [pot] as [obt]
+  }
 }

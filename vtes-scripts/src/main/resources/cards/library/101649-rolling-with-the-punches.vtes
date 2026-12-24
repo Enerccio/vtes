@@ -22,4 +22,8 @@ card 101649 "Rolling with the Punches" {
       }
     }
   }
+  draft {
+    text: """[cel] As [for] above."""
+    mode [cel] as [for]
+  }
 }

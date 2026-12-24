@@ -1525,9 +1525,9 @@ final class ActionTask extends Task {
                     g.putOn(card, acting);
                     g.log(g.name(acting) + " equips with " + g.name(card));
                     // its own effect as it is equipped (Shilmulo Tarot's cards, the Helicopter locked)
-                    var em = g.program(card).modes().isEmpty() ? null : g.program(card).modes().getFirst();
+                    var em = g.program(card).modes().isEmpty() ? null : g.program(card).modes().get(mode);
                     if (em != null && em.play() != null && !CardPlays.empty(em.play().effect())) {
-                        g.push(new EffectTask(em.play().effect(), CardPlays.env(g, seat, new CardPlays.Play(card, 0, acting)),
+                        g.push(new EffectTask(em.play().effect(), CardPlays.env(g, seat, new CardPlays.Play(card, mode, acting)),
                                 seat, card));
                     }
                 } else if (g.card(victim).zone == Zone.ON_CARD && g.card(victim).host != acting
@@ -1878,7 +1878,7 @@ final class ActionTask extends Task {
 
     /** The action card's cost: blood, pool. */
     private int[] cost(Game g) {
-        Ir.CardProgram program = g.program(card);
+        Ir.CardProgram program = ability ? g.program(card) : g.program(card).as(mode);
         return kind.equals("recruit") || kind.equals("employ") ? CardPlays.allyCost(g, program, acting, x, false)
                 : kind.equals("equip") ? CardPlays.equipCost(g, program, acting) : new int[]{CardPlays.bloodCost(g, program, mode, acting, x), CardPlays.poolCost(program, x)};
     }

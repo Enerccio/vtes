@@ -58,7 +58,7 @@ final class GameFactsReader {
         boolean same = scripts.equals(save.version());
         GameFactsReader r = null;
         try {
-            Game g = Game.start(registry, save.decks(), save.seed());
+            Game g = Game.start(save.registry(registry), save.decks(), save.seed());
             g.bargains(save.bargains()).pleas(save.pleas());
             if (save.human() < 0) {
                 g.turnLimit(ReplayService.TURN_LIMIT);

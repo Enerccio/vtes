@@ -22,4 +22,8 @@ card 101161 "Mantle of the Bestial Majesty" {
       }
     }
   }
+  draft {
+    text: """[ani] As [pro] above."""
+    mode [ani] as [pro]
+  }
 }

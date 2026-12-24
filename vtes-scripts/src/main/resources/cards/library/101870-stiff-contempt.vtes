@@ -7,4 +7,8 @@ Vampires must burn 1 blood to attempt to block this action."""
   }
   when action_announced if action.acting == this
   effect { lasting action { for each v: vampire { blocker_cost(v, 1) } } }
+  draft {
+    text: """[dem] As above."""
+    mode [dem] as above
+  }
 }

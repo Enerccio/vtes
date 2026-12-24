@@ -7,4 +7,8 @@ card 101966 "Theft of Vitae" {
   }
   mode [tha] { strike { range ranged effect { steal_blood(opponent, this, 1) } } }
   mode [THA] { strike { range ranged effect { steal_blood(opponent, this, 2) } } }
+  draft {
+    text: """[obt] As [tha] above."""
+    mode [obt] as [tha]
+  }
 }

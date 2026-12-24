@@ -14,4 +14,8 @@ card 100561 "Dive Bomb" {
       enter_combat(this, t)
     }
   }
+  draft {
+    text: """[spi] As above."""
+    mode [spi] as above
+  }
 }

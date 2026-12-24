@@ -22,4 +22,8 @@ card 100673 "Exile" {
       move_to_uncontrolled(t)
     }
   }
+  draft {
+    text: """[for] As [pre] above."""
+    mode [for] as [pre]
+  }
 }

@@ -8,4 +8,13 @@ The controller of this vampire gets +2 hand size. A vampire may have no more tha
   holding_limit 2
   effect { put_in_play(self) }
   static { hand_size(bearer.controller, +2) }
+  draft {
+    text: """As above, and gain 1 blood when you play this card."""
+    mode as above {
+      effect {
+        put_in_play(self)
+        choose v: vampire where v.ready and v.controller == you { gain_blood(v, 1) }
+      }
+    }
+  }
 }

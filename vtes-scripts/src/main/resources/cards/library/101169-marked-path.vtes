@@ -26,4 +26,8 @@ card 101169 "Marked Path" {
       add_counters(self, 2, kind: "stealth")
     }
   }
+  draft {
+    text: """[aus] As [obf] above."""
+    mode [aus] as [obf]
+  }
 }

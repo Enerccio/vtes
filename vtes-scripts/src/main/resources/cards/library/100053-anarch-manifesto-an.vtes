@@ -10,4 +10,10 @@ The anarch with this equipment gets +1 stealth on actions that require an anarch
   }
   static during combat if combat.involves(bearer) and combat.opponent_of(bearer).titled
       and combat.opponent_of(bearer).sect != Anarch { strength(combat.opponent_of(bearer), +1) }
+  draft {
+    text: """As above, and a vampire becomes anarch when he or she equips this card."""
+    mode as above {
+      effect { if this.is_vampire { set_sect(this, Anarch) } }
+    }
+  }
 }

@@ -17,4 +17,8 @@ card 100788 "Freak Drive" {
     requires action.blocked and not action.ended
     effect { unlock(this) }
   }
+  draft {
+    text: """[pro] As [for] above."""
+    mode [pro] as [for]
+  }
 }

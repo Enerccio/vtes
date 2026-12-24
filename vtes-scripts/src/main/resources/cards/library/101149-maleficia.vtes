@@ -13,4 +13,14 @@ Put this card on an infernal vampire. This vampire may play cards that require M
   // "Burn this card if this vampire is not infernal": no printed card takes infernal away yet (not_infernal); tested
   // with a card made for the test (MaleficiaTest)
   on state_check if not bearer.infernal { burn(self) }
+  draft {
+    text: """Make a vampire you control infernal, and play this card as above."""
+    mode as above {
+      target v: vampire where v.controller == you
+      effect {
+        lasting game { gains_infernal(v) }
+        put_on(self, v)
+      }
+    }
+  }
 }

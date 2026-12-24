@@ -15,4 +15,8 @@ card 100748 "Flesh Bond" {
   mode [ANI] {
     strike { effect { end_combat() } }
   }
+  draft {
+    text: """[ser] As [ani] above."""
+    mode [ser] as [ani]
+  }
 }

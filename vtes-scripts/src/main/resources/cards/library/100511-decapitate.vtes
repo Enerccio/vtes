@@ -16,4 +16,8 @@ card 100511 "Decapitate" {
     when torpor_replacement if vampire == opponent
     effect { burn(opponent) }
   }
+  draft {
+    text: """[ani] As [pot] above."""
+    mode [ani] as [pot]
+  }
 }

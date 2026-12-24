@@ -138,7 +138,7 @@ final class ManualReference {
         same(RANGES, Catalog.RANGES);
         same(DIRECTIONS, Catalog.DIRECTIONS);
         for (Ir.CardProgram p : library.registry().cards()) {
-            rules.put(p, ScriptText.rules(ScriptText.official(p)));
+            rules.put(p, ScriptText.rules(ScriptText.printed(p)));
             Set<Object> in = new HashSet<>(p.tags().stream().map(t -> "#" + t).toList());
             p.modes().forEach(m -> look(m, in));
             in.forEach(o -> uses.computeIfAbsent(o, x -> new ArrayList<>()).add(p));

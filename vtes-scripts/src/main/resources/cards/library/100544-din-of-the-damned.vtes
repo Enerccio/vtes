@@ -12,4 +12,8 @@ Equipment and conviction [1 CONVICTION] cards cannot grant intercept this action
       acting_reaction_cost(this, 1, intercept_only: true)
     }
   }
+  draft {
+    text: """[aus] As above."""
+    mode [aus] as above
+  }
 }

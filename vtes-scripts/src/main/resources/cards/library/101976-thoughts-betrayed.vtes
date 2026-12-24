@@ -21,4 +21,8 @@ card 101976 "Thoughts Betrayed" {
     ruling "ANK 20210928-2": "cards that merely give the ability to strike are allowed"
     effect { lasting combat { cannot_play_strike_cards(opponent) } }
   }
+  draft {
+    text: """[aus] As [dom] above."""
+    mode [aus] as [dom]
+  }
 }

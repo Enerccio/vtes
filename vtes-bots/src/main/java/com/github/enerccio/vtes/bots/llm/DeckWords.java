@@ -57,7 +57,7 @@ public final class DeckWords {
             facts.add(t.poolCost() == null ? "" : t.poolCost() + " pool");
             facts.add(t.bloodCost() == null ? "" : t.bloodCost() + " blood");
         }
-        String text = t.text().replaceAll("\\s*\\n\\s*", " / ");
+        String text = p.says().replaceAll("\\s*\\n\\s*", " / ");
         return name(p) + " (" + facts.stream().filter(f -> !f.isBlank()).collect(Collectors.joining(", ")) + ")"
                 + (most == 0 ? "" : ": " + (text.length() <= most ? text : text.substring(0, most) + "..."));
     }

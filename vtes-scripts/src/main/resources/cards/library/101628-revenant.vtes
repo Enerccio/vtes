@@ -7,4 +7,8 @@ card 101628 "Revenant" {
 The employer gets +1 intercept."""
   }
   static { intercept(bearer, +1) }
+  draft {
+    text: """[!Tremere] As above."""
+    mode [Tremere antitribu] as above
+  }
 }

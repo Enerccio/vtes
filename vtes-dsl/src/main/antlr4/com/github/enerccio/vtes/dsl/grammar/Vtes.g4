@@ -19,7 +19,9 @@ cardDecl
 member
     : 'traits' '{' trait* '}'                                                     # traitsMember
     | 'tags' ident (',' ident)*                                                   # tagsMember
-    | 'mode' (BRACKET+ label=STRING? | label=STRING) '{' member* '}'              # modeMember
+    | 'mode' (BRACKET+ label=STRING? | label=STRING)? '{' member* '}'             # modeMember
+    | 'mode' marks+=BRACKET* label=STRING? 'as' (base+=BRACKET+ blabel=STRING? | word=ident) ('{' member* '}')?    # repeatMember
+    | 'draft' '{' (trait | member)* '}'                                           # draftMember
     | 'requires' expr                                                             # requiresMember
     | 'when' timing ('if' expr)?                                                  # whenMember
     | 'target' name=ident ':' type=ident ('in' zone=expr)? ('where' cond=expr)? SECRET?               # targetMember
@@ -120,6 +122,7 @@ ident
     : ID
     | 'card' | 'traits' | 'target' | 'range' | 'tag' | 'cost' | 'effect' | 'limit' | 'strike' | 'ability' | 'act' | 'terms' | 'passes'
     | 'at' | 'each' | 'shared' | 'per' | 'until' | 'during' | 'mode' | 'by' | 'tags' | 'native' | 'ruling' | 'replace'
+    | 'as' | 'draft'
     ;
 
 SECRET  : 'hidden' ;

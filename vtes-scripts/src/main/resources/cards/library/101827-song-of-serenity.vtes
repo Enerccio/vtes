@@ -15,4 +15,8 @@ card 101827 "Song of Serenity" {
     limit 1 per combat per minion
     effect { lasting combat { strength(opponent, -1) } }
   }
+  draft {
+    text: """[for] As [ani] above."""
+    mode [for] as [ani]
+  }
 }

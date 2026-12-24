@@ -22,4 +22,8 @@ card 101495 "Propaganda" {
       choose m: minion where m.ready and not m.locked and m.controller == action.target by action.target { lock(m) }
     }
   }
+  draft {
+    text: """[pot] As [pre] above."""
+    mode [pot] as [pre]
+  }
 }

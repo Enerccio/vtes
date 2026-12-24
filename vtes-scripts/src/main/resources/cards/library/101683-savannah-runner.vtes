@@ -23,4 +23,8 @@ card 101683 "Savannah Runner" {
     }
   }
   ruling "ANK 20210226": "the blood is burned as an effect, not a cost: no reduction, and none played without it"
+  draft {
+    text: """[ani] As [cel] above."""
+    mode [ani] as [cel]
+  }
 }

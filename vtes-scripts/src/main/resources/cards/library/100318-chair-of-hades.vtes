@@ -16,4 +16,8 @@ card 100318 "Chair of Hades" {
       or r.card_type == Vampire and vampire(r).capacity <= 2)
     effect { remove_from_game(r) }
   }
+  draft {
+    text: """[nec] As [NEC] above."""
+    mode [nec] as [NEC]
+  }
 }

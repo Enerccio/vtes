@@ -12,4 +12,8 @@ card 101545 "Raptor" {
     static { intercept(bearer, +1) }
     static during combat if combat.involves(bearer) { hand_size(combat.opponent_of(bearer).controller, -1) }
   }
+  draft {
+    text: """As [ani] above."""
+    mode as [ani]
+  }
 }

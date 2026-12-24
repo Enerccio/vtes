@@ -180,7 +180,8 @@ public final class CustomChecks {
         }
         nameProblem(decl.name()).ifPresent(p -> out.add(Diagnostic.error(decl.pos(), p)));
         traits(decl, program.traits(), crypt, out);
-        List<Ast.Mode> modes = decl.members().stream().filter(Ast.Mode.class::isInstance).map(Ast.Mode.class::cast).toList();
+        List<Ast.Mode> modes = new ArrayList<>(decl.members().stream().filter(Ast.Mode.class::isInstance).map(Ast.Mode.class::cast).toList());
+        draft(decl, program, modes, out);
         int allowed = program.tags().contains("combine_modes") || program.modes().stream().anyMatch(m -> m.tags().contains("combine_modes"))
                 ? COMBINED_MODES : MODES;
         if (modes.size() > allowed) {
@@ -259,6 +260,40 @@ public final class CustomChecks {
         }
     }
 
+    /** The draft block's text and the changes of its modes; the modes count among those of the card. */
+    private static void draft(Ast.CardDecl decl, Ir.CardProgram program, List<Ast.Mode> modes, List<Diagnostic> out) {
+        for (Ast.Member m : decl.members()) {
+            if (!(m instanceof Ast.Draft d)) {
+                continue;
+            }
+            for (Ast.Member x : d.members()) {
+                switch (x) {
+                    case Ast.Mode mode -> modes.add(mode);
+                    case Ast.Repeat r -> modes.add(new Ast.Mode(r.pos(), r.selectors(), r.label(), r.members()));
+                    default -> {
+                    }
+                }
+            }
+            if (program.draft() == null) {
+                continue;
+            }
+            text(d.pos(), "the draft text", program.draft().text(), out);
+            program.draft().modes().stream().map(Ir.ModeProgram::traits).filter(java.util.Objects::nonNull).distinct().forEach(t -> numbers(d.pos(), t, out));
+        }
+    }
+
+    private static void text(Ast.Pos pos, String what, String written, List<Diagnostic> out) {
+        if (written.length() > TEXT) {
+            out.add(Diagnostic.error(pos, what + " is too long: at most " + TEXT + " characters"));
+        }
+        if (written.codePoints().anyMatch(CustomChecks::hidden)) {
+            out.add(Diagnostic.error(pos, what + " has a character that can't be seen"));
+        }
+        if (LONG_NUMBER.matcher(written).find()) {
+            out.add(Diagnostic.error(pos, what + " has a number of more than 4 digits"));
+        }
+    }
+
     private static Optional<Ast.Act> act(List<Ast.Member> members) {
         return members.stream().flatMap(m -> m instanceof Ast.Mode mode ? mode.members().stream() : Stream.of(m))
                 .filter(Ast.Act.class::isInstance).map(Ast.Act.class::cast).findFirst();
@@ -302,15 +337,7 @@ public final class CustomChecks {
         if (t.types().size() > 2 || new HashSet<>(t.types()).size() < t.types().size()) {
             out.add(Diagnostic.error(pos, "a card has one type, or two different ones"));
         }
-        if (t.written().length() > TEXT) {
-            out.add(Diagnostic.error(pos, "the card text is too long: at most " + TEXT + " characters"));
-        }
-        if (t.written().codePoints().anyMatch(CustomChecks::hidden)) {
-            out.add(Diagnostic.error(pos, "the card text has a character that can't be seen"));
-        }
-        if (LONG_NUMBER.matcher(t.text()).find()) {
-            out.add(Diagnostic.error(pos, "the card text has a number of more than 4 digits"));
-        }
+        text(pos, "the card text", t.written(), out);
         if (t.requirement() != null && !requires(decl.members())) {
             out.add(Diagnostic.warning(pos, "a card with a 'requirement' is not offered until 'requires' says what must hold"));
         }
@@ -328,6 +355,10 @@ public final class CustomChecks {
         }
         range(pos, "capacity", t.capacity(), 1, CAPACITY, out);
         range(pos, "plays_as_capacity", t.playsAsCapacity(), 1, CAPACITY, out);
+        numbers(pos, t, out);
+    }
+
+    private static void numbers(Ast.Pos pos, Ir.Traits t, List<Diagnostic> out) {
         range(pos, "life", t.life(), t.types().contains(CardType.ALLY) || t.types().contains(CardType.RETAINER) ? 1 : 0, PRINTED, out);
         range(pos, "strength", t.strength(), 0, PRINTED, out);
         range(pos, "bleed", t.bleed(), 0, PRINTED, out);
@@ -379,6 +410,8 @@ public final class CustomChecks {
                     case Ast.Native n -> out.add(Diagnostic.error(n.pos(), "'native' is not for custom cards"));
                     case Ast.Ruling r -> out.add(Diagnostic.error(r.pos(), "'ruling' is not for custom cards: write a comment"));
                     case Ast.Mode mode -> members(mode.members(), each, choices);
+                    case Ast.Draft d -> members(d.members(), each, choices);
+                    case Ast.Repeat r -> members(r.members(), each, choices);
                     case Ast.Ability a -> {
                         part(a.pos());
                         members(a.members(), each, choices);

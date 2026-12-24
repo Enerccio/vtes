@@ -29,4 +29,8 @@ card 101985 "Tinglestripe" {
       }
     }
   }
+  draft {
+    text: """As [myt] above."""
+    mode as [myt]
+  }
 }

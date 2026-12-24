@@ -14,4 +14,8 @@ card 101223 "Mirror Walk" {
       on blocked_before_resolution { together { lock(blocker); end_action() } }
     }
   }
+  draft {
+    text: """[obf] As [tha] above."""
+    mode [obf] as [tha]
+  }
 }

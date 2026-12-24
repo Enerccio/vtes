@@ -27,6 +27,8 @@ final class VtesDocs {
             Map.entry("per", "Part of <code>limit N per scope [per subject]</code>."),
             Map.entry("shared", "<code>shared &lt;tag&gt;</code> — one limit across all cards with that tag (hunting_ground)."),
             Map.entry("holding_limit", "<code>holding_limit N [tag &lt;tag&gt;]</code> — a minion can have only N of this card (or of cards with the tag)."),
+            Map.entry("draft", "<code>draft { text: \"\"\"...\"\"\" mode [aus] as [cel] }</code> — what the card can do besides in a game with draft effects."),
+            Map.entry("as", "<code>mode [aus] as [cel] { … }</code> in a draft block — the [cel] mode with another requirement; <code>as above</code>: the card's only mode. In the braces: what is different."),
             Map.entry("tag", "Part of <code>holding_limit N tag &lt;tag&gt;</code>."),
             Map.entry("static", "<code>static [during timing] [if bool] { modifiers }</code> — continuous while the card is in play; recomputed on every read."),
             Map.entry("during", "Restricts a <code>static</code> block to a timing window."),

@@ -62,7 +62,7 @@ public final class ReplayService {
      * @throws NoLongerReplays when an answer is no longer one of the options, or the game ends in another way
      */
     public Replay replay(SavedGame save, CardRegistry registry) {
-        Game g = Game.start(registry, save.decks(), save.seed());
+        Game g = Game.start(save.registry(registry), save.decks(), save.seed());
         g.bargains(save.bargains()).pleas(save.pleas());
         if (save.human() < 0) {
             g.turnLimit(TURN_LIMIT);

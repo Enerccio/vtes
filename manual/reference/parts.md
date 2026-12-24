@@ -164,6 +164,14 @@ Of a strike: close, ranged (usable at both ranges), long or any.
 range ranged
 ```
 
+### draft
+
+What the card can do besides, in a game with draft effects. "as" repeats a mode of the card for another Discipline or clan; in braces behind it stands what is different.
+
+```kotlin
+draft { text: """[aus] As [cel] above.""" mode [aus] as [cel] }
+```
+
 ## Statements
 
 ### together

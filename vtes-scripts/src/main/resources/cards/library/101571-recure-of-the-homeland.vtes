@@ -9,4 +9,8 @@ The acting vampire leaves torpor. If this action is blocked, there is no combat.
   tags usable_locked
   act other undirected { stealth(+1); torpor_block() }
   effect { move_to_ready(this) }
+  draft {
+    text: """[Tzimisce] As above."""
+    mode [Tzimisce] as above
+  }
 }

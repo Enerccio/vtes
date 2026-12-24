@@ -6,4 +6,14 @@ Locations cost you 1 less blood or pool."""
   }
   tags unique, location
   static { tag_pool_cost(#location, -1, player: you, blood: true) }
+  draft {
+    text: """As above, an you may tap this card to discard a card from your hand."""
+    mode as above {
+      ability "discard" {
+        when any_time
+        cost { lock(self) }
+        effect { choose c: card in hand(you) { discard(c) } }
+      }
+    }
+  }
 }

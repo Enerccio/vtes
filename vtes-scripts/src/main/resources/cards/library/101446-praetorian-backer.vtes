@@ -13,4 +13,10 @@ Put this card on a non-Black Hand Sabbat vampire with a capacity above 6 to repr
   effect { put_on(self, v) }
   static { title(bearer, cardinal) }
   on state_check if you.ready_vampires(seraph: true) == 0 { burn(self) }
+  draft {
+    text: """As above, but put this card on any Sabbat vampire."""
+    mode as above {
+      target v: vampire where v.sect == Sabbat
+    }
+  }
 }

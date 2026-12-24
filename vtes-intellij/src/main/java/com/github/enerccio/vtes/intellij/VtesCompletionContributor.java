@@ -25,7 +25,7 @@ import java.util.Set;
 public final class VtesCompletionContributor extends CompletionContributor {
     private static final List<String> MEMBERS = List.of("traits", "tags", "mode", "requires", "when", "target", "cost",
             "effect", "terms", "passes", "act", "replace", "limit", "holding_limit", "static", "on", "ability", "strike",
-            "range", "by", "ruling", "native");
+            "range", "by", "ruling", "native", "draft");
     private static final List<String> STATEMENTS = List.of("together", "if", "choose", "for each", "let", "may", "either",
             "lasting", "on", "grant");
     private static final List<String> EXPRESSION_WORDS = List.of("not", "true", "false", "and", "or", "in", "where", "if");

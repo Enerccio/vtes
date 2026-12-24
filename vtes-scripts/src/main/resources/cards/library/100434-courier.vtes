@@ -14,4 +14,10 @@ Courier gets -1 intercept when attempting to block a vampire. When a minion you 
       if not self.locked { may { together { lock(self); move_to_ash_heap(c) } } }
     }
   }
+  draft {
+    text: """As above, but the Courier has 0 bleed."""
+    mode as above {
+      traits { bleed: 0 }
+    }
+  }
 }

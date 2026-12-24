@@ -13,4 +13,8 @@ card 100558 "Dissolution" {
       grant_optional_press(this, 1)
     }
   }
+  draft {
+    text: """[cel] As [pro] above."""
+    mode [cel] as [pro]
+  }
 }

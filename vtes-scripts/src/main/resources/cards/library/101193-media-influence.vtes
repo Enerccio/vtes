@@ -11,4 +11,8 @@ card 101193 "Media Influence" {
     act other undirected
     effect { for each v: vampire where v.ready and not v.locked and v.controller == you { gain_blood(v, 1) } }
   }
+  draft {
+    text: """[dom] As [pre] above."""
+    mode [dom] as [pre]
+  }
 }

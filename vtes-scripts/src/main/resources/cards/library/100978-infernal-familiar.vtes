@@ -12,4 +12,10 @@ card 100978 "Infernal Familiar" {
     on card_played if played.played_by == bearer and bearer.lacks_discipline_for(played) { add_counters(self, 1, kind: "investment") }
     on state_check if self.counters_of("investment") > bearer.capacity { burn(bearer) }
   }
+  draft {
+    text: """As above, but with 1 life."""
+    mode as [tha] {
+      traits { life: 1 }
+    }
+  }
 }

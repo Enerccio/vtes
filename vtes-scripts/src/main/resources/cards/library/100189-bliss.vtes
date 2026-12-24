@@ -19,4 +19,8 @@ card 100189 "Bliss" {
   }
   ruling "LSJ 20020416": "'usable by a vampire not involved in the current combat', one in torpor too"
   ruling "ANK 20181101": "'usable by a vampire not involved in the current combat', one in torpor too"
+  draft {
+    text: """[pre] (combat) As [DOM][PRE] above."""
+    mode [pre] [COMBAT] as [DOM][PRE][COMBAT]
+  }
 }

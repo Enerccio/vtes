@@ -936,7 +936,7 @@ final class Prims {
         if (p == null) {
             return -1;
         }
-        for (int i = p.modes().size() - 1; i >= 0; i--) {
+        for (int i = p.ownModes() - 1; i >= 0; i--) {
             Ir.ModeProgram mode = p.modes().get(i);
             if (mode.strikes().isEmpty() || mode.strikes().stream().anyMatch(st -> CombatTask.ranged(st.range()))
                     || mode.selector().disciplines().stream().noneMatch(x -> x.discipline() == d.discipline())
@@ -2877,7 +2877,7 @@ final class Prims {
                     int m = cardArg(g, a.get(2), env);
                     // employed by that vampire: the mode its Disciplines allow, the highest (LSJ 20080803: Trophy:
                     // Retainers), its cost paid as normal after its paying_cost window (Pack Alpha, RTR 20070707)
-                    for (int k = program.modes().size() - 1; k > 0; k--) {
+                    for (int k = program.ownModes() - 1; k > 0; k--) {
                         if (CardPlays.meetsRequirements(g, you, program, program.modes().get(k), m)) {
                             g.card(c).mode = k;
                             break;
@@ -2900,7 +2900,7 @@ final class Prims {
                     // an ally recruited by a minion outside an action (Piper): its mode by the minion's Disciplines
                     // (LSJ 20080803), its cost with the minion's reductions (Kuyén, Sébastien Goulet: ANK 20210913)
                     int m = cardArg(g, a.get(2), env);
-                    for (int k = program.modes().size() - 1; k > 0; k--) {
+                    for (int k = program.ownModes() - 1; k > 0; k--) {
                         if (CardPlays.meetsRequirements(g, you, program, program.modes().get(k), m)) {
                             g.card(c).mode = k;
                             break;

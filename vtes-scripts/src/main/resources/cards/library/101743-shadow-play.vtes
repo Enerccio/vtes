@@ -8,4 +8,8 @@ card 101743 "Shadow Play" {
   }
   mode [obt] { effect { stealth(+1) } }
   mode [OBT] { effect { stealth(+2) } }
+  draft {
+    text: """[obf] As [obt] above."""
+    mode [obf] as [obt]
+  }
 }

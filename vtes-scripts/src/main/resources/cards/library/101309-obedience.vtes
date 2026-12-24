@@ -24,4 +24,10 @@ card 101309 "Obedience" {
     }
   }
   ruling "ANK 20171212": "'about to enter combat with an acting younger vampire': its block has succeeded and the combat is about to begin; ending the action then, neither the lock nor ..."
+  draft {
+    text: """As [dom] above, but do not replace until your untap phase."""
+    mode as [dom] {
+      replace until unlock_phase(you)
+    }
+  }
 }

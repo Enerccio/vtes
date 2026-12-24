@@ -98,7 +98,39 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 | `ability ["label"] { … }` | An activated ability of a card in play: needs `when` or `act`. `by <methuselah>` says who may use it (default: the controller). |
 | `strike ["label"] { [range close\|ranged\|long\|any] effect { … } [ability { … }] }` | A strike the card provides; `range long` is usable only at long range, `range any` at either range without being a ranged strike (Nightstick's prevention). An `ability` inside it comes with the strike and is used before strikes are chosen (`when maneuver` or `when before_range`): using it chooses the strike (.44 Magnum's optional maneuver, Sniper Rifle's range setting; `design.md` → Strikes chosen early). |
 | `ruling "LSJ 19980302-2": "note"` | Cites a ruling; it must be a ruling of this card or one of its groups. |
+| `draft { … }` | An effect for limited play, only in a game with draft effects: [Draft effects](#draft-effects). |
 | `native "id"` | Escape hatch: a registered Java implementation replaces the script. |
+
+## Draft effects
+
+A `draft` block holds an effect printed for limited play (`docs/draft.md`). It counts only in a game with draft effects; without them the card is as if it had no block. It stands at card level, once, on a library card.
+
+```
+draft {
+  text: """[dom] As [aus] above, but do not replace until after combat."""
+  mode [dom] as [aus] { replace until combat_ends }
+}
+```
+
+| In the block | Meaning |
+|---|---|
+| `text: "…"` | The draft text. For an official card it is that of `data/draft/draft-effects.tsv` (`DraftEffectsTest`). A line's icon or clan must have its mode. |
+| `mode [cel] as [aus]` | The card's mode `[aus]`, for `[cel]`: the markers take the place of the mode's own and of the card's clan, Disciplines and path. No markers (`mode as [aus]`): for anyone. |
+| `mode [Tzimisce] as above` | The card's only mode, for a clan (written with spaces or `_`). |
+| `mode [cel] "name" as [aus] "other"` | A name for the mode, which the option shows (`draft` when there is none), and the name of the one it repeats. |
+| `mode [cel] as [aus] { … }` | The same with differences, below. |
+| `mode [cel] { … }`, `mode { … }` | An effect of its own. Nothing of the card is in it but its type and its costs: what stands at card level (`act`, `replace until`, `tags`, `static`) is written again if it is meant. |
+| nothing: `draft { }` | A master card can be played as printed without its requirements (clan, Discipline, path, `requires`). |
+
+What stands in the braces after `as` takes the place of **the same part** of the mode or of the card level:
+
+- `requires`, `when`, `act`, `cost`, `effect`, `terms`, `passes`, `replace until`, `limit`, `holding_limit`, `tags`: the one there was. `requires true` is no requirement. `tags` are all of them.
+- `target v`: the target of that name, in its place in the order. `on enters_play`: the triggers of that timing. `ability "x"`, `strike "x"`: the one of that name.
+- `static` and `ruling` come to those there are, as does anything that has no counterpart.
+- An empty `on enters_play { }` or `ability "x" { }` takes away what was there.
+- `traits { pool_cost: 4 }`: a `pool_cost`, `blood_cost`, `conviction_cost`, `life`, `strength` or `bleed` of its own.
+
+A target can't be taken away: write such a mode out, as an effect of its own (Gramle, Power of All). In the IR the block is `CardProgram.draft`; `CardProgram.withDraft()` is the card with these modes after its own.
 
 ## Statements
 

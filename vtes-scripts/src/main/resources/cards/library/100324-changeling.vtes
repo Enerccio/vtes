@@ -11,4 +11,8 @@ card 100324 "Changeling" {
     effect { bleed(+1) }
   }
   mode [VIC] { effect { stealth(+1) } }
+  draft {
+    text: """[ani] As [vic] above."""
+    mode [ani] as [vic]
+  }
 }

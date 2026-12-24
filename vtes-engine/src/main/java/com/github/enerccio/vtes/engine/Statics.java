@@ -605,7 +605,8 @@ final class Statics {
                     case "opposing_discipline_cost" -> out.add(new Effect("opposing_discipline_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1).with(a.size() > 3 && a.get(3) != null
                             ? List.of(Eval.expr(g, a.get(2), env), Eval.expr(g, a.get(3), env)) : List.of(Eval.expr(g, a.get(2), env))));
-                    case "retarget_cost" -> out.add(new Effect("retarget_cost", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
+                    case "retarget_cost" -> out.add(new Effect("retarget_cost", -1, Prims.intArg(g, a.get(0), env), null, -1,
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : -1));
                     case "plain_equipment_cost" -> out.add(new Effect("plain_equipment_cost", -1, Prims.intArg(g, a.get(1), env),
                             null, Prims.seatArg(g, a.get(0), env), -1));
                     case "play_from_ash_heaps" -> out.add(new Effect("play_from_ash_heaps", Prims.cardArg(g, a.get(0), env), 0, null,

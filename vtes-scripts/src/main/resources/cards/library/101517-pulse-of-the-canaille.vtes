@@ -20,4 +20,8 @@ card 101517 "Pulse of the Canaille" {
     effect { put_on(self, this) }
     static { bleed(bearer, +2) }
   }
+  draft {
+    text: """[PRE] As [AUS] above."""
+    mode [PRE] as [AUS]
+  }
 }

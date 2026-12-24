@@ -350,7 +350,7 @@ public final class LiveGame {
         for (int i = 0; i < save.decks().size(); i++) {
             bots.add(i == save.human() ? null : save.bot(i));
         }
-        LiveGame live = create(library, cards, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
+        LiveGame live = create(library, cards.withDraft(save.draft()), save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
                 save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList(), players, login);
         live.chat.addAll(chat);
         java.util.Map<Integer, String> reasons = new java.util.HashMap<>();
@@ -413,7 +413,7 @@ public final class LiveGame {
      */
     public SavedGame toSave(String id, String title, String scripts) {
         return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
-                bargains, pleas, traitors, plans, scripts()).with(players.stream().map(p -> p == null ? null : p.saved()).toList());
+                bargains, pleas, traitors, plans, scripts()).draft(cards.registry().draftEffects()).with(players.stream().map(p -> p == null ? null : p.saved()).toList());
     }
 
     /** The scripts of the custom cards that a replay needs: those in the decks, and those a plan may name. */
@@ -437,6 +437,10 @@ public final class LiveGame {
 
     public int human() {
         return human;
+    }
+
+    public List<Deck> decks() {
+        return decks;
     }
 
     /** No person plays: the bots play the whole game by themselves. */

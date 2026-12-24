@@ -23,4 +23,10 @@ Dauntain Black Magician can {move} a master{} discipline card from a{ny} vampire
       }
     }
   }
+  draft {
+    text: """As above, but with only 3 life."""
+    mode as above {
+      traits { life: 3 }
+    }
+  }
 }

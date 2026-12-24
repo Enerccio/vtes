@@ -1391,6 +1391,11 @@ public final class Game {
         return registry;
     }
 
+    /** Whether the cards' draft effects can be used in this game ({@link CardRegistry#withDraft}). */
+    public boolean draftEffects() {
+        return registry.draftEffects();
+    }
+
     Ir.CardProgram program(int iid) {
         CardInstance c = card(iid);
         Ir.CardProgram p = registry.get(c.cardId);
@@ -1399,7 +1404,8 @@ public final class Game {
                     p.traits(), List.of(), List.of(), null, List.of()));
         }
         if (c.merged < 0) {
-            return p;
+            // played or in play in a draft mode, it has that mode's requirement and costs
+            return p.drafted() && c.zone != Zone.HAND && c.zone != Zone.LIBRARY ? p.as(c.mode) : p;
         }
         Ir.CardProgram o = registry.get(card(c.merged).cardId);
         Ir.CardProgram adv = p.traits().advanced() ? p : o;
@@ -1409,7 +1415,7 @@ public final class Game {
 
     /** The card's program, the merged one for a merged vampire; empty for a card with no script. */
     java.util.Optional<Ir.CardProgram> find(int iid) {
-        return registry.find(card(iid).cardId).map(p -> card(iid).merged < 0 && !card(iid).placeholder ? p : program(iid));
+        return registry.find(card(iid).cardId).map(p -> card(iid).merged < 0 && !card(iid).placeholder && !p.drafted() ? p : program(iid));
     }
 
     /** The programs of merged vampires. */

@@ -18,4 +18,10 @@ Strike: 2R damage, with 1 optional maneuver each combat. After the bearer strike
       effect { maneuver() }
     }
   }
+  draft {
+    text: """As above, but this weapon costs 1 less pool."""
+    mode as above {
+      traits { pool_cost: 4 }
+    }
+  }
 }

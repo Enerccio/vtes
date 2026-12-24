@@ -56,7 +56,7 @@ final class PlayTask extends Task {
 
     @Override
     protected Step step(Game g) {
-        Ir.CardProgram program = g.program(play.card());
+        Ir.CardProgram program = g.program(play.card()).as(play.mode());
         Ir.Play p = mode(g).play();
         switch (state) {
             case TARGETS -> {

@@ -7,4 +7,10 @@ If the action is blocked, the resulting combat is at close range. Other effects 
   }
   when action_announced if action.acting == this
   effect { lasting action { close_range_each_round(this) } }
+  draft {
+    text: """As above, but do not replace until the end of this action."""
+    mode as above {
+      replace until action_resolved
+    }
+  }
 }

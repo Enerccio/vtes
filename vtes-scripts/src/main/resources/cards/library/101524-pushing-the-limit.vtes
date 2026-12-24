@@ -8,4 +8,8 @@ card 101524 "Pushing the Limit" {
   }
   mode [pot] { strike { effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 2, melee: true) } } } }
   mode [POT] { strike { effect { either { hand_strike(bonus: 3) } or { weapon_strike(bonus: 3, melee: true) } } } }
+  draft {
+    text: """[ani] As [pot] above."""
+    mode [ani] as [pot]
+  }
 }

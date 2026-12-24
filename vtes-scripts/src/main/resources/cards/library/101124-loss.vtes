@@ -15,4 +15,8 @@ card 101124 "Loss" {
   mode [QUI] {
     act bleed directed { bleed(+2) }
   }
+  draft {
+    text: """[qui] As [QUI] above."""
+    mode [qui] as [QUI]
+  }
 }

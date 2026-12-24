@@ -1552,7 +1552,7 @@ public final class Catalog {
         once("lock_failed_blockers", "For the rest of the action, minions whose block attempt fails become locked as the "
                 + "action resolves, unless it is blocked after all (Faceless Night [OBF], ANK 20190509, ANK 20171017).");
         standing("retarget_cost", "Minion cards that change the target of a bleed action cost more blood (life, for an ally): "
-                + "Narrow Minds.", req("blood", INT));
+                + "Narrow Minds; bleed_modifiers: action modifiers that increase the bleed too (its draft effect).", req("blood", INT), opt("bleed_modifiers", BOOL));
         effect("gain_discard_phase_action", "The Methuselah gets more discard phase actions this discard phase (Powerbase: Los "
                 + "Angeles).", req("player", METHUSELAH), req("amount", INT));
         effect("bleed_fails", "\"Instead, the bleed burns no pool, is unsuccessful\": the current bleed action succeeds but its "

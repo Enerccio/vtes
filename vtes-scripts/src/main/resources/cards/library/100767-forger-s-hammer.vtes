@@ -21,4 +21,8 @@ card 100767 "Forger's Hammer" {
     }
   }
   static { weapon_damage(bearer, +1) }
+  draft {
+    text: """[cel] As [pot] above."""
+    mode [cel] as [pot]
+  }
 }

@@ -8,4 +8,10 @@ Only usable before range is determined. Set the range for this round. Skip the d
   requires this.sect == Laibon and this.count_named_on("Aye") >= 3
   when before_range
   effect { either { set_range(close_range) } or { set_range(long_range) } }
+  draft {
+    text: """As above, but requires only two Aye."""
+    mode as above {
+      requires this.sect == Laibon and this.count_named_on("Aye") >= 2
+    }
+  }
 }

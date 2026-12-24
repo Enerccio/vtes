@@ -15,4 +15,10 @@ card 100301 "Carrion Crows" {
   mode [ANI] {
     effect { lasting combat { damage_at_strike_resolution(opponent, 2) } }
   }
+  draft {
+    text: """[pro] as [ani] above, but only for this round."""
+    mode [pro] as [ani] {
+      effect { lasting round { damage_at_strike_resolution(opponent, 1) } }
+    }
+  }
 }

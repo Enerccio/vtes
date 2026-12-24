@@ -254,7 +254,7 @@ public final class ScriptHelp {
         Map<Ir.CardProgram, Integer> length = new HashMap<>();
         Set<String> known = words.stream().map(Word::name).collect(Collectors.toSet());
         for (Ir.CardProgram p : library.registry().cards()) {
-            String rules = ScriptText.rules(ScriptText.official(p));
+            String rules = ScriptText.rules(ScriptText.printed(p));
             length.put(p, rules.length());
             Set<String> in = new HashSet<>();
             for (Matcher m = TOKEN.matcher(rules); m.find(); ) {
@@ -262,6 +262,9 @@ public final class ScriptHelp {
                 if (known.contains(t)) {
                     in.add(t);
                 }
+            }
+            if (p.draft() != null) {
+                in.add("draft");
             }
             in.forEach(w -> counts.merge(w, 1, Integer::sum));
             in.forEach(w -> out.computeIfAbsent(w, x -> new ArrayList<>()).add(p));
@@ -293,6 +296,7 @@ public final class ScriptHelp {
         part(out, "ability", "ability \"name\" { \u2026 }", "Something a card in play can do when its controller wants it. It needs a \"when\" or an \"act\" of its own.");
         part(out, "strike", "strike { range ranged effect { damage(opponent, 1) } }", "A strike, of a combat card, a weapon or a minion.");
         part(out, "range", "range ranged", "Of a strike: close, ranged (usable at both ranges), long or any.");
+        part(out, "draft", "draft { text: \"\"\"[aus] As [cel] above.\"\"\" mode [aus] as [cel] }", "What the card can do besides, in a game with draft effects. \"as\" repeats a mode of the card for another Discipline or clan; in braces behind it stands what is different.");
         statement(out, "together", "together { \u2026 }", "What the text joins with \"and\": it happens at the same time.");
         statement(out, "if", "if this.blood == 0 { \u2026 } else { \u2026 }", "Only when something is true.");
         statement(out, "choose", "choose v: vampire where v.ready", "A choice in the middle of an effect.");

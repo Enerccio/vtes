@@ -90,6 +90,9 @@ final class AstBuilder {
             case ModeMemberContext c -> new Ast.Mode(p,
                     c.BRACKET().stream().map(TerminalNode::getText).map(s -> s.substring(1, s.length() - 1).trim()).toList(),
                     c.label == null ? null : string(c.label), members(c.member()));
+            case RepeatMemberContext c -> new Ast.Repeat(p, brackets(c.marks), c.label == null ? null : string(c.label), brackets(c.base),
+                    c.blabel == null ? null : string(c.blabel), id(c.word), members(c.member()));
+            case DraftMemberContext c -> new Ast.Draft(p, c.trait().stream().map(this::trait).toList(), members(c.member()));
             case RequiresMemberContext c -> new Ast.Requires(p, expr(c.expr()));
             case WhenMemberContext c -> new Ast.When(p, timing(c.timing()), c.expr() == null ? null : expr(c.expr()));
             case TargetMemberContext c -> new Ast.Target(p, id(c.name), id(c.type), opt(c.zone), opt(c.cond), c.SECRET() != null);
@@ -114,6 +117,10 @@ final class AstBuilder {
             case NativeMemberContext c -> new Ast.Native(p, string(c.STRING().getSymbol()));
             default -> throw new IllegalStateException("unknown member " + m.getClass());
         };
+    }
+
+    private static List<String> brackets(List<Token> marks) {
+        return marks.stream().map(Token::getText).map(s -> s.substring(1, s.length() - 1).trim()).toList();
     }
 
     private Ast.Trait trait(TraitContext t) {
