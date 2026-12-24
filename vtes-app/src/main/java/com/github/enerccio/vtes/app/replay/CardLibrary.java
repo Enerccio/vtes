@@ -23,8 +23,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The compiled card scripts (compiled once, at start) and the deck lists. The deck lists are the files named in
@@ -59,7 +63,7 @@ public final class CardLibrary {
     /**
      * What a deck's author says about it, and the bots' plan for it; either may be null.
      *
-     * @param versions the deck as it is and as it was: the plan may name cards of any of them
+     * @param versions the deck as it is and as it was, with all its cards: the plan may name cards of any of them
      */
     public record About(String comments, String plan, Supplier<List<Deck>> versions) {
     }
@@ -150,25 +154,52 @@ public final class CardLibrary {
         }
     }
 
-    /** The plan the bots play a deck to, by the deck's name; null when it has none, or one that can't be used (which is logged). */
     public BotPlan botPlan(Deck deck) {
+        return botPlan(deck, registry);
+    }
+
+    /**
+     * The plan the bots play a deck to, by the deck's name; null when it has none, or one that can't be used (which is logged).
+     *
+     * @param registry the cards of the game: those of {@link #custom}
+     */
+    public BotPlan botPlan(Deck deck, CardRegistry registry) {
         String text = plan(deck.name());
         if (text == null || text.isBlank()) {
             return null;
         }
-        About about = stored.apply(deck.name());
         List<Integer> crypt = new ArrayList<>(deck.crypt());
         List<Integer> library = new ArrayList<>(deck.library());
-        for (Deck d : about == null ? List.<Deck>of() : about.versions().get()) {
+        for (Deck d : versions(deck.name())) {
             crypt.addAll(d.crypt());
             library.addAll(d.library());
         }
-        BotPlan plan = new BotPlan(text, new Deck(deck.name(), crypt.stream().distinct().sorted().toList(), library.stream().distinct().sorted().toList()));
-        return plans(deck, plan) == DeckPlan.Library.NONE ? null : plan;
+        BotPlan plan = new BotPlan(text, new Deck(deck.name(), known(crypt, registry), known(library, registry)));
+        return plans(deck, plan, registry) == DeckPlan.Library.NONE ? null : plan;
+    }
+
+    private static List<Integer> known(List<Integer> cards, CardRegistry registry) {
+        return cards.stream().distinct().sorted().filter(id -> registry.find(id).isPresent()).toList();
+    }
+
+    private List<Deck> versions(String deck) {
+        About about = stored.apply(deck);
+        return about == null ? List.of() : about.versions().get();
+    }
+
+    /** The numbers of the custom cards a game with the deck has to know: its own, and those of its versions when it has a plan, which may name them. */
+    public Set<Integer> custom(Deck deck) {
+        String plan = plan(deck.name());
+        return Stream.concat(Stream.of(deck), plan == null || plan.isBlank() ? Stream.empty() : versions(deck.name()).stream())
+                .flatMap(d -> Stream.concat(d.crypt().stream(), d.library().stream())).filter(CardRegistry::custom).collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    public DeckPlan.Library plans(Deck deck, BotPlan plan) {
+        return plans(deck, plan, registry);
     }
 
     /** The plan for a bot that plays the deck; none when it is null, or can't be used (any more). */
-    public DeckPlan.Library plans(Deck deck, BotPlan plan) {
+    public DeckPlan.Library plans(Deck deck, BotPlan plan, CardRegistry registry) {
         try {
             return plan == null ? DeckPlan.Library.NONE : plan.of(deck, registry);
         } catch (RuntimeException e) {
@@ -237,10 +268,11 @@ public final class CardLibrary {
      * What a model gets to play the deck by: its own strategy for it, worked out now if there is none yet (minutes),
      * and the lessons of its earlier games; the bots' plan when it can't be made. Null when there is nothing.
      *
+     * @param registry the cards of the game
      * @param of     as in {@link #notes}
      * @param clients makes the client of the model that works the strategy out
      */
-    public String modelPlan(Deck deck, String of, BiFunction<String, Toolbox, LlmClient> clients) {
+    public String modelPlan(Deck deck, CardRegistry registry, String of, BiFunction<String, Toolbox, LlmClient> clients) {
         DeckNotes notes = notes(of);
         if (notes == null) {
             return plan(deck.name());

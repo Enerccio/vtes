@@ -313,6 +313,7 @@
     <bean class="com.github.enerccio.vtes.app.decks.DeckShelf">
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" ref="deckService" />
+        <constructor-arg index="2" ref="customCards" />
     </bean>
     <!-- the users' own cards: the frames, icons and fonts they are drawn with (card-assets in the data folder, or the folder vtes.card-assets), the cards, the
          registries that hold them, and their pictures (custom-cards in the data folder) -->
@@ -332,6 +333,9 @@
     <bean id="customCards" class="com.github.enerccio.vtes.app.cards.CustomCards">
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" ref="customCardService" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.cards.ScriptHelp">
+        <constructor-arg ref="cardLibrary" />
     </bean>
     <bean class="com.github.enerccio.vtes.app.cards.CustomCardImages" init-method="start" destroy-method="stop">
         <constructor-arg index="0" ref="configuration" />

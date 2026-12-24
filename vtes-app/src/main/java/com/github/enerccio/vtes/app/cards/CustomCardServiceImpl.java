@@ -128,6 +128,13 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
 
     @Override
     @CommonTxReadOnly
+    public String name(User user, int number) throws Exception {
+        CustomCardNumber n = getRepository().number(number);
+        return n != null && (n.isSeen() || Objects.equals(n.getMadeBy(), user.getId())) ? n.getName() : null;
+    }
+
+    @Override
+    @CommonTxReadOnly
     public List<CustomCardVersion> versions(String uuid) throws Exception {
         CustomCard card = findForUser(uuid);
         return card == null ? List.of() : getRepository().versions(card);
@@ -173,6 +180,18 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
                 .orElseThrow(() -> new IllegalArgumentException("The card is not there any more, or it is not shared."));
         String name = ScriptText.copyName(card.getName());
         return made(name, card.isCrypt(), n -> ScriptText.copied(card.getDraft(), n, name), card.look(), number);
+    }
+
+    @Override
+    @CommonTx
+    public Own read(String script, Look look) throws Exception {
+        if (script.length() > SCRIPT) {
+            throw new IllegalArgumentException("The script is too long.");
+        }
+        String said = ScriptText.name(script);
+        String name = said == null ? "Imported card" : said;
+        List<Ir.CardProgram> cards = CardScripts.compileCustom(CustomChecks.FIRST_ID, ScriptText.copied(script, CustomChecks.FIRST_ID, name), null).scripts().cards();
+        return made(name, !cards.isEmpty() && cards.getFirst().traits().crypt(), n -> ScriptText.copied(script, n, name), look, null);
     }
 
     private Own made(String name, boolean crypt, Function<Integer, String> script, Look look, Integer copiedFrom) throws Exception {
@@ -247,10 +266,12 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
         return own(save(card), last);
     }
 
-    /** What decks call the card when it is gone. */
+    /** What decks call the card when it is gone: others go on knowing it by the name it had while it was shared. */
     private void named(CustomCard card, String name) throws Exception {
         CustomCardNumber n = getRepository().number(card.getNumber());
-        n.setName(name);
+        if (card.isShared() || !n.isSeen()) {
+            n.setName(name);
+        }
         n.setCrypt(card.isCrypt());
         n.setSeen(n.isSeen() || card.isShared() && last(card) != null);
         getRepository().saveNumber(n);

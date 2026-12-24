@@ -1106,6 +1106,56 @@ class LegaciesOfBloodRulingsTest {
         assertEquals(Zone.REMOVED, s.c(corpse).zone, log(s));
     }
 
+    /**
+     * Reanimated Corpse is recruited for X blood, X chosen as the action is announced, from zero (G00032, LSJ 20030502) to what
+     * the vampire has: X pathos counters as it enters play, 2 more at [THN], one burned each unlock phase.
+     */
+    @Test
+    void reanimatedCorpseRecruitedForX() {
+        for (boolean superior : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int v = s.ready("Anna", superior ? "Mister Schwartz" : "Marie-Pierre", 4);
+            String name = superior ? "Mister Schwartz" : "Marie-Pierre";
+            int corpse = s.card("Anna", "Reanimated Corpse", Zone.HAND);
+            s.turn("Anna", Phase.MINION);
+            List<String> offered = s.g.next().options().stream().map(Question.Option::label).filter(l -> l.contains("Corpse")).toList();
+            assertTrue(offered.contains(name + " recruits Reanimated Corpse [thn] (X = 0)") && offered.contains(name + " recruits Reanimated Corpse [thn] (X = 4)")
+                    && offered.stream().noneMatch(l -> l.contains("X = 5")), offered.toString());
+            s.run("Anna: " + name + " recruits Reanimated Corpse " + (superior ? "[THN]" : "[thn]") + " (X = 3)");
+            assertEquals(Zone.READY, s.c(corpse).zone, log(s));
+            assertEquals(1, s.c(v).counters, log(s));
+            assertEquals(superior ? 5 : 3, s.c(corpse).kinds.getOrDefault("pathos", 0), log(s));
+            assertEquals(2, s.c(corpse).counters, log(s));
+        }
+    }
+
+    /** Recruited for nothing it has no pathos counter with [thn] and is removed at once; with [THN] it has 2 (G00032). */
+    @Test
+    void reanimatedCorpseRecruitedForNothing() {
+        for (boolean superior : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Mister Schwartz", 4);
+            int corpse = s.card("Anna", "Reanimated Corpse", Zone.HAND);
+            s.turn("Anna", Phase.MINION).run("Anna: Mister Schwartz recruits Reanimated Corpse " + (superior ? "[THN]" : "[thn]") + " (X = 0)");
+            assertEquals(superior ? Zone.READY : Zone.REMOVED, s.c(corpse).zone, log(s));
+        }
+    }
+
+    /** Khobar Towers on an ally with a cost of X: X is what it was recruited for (ANK 20170716). */
+    @Test
+    void khobarTowersOnAnAllyOfX() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mister Schwartz", 4);
+        int khobar = s.card("Anna", "Khobar Towers, Al-Khubar", Zone.IN_PLAY);
+        int corpse = s.card("Anna", "Reanimated Corpse", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Mister Schwartz recruits Reanimated Corpse [thn] (X = 3)");
+        int pool = s.pool("Anna");
+        s.turn("Anna", Phase.UNLOCK).run("Anna: use Khobar Towers, Al-Khubar", "Anna: Reanimated Corpse");
+        assertTrue(s.c(khobar).locked, log(s));
+        assertEquals(Zone.REMOVED, s.c(corpse).zone, log(s));
+        assertEquals(pool + 3, s.pool("Anna"), log(s));
+    }
+
     /** Redistribution leaves out a Blood Brother in the uncontrolled region (LSJ 20061109). */
     @Test
     void redistributionNotUncontrolled() {

@@ -4,6 +4,7 @@ import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.DeckImport;
 import com.github.enerccio.vtes.app.decks.DeckLink;
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.CardNames;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.DeckList;
@@ -182,7 +183,7 @@ class ImportDialog extends Dialog {
     }
 
     static String label(Ir.CardProgram p) {
-        return CardPanel.name(p) + (p.traits().crypt() ? " (vampire, group " + p.traits().group() + ")" : "");
+        return CardPanel.name(p) + (p.traits().crypt() ? " (vampire, group " + p.traits().group() + ")" : "") + CardNames.number(p);
     }
 
     private void begin() {

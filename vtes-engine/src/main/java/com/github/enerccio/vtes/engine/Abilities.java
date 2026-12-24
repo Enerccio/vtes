@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.ArrayList;
@@ -171,6 +172,10 @@ final class Abilities {
         env.put("self", new Eval.CardRef(card));
         if (c.zone == Zone.ON_CARD) {
             env.put("bearer", new Eval.CardRef(c.host));
+        }
+        Ir.CardProgram program = g.program(card);
+        if (program != null && CardRegistry.is(program, CardType.ALLY) && CardPlays.xCost(program)) {
+            env.put("X", Math.max(0, c.costX)); // zero when it was put in play without its cost (G00110)
         }
         if (minion >= 0) {
             env.put("this", new Eval.CardRef(minion));

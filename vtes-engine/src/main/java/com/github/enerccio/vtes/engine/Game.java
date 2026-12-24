@@ -2901,6 +2901,7 @@ public final class Game {
         if (now && !wasInPlay) {
             raise("enters_play", -1, iid, Map.of("entering", new Eval.CardRef(iid)));
         } else if (!now && wasInPlay) {
+            c.costX = -1;
             // the cards stored on it are burned (G00028, LSJ 20021128)
             for (int s : List.copyOf(c.stored)) {
                 if (s == c.merged && c.zone == Zone.UNCONTROLLED) {

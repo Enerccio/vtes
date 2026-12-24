@@ -32,15 +32,23 @@ public interface DeckService extends OwnedService<StoredDeck, DeckRepository> {
     /** @param plan the bots' plan for the deck, or null */
     Shelved create(String name, String author, String description, Cards cards, String plan) throws Exception;
 
-    /** Changes what is written about a deck of the current user; its name gets a number as in {@link #create}. */
+    /**
+     * Changes what is written about a deck of the current user; its name gets a number as in {@link #create}.
+     *
+     * @throws IllegalArgumentException when it is to be shared and has a custom card that isn't
+     */
     StoredDeck describe(String uuid, String name, String author, String description, String tags, boolean shared) throws Exception;
 
-    /** Saves the cards of a deck of the current user as its next version; the last one is returned when nothing changed. */
+    /**
+     * Saves the cards of a deck of the current user as its next version; the last one is returned when nothing changed.
+     *
+     * @throws IllegalArgumentException when a custom card comes into a shared deck that isn't shared itself
+     */
     StoredDeckVersion addVersion(String uuid, Cards cards, String label) throws Exception;
 
     /**
      * Saves a step of an edit. The first step of an edit begins a version, the next ones change it, so an edit is one version
-     * however many cards it touches; an edit that ends where it began leaves none.
+     * however many cards it touches; an edit that ends where it began leaves none. Refused as in {@link #addVersion}.
      *
      * @param open the number of the version the edit began ({@link Edit#open} of its last step), null when it has none
      */
@@ -58,6 +66,19 @@ public interface DeckService extends OwnedService<StoredDeck, DeckRepository> {
 
     /** Gives a version of a deck of the current user a label, or takes it away. */
     void label(String uuid, int number, String label) throws Exception;
+
+    /**
+     * The decks that hold a custom card.
+     *
+     * @param own    the names of the current user's, by name
+     * @param shared of these, how many are shared
+     * @param others how many other users have in theirs
+     */
+    record Holding(List<String> own, int shared, int others) {
+    }
+
+    /** Which decks hold a custom card of the current user, those in the trash left out. */
+    Holding holding(int card) throws Exception;
 
     /** Puts a deck of the current user in the trash, or takes it out again. */
     void trash(String uuid, boolean trashed) throws Exception;

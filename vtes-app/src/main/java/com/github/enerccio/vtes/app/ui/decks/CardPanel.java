@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.app.ui.decks;
 
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.CardSets;
 import com.github.enerccio.vtes.engine.DeckList;
 import com.github.enerccio.vtes.engine.DeckRules;
@@ -37,6 +38,11 @@ class CardPanel extends Div {
             banned.addClassName("deck-problem");
             add(banned);
         }
+        if (CardRegistry.custom(p.id())) {
+            Div custom = new Div("Custom card " + p.id() + ": it counts here, not in tournaments");
+            custom.addClassName("deck-owned");
+            add(custom);
+        }
         Div text = new Div(p.traits().text());
         text.addClassName("card-text");
         add(text);
@@ -66,6 +72,13 @@ class CardPanel extends Div {
             add(banned);
         }
         add(new Div("This app has no script for the card yet. It counts in decks and in your collection, but a deck with it can't be played here."));
+    }
+
+    /** The mark of a custom card in a list. */
+    static Span custom() {
+        Span s = new Span("custom");
+        s.addClassName("card-custom");
+        return s;
     }
 
     static Image image(Ir.CardProgram p) {

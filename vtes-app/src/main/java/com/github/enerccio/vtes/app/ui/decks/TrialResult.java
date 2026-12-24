@@ -1,10 +1,10 @@
 package com.github.enerccio.vtes.app.ui.decks;
 
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.vtes.app.trials.StoredTrial;
 import com.github.enerccio.vtes.bots.TrialReport;
 import com.github.enerccio.vtes.bots.TrialReport.Round;
 import com.github.enerccio.vtes.dsl.ir.Ir;
-import com.github.enerccio.vtes.engine.CardRegistry;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
@@ -27,13 +27,13 @@ class TrialResult extends Div {
     private static final int COLUMN = 28;
 
     private final CardFinder.Host host;
-    private final CardRegistry registry;
+    /** What the user knows of the cards in the result shown. */
+    private Known known;
     /** What is unfolded; it stays so while a test goes on and is shown again and again. */
     private final Set<String> unfolded = new HashSet<>();
 
-    TrialResult(CardFinder.Host host, CardRegistry registry) {
+    TrialResult(CardFinder.Host host) {
         this.host = host;
-        this.registry = registry;
     }
 
     void clear() {
@@ -41,7 +41,8 @@ class TrialResult extends Div {
     }
 
     /** @param open whether its games still go on, so that every judgement is one of the moment */
-    void show(StoredTrial t, TrialReport r, boolean open) {
+    void show(Known known, StoredTrial t, TrialReport r, boolean open) {
+        this.known = known;
         removeAll();
         if (r.failed() > 0) {
             Div failed = line((r.failed() == 1 ? "One game" : r.failed() + " games") + " broke off with an error and " + (r.failed() == 1 ? "is" : "are") + " in no number here.");
@@ -323,9 +324,9 @@ class TrialResult extends Div {
     }
 
     private Component card(int id) {
-        Ir.CardProgram p = registry.find(id).orElse(null);
+        Ir.CardProgram p = known.registry().find(id).orElse(null);
         if (p == null) {
-            return new Span("card " + id);
+            return new Span(known.name(id));
         }
         Span s = new Span(CardPanel.name(p));
         s.addClassName("analysis-card");

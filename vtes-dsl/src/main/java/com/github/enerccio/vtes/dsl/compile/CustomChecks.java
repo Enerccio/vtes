@@ -9,9 +9,14 @@ import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.Token;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * What a custom card's script may not do, beyond the {@link ScriptChecks} of every card: it comes from a user of the server and
@@ -47,6 +52,8 @@ public final class CustomChecks {
     static final int CAPACITY = 11;
     static final int PRINTED = 20;
 
+    /** The types an {@code act} can stand on; an action modifier can have a mode that is an action (Consign to Oblivion). */
+    private static final Set<CardType> PLAYED_BY_ACTION = Set.of(CardType.ACTION, CardType.ACTION_MODIFIER, CardType.POLITICAL_ACTION, CardType.EQUIPMENT, CardType.ALLY, CardType.RETAINER);
     private static final Pattern LONG_NUMBER = Pattern.compile("\\d{5,}");
 
     private CustomChecks() {
@@ -163,21 +170,30 @@ public final class CustomChecks {
         if (tags > TAGS || program.tags().size() > TAGS) {
             out.add(Diagnostic.error(decl.pos(), "the card has too many tags: at most " + TAGS));
         }
+        if (Collections.disjoint(program.traits().types(), PLAYED_BY_ACTION) && !program.traits().types().isEmpty()) {
+            act(decl.members()).ifPresent(a -> out.add(Diagnostic.warning(a.pos(), "'act' says that playing the card is an action, but its type is "
+                    + String.join(" and ", program.traits().types().stream().map(t -> "[" + t.csvName().toUpperCase(Locale.ROOT) + "]").toList()) + ": nobody can play it so")));
+        }
         new Walk(out).members(decl.members(), 0, 0);
     }
 
+    private static Optional<Ast.Act> act(List<Ast.Member> members) {
+        return members.stream().flatMap(m -> m instanceof Ast.Mode mode ? mode.members().stream() : Stream.of(m))
+                .filter(Ast.Act.class::isInstance).map(Ast.Act.class::cast).findFirst();
+    }
+
     /** What is wrong with a card's name, if anything. */
-    public static java.util.Optional<String> nameProblem(String name) {
+    public static Optional<String> nameProblem(String name) {
         if (name.isBlank() || !name.equals(name.strip())) {
-            return java.util.Optional.of("the card needs a name, without spaces around it");
+            return Optional.of("the card needs a name, without spaces around it");
         }
         if (name.codePointCount(0, name.length()) > NAME) {
-            return java.util.Optional.of("the name is too long: at most " + NAME + " characters");
+            return Optional.of("the name is too long: at most " + NAME + " characters");
         }
         if (name.codePoints().anyMatch(c -> hidden(c) || c == '\n') || name.contains("|") || name.contains("@")) {
-            return java.util.Optional.of("the name has a character that is not allowed in names");
+            return Optional.of("the name has a character that is not allowed in names");
         }
-        return java.util.Optional.empty();
+        return Optional.empty();
     }
 
     /** Characters that can't be seen or that turn the text around them, the line break aside. */

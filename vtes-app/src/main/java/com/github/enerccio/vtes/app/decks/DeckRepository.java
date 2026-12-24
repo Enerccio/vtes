@@ -27,6 +27,9 @@ public interface DeckRepository extends OwnedRepository<StoredDeck> {
     /** The last version of each of the decks. */
     List<StoredDeckVersion> current(Collection<StoredDeck> decks) throws Exception;
 
+    /** The decks of all users, not deleted, whose last version holds the card. */
+    List<StoredDeck> holding(int card) throws Exception;
+
     StoredDeckVersion saveVersion(StoredDeckVersion version) throws Exception;
 
     /** Whether anyone has tested the version ({@code trials.StoredTrial}): then its cards stay as they were played. */

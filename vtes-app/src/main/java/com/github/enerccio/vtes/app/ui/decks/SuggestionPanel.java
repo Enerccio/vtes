@@ -2,7 +2,7 @@ package com.github.enerccio.vtes.app.ui.decks;
 
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.Holdings;
-import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.vtes.app.suggestions.WinningDeckArchive;
 import com.github.enerccio.vtes.app.trials.StoredTrial;
 import com.github.enerccio.vtes.app.trials.TrialService;
@@ -67,9 +67,10 @@ class SuggestionPanel extends Div {
      *
      * @param id         its id, as in {@link com.github.enerccio.vtes.app.decks.DeckShelf}
      * @param version    the version shown when it is not the last one, else null
+     * @param known      what the user knows of its cards
      * @param changeable whether the user may put cards in it here
      */
-    record Shown(String id, Integer version, Cards cards, Holdings holdings, boolean changeable) {
+    record Shown(String id, Integer version, Cards cards, Known known, Holdings holdings, boolean changeable) {
     }
 
     @Autowired
@@ -80,9 +81,6 @@ class SuggestionPanel extends Div {
 
     @Autowired
     private TrialService kept;
-
-    @Autowired
-    private ReplayService replays;
 
     private final CardFinder.Host host;
     private final Consumer<Cards> apply;
@@ -119,7 +117,7 @@ class SuggestionPanel extends Div {
     }
 
     private CardRegistry registry() {
-        return replays.library().registry();
+        return shown.known.registry();
     }
 
     void show(Shown deck) {
@@ -140,7 +138,7 @@ class SuggestionPanel extends Div {
             return;
         }
         boolean free = shown.holdings.kept() && onlyFree.getValue();
-        Suggestions s = archive.advisor().suggest(deck, free ? shown.holdings::free : null);
+        Suggestions s = archive.advisor().suggest(deck, free ? shown.holdings::free : null, registry());
         compared(s.compared());
         Set<Integer> seen = new HashSet<>();
         if (!s.gaps().isEmpty()) {
@@ -373,7 +371,7 @@ class SuggestionPanel extends Div {
             points.addClassName("suggestion-what");
             d.add(new Div(points, new Span(" victory points a game. " + (j == null ? "" : "So far: ") + TrialResult.verdict(r.difference(), "The changed deck"))));
         }
-        Div line = new Div(less(j == null ? r.games() + " games" + (t.getCards().equals(shown.cards.fingerprint()) ? "" : ", of the deck before a later change")
+        Div line = new Div(less(j == null ? r.games() + " games" + (t.getCards().equals(shown.cards.fingerprint(registry())) ? "" : ", of the deck before a later change")
                 : j.stopping() ? "Stopping" : !j.playing() ? "Waits for your other test to end" : j.finished() + " of " + t.getGames() + " games"
                 + (j.secondsLeft() < 0 ? "" : ", about " + TrialPanel.time(j.secondsLeft()) + " left")));
         if (j != null) {

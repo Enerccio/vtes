@@ -45,6 +45,15 @@ class CustomChecksTest {
                 "static { bleed(self, +1) }")));
     }
 
+    /** A card changed into an action whose type was left as it was. */
+    @Test
+    void anActionThatIsNoActionCard() {
+        String act = "act bleed directed { bleed(+1) }";
+        CardScripts.Result r = CardScripts.compileCustom(ID, script("type: [MASTER] text: \"(D) Bleed with +1 bleed.\"", act), null);
+        assertTrue(r.ok() && r.diagnostics().size() == 1 && r.diagnostics().getFirst().message().contains("its type is [MASTER]"), r.diagnostics().toString());
+        assertEquals(java.util.List.of(), CardScripts.compileCustom(ID, script("type: [ACTION] text: \"(D) Bleed with +1 bleed.\"", act), null).diagnostics());
+    }
+
     @Test
     void whatWouldOverflowTheParser() {
         refused(effect("gain_pool(you, " + "(".repeat(9000) + "1" + ")".repeat(9000) + ")"), "brackets are nested more than 40 deep");

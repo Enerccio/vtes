@@ -75,6 +75,9 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
      */
     String why(User user, int number) throws Exception;
 
+    /** What the user may call the card of that number: its name when it is theirs or was shared once, else null. */
+    String name(User user, int number) throws Exception;
+
     /** The versions of a card of the current user, the last one first; none for a card of others. */
     List<CustomCardVersion> versions(String uuid) throws Exception;
 
@@ -91,6 +94,12 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
      * copied by {@link CustomCardImages#copy}, which calls this.
      */
     Own copy(int number) throws Exception;
+
+    /**
+     * A new card of the current user from a script and a look that came from elsewhere ({@link CardFile}). It gets a number of its own; its art is
+     * given by {@link CustomCardImages#read}, which calls this.
+     */
+    Own read(String script, Look look) throws Exception;
 
     /**
      * Keeps the draft, whatever state the script is in. The number in it is the card's own, which publishing checks.

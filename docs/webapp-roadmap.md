@@ -95,7 +95,7 @@ loop of its own beside it. The loop in `PlatformModels.Client` stays, with the r
 
 ## Later
 
-Custom cards (`docs/custom-cards.md`: steps 1 to 6 are built, up to the card designer at `/cards` and trying a card at a test table and in a game; its use in decks and saved games, the help and a better editor are left), a statistics page over the saved games of a deck, and
+Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, their use in decks, games and saves, the help and `/card-guide`); what is left of them is a model that drafts a script, and the later choices under its open decisions. A statistics page over the saved games of a deck, and
 decks shared by link.
 
 **Player entities:** a computer player with a name, a model and a memory of its own, seated at a table like a person. It keeps the notes

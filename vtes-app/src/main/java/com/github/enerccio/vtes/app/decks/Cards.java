@@ -12,12 +12,17 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
- * The cards of a deck: VEKN card ids with their counts, also of official cards that have no script yet.
+ * The cards of a deck: VEKN card ids with their counts, also of official cards that have no script yet, and the numbers of custom cards.
  *
  * @param missing lines of the list that name no card there is, as written ("2x Name"); a deck with one can't be played
  */
@@ -95,10 +100,10 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
         return with(card.id(), card.traits().crypt(), by);
     }
 
-    /** The same by the id of an official card; an id of none changes nothing. */
+    /** The same by the id of an official card, or of any card the deck has already; another one changes nothing. */
     public Cards with(int card, int by) {
         CardSets.Official o = CardSets.card(card);
-        return o == null ? this : with(card, o.crypt(), by);
+        return o == null && count(card) == 0 ? this : with(card, o == null ? crypt.containsKey(card) : o.crypt(), by);
     }
 
     private Cards with(int card, boolean inCrypt, int by) {
@@ -132,44 +137,69 @@ public record Cards(Map<Integer, Integer> crypt, Map<Integer, Integer> library, 
         return out;
     }
 
-    /** What changed since an earlier version, card by card ("+2 Villein"); what came in first. */
+    /** The numbers of the custom cards in it. */
+    public Set<Integer> custom() {
+        return Stream.concat(crypt.keySet().stream(), library.keySet().stream()).filter(CardRegistry::custom).collect(Collectors.toCollection(TreeSet::new));
+    }
+
     public List<String> since(Cards before, CardRegistry registry) {
+        return since(before, Known.official(registry));
+    }
+
+    /** What changed since an earlier version, card by card ("+2 Villein"); what came in first. */
+    public List<String> since(Cards before, Known known) {
         Map<Integer, Integer> change = new TreeMap<>(all());
         before.all().forEach((card, n) -> change.merge(card, -n, Integer::sum));
         List<String> in = new ArrayList<>();
         List<String> out = new ArrayList<>();
         change.forEach((card, n) -> {
-            String name = registry.find(card).map(p -> p.name() + (p.traits().advanced() ? " (ADV)" : "")).orElseGet(() -> CardSets.card(card) == null ? "card " + card : CardSets.card(card).name());
             if (n != 0) {
-                (n > 0 ? in : out).add((n > 0 ? "+" : "\u2212") + Math.abs(n) + " " + name);
+                (n > 0 ? in : out).add((n > 0 ? "+" : "\u2212") + Math.abs(n) + " " + known.name(card));
             }
         });
         in.addAll(out);
         return in;
     }
 
-    /** As text that VDB reads; the unknown cards stand at its end, as they were written. */
     public String text(String name, String author, String description, CardRegistry registry) {
-        String text = DeckList.write(whole(name), author, description, registry);
+        return text(name, author, description, Known.official(registry));
+    }
+
+    /** As text that VDB reads, but for the lines of custom cards; the unknown cards stand at its end, as they were written. */
+    public String text(String name, String author, String description, Known known) {
+        String text = DeckList.write(whole(name), author, description, known.registry(), id -> known.lost().containsKey(id) ? known.lost().get(id).name() : null);
         return missing.isEmpty() ? text : text + "\n" + String.join("\n", missing) + "\n";
     }
 
-    /** The same for the same cards only: by it something known of a deck is told from what was known before a change. */
-    public String fingerprint() {
+    /**
+     * The same for the same cards only: by it something known of a deck is told from what was known before a change. A custom card is the
+     * same as long as its script is.
+     */
+    public String fingerprint(CardRegistry registry) {
+        String scripts = custom().stream().map(id -> "|" + id + ":" + registry.find(id).map(Ir.CardProgram::version).orElse("")).collect(Collectors.joining());
         try {
             byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest((text(crypt) + "|" + text(library)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    .digest((text(crypt) + "|" + text(library) + scripts).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             return java.util.HexFormat.of().formatHex(hash, 0, 16);
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
     }
 
-    /** Why the deck can't be played, or null when it can. */
     public String problem(CardRegistry registry) {
+        return problem(Known.official(registry));
+    }
+
+    /** Why the deck can't be played, or null when it can. */
+    public String problem(Known known) {
+        CardRegistry registry = known.registry();
         int unscripted = unscripted(registry).size();
-        long unknown = all().keySet().stream().filter(id -> registry.find(id).isEmpty()).count() - unscripted + missing.size();
+        List<String> lost = custom().stream().map(known.lost()::get).filter(Objects::nonNull).map(l -> l.why().replaceFirst("\\.$", "")).toList();
+        long unknown = all().keySet().stream().filter(id -> registry.find(id).isEmpty()).count() - unscripted - lost.size() + missing.size();
         List<String> out = new ArrayList<>();
+        if (!lost.isEmpty()) {
+            out.add(lost.getFirst() + (lost.size() == 1 ? "" : lost.size() == 2 ? " (and another custom card)" : " (and " + (lost.size() - 1) + " more custom cards)"));
+        }
         if (unknown > 0) {
             out.add(unknown == 1 ? "a card is not known" : unknown + " cards are not known");
         }

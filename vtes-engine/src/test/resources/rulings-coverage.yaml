@@ -1252,8 +1252,8 @@
 - ruling_of: 101048  # Khobar Towers, Al-Khubar: If used on an ally with a cost of X, X pool are gained. The value of X is the one set when the ally was recruited . [ANK 20170716] [RTR 20020501]
   ref: ANK 20170716
   hash: "45941ec7"
-  status: not-testable
-  why: "no ally with a cost of X is scripted"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.khobarTowersOnAnAllyOfX]
 - ruling_of: 101048  # Khobar Towers, Al-Khubar: The effect is ordered as the acting Methuselah wishes during his unlock phase (eg. can be used on {101293|Nocturn} before it burns). [ANK 20170625]
   ref: ANK 20170625
   hash: "1a8736df"

@@ -1859,7 +1859,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Amaranth may be played on him again (`CombatState.torporAgain`). Cards in a combat card's "as played" window may come
     from a ready minion outside the combat (tag `bystander`) or one in torpor (`from_torpor`): Bliss. Damage an effect
     deals in the torpor, additional-strike or press step, not a strike's, is resolved at the round's end (Potio
-    Martyrium). A cost of X reads as 0 where a card's cost is compared (Reanimated Corpse for Summon History). Morphean
+    Martyrium). A cost of X reads as 0 where a card's cost is compared (Reanimated Corpse for Summon History). **An ally with a cost of X**
+    (Reanimated Corpse) is recruited with each X the minion can pay as an action of its own; the ally keeps it (`CardInstance.costX`, until
+    it leaves play), its script reads it as `X`, and `capacity_or_cost` gives it as what the ally cost (Khobar Towers, ANK 20170716): zero
+    when it came into play without its cost. `capacity_or_cost` counts pool and blood of an ally; an action card that became
+    one has a cost of zero (Set's Curse, LSJ 20080804). Morphean
     Blow goes on the opponent only once the combat has ended, so Telepathic Tracking drops it. Momentary Delay is offered
     after a slave took the blocker's combat; Hay Ride's card is played after the block's combat and never replaced; Byzar
     yielded in a contest is burned; Raw Recruit's second action is an action to put a vampire into play (no sterile
@@ -2126,7 +2130,8 @@ vtes/
   after the card is edited. The registry, the checks and the limits, the cards in the database (`app.cards`: `CustomCardService`,
   `CustomCards` for the registries), their pictures (`app.cards.draw`, frames and fonts from the folder `card-assets`), the pages
   (`ui.cards`, `/cards`) and the ways to try a card (`TableSetup` and `TableFacts` in the engine, `CardCheck` in the bots, `CardTries`)
-  are built, the use in decks and saved games is planned: `docs/custom-cards.md`, ENGINE-CONV-043 and 044.
+  are built, and so are their use in decks, games and saves (`Known`, `GameCards`, `SavedGames`) and the help for writing them
+  (`ScriptHelp`, `/card-guide`): `docs/custom-cards.md`, ENGINE-CONV-043 and 044.
 - **Idea, not built (2026-11-27): a legacy script set, the cards exactly as printed.** A second set of scripts beside
   `vtes-scripts` (say `vtes-scripts-legacy`, the same one-file-per-card layout), for playing a card as it was originally
   written: the Jyhad printing and other pre-errata wordings, **with no rulings and no errata applied**: the script follows

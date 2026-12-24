@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** What makes a deck legal (Rulebook p. 3, and the VEKN's banned cards). */
 public final class DeckRules {
@@ -60,6 +61,12 @@ public final class DeckRules {
             }
         }
         return out;
+    }
+
+    /** What a tournament has against the deck though it can be played here: its custom cards. Null when there are none. */
+    public static String note(Deck deck) {
+        long n = Stream.concat(deck.crypt().stream(), deck.library().stream()).filter(CardRegistry::custom).distinct().count();
+        return n == 0 ? null : "Not legal in tournaments: " + (n == 1 ? "1 custom card." : n + " custom cards.");
     }
 
     private static String cards(int n) {

@@ -1,6 +1,5 @@
 package com.github.enerccio.vtes.app.assistant;
 
-import com.github.enerccio.vtes.engine.CardRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +34,7 @@ final class Briefing {
         return t.question().length() + Math.min(ANSWER, t.answer().length());
     }
 
-    static String question(Talk talk, Seen deck, String question, CardRegistry registry) {
+    static String question(Talk talk, Seen deck, String question) {
         StringBuilder b = new StringBuilder();
         int from = from(talk);
         if (!talk.turns().isEmpty()) {
@@ -55,7 +54,7 @@ final class Briefing {
         if (!talk.proposals().isEmpty()) {
             b.append("THE CHANGES YOU PROPOSED\n");
             for (Talk.Proposal p : last(talk.proposals(), PROPOSALS)) {
-                b.append("- change ").append(p.number()).append(": ").append(p.change().words(registry)).append(": ").append(switch (p.state()) {
+                b.append("- change ").append(p.number()).append(": ").append(p.change().words(deck.known())).append(": ").append(switch (p.state()) {
                     case APPLIED -> "the person APPLIED it";
                     case DISCARDED -> "the person DISCARDED it: don't propose it again";
                     case OPEN -> "the person has not decided; it is NOT in the deck";
@@ -67,20 +66,20 @@ final class Briefing {
             b.append("THE TESTS PLAYED IN THIS CONVERSATION\n");
             for (Talk.Tested t : last(talk.tests(), TESTS)) {
                 b.append("- ").append(t.what()).append(" (").append(t.games()).append(" games): ").append(t.result())
-                        .append(t.before().equals(deck.cards().fingerprint()) ? "" : " [the deck had other cards then]").append('\n');
+                        .append(t.before().equals(deck.cards().fingerprint(deck.registry())) ? "" : " [the deck had other cards then]").append('\n');
             }
             b.append('\n');
         }
         if (talk.seen() != null) {
-            List<String> changed = deck.cards().since(talk.seen(), registry);
+            List<String> changed = deck.cards().since(talk.seen(), deck.known());
             b.append(changed.isEmpty() ? "The deck has not changed since your last answer.\n\n"
                     : "THE DECK HAS CHANGED since your last answer (by an applied change, an undo or the person's own edit): " + String.join(", ", changed) + "\n\n");
         }
-        return b.append("THE DECK NOW\n").append(deck.words(registry)).append("\n\nTHE PERSON'S NEW QUESTION\n").append(question).toString();
+        return b.append("THE DECK NOW\n").append(deck.words()).append("\n\nTHE PERSON'S NEW QUESTION\n").append(question).toString();
     }
 
-    static String review(Seen deck, CardRegistry registry) {
-        return "Review this deck, and hand your report in with submit_report.\n\nTHE DECK\n" + deck.words(registry);
+    static String review(Seen deck) {
+        return "Review this deck, and hand your report in with submit_report.\n\nTHE DECK\n" + deck.words();
     }
 
     private static <T> List<T> last(List<T> all, int n) {

@@ -36,6 +36,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -51,6 +53,7 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
     private static final float ART_QUALITY = 0.93f;
     private static final int WINDOWS = 8;
     private static final int DRAFTS = 16;
+    private static final int PLAYED = 500;
     /** How much art one user may keep, of all their cards and versions together, in MB. */
     private static final int MOST_ART = Integer.getInteger("vtes.card-art-mb", 200);
 
@@ -64,6 +67,10 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
         public Picture(String key, byte[] jpeg) {
             this(key, jpeg, List.of());
         }
+    }
+
+    /** A card of a saved game that is another one now. */
+    private record Played(int number, String script, Look look, String art) {
     }
 
     private record Window(int number, String art, Look.Crop crop, boolean crypt) {
@@ -91,6 +98,14 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Picture> eldest) {
             return size() > DRAFTS;
+        }
+    });
+
+    /** The cards of saved games that pages were given pictures of, by the pictures' keys; none can be asked for that wasn't given. */
+    private final Map<String, Played> played = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Played> eldest) {
+            return size() > PLAYED;
         }
     });
 
@@ -171,6 +186,30 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
         Own copy = service.copy(number);
         keep(copy.card().getUuid(), copy.card().getNumber(), Files.readAllBytes(art));
         return service.own(copy.card().getUuid());
+    }
+
+    /** A card of the current user as a file, its draft as it is now. */
+    public byte[] file(String uuid) throws Exception {
+        CustomCard c = own(uuid).card();
+        return new CardFile(c.getDraft(), c.look(), art(uuid)).zip();
+    }
+
+    /**
+     * A new card of the current user from such a file, whoever wrote it.
+     *
+     * @throws IllegalArgumentException when it can't be used, with the reason for people
+     */
+    public Own read(byte[] file) throws Exception {
+        CardFile f = CardFile.read(file);
+        byte[] jpeg = f.art() == null ? null : Pictures.jpeg(ArtReader.read(f.art()), ART_QUALITY); // before there is a card
+        if (jpeg != null) {
+            room(jpeg.length);
+        }
+        Own made = service.read(f.script(), f.look());
+        if (jpeg != null) {
+            keep(made.card().getUuid(), made.card().getNumber(), jpeg);
+        }
+        return service.own(made.card().getUuid());
     }
 
     private void keep(String uuid, int number, byte[] jpeg) throws Exception {
@@ -265,6 +304,52 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
             delete(number, "card-", Set.of(file.getFileName().toString()));
             return new Picture(key, jpeg);
         }
+    }
+
+    /**
+     * The addresses of the pictures of a saved game's cards, by number. A card that is still the same has its own picture; another one
+     * is drawn as it was then, with the look and the art it has now when the user may see those, else plain.
+     *
+     * @param scripts as {@link com.github.enerccio.vtes.app.replay.SavedGame#cards} has them
+     */
+    public Map<Integer, String> played(User user, Map<Integer, String> scripts) throws Exception {
+        Map<Integer, String> out = new TreeMap<>();
+        if (scripts.isEmpty()) {
+            return out;
+        }
+        Map<Integer, Published> now = service.usable(user, scripts.keySet()).stream().collect(Collectors.toMap(Published::number, p -> p));
+        for (Map.Entry<Integer, String> e : scripts.entrySet()) {
+            int number = e.getKey();
+            Published p = now.get(number);
+            if (p != null && p.version().getScript().equals(e.getValue())) {
+                out.put(number, "card-image/" + number + ".jpg?v=" + key(p));
+                continue;
+            }
+            Look look = p == null ? Look.DEFAULT.copyright(Look.COPYRIGHT) : signed(p.version().look(), p.owner());
+            String art = p == null ? null : p.version().getArt();
+            String key = hash(String.join("\u0000", painter.stamp(), String.valueOf(number), e.getValue(), look.json(), String.valueOf(art)).getBytes(StandardCharsets.UTF_8));
+            played.put(key, new Played(number, e.getValue(), look, art));
+            out.put(number, "card-image/played/" + key + ".jpg?v=" + key);
+        }
+        return out;
+    }
+
+    /** A picture {@link #played(User, Map)} gave the address of, null when that was too long ago. */
+    public Picture played(String key) throws IOException {
+        Played p = played.get(key);
+        if (p == null) {
+            return null;
+        }
+        Picture kept = drafts.get(key);
+        if (kept == null) {
+            CardPainter.Drawn d = draw(p.number, CardScripts.compileCustom(p.number, p.script, null), p.look, p.art, "");
+            if (d == null) {
+                return null;
+            }
+            kept = new Picture(key, Pictures.jpeg(d.image(), QUALITY));
+            drafts.put(key, kept);
+        }
+        return kept;
     }
 
     /** What the picture of the current user's draft is known by, null when the card is not theirs. */

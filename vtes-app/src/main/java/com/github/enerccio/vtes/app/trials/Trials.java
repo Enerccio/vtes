@@ -2,9 +2,11 @@ package com.github.enerccio.vtes.app.trials;
 
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.vtes.app.cards.CustomCards;
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.vtes.app.decks.StoredDeck;
 import com.github.enerccio.vtes.app.decks.StoredDeckVersion;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
@@ -12,6 +14,7 @@ import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.bots.DeckPlan;
 import com.github.enerccio.vtes.bots.DeckTrial;
 import com.github.enerccio.vtes.bots.TrialReport;
+import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.shared.Registration;
@@ -35,6 +38,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Stream;
 
 /**
  * Plays the users' trials of decks ({@link DeckTrial}) in the background, whether their page is open or not. All of them share a
@@ -197,6 +201,9 @@ public class Trials implements InitializingBean, DisposableBean {
     private DeckShelf shelf;
 
     @Autowired
+    private CustomCards customs;
+
+    @Autowired
     private TrialService trials;
 
     @Autowired
@@ -239,7 +246,7 @@ public class Trials implements InitializingBean, DisposableBean {
     public Map<Field, Integer> sizes(String deck) throws Exception {
         Map<Field, Integer> out = new EnumMap<>(Field.class);
         for (Field f : Field.values()) {
-            out.put(f, field(f, deck).size());
+            out.put(f, field(f, deck, customs.of(user)).size());
         }
         return out;
     }
@@ -294,16 +301,19 @@ public class Trials implements InitializingBean, DisposableBean {
         StoredDeck held = null;
         DeckTrial.Entrant tested;
         DeckTrial.Entrant other = null;
+        CardRegistry registry;
         if (bundled != null) {
             if (!bundled.playable()) {
                 throw new IllegalArgumentException("the deck can't be played: " + bundled.problem());
             }
             name = bundled.name();
             t.setBundled(name);
-            t.setCards(Cards.of(bundled.deck(), List.of()).fingerprint());
             Cards cards = Cards.of(bundled.deck(), List.of());
-            Deck changed = r.proposed() == null ? null : proposed(t, cards, r.proposed(), name);
-            DeckPlan plan = plan(library.plan(name), changed == null ? List.of(bundled.deck()) : List.of(bundled.deck(), changed));
+            Known known = known(List.of(cards), r);
+            registry = registry(List.of(cards), r);
+            t.setCards(cards.fingerprint(registry));
+            Deck changed = r.proposed() == null ? null : proposed(t, cards, r.proposed(), name, known);
+            DeckPlan plan = plan(library.plan(name), changed == null ? List.of(bundled.deck()) : List.of(bundled.deck(), changed), registry);
             tested = new DeckTrial.Entrant(bundled.deck(), plan);
             if (changed != null) {
                 other = tested;
@@ -320,18 +330,21 @@ public class Trials implements InitializingBean, DisposableBean {
             StoredDeckVersion v = version(versions, r.version() == null ? versions.getFirst().getNumber() : r.version());
             StoredDeckVersion w = r.against() == null ? null : version(versions, r.against());
             // the plan knows the cards of every version, so it goes on after an edit and serves both sides of a comparison
-            List<Deck> lists = new ArrayList<>(versions.stream().map(x -> x.cards().deck(held(s), library.registry())).toList());
-            Deck changed = r.proposed() == null ? null : proposed(t, v.cards(), r.proposed(), held(s));
+            List<Cards> all = versions.stream().map(StoredDeckVersion::cards).toList();
+            Known known = known(all, r);
+            registry = registry(all, r);
+            List<Deck> lists = new ArrayList<>(all.stream().map(x -> x.deck(held(s), known.registry())).toList());
+            Deck changed = r.proposed() == null ? null : proposed(t, v.cards(), r.proposed(), held(s), known);
             if (changed != null) {
                 lists.add(changed);
             }
-            DeckPlan plan = plan(held.getPlan(), lists);
+            DeckPlan plan = plan(held.getPlan(), lists, registry);
             t.setDeck(held);
             t.setVersion(v.getNumber());
             t.setAgainst(w == null ? null : w.getNumber());
-            t.setCards(v.cards().fingerprint());
-            tested = new DeckTrial.Entrant(playable(v, held(s)), plan);
-            other = w == null ? null : new DeckTrial.Entrant(playable(w, held(s)), plan);
+            t.setCards(v.cards().fingerprint(registry));
+            tested = new DeckTrial.Entrant(playable(v, held(s), known), plan);
+            other = w == null ? null : new DeckTrial.Entrant(playable(w, held(s), known), plan);
             if (changed != null) {
                 other = tested;
                 tested = new DeckTrial.Entrant(changed, plan);
@@ -340,7 +353,7 @@ public class Trials implements InitializingBean, DisposableBean {
         List<DeckTrial.Entrant> field = new ArrayList<>();
         for (Field f : Field.values()) {
             if (r.field().contains(f)) {
-                field.addAll(field(f, r.deck()));
+                field.addAll(field(f, r.deck(), registry));
             }
         }
         if (field.isEmpty()) {
@@ -350,7 +363,7 @@ public class Trials implements InitializingBean, DisposableBean {
         t.setBot(r.bot());
         t.setGames(r.games());
         t.setSeed(ThreadLocalRandom.current().nextLong(1, 1_000_000_000));
-        DeckTrial trial = new DeckTrial(library.registry(), new DeckTrial.Setup(tested, other, field, r.games(), t.getSeed(), r.bot()));
+        DeckTrial trial = new DeckTrial(registry, new DeckTrial.Setup(tested, other, field, r.games(), t.getSeed(), r.bot()));
         t = trials.save(t);
         Job job = new Job(t, r.deck(), name, user.getId(), trial);
         job.run = Runs.run(RUN, job::label).owner(job.user).currentPage().quiet().hold(held, Runs.Mode.READ).onStop(job::stop).start();
@@ -360,6 +373,23 @@ public class Trials implements InitializingBean, DisposableBean {
         }
         next();
         return job;
+    }
+
+    /** What the user knows of the cards of a trial. */
+    private Known known(List<Cards> decks, Request r) {
+        return customs.known(user, r.proposed() == null ? decks : Stream.concat(decks.stream(), Stream.of(r.proposed())).toList());
+    }
+
+    /** The cards of a trial: the official ones and the custom ones that are in it. */
+    private CardRegistry registry(List<Cards> decks, Request r) throws Exception {
+        List<Cards> all = new ArrayList<>(decks);
+        if (r.proposed() != null) {
+            all.add(r.proposed());
+        }
+        if (r.field().contains(Field.OWN)) {
+            this.decks.own().forEach(s -> all.add(s.cards()));
+        }
+        return customs.of(user, all);
     }
 
     private static String held(DeckService.Shelved s) {
@@ -372,51 +402,51 @@ public class Trials implements InitializingBean, DisposableBean {
     }
 
     /** The changed list as a deck; what it changes is kept with the trial. */
-    private Deck proposed(StoredTrial t, Cards before, Cards after, String name) {
-        String problem = after.problem(library.registry());
+    private Deck proposed(StoredTrial t, Cards before, Cards after, String name, Known known) {
+        String problem = after.problem(known);
         if (problem != null) {
             throw new IllegalArgumentException("the change can't be played: " + problem);
         }
-        List<String> change = after.since(before, library.registry());
+        List<String> change = after.since(before, known);
         if (change.isEmpty()) {
             throw new IllegalArgumentException("the change changes nothing");
         }
         String text = String.join(", ", change);
         t.setProposal(text.length() <= MOST_WORDS ? text : text.substring(0, MOST_WORDS));
-        return after.deck(name, library.registry());
+        return after.deck(name, known.registry());
     }
 
-    private Deck playable(StoredDeckVersion v, String name) {
-        String problem = v.cards().problem(library.registry());
+    private Deck playable(StoredDeckVersion v, String name, Known known) {
+        String problem = v.cards().problem(known);
         if (problem != null) {
             throw new IllegalArgumentException("version " + v.getNumber() + " can't be played: " + problem);
         }
-        return v.cards().deck(name, library.registry());
+        return v.cards().deck(name, known.registry());
     }
 
-    private DeckPlan plan(String text, List<Deck> versions) {
+    private DeckPlan plan(String text, List<Deck> versions, CardRegistry registry) {
         try {
-            return text == null || text.isBlank() ? null : DeckPlan.parse(text, versions.getFirst().name(), library.registry(), versions);
+            return text == null || text.isBlank() ? null : DeckPlan.parse(text, versions.getFirst().name(), registry, versions);
         } catch (IllegalArgumentException e) {
             log.warn("The bots play {} without its plan: {}", versions.getFirst().name(), e.getMessage());
             return null;
         }
     }
 
-    private List<DeckTrial.Entrant> field(Field f, String but) throws Exception {
+    private List<DeckTrial.Entrant> field(Field f, String but, CardRegistry registry) throws Exception {
         List<DeckTrial.Entrant> out = new ArrayList<>();
         if (f == Field.OWN) {
             for (DeckService.Shelved s : decks.own()) {
-                if (!s.deck().getUuid().equals(but) && s.cards().problem(library.registry()) == null) {
-                    Deck d = s.cards().deck(held(s), library.registry());
-                    out.add(new DeckTrial.Entrant(d, plan(s.deck().getPlan(), List.of(d))));
+                if (!s.deck().getUuid().equals(but) && s.cards().problem(registry) == null) {
+                    Deck d = s.cards().deck(held(s), registry);
+                    out.add(new DeckTrial.Entrant(d, plan(s.deck().getPlan(), List.of(d), registry)));
                 }
             }
             return out;
         }
         for (DeckOption d : library.decks()) {
             if (d.playable() && CardLibrary.precon(d.name()) == (f == Field.PRECONS) && !DeckShelf.id(d).equals(but)) {
-                out.add(new DeckTrial.Entrant(d.deck(), plan(library.plan(d.name()), List.of(d.deck()))));
+                out.add(new DeckTrial.Entrant(d.deck(), plan(library.plan(d.name()), List.of(d.deck()), registry)));
             }
         }
         return out;

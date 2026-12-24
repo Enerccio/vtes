@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.bots.Suggestions;
 import com.github.enerccio.vtes.bots.TrialReport;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.CardNames;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.DeckList;
@@ -32,9 +33,10 @@ public final class DeckWords {
     private DeckWords() {
     }
 
-    /** A card's name as {@link com.github.enerccio.vtes.engine.CardNames} finds it again: a crypt card with its group. */
+    /** A card's name as {@link CardNames} finds it again: a crypt card with its group, a custom card with its number. */
     public static String name(Ir.CardProgram p) {
-        return p.name() + (p.traits().crypt() && p.traits().group() != null ? " (G" + p.traits().group() + ")" : "") + (p.traits().advanced() ? " (ADV)" : "");
+        return p.name() + (p.traits().crypt() && p.traits().group() != null ? " (G" + p.traits().group() + ")" : "") + (p.traits().advanced() ? " (ADV)" : "")
+                + CardNames.number(p);
     }
 
     /** A card in a line: name, kind, cost and what it says, cut after {@code most} characters; 0 leaves the text out. */

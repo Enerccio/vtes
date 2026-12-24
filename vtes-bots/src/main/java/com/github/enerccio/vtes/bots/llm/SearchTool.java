@@ -42,6 +42,7 @@ public final class SearchTool {
             opt("blood_cost_max", "integer", "Library cards that cost at most this much blood"),
             opt("keyword", "strings", "All of these keywords, such as unique, trifle, location, hunting_ground, wake, weapon, out_of_turn, title"),
             opt("set", "strings", "Printed in any of these sets, by code or name"),
+            opt("custom", "boolean", "true: only custom cards, which users of this server made; left out: only official cards"),
             opt("limit", "integer", "How many to show (default " + SHOWN + ", at most " + MOST + ")"));
 
     private SearchTool() {
@@ -75,6 +76,7 @@ public final class SearchTool {
 
     private static CardSearch.Query query(CardSearch search, JsonNode in) {
         CardSearch.Query q = new CardSearch.Query();
+        q.custom = in.path("custom").asBoolean(false);
         q.name = in.path("name").asText("");
         q.text = in.path("text").asText("");
         q.crypt = in.hasNonNull("crypt") ? in.path("crypt").asBoolean() : null;

@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.InferenceException;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.vtes.app.cards.CustomCards;
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.CollectionService;
 import com.github.enerccio.vtes.app.decks.DeckService;
@@ -40,6 +41,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
  * The assistant of the deck pages: answers a user's questions about a deck and writes full reviews of one, in the background, whether
@@ -315,6 +317,9 @@ public class Assistant implements DisposableBean {
     private DeckShelf shelf;
 
     @Autowired
+    private CustomCards customs;
+
+    @Autowired
     private CollectionService collection;
 
     @Autowired
@@ -434,7 +439,7 @@ public class Assistant implements DisposableBean {
     public Work review(String deck, Integer version, Choice who) throws Exception {
         Models models = models(who);
         Seen seen = look(deck, version);
-        String problem = seen.cards().problem(library.registry());
+        String problem = seen.cards().problem(seen.known());
         if (problem != null) {
             throw new IllegalArgumentException("the deck can't be played, so it can't be tested: " + problem);
         }
@@ -470,7 +475,7 @@ public class Assistant implements DisposableBean {
         if (!seen.mine()) {
             throw new IllegalArgumentException("the deck is not yours");
         }
-        return proposal(deck, talk, number).change().on(seen.cards(), library.registry());
+        return proposal(deck, talk, number).change().on(seen.cards(), seen.known());
     }
 
     private Talk.Proposal proposal(String deck, String talk, int number) throws Exception {
@@ -525,7 +530,7 @@ public class Assistant implements DisposableBean {
                 throw new IllegalArgumentException("the list can't be read: " + bundled.problem());
             }
             return new Seen(bundled.name(), bundled.name(), library.comments(bundled.name()), null, false, 0, false, Cards.of(bundled.deck(), List.of()),
-                    collection.holdings(null), List.of());
+                    collection.holdings(null), List.of(), customs.known(user, List.of()));
         }
         DeckService.Shelved s = decks.visible(id);
         if (s == null) {
@@ -536,7 +541,8 @@ public class Assistant implements DisposableBean {
         StoredDeckVersion v = version == null ? s.version() : (mine ? versions : decks.versions(id)).stream().filter(x -> x.getNumber() == version).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("the deck has no version " + version + " any more"));
         return new Seen(s.deck().getName(), s.deck().playingName(), s.deck().getDescription(), s.deck(), mine, v.getNumber(), v.getNumber() != s.version().getNumber(),
-                v.cards(), collection.holdings(mine ? id : null), versions);
+                v.cards(), collection.holdings(mine ? id : null), versions,
+                customs.known(user, Stream.concat(Stream.of(v), versions.stream()).map(StoredDeckVersion::cards).toList()));
     }
 
     private void start(Work w, Seen seen, Models models) {
@@ -555,14 +561,14 @@ public class Assistant implements DisposableBean {
 
     private void work(Work w, Seen seen, Models models) throws Exception {
         boolean review = w.kind == StoredTalk.Kind.REVIEW;
-        AssistantTools tools = new AssistantTools(w, review, w.deckId, seen.cards(), library, archive, trials, review ? REVIEW_CALLS : TALK_CALLS);
+        AssistantTools tools = new AssistantTools(w, review, w.deckId, seen, library, customs, archive, trials, review ? REVIEW_CALLS : TALK_CALLS);
         LlmClient.Usage usage = LlmClient.Usage.NONE;
         try (LlmClient client = models.assistant(Models.Seat.talk(review ? "review" : w.talk), review, review ? Prompts.review() : Prompts.assistant(), tools)) {
             w.client = client;
             if (!review) {
                 client.listen(w);
             }
-            String message = review ? Briefing.review(seen, library.registry()) : Briefing.question(w.now, seen, w.question, library.registry());
+            String message = review ? Briefing.review(seen) : Briefing.question(w.now, seen, w.question);
             log.debug("asked: {}", message);
             try {
                 for (int i = 0; i < TRIES && !w.stopped && w.failure == null && (review ? w.report == null : w.text().isEmpty()); i++) {
@@ -609,7 +615,7 @@ public class Assistant implements DisposableBean {
     }
 
     private StoredTalk keepReview(Work w, Seen seen) throws Exception {
-        return w.report == null ? null : talks.review(w.deckId, seen.number(), seen.cards().fingerprint(), w.model, w.report + played(w.now), w.now);
+        return w.report == null ? null : talks.review(w.deckId, seen.number(), seen.cards().fingerprint(seen.registry()), w.model, w.report + played(w.now), w.now);
     }
 
     /** What was played for a review, as it was measured: written here, not by the model. */

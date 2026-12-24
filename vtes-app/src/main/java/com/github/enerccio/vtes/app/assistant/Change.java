@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.app.assistant;
 
 import com.github.enerccio.vtes.app.decks.Cards;
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.vtes.bots.llm.DeckWords;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.CardRegistry;
@@ -49,7 +50,7 @@ public record Change(Map<Integer, Integer> in, Map<Integer, Integer> out) {
             throw new IllegalArgumentException("the change changes nothing: name cards in \"in\", in \"out\", or in both");
         }
         Change c = new Change(more, less);
-        c.on(deck, registry);
+        c.on(deck, Known.official(registry));
         return c;
     }
 
@@ -99,30 +100,34 @@ public record Change(Map<Integer, Integer> in, Map<Integer, Integer> out) {
      *
      * @throws IllegalArgumentException when the deck has not the copies that go out (any more)
      */
-    public Cards on(Cards deck, CardRegistry registry) {
+    public Cards on(Cards deck, Known known) {
         Cards c = deck;
         for (Map.Entry<Integer, Integer> e : out.entrySet()) {
-            Ir.CardProgram p = registry.get(e.getKey());
-            int has = deck.count(p.id());
+            int has = deck.count(e.getKey());
             if (has < e.getValue()) {
-                throw new IllegalArgumentException("the deck has " + (has == 0 ? "no" : "only " + has) + " " + DeckWords.name(p) + ", not the " + e.getValue() + " that would go out");
+                throw new IllegalArgumentException("the deck has " + (has == 0 ? "no" : "only " + has) + " " + name(e.getKey(), known) + ", not the " + e.getValue() + " that would go out");
             }
-            c = c.with(p, -e.getValue());
+            c = c.with(e.getKey(), -e.getValue());
         }
         for (Map.Entry<Integer, Integer> e : in.entrySet()) {
-            c = c.with(registry.get(e.getKey()), e.getValue());
+            Known.Lost lost = known.lost().get(e.getKey());
+            c = c.with(known.registry().find(e.getKey()).orElseThrow(() -> new IllegalArgumentException(lost == null ? name(e.getKey(), known) + " can't be used any more" : lost.why())), e.getValue());
         }
         return c;
     }
 
     /** What would be illegal about the deck with the change. */
-    public List<String> problems(Cards deck, CardRegistry registry) {
-        return DeckRules.check(on(deck, registry).whole(""), registry).stream().map(DeckRules.Problem::text).toList();
+    public List<String> problems(Cards deck, Known known) {
+        return DeckRules.check(on(deck, known).whole(""), known.registry()).stream().map(DeckRules.Problem::text).toList();
     }
 
     /** "+2 Villein, -2 Blood Doll"; crypt cards with their group. */
-    public String words(CardRegistry registry) {
-        return Stream.concat(in.entrySet().stream().map(e -> "+" + e.getValue() + " " + DeckWords.name(registry.get(e.getKey()))),
-                out.entrySet().stream().map(e -> "\u2212" + e.getValue() + " " + DeckWords.name(registry.get(e.getKey())))).collect(Collectors.joining(", "));
+    public String words(Known known) {
+        return Stream.concat(in.entrySet().stream().map(e -> "+" + e.getValue() + " " + name(e.getKey(), known)),
+                out.entrySet().stream().map(e -> "\u2212" + e.getValue() + " " + name(e.getKey(), known))).collect(Collectors.joining(", "));
+    }
+
+    private static String name(int card, Known known) {
+        return known.registry().find(card).map(DeckWords::name).orElseGet(() -> known.name(card));
     }
 }

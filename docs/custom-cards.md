@@ -1,8 +1,8 @@
-# Custom cards (design; steps 1 to 6 are built)
+# Custom cards (built, but for a model that drafts them)
 
 A user designs a card in the web app, writes how it works in the card language, sees it drawn as a real card, and plays it. The engine
-needs no new rules for this: it only ever runs compiled scripts (`dsl.md`), and a custom card is one more script. What has to be built
-is where the scripts are kept, a card registry that differs from game to game, limits on what a user's script can cost the server, the
+needs no new rules for this: it only ever runs compiled scripts (`dsl.md`), and a custom card is one more script. Around that stand
+the place where the scripts are kept, a card registry that differs from game to game, limits on what a user's script can cost the server, the
 drawing, and the pages.
 
 The frames, icons and fonts come from the person's own card maker, **pyvtesmaker** ("the maker" below; Python, Pillow and Qt). Most of them
@@ -66,25 +66,32 @@ behind names: `(ADV)`, `(G2)`, `(custom 1000012)`. `CustomNames` checks it.
 
 ### Decks and games
 
-- `Cards` keeps its form (`id:count`). `Cards.with(int, int)`, `Cards.problem`, `since` and `DeckRules` ask `CardSets.card(id)` when the registry has no
-  such card; for an id from 1,000,000 they ask the custom cards instead: "Blood Tithe is not shared any more", "Blood Tithe was deleted".
+- A deck holds its custom cards by number like any others (`Cards`, `id:count`). What a user knows of the cards of a deck is a `Known` (`CustomCards.known`): the registry with those they may play, and for each other
+  one the reason, named only as far as they may know: "Blood Tithe is not shared any more, or it was deleted", "The custom card 1000012 is not shared". The deck's page shows such cards in a section of
+  their own, and the deck can be looked at, changed and exported, not played.
 - A deck plays the **last published version** of its cards. A changed card changes the deck's play without a new deck version, so the
-  deck's page says "2 cards changed since this version", and `Cards.fingerprint` (what a trial or a conversation was about) adds the hashes of
-  the custom cards. Without custom cards the fingerprint is as today, so old trials stay valid.
+  deck's page says "2 cards changed since this version was saved" (`DeckShelf.republished`: the last published version is younger than the deck's), and `Cards.fingerprint` (what a trial or a conversation was about) adds the hashes of
+  the custom cards. Without custom cards the fingerprint has nothing of them, so older trials stay valid.
 - A card whose newest published version no longer compiles (the language moved on) makes the deck unplayable, with the reason. The card's page
   shows the errors.
 - **Deleting** puts a card in the trash, as decks; decks that hold it can't be played until it comes back. Removing it for good leaves a
   row with number and name (`custom_card_numbers`), so that decks still name it and the id stays taken; its art and pictures are deleted once the purge is committed, whoever purges. The dialog lists the user's decks that hold the card and
   says how many other users' decks do.
-- **Unsharing** a card stops other users' decks that hold it. The owner is told how many before it happens. A user who wants to be
-  safe copies the card.
-- A **saved game** gets one line per custom card, `card<TAB>id<TAB>hash<TAB>script` (escaped as the plans are), and is replayed with
+- **Unsharing** a card stops other users' decks that hold it. The owner is told how many before it happens (`DeckService.holding`). A user who wants to be
+  safe copies the card. Others go on seeing the name they knew: a name it gets while it isn't shared stays the owner's.
+- **Sharing a deck** is refused while it has a card of the owner's that isn't shared, and such a card can't be put into a deck that is shared. One that was unshared later stays in it: others see the deck and can't play it.
+- **Text**: `2x Blood Tithe (custom 1000012)`, always with the number. The import takes a number only for a card the user may use, and says of a private one its number and that it isn't shared, nothing more.
+- A **saved game** has one line per custom card, `card<TAB>id<TAB>hash<TAB>script` (escaped as the plans are), and is replayed and carried on with
   those scripts, whatever happened to the card since. `version` stays the official script set's version. `SavedGames.read` fails on a line it doesn't
   know, which is right: an older app can't replay such a game. Saved games are one folder for all users, so a private card played in a saved
-  game can be read there; the save dialog says so when the game holds one.
-- `DeckRules`: a deck with custom cards gets the note "not legal in tournaments: 3 custom cards". It is a note, not a reason to refuse the game.
-- Custom cards stay out of the collection, the set filter, `DeckGenerator`, the winning decks and the suggestions. The analysis, plans,
-  trials, the assistant's own card tools and the bots take them like any card, as they read programs only.
+  game can be read there; as games are saved by themselves, a game with one says so when it begins.
+- The **pictures of a saved game** (`CustomCardImages.played`) are of the cards as they were played: the usual address while the script is still the published one, else `card-image/played/<key>.jpg`, drawn from the save's script, with
+  the card's art when the user may see it. The key is 24 characters of a hash; only the page of the game gives it, and the last 500 are kept in memory.
+- A **game that a card stopped** (`GameStopped`) is saved too. On `/play` it ends with the card and the reason; a replay shows it up to there and says why it goes no further.
+- `DeckRules.note`: a deck with custom cards gets the note "Not legal in tournaments: 3 custom cards". It is a note, not a reason to refuse the game.
+- **Search**: the card finder of a deck shows the user's own and the shared cards before the official ones, marked "custom", with a switch for official, custom or both. A second small `CardSearch` holds them.
+- Custom cards stay out of the collection (an import leaves them out, a deck never lacks one), the set filter, `DeckGenerator` and the winning decks. The analysis, plans, trials, strategies, the assistant and the bots read them like any card. The
+  **suggestions** never propose one, and propose to take one out only when nobody in the crypt can play it. The assistant searches the custom cards when it is asked for them (`search_cards` with `custom`).
 
 ## The registry
 
@@ -108,12 +115,8 @@ cards, else the base's with a hash over the extra ones. An extra id that the bas
 | `CustomCards.of(Map<Integer, String>)` | official + a save's scripts by number, compiled again |
 | `CustomCards.why(User, int)` | why the user can't play a card: not published, in the trash, deleted, not shared, an error in it. Someone else's card that was never shared is told by its number only |
 
-`library.registry()` stays, for what is about official cards only (home page, winning decks, bundled lists). Each caller is moved to one of the three; the ones that need care:
-
-- `ReplayService.play/replay`, `LiveGame` (start, `learn`): the game's registry, kept in the game object. `TableSnapshot` already asks `g.registry()`.
-- `Trials` (its worker), `DeckShelf.option` and the supplier it gives `CardLibrary.storedDecks`, `CardLibrary.botPlan/plans/modelPlan`, `Assistant`, `AssistantTools`,
-  `StrategyView`: today the library's own registry; they take one as a parameter.
-- `CardLibrary.search()` is one object. A second small `CardSearch` over the custom cards alone, its hits put before the official ones, avoids 30 ms per change.
+`library.registry()` is for what is about official cards only: home page, winning decks, bundled lists, the help. The pages of decks have the first of the three; games (`GameCards`), trials, the assistant and the strategies the second,
+so that a game without custom cards has the official registry itself; a replay the third. A plan can name cards of older versions of its deck, so a game with such a plan holds these too, and its save their scripts.
 
 **Built** (`CardRegistry.with`, `CardNames`): `with` for 100 cards takes well under 1 ms. The same cards make the same `version()` in whatever order they are
 given; `extra()` lists them; `with` on such a registry adds to its cards. A card's own name is found before an official card's "also known as".
@@ -172,14 +175,14 @@ with the card named. A count, not a time, so a replay stops at the same place. M
 The limits are about nine and ten times the most. A unit takes 10 to 200 ns on the development machine, so the largest question takes up to 2 s with all
 processors busy, mostly under half a second, and a game that reaches its limit 5 to 20 s in all. Of 32,000 scripts written at random
 from the whole vocabulary (`RandomScript`), 30,333 compiled and were played; 45 stopped their game; the longest single question took 1.9 s, and the answers of every game that ended or stopped led to the same place again.
-Counting costs the engine about 1% of its speed. 3,900 games (38 sets, precons, search bots) have the same log and the same answers with the limits and without. Every official script, compiled as a custom card and put into a game, runs: none stops it, and only Reanimated Corpse has a part left out (its cost of X where one is read as a number, as for the official card).
+Counting costs the engine about 1% of its speed. 3,900 games (38 sets, precons, search bots) have the same log and the same answers with the limits and without. Every official script, compiled as a custom card and put into a game, runs: none stops it, and none has a part left out.
 
 Bots search copies of the game: a sample that stops is a line worth nothing to `SearchBot`, and after 12 of them it plays by its rules for the rest of the game.
 `DeckTrial` and `Tournament` count a stopped game among their errors.
 
 **Failing in a game** (ENGINE-CONV-044). A custom card's statement that fails is left out, with "Blood Tithe: this part could not be run (division by zero)" in the log, and its effect goes on; where moves are listed and
 triggers and statics are read, the part does nothing. `Game.skipped()` has the parts and the reasons, for the card's page. What fails anywhere else, or takes too much work, stops the game with
-`GameStopped`, a `RuntimeException`, which `GameRunner` shows as "The game failed". The game up to there is kept and can be saved; a replay of it meets the same exception at its last answer, which step 7 has to show as the game's end.
+`GameStopped`, a `RuntimeException`, which `GameRunner` shows as "The game failed". The game up to there is saved; a replay of it meets the same exception at its last answer and ends there.
 
 **Text.** Name, text and flavour are shown through `Span`, `Div` and the canvas, never as HTML; `vtes-table.js` and the trial's SVG put no names into
 markup. `SafeMarkdown` shows model answers without raw HTML. Control characters and bidirectional marks are refused in names and texts. Images are given by number, never by a name
@@ -357,14 +360,14 @@ To know when porting, since the numbers above come from there:
 
 **`/cards`** (menu: *Card designer*; `CardsView`; the cards one owns are *Collection*, `/collection`): own cards and shared ones as pictures with name and state ("Not published yet", "Version 2, changed since", "shared"), and a search
 over names and designers. *New card* asks for a name and a **skeleton** (`Skeleton`): a small card of a type which works already, an action with +1 bleed, a strike, a reaction with intercept, a master that gives pool, a vampire with an ability, or an
-empty one. A test compiles each and has the check pass it. *Copy an official card* copies script, traits and text under "A copy of …"; not the art. *Trash* restores a card if its name is still free, or deletes it for good.
+empty one. A test compiles each and has the check pass it. *Copy an official card* copies script, traits and text under "A copy of …"; not the art. *Trash* restores a card if its name is still free, or deletes it for good; both that and *Delete* say how many decks hold the card.
 
 **`/cards/<uuid>`** (`CardEditView`) for its designer, three parts: beside each other from 1280 px, form and script behind tabs beside the picture from 900 px, three tabs below that. Somebody else's shared card is shown with its script, to be copied.
 
 1. **Form** (`TraitForm`). Only the fields the type has. Then the look (`LookPanel`): art with its crop, flavour, artist, sizes, alignment, frame, bottom line, border. The art is dragged and zoomed under a window of the card's shape
    (`vtes-crop.js`; wheel, pinch, arrow keys). One user can store `vtes.card-art-mb` megabytes of art (200).
-2. **Script** (`ScriptField`, `vtes-script.js`): a text area with line numbers, marks at the lines with errors, and Tab for indents. Under it the compiler's messages; a click goes to the place.
-3. **Picture**, drawn after each change and shown about 90 ms after the last key on the owner's Mac; what doesn't fit on it is said under it. When the script can't be read the last picture stays. Below: *Test it*, *Watch a game*, *Play a game*, and notes.
+2. **Script** (`ScriptField`): the editor below. Under it the compiler's messages; a click goes to the place.
+3. **Picture and help**: two tabs, the help (below) and the picture, drawn after each change and shown about 90 ms after the last key on the owner's Mac; what doesn't fit on it is said under it. When the script can't be read the last picture stays. Below: *Test it*, *Watch a game*, *Play a game*, and notes.
 
 **Form and script are one text.** `ScriptTraits.read` (in `vtes-dsl`) gives the name and the traits of a script, or why they can't be read and in which line: then the form is locked with that reason. `ScriptTraits.write` changes only the values that
 changed, in their place: comments, order and everything outside stay. A test writes the traits of every official script back.
@@ -374,13 +377,23 @@ changed, in their place: comments, order and everything outside stay. A test wri
 **Publish** says what is in the way (errors, a name that is taken), or runs the check, shows what it found and asks for a label. A card the check finds fault with can be published all the same ("Publish anyway"): the test table can't bring about every situation.
 *Versions* shows the scripts and labels, and brings a version back as the draft.
 
-Not built: the number of decks that hold a card, and export and import as a zip (both with step 7); buttons for the icons in the text; empty modes written from `[dom]` lines.
+**Export and import** (`CardFile`): *Export* gives the designer a zip of the card as it is now, `card.vtes`, `look.json` and `art.jpg`. *Import a card* on `/cards` makes a new card of it, not published yet, with a number of this server. The file is
+an upload like any other: its size and that of each entry are bounded, the art goes through `ArtReader`, the script loses its `ruling` and `native` lines and is compiled as everything a user writes.
 
-**The editor component.** The text area is enough for errors by line, and nothing depends on more. Later CodeMirror 6 as a web component like `vtes-table.js` (npm packages are declared with `@NpmPackage`, as the platform does for its
-Markdown editor), with highlighting, marks at the errors, and completion from the catalog.
+**The editor component** (`ScriptField`, `vtes-script.js`) is CodeMirror 6 (MIT; its packages are declared with `@NpmPackage` and bundled by Vaadin, nothing is loaded from elsewhere): colours, line numbers, marks and messages at the errors, brackets, undo, and the
+words of the language offered as one types, after a dot only the properties. The server sends the vocabulary once; the compiler's messages come from the server as before.
 
-**Help** beside the editor: a page of the language for people who design cards (written for them, shorter than `dsl.md`), the vocabulary with search from `Catalog` (what `CatalogExport` writes: primitives, properties, timings, tags, each with its doc
-sentence), and **examples**: every official script is one. "Cards that use `prevent`" searches the programs by primitive, timing or tag; the text search finds "card texts like this one". This is the best teacher of the language and costs a list and a dialog.
+**Help** (`ScriptHelp`, `HelpPanel`) is a tab beside the script, on a narrow window with the picture. It knows the parts and statements of the language and what `Catalog` has: primitives, properties, timings, tags and named values, each with its sentence.
+
+- What is **asked in plain words** ("burn pool") finds words by their names, then by their sentences; what looks like a **card's text** ("bleed with +1 bleed") finds first the official cards that say so, those with the same words in a row before
+  the others, the shortest texts first.
+- The **word at the caret** is explained, with the official cards that use it, the simplest first.
+- A word is **inserted** at the caret as it is called; an official card opens with its picture and script, and its rules can be inserted without its traits. While the caret was never placed, they go before the card's last brace.
+
+`/card-guide` (`CardGuideView`, the text in `help/card-guide.md`) is **"How cards are written"**: the language for designers, from the action with +1 bleed over modes, reactions, combat, masters, permanents and votes to vampires, each with a whole card
+that *Make a card of it* turns into one's own. `ScriptHelpTest` compiles every example and has the test table use it.
+
+Not built: buttons for the icons in the text; empty modes written from `[dom]` lines; offering only what fits at the caret's place.
 
 **Pictures.** Built: `CardImageServlet` gives `card-image/<id>.jpg` for ids from 1,000,000 from `CustomCardImages`: the last published version, for the owner or when shared, else 404 (the table then draws the card's name, as for any missing image).
 Official images are cached for a day. A custom one has a key, a hash of its script, look, art, the assets and the way of drawing: `CustomCardImages.url` gives the address with it (`?v=<key>`), which a browser keeps; under the plain address it is sent with
@@ -443,11 +456,11 @@ Each is one session, ends with a green build and is useful alone. Tests are agai
 | 4 (built) | **Drawing.** The assets folder and its import, the name tables, `CardPainter` with the plain fallback, `CustomCardImages`, the servlet | Tests of line breaking and fitting with a font of the JDK, no graphics needed; the plain card in a test; by hand: one card of each type and clan beside its official image; under 50 ms from change to JPEG |
 | 5 (built) | **The pages.** `/cards`, the card's page with form, script in a text area, errors, art and crop, live picture, publishing | A library card and a vampire are made from nothing in the running app, and a card copied from an official one; form and script stay in step (tests of the traits block's rewriting on all official scripts: written back unchanged, they compile to the same program) |
 | 6 (built) | **Trying.** `TableSetup`, the check, *Try in a game* | The check run over all official cards as a test of itself: the share offered and carried out is written down and explained; a card that does nothing is told so |
-| 7 | **In decks and games.** Every caller of `library.registry()`, search, import and export, saved games with scripts, deck and trial fingerprints, notes in the deck's page, sharing rules | A deck with a custom vampire and a custom action is built, analysed, tested, played by a person and by bots, saved, the card changed, and the save replays as it was; the same deck seen by a second user |
-| 8 | **Help and editor.** Vocabulary and examples, the designers' page of the language, CodeMirror | Someone who knows the game and not the language makes a "+1 bleed action" from the help alone |
+| 7 (built) | **In decks and games.** Every caller of `library.registry()`, search, import and export, saved games with scripts, deck and trial fingerprints, notes in the deck's page, sharing rules | A deck with a custom vampire and a custom action is built, analysed, tested, played by a person and by bots, saved, the card changed, and the save replays as it was; the same deck seen by a second user |
+| 8 (built) | **Help and editor.** Vocabulary and examples, the designers' page of the language, CodeMirror | Someone who knows the game and not the language makes a "+1 bleed action" from the help alone |
 | 9 | **A model's draft** (optional) | Measured on 30 official cards taken out of the examples |
 
-Steps 1 to 4 don't depend on the pages. 5 and 7 make the feature complete.
+The proof of step 7 is `CustomDecksTest`.
 
 ## Open decisions
 
@@ -461,4 +474,4 @@ Steps 1 to 4 don't depend on the pages. 5 and 7 make the feature complete.
 | Ship free fonts so that cards look good without the import? | Later. Fonts under the OFL near to these exist; the choice is a matter of taste and the licences go into the WAR with them |
 | Print sheets (3×3 with bleed), as the maker makes them? | Later: the pictures are 752×1050, which is a card at 300 dpi with its black border; a bleed has to be added |
 | Import the maker's own JSON cards? | Later, small: name, clan, disciplines, costs, text, art path and crop map one to one to the form |
-| Custom cards in the shared game folder | Accept: one line in the save dialog. Saves of one user only is a question for the games, not for the cards |
+| Custom cards in the shared game folder | Accept: one line when the game begins. Saves of one user only is a question for the games, not for the cards |

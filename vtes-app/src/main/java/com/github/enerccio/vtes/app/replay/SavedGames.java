@@ -14,13 +14,15 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
  * The saved games, one text file each in {@code games} of the app's data folder (or the folder named by the setting
  * {@code vtes.games}): a header (title, time, script version, seed, the seat played by a person, the bot of each other
  * seat, the result), the decks
- * as card ids, the plans the bots play them to, and the answers one per line. Plain text, so a save can be read and kept.
+ * as card ids, the scripts of their custom cards, the plans the bots play them to, and the answers one per line. Plain text, so a save can be read and kept.
  */
 public class SavedGames {
 
@@ -76,6 +78,7 @@ public class SavedGames {
             b.append("deck\t").append(one(d.name())).append('\t').append(csv(d.crypt())).append('\t')
                     .append(csv(d.library())).append('\n');
         }
+        game.cards().forEach((number, script) -> b.append("card\t").append(number).append('\t').append(hash(script)).append('\t').append(escaped(script)).append('\n'));
         for (int i = 0; i < game.plans().size(); i++) {
             BotPlan p = game.plans().get(i);
             if (p != null) {
@@ -156,6 +159,7 @@ public class SavedGames {
         List<Bot> bots = new ArrayList<>();
         List<String> answers = new ArrayList<>();
         List<BotPlan> plans = new ArrayList<>();
+        Map<Integer, String> cards = new TreeMap<>();
         boolean inAnswers = false;
         for (String line : lines.subList(1, lines.size())) {
             if (inAnswers) {
@@ -179,6 +183,13 @@ public class SavedGames {
                 case "pleas" -> pleas = Boolean.parseBoolean(f[1]);
                 case "traitors" -> traitors = Boolean.parseBoolean(f[1]);
                 case "deck" -> decks.add(new Deck(f[1], ids(f[2]), ids(f[3])));
+                case "card" -> {
+                    String script = unescaped(f[3]);
+                    if (!hash(script).equals(f[2])) {
+                        throw new IOException("the script of the custom card " + f[1] + " is not as it was saved");
+                    }
+                    cards.put(Integer.valueOf(f[1]), script);
+                }
                 case "plan" -> {
                     int seat = Integer.parseInt(f[1]);
                     while (plans.size() <= seat) {
@@ -192,11 +203,19 @@ public class SavedGames {
         }
         String name = file.getFileName().toString();
         return new SavedGame(name.substring(0, name.length() - EXT.length()), title, saved, version, seed, human, decks, bots,
-                answers, result, bargains, pleas, traitors, plans);
+                answers, result, bargains, pleas, traitors, plans, cards);
     }
 
     private static String one(String s) {
         return s.replaceAll("[\\t\\r\\n]+", " ");
+    }
+
+    private static String hash(String script) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(script.replace("\r", "").getBytes(StandardCharsets.UTF_8)), 0, 8);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** A text on one line. */

@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.app.play.Prompt.Mode;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.BotPlan;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.app.replay.GameCards;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.TableSnapshot;
@@ -106,6 +107,7 @@ public final class LiveGame {
     private Map<Bot, Models> models;
     /** The plan each seat's bot plays its deck to, null for none. */
     private List<BotPlan> plans = List.of();
+    private GameCards cards;
     /** What tells the game from others, for the models' caches: made of its seed and decks, so it is the same when carried on. */
     private String key;
     /** What passed between the game and its models, in order; added to on the game's thread, read by the page that saves. */
@@ -127,14 +129,12 @@ public final class LiveGame {
      * @param human the person's seat
      */
     public static LiveGame start(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
-        return start(library, library.registry(), decks, bots, human, seed);
+        return start(library, GameCards.official(library.registry()), decks, bots, human, seed);
     }
 
-    /** @param registry the cards of the game: the official ones and perhaps some of the users'. Such a game can't be carried on once it is left. */
-    public static LiveGame start(CardLibrary library, CardRegistry registry, List<Deck> decks, List<Bot> bots, int human, long seed) {
-        List<BotPlan> plans = new ArrayList<>();
-        decks.forEach(d -> plans.add(null));
-        LiveGame live = registry == library.registry() ? prepare(library, decks, bots, human, seed) : create(library, registry, decks, bots, human, seed, true, true, false, Map.of(), plans);
+    /** @param cards the cards of the game: the official ones and perhaps some of the users' */
+    public static LiveGame start(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed) {
+        LiveGame live = prepare(library, cards, decks, bots, human, seed, Map.of(), false);
         live.advance();
         return live;
     }
@@ -149,19 +149,27 @@ public final class LiveGame {
         return prepare(library, decks, bots, human, seed, models, false);
     }
 
-    /** @param traitors the models' seats may break their promises */
     public static LiveGame prepare(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed, Map<Bot, Models> models,
+                                   boolean traitors) {
+        return prepare(library, GameCards.official(library.registry()), decks, bots, human, seed, models, traitors);
+    }
+
+    /**
+     * @param cards    the cards of the game: the official ones and perhaps some of the users'
+     * @param traitors the models' seats may break their promises
+     */
+    public static LiveGame prepare(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed, Map<Bot, Models> models,
                                    boolean traitors) {
         List<BotPlan> plans = new ArrayList<>();
         for (int i = 0; i < decks.size(); i++) {
-            plans.add(i == human || bots.get(i) == null || bots.get(i).model() ? null : library.botPlan(decks.get(i)));
+            plans.add(i == human || bots.get(i) == null || bots.get(i).model() ? null : library.botPlan(decks.get(i), cards.registry()));
         }
-        LiveGame live = create(library, library.registry(), decks, bots, human, seed, true, true, traitors, models, plans); // new games strike bargains
+        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, traitors, models, plans); // new games strike bargains
         live.publish(null);
         return live;
     }
 
-    private static LiveGame create(CardLibrary library, CardRegistry registry, List<Deck> decks, List<Bot> bots, int human, long seed,
+    private static LiveGame create(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed,
                                    boolean bargains, boolean pleas, boolean traitors, Map<Bot, Models> models,
                                    List<BotPlan> plans) {
         if (bots.contains(Bot.LOCAL) && !models.containsKey(Bot.LOCAL)) {
@@ -170,6 +178,7 @@ public final class LiveGame {
         if (bots.contains(Bot.CLAUDE) && !models.containsKey(Bot.CLAUDE)) {
             throw new IllegalArgumentException("Claude plays a seat of the game, and it is not there to be asked.");
         }
+        CardRegistry registry = cards.registry();
         String game = hash(seed + decks.stream().map(LiveGame::hash).toList().toString());
         Game g = Game.start(registry, decks, seed);
         g.bargains(bargains).pleas(pleas);
@@ -185,13 +194,14 @@ public final class LiveGame {
             Models from = b == null ? null : models.get(b);
             Models.Seat seat = new Models.Seat(game, i, hash(deck));
             agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1,
-                    name -> library.modelPlan(deck, from.notes(), (system, tools) -> from.strategist(seat, system, tools)),
+                    name -> library.modelPlan(deck, registry, from.notes(), (system, tools) -> from.strategist(seat, system, tools)),
                     (system, tools) -> from.client(seat, system, tools), traitors,
-                    library.plans(deck, i < plans.size() ? plans.get(i) : null));
+                    library.plans(deck, i < plans.size() ? plans.get(i) : null, registry));
         }
         LiveGame live = new LiveGame(g, human, agents, decks, seats, seed);
         live.models = models;
         live.plans = plans;
+        live.cards = cards;
         live.key = game;
         for (int i = 0; i < agents.length; i++) {
             if (agents[i] instanceof LlmAgent a) {
@@ -252,7 +262,15 @@ public final class LiveGame {
 
     /** @param chat the models' chat kept with the save, as in {@link #restore(CardLibrary, SavedGame, List)} */
     public static LiveGame resume(CardLibrary library, SavedGame save, List<Chat.Entry> chat) {
-        LiveGame live = restore(library, save, chat);
+        return resume(library, GameCards.official(library.registry()), save, chat);
+    }
+
+    /** @param cards the official cards with those of the save ({@link SavedGame#cards}) */
+    public static LiveGame resume(CardLibrary library, GameCards cards, SavedGame save, List<Chat.Entry> chat) {
+        LiveGame live = restore(library, cards, save, chat, Map.of());
+        if (live.ended) {
+            return live;
+        }
         live.advance();
         return live;
     }
@@ -269,6 +287,11 @@ public final class LiveGame {
 
     /** @param models as in {@link #prepare(CardLibrary, List, List, int, long, Map)} */
     public static LiveGame restore(CardLibrary library, SavedGame save, List<Chat.Entry> chat, Map<Bot, Models> models) {
+        return restore(library, GameCards.official(library.registry()), save, chat, models);
+    }
+
+    /** @param cards the official cards with those of the save ({@link SavedGame#cards}) */
+    public static LiveGame restore(CardLibrary library, GameCards cards, SavedGame save, List<Chat.Entry> chat, Map<Bot, Models> models) {
         if (save.human() >= save.decks().size()) {
             throw new IllegalArgumentException("The saved game has no seat " + save.human() + ".");
         }
@@ -276,9 +299,8 @@ public final class LiveGame {
         for (int i = 0; i < save.decks().size(); i++) {
             bots.add(i == save.human() ? null : save.bot(i));
         }
-        LiveGame live = create(library, library.registry(), save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
+        LiveGame live = create(library, cards, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
                 save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList());
-        Game g = live.g;
         live.chat.addAll(chat);
         java.util.Map<Integer, String> reasons = new java.util.HashMap<>();
         java.util.Map<List<Integer>, String> summaries = new java.util.HashMap<>();
@@ -289,6 +311,18 @@ public final class LiveGame {
                 summaries.put(List.of(e.seat(), e.turn()), e.reply());
             }
         }
+        try {
+            live.again(save, reasons, summaries);
+        } catch (GameStopped e) {
+            live.stop(e);
+            return live;
+        }
+        live.publish(null);
+        return live;
+    }
+
+    /** Plays the answers of a save, each bot seeing its questions. */
+    private void again(SavedGame save, Map<Integer, String> reasons, Map<List<Integer>, String> summaries) {
         int n = 0;
         for (String id : save.answers()) {
             Question q = g.next();
@@ -300,8 +334,8 @@ public final class LiveGame {
                 throw new IllegalStateException("The saved game no longer replays: answer " + (n + 1) + " (" + id
                         + ") is not an option of " + q.kind());
             }
-            if (q.seat() != live.human) {
-                Agent a = live.agents[q.seat()]; // keeps the bot's memory; the saved answer stands
+            if (q.seat() != human) {
+                Agent a = agents[q.seat()]; // keeps the bot's memory; the saved answer stands
                 if (a instanceof LlmAgent llm) {
                     int seat = q.seat();
                     llm.skip(g.view(seat), q, id, reasons.getOrDefault(n, ""), turn -> summaries.get(List.of(seat, turn)));
@@ -312,8 +346,6 @@ public final class LiveGame {
             g.answer(id);
             n++;
         }
-        live.publish(null);
-        return live;
     }
 
     /**
@@ -322,7 +354,19 @@ public final class LiveGame {
      */
     public SavedGame toSave(String id, String title, String scripts) {
         return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
-                bargains, pleas, traitors, plans);
+                bargains, pleas, traitors, plans, scripts());
+    }
+
+    /** The scripts of the custom cards that a replay needs: those in the decks, and those a plan may name. */
+    private Map<Integer, String> scripts() {
+        Set<Integer> used = new java.util.HashSet<>();
+        java.util.stream.Stream.concat(decks.stream(), plans.stream().filter(java.util.Objects::nonNull).map(BotPlan::cards)).forEach(d -> {
+            used.addAll(d.crypt());
+            used.addAll(d.library());
+        });
+        Map<Integer, String> out = new java.util.TreeMap<>(cards.scripts());
+        out.keySet().retainAll(used);
+        return out;
     }
 
     /** What passed between the game and its models so far. */
@@ -548,7 +592,7 @@ public final class LiveGame {
             if (agents[i] instanceof LlmAgent a && a.gone() == null && !decisions.get(i).isEmpty()) {
                 Deck deck = decks.get(i);
                 int seat = i;
-                library.notes(models(seat).notes()).learn(library.registry(), deck, DeckNotes.game(deck.name(), result.toString(), a.notes(), decisions.get(i), g.log()),
+                library.notes(models(seat).notes()).learn(g.registry(), deck, DeckNotes.game(deck.name(), result.toString(), a.notes(), decisions.get(i), g.log()),
                         (system, message) -> {
                             long begun = System.nanoTime();
                             String text = models(seat).write(seat(seat), true, system, message);

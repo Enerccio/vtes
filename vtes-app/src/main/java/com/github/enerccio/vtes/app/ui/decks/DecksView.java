@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.app.ui.decks;
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.ui.PageWidth;
@@ -66,6 +67,9 @@ public class DecksView extends VerticalLayout {
     @Autowired
     private DeckService decks;
 
+    @Autowired
+    private DeckShelf shelf;
+
     private final TextField search = new TextField();
     private final Select<Whose> whose = new Select<>();
     private final Grid<Row> grid = new Grid<>();
@@ -83,7 +87,7 @@ public class DecksView extends VerticalLayout {
         whose.setItemLabelGenerator(w -> w.label);
         whose.setValue(Whose.ALL);
         whose.addValueChangeListener(e -> filter());
-        Button add = new Button("Import decks", VaadinIcon.UPLOAD.create(), e -> new ImportDialog(replays.library().registry(), ImportDialog.For.DECKS, this::keep).open());
+        Button add = new Button("Import decks", VaadinIcon.UPLOAD.create(), e -> new ImportDialog(shelf.known(List.of()).registry(), ImportDialog.For.DECKS, this::keep).open());
         add.addThemeVariants(ButtonVariant.PRIMARY);
         Button create = new Button("New deck", VaadinIcon.PLUS.create(), e -> create());
         Button trash = new Button("Trash", VaadinIcon.TRASH.create(), e -> new TrashDialog(decks, this::load).open());
@@ -141,8 +145,11 @@ public class DecksView extends VerticalLayout {
         CardRegistry registry = replays.library().registry();
         List<Row> out = new ArrayList<>();
         try {
-            decks.own().forEach(s -> out.add(row(s, Whose.MINE, registry)));
-            decks.shared().forEach(s -> out.add(row(s, Whose.SHARED, registry)));
+            List<DeckService.Shelved> own = decks.own();
+            List<DeckService.Shelved> shared = decks.shared();
+            Known known = shelf.known(Stream.concat(own.stream(), shared.stream()).map(DeckService.Shelved::cards).toList());
+            own.forEach(s -> out.add(row(s, Whose.MINE, known)));
+            shared.forEach(s -> out.add(row(s, Whose.SHARED, known)));
         } catch (Exception e) {
             log.error("The stored decks could not be read", e);
             Notification.show("The stored decks could not be read: " + e.getMessage());
@@ -156,19 +163,20 @@ public class DecksView extends VerticalLayout {
         filter();
     }
 
-    private static Row row(DeckService.Shelved s, Whose whose, CardRegistry registry) {
+    private static Row row(DeckService.Shelved s, Whose whose, Known known) {
         Cards c = s.cards();
         Deck d = c.whole(s.deck().getName());
-        String problem = c.problem(registry);
+        String problem = c.problem(known);
         String author = s.deck().getAuthor() == null ? "" : s.deck().getAuthor();
         return new Row(s.deck().getUuid(), whose, s.deck().getName(), whose == Whose.SHARED && author.isEmpty() ? s.deck().getOwner().getLogin() : author,
-                s.deck().getTags() == null ? "" : s.deck().getTags(), d.crypt().size(), d.library().size(), problem != null ? "Can't be played: " + problem : state(d, registry),
+                s.deck().getTags() == null ? "" : s.deck().getTags(), d.crypt().size(), d.library().size(), problem != null ? "Can't be played: " + problem : state(d, known.registry()),
                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault()).format(s.deck().getModification().toInstant()));
     }
 
     private static String state(Deck d, CardRegistry registry) {
         List<DeckRules.Problem> p = DeckRules.check(d, registry);
-        return p.isEmpty() ? "Legal" : "Not legal: " + p.getFirst().text();
+        String note = DeckRules.note(d);
+        return p.isEmpty() ? note == null ? "Legal" : note.replaceFirst("\\.$", "") : "Not legal: " + p.getFirst().text();
     }
 
     private void filter() {

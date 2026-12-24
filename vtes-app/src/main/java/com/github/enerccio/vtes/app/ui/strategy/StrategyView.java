@@ -13,6 +13,7 @@ import com.github.enerccio.vtes.app.ui.AiPicker;
 import com.github.enerccio.vtes.bots.llm.DeckNotes;
 import com.github.enerccio.vtes.bots.llm.DeckStudy;
 import com.github.enerccio.vtes.bots.llm.LlmClient;
+import com.github.enerccio.vtes.engine.CardRegistry;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -210,6 +211,7 @@ public class StrategyView extends VerticalLayout {
                 return;
             }
         }
+        CardRegistry cards = shelf.game(List.of(d.deck())).registry(); // as the user of the page may use them
         DeckStudy.Given given = new DeckStudy.Given(library.plan(d.deck().name()), improve.getValue() ? strategy.getValue() : null,
                 lessons.getValue(), wish.getValue());
         Work mine = new Work();
@@ -222,7 +224,7 @@ public class StrategyView extends VerticalLayout {
             DeckStudy.Result result = null;
             String failure = null;
             try {
-                result = DeckStudy.write(library.registry(), d.deck(), given, (system, tools) -> {
+                result = DeckStudy.write(cards, d.deck(), given, (system, tools) -> {
                     LlmClient c = from.strategist(Models.Seat.study(d.deck()), system, tools);
                     mine.client.set(c);
                     if (mine.stopped) {

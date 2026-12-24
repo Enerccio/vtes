@@ -284,7 +284,7 @@ Added for Tenth Anniversary and its promos:
 - Tags: `cancelable_for_pool` (any other Methuselah may cancel the card as it is played by burning 2 pool, its cost not
   paid), `keeps_control` (The Diamond Thunderbolt: offered as control of a vampire of its holder's is about to change),
   `any_turn` (an out-of-turn master usable on its player's own turn too). The title `liaison`.
-- A cost of X on an action card (Chain of Command): each X the acting minion can pay is an action of its own, `X` bound in
+- A cost of X on an action card (Chain of Command) or an ally (Reanimated Corpse, which reads `X` as long as it is in play): each X the acting minion can pay is an action of its own, `X` bound in
   its effect, the cost paid as the action succeeds.
 
 Added for the Milestone 10 deck ("unnamed", Baali with Maleficia):
@@ -793,7 +793,8 @@ is one card with an id from 1,000,000 to 8,388,607, and has at most:
 | Capacity; costs, life, strength, bleed | 1 to 11; 20 |
 | The name | 60 characters, without `@`, `\|`, control and direction marks |
 
-It has no `native` and no `ruling`. Every official script but for its rulings passes these checks.
+It has no `native` and no `ruling`. Every official script but for its rulings passes these checks. Two things get a warning: a `requirement` without `requires`, and an `act` on a card whose type is
+not played as an action.
 
 ## Adding a card
 

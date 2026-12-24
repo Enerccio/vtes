@@ -302,4 +302,52 @@ class CustomCardsTest {
         assertTrue(copy.workDone() > done);
         assertEquals(done, s.g.workDone(), "a copy counts for itself");
     }
+
+    // ---- deck lists and the search ------------------------------------------------------------------------------------
+
+    /** Two custom cards of one name are told apart by their number, which the text of a deck always has; it has to be that card's. */
+    @Test
+    void aDeckListTellsCustomCardsByTheirNumber() {
+        CardRegistry r = with(master(ID, "Blood Tithe", "effect { gain_pool(you, 1) }"), master(ID + 1, "Blood Tithe", "effect { gain_pool(you, 2) }"),
+                vampire(ID + 2, "disciplines: [aus] [DOM]", "static { bleed(self, +1) }"));
+        int govern = r.byName("Govern the Unaligned").id();
+        Deck deck = new Deck("Odd", List.of(ID + 2, ID + 2, ID + 9), List.of(ID, ID + 1, ID + 1, govern, ID + 8));
+        String text = DeckList.write(deck, "me", "", r, id -> id == ID + 9 ? "Lost Vampire" : null);
+        assertTrue(text.contains("2x Odd Vampire (custom 1000002)") && text.contains("1x Lost Vampire (custom 1000009)"), text);
+        assertTrue(text.contains("2x Blood Tithe (custom 1000001)") && text.contains("1x Custom card (custom 1000008)"), text);
+
+        DeckList back = DeckList.read("x", text.lines().toList(), r);
+        assertEquals(List.of(ID + 2, ID + 2), back.deck().crypt());
+        assertEquals(List.of(ID, ID + 1, ID + 1, govern).stream().sorted().toList(), back.deck().library().stream().sorted().toList());
+        assertEquals(List.of("Lost Vampire (custom 1000009)", "Custom card (custom 1000008)"), back.lines().stream().filter(DeckList.Line::unknown)
+                .map(DeckList.Line::written).toList());
+
+        DeckList typed = DeckList.read("x", List.of("Crypt (0)", "Library (3)", "1x Blood Tithe", "1x Another Name (custom 1000000)", "1x Blood Tithe (custom 1000007)"), r);
+        assertTrue(typed.lines().stream().allMatch(DeckList.Line::unknown), typed.toString());
+        assertEquals(List.of(ID, ID + 1), typed.lines().getFirst().near().stream().sorted().toList());
+        assertEquals(List.of(ID, ID + 1), typed.lines().getLast().near().stream().filter(CardRegistry::custom).sorted().toList());
+        assertTrue(DeckList.read("x", text.lines().toList(), Scenario.REGISTRY).lines().stream().filter(l -> l.written().contains("custom"))
+                .allMatch(DeckList.Line::unknown), "whoever may not use the cards has unknown lines");
+        assertEquals("Not legal in tournaments: 5 custom cards.", DeckRules.note(deck));
+        assertEquals(null, DeckRules.note(new Deck("Fine", List.of(), List.of(govern))));
+    }
+
+    @Test
+    void theSearchFindsCustomCardsFirst() {
+        CardSearch official = new CardSearch(Scenario.REGISTRY);
+        assertSame(official, CardSearch.over(official, Scenario.REGISTRY));
+        CardSearch search = CardSearch.over(official, with(master(ID, "Blood Tithe", "effect { gain_pool(you, 1) }")));
+        CardSearch.Query q = new CardSearch.Query();
+        q.name = "blood";
+        List<Integer> found = search.find(q).stream().map(Ir.CardProgram::id).toList();
+        assertEquals(ID, found.getFirst());
+        assertEquals(official.find(q).stream().map(Ir.CardProgram::id).toList(), found.subList(1, found.size()));
+        q.custom = false;
+        assertEquals(found.subList(1, found.size()), search.find(q).stream().map(Ir.CardProgram::id).toList());
+        q.custom = true;
+        assertEquals(List.of(ID), search.find(q).stream().map(Ir.CardProgram::id).toList());
+        q.sets = java.util.Set.of("Jyhad");
+        assertEquals(List.of(), search.find(q));
+        assertEquals(official.clans(), search.clans());
+    }
 }

@@ -100,7 +100,11 @@ public final class DeckAdvisor {
         List<Set<Integer>> all = new ArrayList<>(bundled.stream().map(o -> o.library().keySet()).toList());
         CardSets.precons().forEach(p -> all.add(p.cards().keySet()));
         all.forEach(d -> d.forEach(c -> bundledUse.merge(c, 1, Integer::sum)));
-        for (Ir.CardProgram p : registry.cards()) {
+        facts(registry.cards(), facts);
+    }
+
+    private static void facts(List<Ir.CardProgram> cards, Map<Integer, Facts> facts) {
+        for (Ir.CardProgram p : cards) {
             if (!p.traits().crypt()) {
                 facts.put(p.id(), new Facts(CardRoles.of(p), disciplines(p)));
             }
@@ -114,7 +118,12 @@ public final class DeckAdvisor {
 
     /** @param free how many copies of a card can be used for the deck, those in it counted; null when it doesn't matter */
     public Suggestions suggest(Deck deck, IntUnaryOperator free) {
-        return new Look(deck, free).suggestions();
+        return suggest(deck, free, registry);
+    }
+
+    /** @param registry of a deck with custom cards: they are read for what they are, and never suggested */
+    public Suggestions suggest(Deck deck, IntUnaryOperator free, CardRegistry registry) {
+        return new Look(deck, free, registry).suggestions();
     }
 
     private static Set<Discipline> disciplines(Ir.CardProgram p) {
@@ -148,6 +157,8 @@ public final class DeckAdvisor {
 
     /** One deck looked at. */
     private final class Look {
+        private final CardRegistry registry;
+        private final Map<Integer, Facts> facts;
         private final IntUnaryOperator free;
         private final DeckAnalysis analysis;
         private final Map<Integer, Integer> crypt;
@@ -165,8 +176,15 @@ public final class DeckAdvisor {
         private final Set<CardType> rare = EnumSet.noneOf(CardType.class);
         private final Set<CardType> plenty = EnumSet.noneOf(CardType.class);
 
-        Look(Deck deck, IntUnaryOperator free) {
+        Look(Deck deck, IntUnaryOperator free, CardRegistry registry) {
+            this.registry = registry;
             this.free = free;
+            Map<Integer, Facts> all = DeckAdvisor.this.facts;
+            if (!registry.extra().isEmpty()) {
+                all = new HashMap<>(all);
+                facts(registry.extra(), all);
+            }
+            facts = all;
             analysis = DeckAnalysis.of(deck, registry);
             crypt = counts(deck.crypt());
             library = counts(deck.library());
@@ -390,7 +408,7 @@ public final class DeckAdvisor {
             }
             List<Cut> out = new ArrayList<>();
             analysis.cards().forEach(p -> {
-                if (!use.containsKey(p.card().id())) {
+                if (!CardRegistry.custom(p.card().id()) && !use.containsKey(p.card().id())) { // nobody else can have a custom one
                     int all = everywhere(p.card().id());
                     out.add(new Cut(p.card(), p.copies(), all, "none of these " + others.size() + " decks plays it; "
                             + (all == 0 ? "no winning deck at all does" : all + " of all " + archive.decks().size() + " winning decks do")));
@@ -430,7 +448,8 @@ public final class DeckAdvisor {
                 }
                 return (int) Math.round(1000 * score);
             };
-            return from.keySet().stream().filter(c -> c != in.id()).max(Comparator.comparingInt(against).thenComparing(Comparator.<Integer>reverseOrder()))
+            // that no other deck plays a custom card says nothing against it
+            return from.keySet().stream().filter(c -> c != in.id() && (!CardRegistry.custom(c) || unplayable.containsKey(c))).max(Comparator.comparingInt(against).thenComparing(Comparator.<Integer>reverseOrder()))
                     .map(registry::get).orElse(null);
         }
     }

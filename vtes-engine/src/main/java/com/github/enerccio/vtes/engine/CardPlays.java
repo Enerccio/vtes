@@ -850,7 +850,7 @@ final class CardPlays {
                         continue;
                     }
                     try {
-                        ActionPlay a = ally ? recruit(g, seat, program, c, i, m) : retainer ? employ(g, seat, program, c, i, m)
+                        ActionPlay a = ally ? recruit(g, seat, program, c, i, m, xCost(program) ? 0 : -1) : retainer ? employ(g, seat, program, c, i, m)
                                 : equipment ? equip(g, seat, program, c, m)
                                 : political ? political(g, seat, program, c, i, m, xCost(program) ? 0 : -1)
                                 : action(g, seat, program, c, i, m, xCost(program) || program.tags().contains("announced_count") ? 0 : -1);
@@ -859,10 +859,11 @@ final class CardPlays {
                         // every X, even when X = 0 is not legal (Chameleon: "requires X >= 1")
                         // a number announced as the action is, of cards in hand (Gift of Proteus: PIB 20150428)
                         boolean counted = program.tags().contains("announced_count");
-                        if ((xCost(program) || counted) && !ally && !retainer && !equipment || political && xCost(program)) {
+                        if ((xCost(program) || counted) && !retainer && !equipment || political && xCost(program)) {
                             int top = counted ? g.player(seat).zone(Zone.HAND).size() : g.card(m).counters + g.player(seat).pool;
                             for (int x = 0; x <= top; x++) {
-                                ActionPlay ax = political ? political(g, seat, program, c, i, m, x) : action(g, seat, program, c, i, m, x);
+                                ActionPlay ax = political ? political(g, seat, program, c, i, m, x) : ally ? recruit(g, seat, program, c, i, m, x)
+                                        : action(g, seat, program, c, i, m, x);
                                 if (ax != null && g.mayTake(m, "card:" + program.id())) {
                                     out.add(new ActionPlay(ax.card(), ax.mode(), ax.minion(), ax.kind(), ax.target(),
                                             ax.label() + " (X = " + x + ")", ":x" + x));
@@ -910,11 +911,11 @@ final class CardPlays {
      * Recruit ally (Rulebook p. 22): any ready minion, undirected, +1 stealth, the cost paid on success. A unique ally
      * you already control would contest your own card, which you cannot do voluntarily (p. 17).
      */
-    private static ActionPlay recruit(Game g, int seat, Ir.CardProgram program, int c, int i, int m) {
+    private static ActionPlay recruit(Game g, int seat, Ir.CardProgram program, int c, int i, int m, int x) {
         checkMembers(program);
         // each mode its own action (Shambling Hordes [nec] or [NEC]), as for retainers
         Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().get(i);
-        int[] cost = allyCost(g, program, m);
+        int[] cost = allyCost(g, program, m, x, false);
         if (mode != null && !meetsRequirements(g, seat, program, mode, m) || !g.canPay(seat, c, m, cost[0], cost[1])
                 || !Rearrange.mayHold(g, c, m)) {
             return null; // nor beyond its holding limit ("a minion may have only 1 vehicle")
@@ -960,14 +961,20 @@ final class CardPlays {
      * {@code of} says so: Grimgroth's "2 fewer pool").
      */
     static int[] allyCost(Game g, Ir.CardProgram program, int minion) {
-        return allyCost(g, program, minion, false);
+        return allyCost(g, program, minion, -1, false);
     }
 
     /** The same, for a card put in play outside an action (Piper): reductions of the actions don't apply (G00131). */
     static int[] allyCost(Game g, Ir.CardProgram program, int minion, boolean outsideAction) {
+        return allyCost(g, program, minion, -1, outsideAction);
+    }
+
+    /** The same, for an ally recruited with X chosen ({@code x}, -1 for a fixed cost). */
+    static int[] allyCost(Game g, Ir.CardProgram program, int minion, int x, boolean outsideAction) {
         // "with the cost increased by 1 blood (cumulative)" (Nocturn [OBT])
-        int blood = bloodCost(program) + (minion >= 0 && !outsideAction ? g.repeatCost(minion, program.id()) : 0);
-        int pool = poolCost(program);
+        int blood = (x >= 0 && "X".equals(program.traits().bloodCost()) ? x : bloodCost(program))
+                + (minion >= 0 && !outsideAction ? g.repeatCost(minion, program.id()) : 0);
+        int pool = poolCost(program, x);
         String first = program.traits().text();
         int dot = first.indexOf('.');
         String kind = (dot < 0 ? first : first.substring(0, dot)).toLowerCase(java.util.Locale.ROOT)

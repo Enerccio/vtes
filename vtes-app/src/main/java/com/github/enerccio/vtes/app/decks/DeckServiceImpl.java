@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.decks;
 
+import com.github.enerccio.vtes.app.cards.CustomCardService;
 import com.github.enerccio.llm.commons.domain.service.CleanupService;
 import com.github.enerccio.llm.commons.domain.service.TrashService;
 import com.github.enerccio.llm.commons.domain.service.impl.OwnedServiceImpl;
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -24,6 +26,9 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
 
     @Autowired
     private TrashService trash;
+
+    @Autowired
+    private CustomCardService customs;
 
     @Override
     @CommonTxReadOnly
@@ -78,6 +83,12 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
     @CommonTx
     public StoredDeck describe(String uuid, String name, String author, String description, String tags, boolean shared) throws Exception {
         StoredDeck deck = own(uuid);
+        if (shared && !deck.isShared()) {
+            String hidden = hidden(getRepository().versions(deck).getFirst().cards().custom());
+            if (hidden != null) {
+                throw new IllegalArgumentException("The deck can't be shared: " + hidden + " Share the card first, or take it out of the deck.");
+            }
+        }
         deck.setName(free(name, deck));
         deck.setAuthor(cut(author));
         deck.setDescription(description);
@@ -94,6 +105,7 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
         if (last.cards().equals(cards)) {
             return last;
         }
+        mayCome(deck, last.cards(), cards);
         save(deck); // its time of change
         return version(deck, last.getNumber() + 1, cards, label);
     }
@@ -109,6 +121,7 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
         if (last.cards().equals(cards)) {
             return new Edit(last, goesOn ? open : null);
         }
+        mayCome(deck, last.cards(), cards);
         save(deck); // its time of change
         if (!goesOn) {
             StoredDeckVersion begun = version(deck, last.getNumber() + 1, cards, null);
@@ -119,7 +132,47 @@ public class DeckServiceImpl extends OwnedServiceImpl<StoredDeck, DeckRepository
             return new Edit(versions.get(1), null);
         }
         last.cards(cards);
+        last.setModification(new Date());
         return new Edit(getRepository().saveVersion(last), open);
+    }
+
+    /** A shared deck takes no card that others can't see; one that was shared when it came in stays. */
+    private void mayCome(StoredDeck deck, Cards before, Cards after) throws Exception {
+        if (!deck.isShared()) {
+            return;
+        }
+        Set<Integer> in = after.custom();
+        in.removeAll(before.custom());
+        String hidden = hidden(in);
+        if (hidden != null) {
+            throw new IllegalArgumentException("This deck is shared: " + hidden + " Share the card first, or stop sharing the deck.");
+        }
+    }
+
+    /** Why others can't use the first of these custom cards that isn't shared, null when all are. */
+    private String hidden(Set<Integer> cards) throws Exception {
+        if (cards.isEmpty()) {
+            return null;
+        }
+        Map<Integer, CustomCardService.Published> usable = customs.usable(currentUser, cards).stream().collect(Collectors.toMap(CustomCardService.Published::number, Function.identity()));
+        for (int c : cards) {
+            if (!usable.containsKey(c)) {
+                return customs.why(currentUser, c);
+            }
+            if (!usable.get(c).shared()) {
+                return usable.get(c).name() + " is your own card, and not shared.";
+            }
+        }
+        return null;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Holding holding(int card) throws Exception {
+        List<StoredDeck> all = getRepository().holding(card);
+        List<StoredDeck> own = all.stream().filter(this::mine).toList();
+        return new Holding(own.stream().map(StoredDeck::getName).sorted(String.CASE_INSENSITIVE_ORDER).toList(), (int) own.stream().filter(StoredDeck::isShared).count(),
+                (int) all.stream().filter(d -> !mine(d)).map(d -> d.getOwner().getId()).distinct().count());
     }
 
     @Override

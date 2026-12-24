@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
-/** Finds cards by what is on them, among every scripted card, in memory. */
+/** Finds cards by what is on them, among every scripted card, in memory. One may lie over another, as registries do: its cards are found first. */
 public final class CardSearch {
 
     /**
@@ -49,6 +49,8 @@ public final class CardSearch {
         /** Of {@link #tags}. */
         public Set<String> tags = Set.of();
         public boolean legal;
+        /** Custom cards only (true), official ones only (false), or both (null). */
+        public Boolean custom;
     }
 
     /** The keywords worth asking for, of those the scripts have. */
@@ -61,10 +63,22 @@ public final class CardSearch {
 
     private final List<Entry> cards;
     private final CardNames names;
+    /** The search this one lies over, null for one that stands alone. */
+    private final CardSearch base;
 
     public CardSearch(CardRegistry registry) {
-        names = registry.names();
-        cards = registry.cards().stream().map(p -> new Entry(p, CardNames.key(p.name()), List.of(plain(p.name()).split("[^\\p{L}\\p{N}]+")),
+        this(null, registry.names(), registry.cards());
+    }
+
+    /** The search over a registry that lies over the one {@code official} was made for: its own cards come first. */
+    public static CardSearch over(CardSearch official, CardRegistry registry) {
+        return registry.extra().isEmpty() ? official : new CardSearch(official, registry.names(), registry.extra());
+    }
+
+    private CardSearch(CardSearch base, CardNames names, List<Ir.CardProgram> programs) {
+        this.base = base;
+        this.names = names;
+        cards = programs.stream().map(p -> new Entry(p, CardNames.key(p.name()), List.of(plain(p.name()).split("[^\\p{L}\\p{N}]+")),
                 plain(p.traits().text()), tags(p))).sorted(Comparator.comparing(Entry::name).thenComparing(e -> e.card().id())).toList();
     }
 
@@ -75,8 +89,14 @@ public final class CardSearch {
         return out;
     }
 
-    /** The cards that fit, by name; with a name asked for, the best fitting name first. */
+    /** The cards that fit, by name; with a name asked for, the best fitting name first. Custom cards stand before the official ones. */
     public List<Ir.CardProgram> find(Query q) {
+        List<Ir.CardProgram> below = base == null || Boolean.TRUE.equals(q.custom) ? List.of() : base.find(q);
+        List<Ir.CardProgram> own = base != null && Boolean.FALSE.equals(q.custom) ? List.of() : own(q);
+        return Stream.concat(own.stream(), below.stream()).toList();
+    }
+
+    private List<Ir.CardProgram> own(Query q) {
         List<String> nameWords = Stream.of(plain(q.name).split("[\\s,]+")).map(CardNames::key).filter(w -> !w.isEmpty()).toList();
         List<String> textWords = Stream.of(plain(q.text).split("\\s+")).filter(w -> !w.isEmpty()).toList();
         String whole = CardNames.key(q.name);
@@ -111,7 +131,7 @@ public final class CardSearch {
 
     private static boolean fits(Ir.CardProgram p, Query q) {
         Ir.Traits t = p.traits();
-        if (q.crypt != null && q.crypt != t.crypt() || q.legal && DeckRules.banned(p.id())) {
+        if (q.custom != null && q.custom != CardRegistry.custom(p.id()) || q.crypt != null && q.crypt != t.crypt() || q.legal && DeckRules.banned(p.id())) {
             return false;
         }
         if (!any(q.types, t.types()) || !any(q.clans, clans(p)) || !any(q.sets, CardSets.of(p.id()))
@@ -154,22 +174,31 @@ public final class CardSearch {
 
     // ---- what there is to ask for -----------------------------------------------------------------------------------
 
+    /** Whether there is a custom card to find. */
+    public boolean custom() {
+        return base != null;
+    }
+
+    private Stream<Entry> all() {
+        return base == null ? cards.stream() : Stream.concat(base.all(), cards.stream());
+    }
+
     public List<String> clans() {
-        return cards.stream().flatMap(e -> clans(e.card()).stream()).distinct().sorted().toList();
+        return all().flatMap(e -> clans(e.card()).stream()).distinct().sorted().toList();
     }
 
     public List<String> titles() {
-        return cards.stream().map(e -> e.card().traits()).filter(Ir.Traits::crypt).map(Ir.Traits::title).filter(t -> t != null && !t.isBlank())
+        return all().map(e -> e.card().traits()).filter(Ir.Traits::crypt).map(Ir.Traits::title).filter(t -> t != null && !t.isBlank())
                 .distinct().sorted().toList();
     }
 
     public List<String> groups() {
-        return cards.stream().map(e -> e.card().traits().group()).filter(g -> g != null && !g.isBlank()).distinct().sorted().toList();
+        return all().map(e -> e.card().traits().group()).filter(g -> g != null && !g.isBlank()).distinct().sorted().toList();
     }
 
     /** The keywords cards have ("unique", "hunting_ground"). */
     public List<String> tags() {
-        return cards.stream().flatMap(e -> e.tags().stream()).distinct().sorted().toList();
+        return all().flatMap(e -> e.tags().stream()).distinct().sorted().toList();
     }
 
     private static String plain(String s) {

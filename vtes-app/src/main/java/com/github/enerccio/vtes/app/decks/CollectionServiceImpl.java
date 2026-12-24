@@ -24,7 +24,11 @@ public class CollectionServiceImpl extends OwnedServiceImpl<StoredCollection, Co
     public void set(Cards cards) throws Exception {
         List<StoredCollection> all = getRepository().findAll(currentUser);
         StoredCollection c = all.isEmpty() ? new StoredCollection() : all.getFirst();
-        c.cards(cards);
+        Cards real = cards;
+        for (int custom : cards.custom()) {
+            real = real.with(custom, -cards.count(custom)); // nobody owns a card that was never printed
+        }
+        c.cards(real);
         save(c);
     }
 

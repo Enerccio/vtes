@@ -164,7 +164,7 @@ class LiveGameTest {
         assertEquals(live.log(), replayed.subList(0, live.log().size()));
 
         // the same table played by bots without plans, as a save of an earlier version has it
-        SavedGame old = new SavedGame("old", "t", java.time.Instant.now(), LIBRARY.registry().version(), 23, 2, decks, bots, List.of(), null, true, true, false, List.of());
+        SavedGame old = new SavedGame("old", "t", java.time.Instant.now(), LIBRARY.registry().version(), 23, 2, decks, bots, List.of(), null, true, true, false, List.of(), java.util.Map.of());
         saves.save(old);
         assertFalse(java.nio.file.Files.readString(dir.resolve("old.vtes-game")).contains("\nplan\t"));
         LiveGame before = LiveGame.resume(LIBRARY, saves.list().stream().filter(g -> g.id().equals("old")).findFirst().orElseThrow());
@@ -185,14 +185,14 @@ class LiveGameTest {
     void aSeatOfClaudeNeedsLeave() {
         List<Deck> decks = List.of(deck("v5-toreador"), deck("v5-tremere"));
         assertThrows(IllegalArgumentException.class, () -> LiveGame.prepare(LIBRARY, decks, List.of(Bot.CLAUDE, Bot.RULES), -1, 7));
-        SavedGame save = new SavedGame("y", "t", java.time.Instant.now(), "v", 1, -1, decks, List.of(Bot.CLAUDE, Bot.RULES), List.of(), null, true, true, false, List.of());
+        SavedGame save = new SavedGame("y", "t", java.time.Instant.now(), "v", 1, -1, decks, List.of(Bot.CLAUDE, Bot.RULES), List.of(), null, true, true, false, List.of(), java.util.Map.of());
         assertThrows(IllegalArgumentException.class, () -> LiveGame.restore(LIBRARY, save));
     }
 
     @Test
     void aFinishedGameIsNotCarriedOn() {
         SavedGame over = new SavedGame("y", "t", java.time.Instant.now(), "v", 1, 0, List.of(deck("v5-toreador"),
-                deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9", false, false, false, List.of());
+                deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9", false, false, false, List.of(), java.util.Map.of());
         assertFalse(over.resumable());
         assertEquals(Bot.RULES, over.bot(1), "an old save names no bots: the rule bot");
     }

@@ -1324,8 +1324,11 @@ final class Eval {
                 }
                 yield new CardRef(c.host);
             }
-            // a vampire's capacity, else what the card cost (Khobar Towers)
-            case "capacity_or_cost" -> g.isVampire(iid) ? g.capacity(iid) : CardPlays.poolCost(g.program(iid));
+            // a vampire's capacity, else what the card cost (Khobar Towers); an action card that became an ally has a cost
+            // of zero, whatever the action cost (Set's Curse: LSJ 20080804)
+            case "capacity_or_cost" -> g.isVampire(iid) ? g.capacity(iid) : c.costX >= 0 ? c.costX
+                    : CardPlays.poolCost(g.program(iid)) + (CardRegistry.is(g.program(iid), CardType.ALLY)
+                    && !"X".equals(g.program(iid).traits().bloodCost()) ? CardPlays.bloodCost(g.program(iid)) : 0);
             case "diablerist_since_gehenna" -> c.diablerieSinceGehenna;
             case "sterile" -> Statics.has(g, "sterile", iid);
             case "strike_damage" -> strikeDamage(g, iid, false);

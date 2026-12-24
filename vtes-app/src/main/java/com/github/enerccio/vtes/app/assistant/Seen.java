@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.app.assistant;
 
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.Holdings;
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.vtes.app.decks.StoredDeck;
 import com.github.enerccio.vtes.app.decks.StoredDeckVersion;
 import com.github.enerccio.vtes.bots.llm.DeckWords;
@@ -24,19 +25,25 @@ import java.util.stream.Collectors;
  * @param number   the version, 0 for a bundled deck
  * @param older    whether there is a newer version than this one
  * @param versions what the user may know of its versions, the last one first
+ * @param known    the cards the user may use, and what they know of the others in these versions
  */
 record Seen(String name, String playing, String about, StoredDeck stored, boolean mine, int number, boolean older, Cards cards, Holdings holdings,
-            List<StoredDeckVersion> versions) {
+            List<StoredDeckVersion> versions, Known known) {
 
     private static final int VERSIONS = 8;
     private static final int ABOUT = 2500;
 
-    Deck deck(CardRegistry registry) {
-        return cards.deck(playing, registry);
+    CardRegistry registry() {
+        return known.registry();
+    }
+
+    Deck deck() {
+        return cards.deck(playing, registry());
     }
 
     /** The deck in words: what it is, its cards, whether it is legal, and how its last versions differ. */
-    String words(CardRegistry registry) {
+    String words() {
+        CardRegistry registry = registry();
         StringBuilder b = new StringBuilder("Name:\n").append(quoted(name));
         if (about != null && !about.isBlank()) {
             b.append("\nDescription, by whoever wrote the deck's page:\n").append(quoted(cut(about.strip(), ABOUT)));
@@ -55,13 +62,19 @@ record Seen(String name, String playing, String about, StoredDeck stored, boolea
             b.append("\nCards of it that this app has no script for yet: they are real cards and count, but the deck can't be played or tested here with them:\n");
             cards.unscripted(registry).forEach((o, n) -> b.append("- ").append(n).append("x ").append(o.name()).append(" (").append(o.type()).append(")\n"));
         }
+        String note = DeckRules.note(cards.whole(playing));
+        if (note != null) {
+            b.append("\nIt has cards that a user of this server made, marked (custom <number>). They can be played and tested here. ").append(note);
+        }
+        cards.custom().stream().filter(known.lost()::containsKey).forEach(c -> b.append("\nA custom card of it can't be used now, so the deck can't be played or tested: ").append(cards.count(c)).append("x, ")
+                .append(known.lost().get(c).why()));
         b.append("\n").append(holdings.kept() ? "The person keeps a collection; cards it has too few of are marked." : "The person keeps no collection here: nothing is known of which cards they own.");
-        b.append("\n\n").append(DeckWords.list(deck(registry), registry, this::lacking));
+        b.append("\n\n").append(DeckWords.list(deck(), registry, this::lacking));
         return b.toString();
     }
 
     /** How the last versions differ, or an empty text. */
-    String history(CardRegistry registry) {
+    String history() {
         if (versions.size() < 2) {
             return "";
         }
@@ -73,7 +86,7 @@ record Seen(String name, String playing, String about, StoredDeck stored, boolea
                 b.append(" | named by the person: ").append(v.getLabel()).append(" |");
             }
             if (i + 1 < versions.size()) {
-                List<String> since = v.cards().since(versions.get(i + 1).cards(), registry);
+                List<String> since = v.cards().since(versions.get(i + 1).cards(), known);
                 b.append(": ").append(since.isEmpty() ? "the same cards" : String.join(", ", since));
             } else {
                 b.append(": the first one");

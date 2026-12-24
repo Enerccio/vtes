@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.app.ui.cards;
 
 import com.github.enerccio.vtes.app.cards.CustomCard;
 import com.github.enerccio.vtes.app.cards.CustomCardService;
+import com.github.enerccio.vtes.app.decks.DeckService;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
@@ -19,12 +20,14 @@ import java.util.List;
 class CardTrashDialog extends Dialog {
 
     private final CustomCardService service;
+    private final DeckService decks;
     /** Told when a card has come back. */
     private final Runnable restored;
     private final Div list = new Div();
 
-    CardTrashDialog(CustomCardService service, Runnable restored) {
+    CardTrashDialog(CustomCardService service, DeckService decks, Runnable restored) {
         this.service = service;
+        this.decks = decks;
         this.restored = restored;
         setHeaderTitle("Deleted cards");
         setWidth("min(44em, 95vw)");
@@ -63,13 +66,15 @@ class CardTrashDialog extends Dialog {
     }
 
     private void ask(CustomCard c) {
-        ConfirmDialog d = new ConfirmDialog("Delete " + c.getName() + " for good?", "The card, its versions, its picture and its notes are removed. A deck that has it can't be played any more. This can't be undone.",
-                "Delete for good", e -> CardEditView.run("deleted", () -> {
-            service.remove(c.getUuid());
-            load();
-        }));
-        d.setCancelable(true);
-        d.setConfirmButtonTheme("error primary");
-        d.open();
+        CardEditView.run("deleted", () -> {
+            ConfirmDialog d = new ConfirmDialog("Delete " + c.getName() + " for good?", "The card, its versions, its picture and its notes are removed."
+                    + CardEditView.held(decks.holding(c.getNumber())) + " This can't be undone.", "Delete for good", e -> CardEditView.run("deleted", () -> {
+                service.remove(c.getUuid());
+                load();
+            }));
+            d.setCancelable(true);
+            d.setConfirmButtonTheme("error primary");
+            d.open();
+        });
     }
 }

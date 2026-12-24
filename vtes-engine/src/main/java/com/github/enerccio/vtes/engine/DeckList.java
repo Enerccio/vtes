@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -346,11 +347,18 @@ public record DeckList(String name, String author, String description, List<Line
                 .collect(Collectors.joining(" "));
     }
 
+    /** As {@link #write(Deck, String, String, CardRegistry, IntFunction)}, for a deck whose custom cards are all in the registry. */
+    public static String write(Deck whole, String author, String description, CardRegistry registry) {
+        return write(whole, author, description, registry, id -> null);
+    }
+
     /**
      * The deck in VDB's text format, which VDB, Amaranth and {@link #read} take. The official cards without a script are in it too: those
-     * of the crypt with only what tells them apart.
+     * of the crypt with only what tells them apart. A custom card has its number behind its name; only this server knows it by that.
+     *
+     * @param gone the name of a custom card that is not in the registry, null when it can't be told
      */
-    public static String write(Deck whole, String author, String description, CardRegistry registry) {
+    public static String write(Deck whole, String author, String description, CardRegistry registry, IntFunction<String> gone) {
         Deck deck = new Deck(whole.name(), scripted(whole.crypt(), registry), scripted(whole.library(), registry));
         Map<Integer, Integer> others = counts(Stream.concat(whole.crypt().stream(), whole.library().stream())
                 .filter(id -> registry.find(id).isEmpty() && CardSets.card(id) != null).toList());
@@ -365,7 +373,8 @@ public record DeckList(String name, String author, String description, List<Line
         head(b, "Crypt (" + whole.crypt().size() + " cards, min=" + sizes.subList(0, four).stream().mapToInt(x -> x).sum() + " max="
                 + sizes.subList(sizes.size() - four, sizes.size()).stream().mapToInt(x -> x).sum() + " avg="
                 + java.math.BigDecimal.valueOf(Math.round(average * 100), 2).stripTrailingZeros().toPlainString() + ")", '=');
-        Function<Ir.CardProgram, String> name = p -> p.name() + (p.traits().advanced() ? " (ADV)" : "");
+        Function<Ir.CardProgram, String> name = p -> p.name() + (p.traits().advanced() ? " (ADV)" : "") + CardNames.number(p);
+        IntFunction<String> lost = id -> Objects.requireNonNullElse(gone.apply(id), "Custom card") + CardNames.number(id);
         int count = width(crypt.values().stream().map(String::valueOf).toList());
         int names = width(crypt.keySet().stream().map(name).toList());
         int caps = width(crypt.keySet().stream().map(p -> String.valueOf(capacity(p))).toList());
@@ -381,6 +390,7 @@ public record DeckList(String name, String author, String description, List<Line
                 b.append(n).append("x ").append(o.name()).append(o.group().isEmpty() ? "" : " (G" + o.group() + ")").append('\n');
             }
         });
+        missing(whole.crypt(), registry).forEach((id, n) -> b.append(n).append("x ").append(lost.apply(id)).append('\n'));
         b.append('\n');
         head(b, "Library (" + whole.library().size() + " cards)", '=');
         Map<String, Map<Ir.CardProgram, Integer>> library = library(deck, registry);
@@ -392,11 +402,21 @@ public record DeckList(String name, String author, String description, List<Line
             also.keySet().removeIf(id -> !CardSets.card(id).type().equals(type));
             int n = cards.values().stream().mapToInt(x -> x).sum() + also.values().stream().mapToInt(x -> x).sum();
             head(b, type + " (" + n + (trifles > 0 ? "; " + trifles + " trifle" : "") + ")", '-');
-            cards.forEach((p, k) -> b.append(k).append("x ").append(p.name()).append('\n'));
+            cards.forEach((p, k) -> b.append(k).append("x ").append(p.name()).append(CardNames.number(p)).append('\n'));
             also.forEach((id, k) -> b.append(k).append("x ").append(CardSets.card(id).name()).append('\n'));
             b.append('\n');
         }
+        Map<Integer, Integer> missing = missing(whole.library(), registry);
+        if (!missing.isEmpty()) {
+            head(b, "Other (" + missing.values().stream().mapToInt(n -> n).sum() + ")", '-');
+            missing.forEach((id, n) -> b.append(n).append("x ").append(lost.apply(id)).append('\n'));
+        }
         return b.toString().stripTrailing() + "\n";
+    }
+
+    /** The custom cards the registry doesn't have, with their counts. */
+    private static Map<Integer, Integer> missing(List<Integer> cards, CardRegistry registry) {
+        return counts(cards.stream().filter(id -> CardRegistry.custom(id) && registry.find(id).isEmpty()).toList());
     }
 
     /** The clan as VDB and today's cards write it, where the CSV keeps the old name. */

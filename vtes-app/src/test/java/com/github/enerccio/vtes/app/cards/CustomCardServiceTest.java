@@ -15,6 +15,7 @@ import com.github.enerccio.vtes.app.cards.draw.CardPainter;
 import com.github.enerccio.vtes.app.decks.AppContext;
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.app.replay.GameCards;
 import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.dsl.compile.CustomChecks;
 import com.github.enerccio.vtes.dsl.ir.Ir;
@@ -309,7 +310,7 @@ class CustomCardServiceTest {
         assertTrue(s.replay().log().subList(step.logFrom(), step.logTo()).stream().anyMatch(l -> l.contains("Quick Money")));
         assertFalse(s.table().decks().getFirst().name().contains("Quick Money"), "the player's name in the log would count as the card");
         assertTrue(s.replay().steps().getFirst().table().seats().getFirst().hand().stream().anyMatch(c -> c.cardId() == card.id()));
-        LiveGame mine = LiveGame.start(library, s.table().registry(), s.table().decks(), java.util.Arrays.asList(null, Bot.RULES, Bot.RULES, Bot.RULES), 0, s.table().seed());
+        LiveGame mine = LiveGame.start(library, new GameCards(s.table().registry(), Map.of()), s.table().decks(), java.util.Arrays.asList(null, Bot.RULES, Bot.RULES, Bot.RULES), 0, s.table().seed());
         assertTrue(mine.table().seats().getFirst().hand().stream().anyMatch(c -> c.name().equals("Quick Money")));
 
         CardTries.Shown v = tries.watch(tries.draft(service.create("Somebody New", Skeleton.VAMPIRE).card().getUuid()), 1, () -> false);

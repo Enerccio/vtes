@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.ui.play;
 
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.vtes.app.ui.AiPicker;
 import com.github.enerccio.vtes.app.play.ClaudeAccess;
@@ -9,9 +10,12 @@ import com.github.enerccio.vtes.app.play.GameRunner;
 import com.github.enerccio.vtes.app.play.LiveGame;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.cards.CardTries;
+import com.github.enerccio.vtes.app.cards.CustomCardImages;
+import com.github.enerccio.vtes.app.cards.CustomCards;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
+import com.github.enerccio.vtes.app.replay.GameCards;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
@@ -108,6 +112,15 @@ public class PlayView extends VerticalLayout {
 
     @Autowired
     private CardTries tries;
+
+    @Autowired
+    private CustomCards customs;
+
+    @Autowired
+    private CustomCardImages images;
+
+    @Autowired
+    private User user;
 
     private final Select<Integer> players = new Select<>();
     private final List<Select<DeckOption>> decks = new ArrayList<>();
@@ -318,7 +331,7 @@ public class PlayView extends VerticalLayout {
             CardTries.Table t = tries.table(card, ThreadLocalRandom.current().nextInt(1, 1_000_000));
             List<Bot> bots = new ArrayList<>();
             t.decks().forEach(d -> bots.add(bots.isEmpty() ? null : Bot.RULES));
-            LiveGame game = LiveGame.start(replays.library(), t.registry(), t.decks(), bots, 0, t.seed());
+            LiveGame game = LiveGame.start(replays.library(), new GameCards(t.registry(), Map.of()), t.decks(), bots, 0, t.seed());
             trying = true;
             table.pictures(Map.of(card.id(), "card-image/draft/" + uuid + ".jpg?t=" + System.currentTimeMillis()));
             begin(game, null, null);
@@ -353,8 +366,9 @@ public class PlayView extends VerticalLayout {
         }
         LiveGame resumed;
         try {
-            resumed = background(save.human(), save.bots()) ? LiveGame.restore(replays.library(), save, saves.chat(save.id()), models(save.bots()))
-                    : LiveGame.resume(replays.library(), save, saves.chat(save.id()));
+            GameCards cards = customs.game(save.cards());
+            resumed = background(save.human(), save.bots()) ? LiveGame.restore(replays.library(), cards, save, saves.chat(save.id()), models(save.bots()))
+                    : LiveGame.resume(replays.library(), cards, save, saves.chat(save.id()));
         } catch (SecurityException e) {
             error("Claude plays a seat of this game. " + e.getMessage() + " The game stays saved: it can be replayed, and an administrator can carry it on.");
             return;
@@ -366,9 +380,20 @@ public class PlayView extends VerticalLayout {
             return;
         }
         seed.setValue(String.valueOf(save.seed()));
+        pictures(save.cards());
         begin(resumed, save.id(), save.title());
         if (!live.frame().over()) {
             Notification.show("Carried on from turn " + live.frame().turn() + ".", 3000, Notification.Position.BOTTOM_START);
+        }
+    }
+
+    /** The pictures of the custom cards as the game has them. */
+    private void pictures(Map<Integer, String> scripts) {
+        try {
+            table.pictures(images.played(user, scripts));
+        } catch (Exception e) {
+            log.warn("The custom cards of a game have no pictures", e);
+            table.pictures(Map.of());
         }
     }
 
@@ -407,9 +432,11 @@ public class PlayView extends VerticalLayout {
             save(false); // the game left behind is kept
         }
         LiveGame started;
+        GameCards cards;
         try {
-            started = background(human, bots) ? LiveGame.prepare(replays.library(), chosen, bots, human, s, models(bots), traitors.getValue())
-                    : LiveGame.start(replays.library(), chosen, bots, human, s);
+            cards = shelf.game(chosen);
+            started = background(human, bots) ? LiveGame.prepare(replays.library(), cards, chosen, bots, human, s, models(bots), traitors.getValue())
+                    : LiveGame.start(replays.library(), cards, chosen, bots, human, s);
         } catch (SecurityException e) {
             error(e.getMessage());
             return;
@@ -417,6 +444,12 @@ public class PlayView extends VerticalLayout {
             log.error("The game failed to start", e);
             error("The game failed: " + e.getMessage());
             return;
+        }
+        pictures(cards.scripts());
+        List<String> secret = shelf.unshared(chosen);
+        if (!secret.isEmpty()) {
+            Notification.show("The game is saved with its cards, and every user can replay a saved game: they will see " + String.join(", ", secret) + ", which you don't share.",
+                    10_000, Notification.Position.TOP_CENTER);
         }
         begin(started, saves.newId(), String.join(" vs ", chosen.stream().map(Deck::name).toList()) + " ("
                 + (human < 0 ? "automatic" : "you: " + chosen.get(human).name()) + ", seed " + s + ")");

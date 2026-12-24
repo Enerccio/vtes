@@ -8,6 +8,7 @@ import com.github.enerccio.vtes.app.decks.CollectionService;
 import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.decks.Holdings;
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.vtes.app.decks.StoredDeckVersion;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
@@ -112,6 +113,8 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
     private final Button redo = new Button("Redo", VaadinIcon.ARROW_FORWARD.create(), e -> step(future, past));
     private CardFinder finder;
     private Parts parts;
+    /** What the user knows of the cards of the deck shown and its versions. */
+    private Known known;
 
     public DeckView() {
         setSizeFull();
@@ -129,18 +132,18 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         AssistantPanel assistant = new AssistantPanel(this, this::apply);
         testTab = tabs.add("Test", trial, (deck, registry) -> run("shown", () -> {
             List<StoredDeckVersion> versions = stored == null ? List.of() : decks.versions(id);
-            trial.show(new TrialPanel.Shown(id, stored == null ? 0 : older ? version.getNumber() : versions.getFirst().getNumber(), current, versions));
+            trial.show(new TrialPanel.Shown(id, stored == null ? 0 : older ? version.getNumber() : versions.getFirst().getNumber(), current, known, versions));
         }));
         tabs.add("Assistant", assistant, (deck, registry) -> run("shown", () -> assistant.show(beside())));
     }
 
     /** The deck for a tab that can change it. */
     private SuggestionPanel.Shown beside() {
-        return new SuggestionPanel.Shown(id, older ? version.getNumber() : null, current, holdings, stored != null && !older && decks.mine(stored.deck()));
+        return new SuggestionPanel.Shown(id, older ? version.getNumber() : null, current, known, holdings, stored != null && !older && decks.mine(stored.deck()));
     }
 
     private CardRegistry registry() {
-        return replays.library().registry();
+        return known.registry();
     }
 
     /** @param place where in the page, {@link #location}; an edit begins only when the deck is the user's */
@@ -188,6 +191,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             if (bundled != null) {
                 String author = replays.library().author(bundled.name());
                 String about = replays.library().comments(bundled.name());
+                known = Known.official(replays.library().registry());
                 if (bundled.playable()) {
                     show(bundled.name(), author, about, "", Cards.of(bundled.deck(), List.of()));
                 } else {
@@ -200,6 +204,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
                 version = versions.getFirst();
             }
             older = version.getNumber() != versions.getFirst().getNumber();
+            known = shelf.known(versions.stream().map(StoredDeckVersion::cards).toList());
             show(stored.deck().getName(), stored.deck().getAuthor(), stored.deck().getDescription(), stored.deck().getTags(), version.cards());
         } catch (Exception e) {
             log.error("The deck {} could not be shown", id, e);
@@ -256,9 +261,9 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
     }
 
     private CardFinder finder() {
-        CardFinder f = new CardFinder(replays.library().search(), "In the deck", p -> current.count(p.id()), this);
+        CardFinder f = new CardFinder(shelf.search(), "In the deck", p -> current.count(p.id()), this);
         if (holdings.kept()) {
-            f.column("Free", p -> holdings.free(p.id()) == 0 ? "" : String.valueOf(holdings.free(p.id())));
+            f.column("Free", p -> CardRegistry.custom(p.id()) || holdings.free(p.id()) == 0 ? "" : String.valueOf(holdings.free(p.id())));
             f.condition("Missing for this deck", p -> current.count(p.id()) > holdings.free(p.id()));
             f.condition("Only cards I have free", p -> holdings.free(p.id()) > 0);
         }
@@ -276,21 +281,35 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
     private void fill() {
         Deck deck = current.deck("", registry());
         problems.removeAll();
-        if (current.problem(registry()) != null && !editing) {
-            problems.add(problem("The deck can't be played here: " + current.problem(registry()) + "."));
+        String unplayable = current.problem(known);
+        if (unplayable != null && !editing) {
+            problems.add(problem("The deck can't be played here: " + unplayable + "."));
         }
         current.missing().forEach(m -> problems.add(editing ? unknown(m, () -> change(current.without(m))) : problem("Not known: " + m)));
         List<DeckRules.Problem> rules = DeckRules.check(current.whole(""), registry());
         rules.forEach(p -> problems.add(problem(p.text())));
-        if (rules.isEmpty() && current.missing().isEmpty()) {
-            Span legal = new Span("Legal");
+        if (rules.isEmpty() && current.missing().isEmpty() && current.custom().stream().allMatch(n -> registry().find(n).isPresent())) {
+            Span legal = new Span(current.custom().isEmpty() ? "Legal" : "It follows the rules for decks");
             legal.addClassName("deck-legal");
             problems.add(legal);
+        }
+        String note = DeckRules.note(current.whole(""));
+        if (note != null) {
+            Div custom = new Div(note);
+            custom.addClassName("deck-owned");
+            problems.add(custom);
+        }
+        List<String> republished = editing || stored == null ? List.of() : shelf.republished(version);
+        if (!republished.isEmpty()) {
+            Div since = new Div((republished.size() == 1 ? "1 card" : republished.size() + " cards") + " changed since this version was saved: " + String.join(", ", republished)
+                    + ". The deck is played with the cards as they are now.");
+            since.addClassName("deck-owned");
+            problems.add(since);
         }
         Map<Integer, Integer> lacking = holdings.kept() ? holdings.missing(current) : Map.of();
         if (holdings.kept()) {
             int n = lacking.values().stream().mapToInt(x -> x).sum();
-            Div own = new Div(n == 0 ? "Your collection has every card of it." : n + (n == 1 ? " card of it is" : " cards of it are")
+            Div own = new Div(n == 0 ? "Your collection has every " + (current.custom().isEmpty() ? "card" : "official card") + " of it." : n + (n == 1 ? " card of it is" : " cards of it are")
                     + " not in your collection, or in decks you have built.");
             own.addClassName("deck-owned");
             problems.add(own);
@@ -302,9 +321,37 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         for (String type : DeckList.types(current.whole(""), registry())) {
             section(type, library.getOrDefault(type, Map.of()), unscripted, o -> o.type().equals(type), rules, lacking);
         }
+        lost();
         tabs.show(deck, registry());
         undo.setEnabled(!past.isEmpty());
         redo.setEnabled(!future.isEmpty());
+    }
+
+    /** The custom cards that can't be used, each with the reason. */
+    private void lost() {
+        List<Integer> gone = current.custom().stream().filter(n -> registry().find(n).isEmpty()).toList();
+        if (gone.isEmpty()) {
+            return;
+        }
+        H3 h = new H3("Custom cards that can't be used (" + gone.stream().mapToInt(current::count).sum() + ")");
+        h.addClassName("deck-section");
+        Div rows = new Div();
+        rows.addClassName("deck-rows");
+        for (int card : gone) {
+            Known.Lost l = known.lost().get(card);
+            Span why = new Span(l == null ? "it is not there any more" : l.why());
+            why.addClassName("deck-lacking");
+            Div row = new Div(count(known.name(card), current.count(card), by -> {
+                if (by < 0) {
+                    change(current.with(card, by));
+                } else {
+                    Notification.show("This card can't be used now.");
+                }
+            }), new Span(known.name(card)), why);
+            row.addClassNames("deck-row", "deck-problem");
+            rows.add(row);
+        }
+        cards.add(h, rows);
     }
 
     /** A line that names no card, with a button to take it out. */
@@ -389,7 +436,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             state.setText("Saved as version " + e.version().getNumber());
         } catch (Exception e) {
             log.error("The deck {} could not be saved", id, e);
-            Notification.show("The change could not be saved: " + e.getMessage());
+            Notification.show("The change could not be saved: " + e.getMessage(), 6000, Notification.Position.MIDDLE);
             return false;
         }
         finder.refresh();
@@ -461,6 +508,9 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
     private Div row(Ir.CardProgram p, int n) {
         Div row = new Div(count(CardPanel.name(p), n, by -> change(p, by)), new Span(CardPanel.name(p)));
         row.addClassName("deck-row");
+        if (CardRegistry.custom(p.id())) {
+            row.add(CardPanel.custom());
+        }
         if (p.traits().crypt()) {
             Span facts = new Span((p.traits().capacity() != null ? p.traits().capacity() : p.traits().life()) + "  " + DeckList.disciplines(p)
                     + "  " + DeckList.clan(p) + ":" + p.traits().group());
@@ -488,13 +538,13 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         Button play = new Button("Play this deck", VaadinIcon.PLAY_CIRCLE.create(),
                 e -> UI.getCurrent().getPage().setLocation("play?deck=" + URLEncoder.encode(id, StandardCharsets.UTF_8)));
         play.addThemeVariants(ButtonVariant.PRIMARY);
-        play.setEnabled(!older && c.problem(registry()) == null);
+        play.setEnabled(!older && c.problem(known) == null);
         play.setTooltipText(older ? "Only the last version is played: restore this one first" : "You play it, against the bots");
         Button look = new Button(images ? "As a list" : "As images", (images ? VaadinIcon.LIST : VaadinIcon.PICTURE).create(), e -> {
             images = !images;
             load();
         });
-        String text = c.text(deck.name(), author, about, registry());
+        String text = c.text(deck.name(), author, about, known);
         Anchor export = new Anchor(DownloadHandler.fromInputStream(e -> new DownloadResponse(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)),
                 deck.name().replaceAll("[^\\p{L}\\p{N} .,&()'_-]", "_") + ".txt", "text/plain", -1)), "");
         export.add(new Button("Export", VaadinIcon.DOWNLOAD.create()));
@@ -502,7 +552,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             JavascriptLibrary.copyToClipboard(UI.getCurrent().getPage(), text);
             Notification.show("The list is in the clipboard.");
         });
-        copyText.setTooltipText("In VDB's text format, which VDB and Amaranth read");
+        copyText.setTooltipText("In VDB's text format, which VDB and Amaranth read" + (c.custom().isEmpty() ? "" : ", but for the lines of custom cards: only this app knows those"));
         b.add(play, look, export, copyText);
         if (!mine) {
             b.add(new Button("Copy to my decks", VaadinIcon.PLUS.create(), e -> run("copied", () -> DecksView.open(shelf.copy(id).deck().getUuid()))));
@@ -536,7 +586,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             b.add(new Button("Name this version", e -> name()));
             int at = versions.indexOf(which.getValue());
             if (at + 1 < versions.size()) {
-                List<String> changes = c.since(versions.get(at + 1).cards(), registry());
+                List<String> changes = c.since(versions.get(at + 1).cards(), known);
                 Span since = new Span(changes.isEmpty() ? "The same cards as the version before" : "Since the version before: " + String.join(", ", changes));
                 since.addClassName("deck-changes");
                 since.getElement().setAttribute("title", String.join("\n", changes));
@@ -603,6 +653,9 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
         about.setMinHeight("8em");
         about.setHelperText("The models read it when they work out how to play the deck");
         Checkbox shared = new Checkbox("Share with every user: they can look at it, copy it and play it", stored.deck().isShared());
+        if (!current.custom().isEmpty()) {
+            shared.setHelperText("Its custom cards have to be shared too");
+        }
         Dialog d = dialog("Edit details", new VerticalLayout(name, author, tags, about, shared));
         Button ok = new Button("Save", e -> {
             if (name.isEmpty()) {

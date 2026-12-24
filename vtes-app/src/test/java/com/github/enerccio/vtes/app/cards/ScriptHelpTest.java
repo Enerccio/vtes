@@ -1,0 +1,88 @@
+package com.github.enerccio.vtes.app.cards;
+
+import com.github.enerccio.vtes.app.cards.ScriptHelp.Kind;
+import com.github.enerccio.vtes.app.cards.ScriptHelp.Word;
+import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.bots.CardCheck;
+import com.github.enerccio.vtes.dsl.CardScripts;
+import com.github.enerccio.vtes.dsl.catalog.Catalog;
+import com.github.enerccio.vtes.dsl.compile.CustomChecks;
+import com.github.enerccio.vtes.dsl.ir.Ir;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The help of the card designer: every example of the guide is a card that works, and the words are found by what one would ask. */
+class ScriptHelpTest {
+
+    private static final CardLibrary LIBRARY = new CardLibrary(null);
+    private static final ScriptHelp HELP = new ScriptHelp(LIBRARY);
+
+    /** Each example compiles without a message, and does something at the test table. */
+    @Test
+    void theExamplesOfTheGuideWork() {
+        List<CardGuide.Part> examples = CardGuide.parts().stream().filter(CardGuide.Part::script).toList();
+        assertTrue(examples.size() >= 12);
+        List<String> wrong = new ArrayList<>();
+        for (CardGuide.Part p : examples) {
+            CardScripts.Result r = CardScripts.compileCustom(CustomChecks.FIRST_ID, p.text(), null);
+            if (!r.ok()) {
+                wrong.add(p.text() + r.diagnostics());
+                continue;
+            }
+            CardCheck.Report c = CardCheck.run(LIBRARY.registry().with(r.scripts().cards()), CustomChecks.FIRST_ID, 60_000);
+            if (!c.passed() || !r.diagnostics().isEmpty()) {
+                wrong.add(p.text() + r.diagnostics() + c);
+            }
+        }
+        assertEquals(List.of(), wrong);
+        assertTrue(CardGuide.parts().stream().filter(p -> !p.script()).noneMatch(p -> p.text().contains("```")));
+    }
+
+    private static String first(String asked) {
+        return HELP.find(asked).getFirst().name();
+    }
+
+    @Test
+    void wordsAreFoundInPlainWords() {
+        assertEquals("bleed", first("bleed"));
+        assertEquals("gain_blood", first("gain blood"));
+        assertEquals("bleed", first("Bleed with +1 bleed"));
+        assertEquals("Computer Hacking", HELP.saying("bleed with +1 bleed").getFirst().name());
+        assertEquals("burn_pool", first("pool burn"));
+        assertEquals("damage_prevention", HELP.find("damage prevention").getFirst().name());
+        assertEquals(List.of(), HELP.find("  "));
+        assertEquals(List.of(), HELP.find("xyzzy"));
+        assertTrue(HELP.named("mode").stream().anyMatch(w -> w.kind() == Kind.PART));
+        assertTrue(HELP.named("stealth").size() >= 2, "a modifier, and a property of a minion");
+        assertTrue(HELP.named("during_action").getFirst().doc().contains("Names it gives: action"));
+        for (String p : Catalog.primitives().keySet()) {
+            assertFalse(HELP.named(p).isEmpty(), p);
+        }
+        for (Word w : HELP.all()) {
+            assertFalse(w.sign().isBlank(), w.toString());
+        }
+    }
+
+    /** The official cards are the examples: those that use a word, and those whose text says something, the simplest first. */
+    @Test
+    void officialCardsAreExamples() {
+        List<Ir.CardProgram> bleed = HELP.cards("burn_pool");
+        assertFalse(bleed.isEmpty());
+        assertTrue(HELP.script(bleed.getFirst()).contains("burn_pool("));
+        assertTrue(HELP.cards("unique").stream().anyMatch(p -> p.tags().contains("unique")));
+        assertEquals(List.of(), HELP.cards("no_such_word"));
+        assertTrue(HELP.saying("+1 bleed").stream().allMatch(p -> p.traits().text().contains("+1") && p.traits().text().contains("bleed")));
+
+        Ir.CardProgram govern = LIBRARY.registry().byName("Govern the Unaligned");
+        String rules = HELP.rules(HELP.script(govern));
+        assertTrue(rules.contains("mode [dom]") && !rules.contains("traits") && !rules.contains("ruling \""), rules);
+        String card = "card 1000000 \"Mine\" {\n  traits { type: [ACTION] disciplines: [dom] text: \"\"\"" + govern.traits().text() + "\"\"\" }\n" + rules + "}\n";
+        assertEquals(List.of(), CardScripts.compileCustom(CustomChecks.FIRST_ID, card, null).errors(), card);
+    }
+}

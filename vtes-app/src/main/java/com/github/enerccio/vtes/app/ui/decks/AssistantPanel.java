@@ -11,14 +11,12 @@ import com.github.enerccio.vtes.app.assistant.Talk;
 import com.github.enerccio.vtes.app.assistant.TalkService;
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.play.ClaudeAccess;
-import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.trials.Trials;
 import com.github.enerccio.vtes.app.ui.AiPicker;
 import com.github.enerccio.vtes.app.ui.SafeMarkdown;
 import com.github.enerccio.vtes.app.ui.decks.SuggestionPanel.Shown;
 import com.github.enerccio.vtes.bots.DeckTrial;
 import com.github.enerccio.vtes.dsl.ir.Ir;
-import com.github.enerccio.vtes.engine.CardRegistry;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.Key;
@@ -80,9 +78,6 @@ class AssistantPanel extends Div {
 
     @Autowired
     private Trials trials;
-
-    @Autowired
-    private ReplayService replays;
 
     @Autowired
     private User user;
@@ -205,10 +200,6 @@ class AssistantPanel extends Div {
         reviewing.addClassNames("trial-progress", "assistant-reviewing");
         endReview.setTooltipText("Nothing is kept of a review that is stopped");
         add(models, bar, reviewing, lines, asking);
-    }
-
-    private CardRegistry registry() {
-        return replays.library().registry();
     }
 
     void show(Shown deck) {
@@ -381,7 +372,7 @@ class AssistantPanel extends Div {
         List<String> problems = new ArrayList<>(p.problems());
         boolean fits = true;
         try {
-            p.change().problems(shown.cards(), registry()).stream().filter(x -> !problems.contains(x)).forEach(problems::add);
+            p.change().problems(shown.cards(), shown.known()).stream().filter(x -> !problems.contains(x)).forEach(problems::add);
         } catch (IllegalArgumentException e) {
             fits = false;
             problems.add("It doesn't fit the deck any more: " + e.getMessage() + ".");
@@ -402,10 +393,10 @@ class AssistantPanel extends Div {
     }
 
     private Div row(String count, int card, String style) {
-        Ir.CardProgram p = registry().find(card).orElse(null);
+        Ir.CardProgram p = shown.known().registry().find(card).orElse(null);
         Span n = new Span(count + " ");
         n.addClassName(style);
-        Span name = new Span(p == null ? "card " + card : CardPanel.name(p));
+        Span name = new Span(p == null ? shown.known().name(card) : CardPanel.name(p));
         if (p != null) {
             name.addClassName("analysis-card");
             name.getElement().addEventListener("mouseenter", e -> host.point(p));
@@ -634,7 +625,7 @@ class AssistantPanel extends Div {
         Div about = new Div((r.getVersion() == 0 ? "" : "Version " + r.getVersion() + ", ") + "reviewed by " + r.getModel() + " on " + date(r) + ".");
         about.addClassName("analysis-less");
         said.add(about);
-        if (!shown.cards().fingerprint().equals(r.getCards())) {
+        if (!shown.cards().fingerprint(shown.known().registry()).equals(r.getCards())) {
             Div stale = new Div("The deck shown here has other cards than the one reviewed.");
             stale.addClassName("trial-stale");
             said.add(stale);

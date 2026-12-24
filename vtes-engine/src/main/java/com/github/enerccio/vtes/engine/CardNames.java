@@ -21,13 +21,14 @@ import java.util.regex.Pattern;
 /**
  * Cards by the names people and other programs write: with the article in front or behind ("The Barrens", "Barrens,
  * The"), without accents, punctuation or capitals ("Etienne Fauberge"), and for crypt cards with what tells namesakes
- * apart, "(ADV)" and the group ("Theo Bell (G6)"). Names a card had or is also known by ({@code also.txt}) count too, where
+ * apart, "(ADV)" and the group ("Theo Bell (G6)"); a custom card's number ("Blood Tithe (custom 1000012)"). Names a card had or is also known by ({@code also.txt}) count too, where
  * no card has them as its own. A name that fits no card has near ones to choose from.
  */
 public final class CardNames {
 
     private static final Pattern ADVANCED = Pattern.compile("(?i)\\s*(?:\\(adv(?:anced)?\\.?\\)|\\badv\\.?)$");
     private static final Pattern GROUP = Pattern.compile("(?i)\\s*\\((?:g|group\\s*)(\\d+|any)\\)$");
+    private static final Pattern CUSTOM = Pattern.compile("(?i)\\s*\\(custom\\s+(\\d{1,9})\\)$");
 
     private final Map<String, List<Ir.CardProgram>> crypt = new HashMap<>();
     private final Map<String, List<Ir.CardProgram>> library = new HashMap<>();
@@ -101,9 +102,26 @@ public final class CardNames {
         }
     }
 
-    /** The cards of that name: more than one when namesakes can't be told apart by it. {@code group} may be null. */
+    /** What stands behind the name of a custom card where names have to tell cards apart: its number; empty for an official card. */
+    public static String number(Ir.CardProgram p) {
+        return CardRegistry.custom(p.id()) ? number(p.id()) : "";
+    }
+
+    public static String number(int custom) {
+        return " (custom " + custom + ")";
+    }
+
+    /**
+     * The cards of that name: more than one when namesakes can't be told apart by it. {@code group} may be null. A number in it has to be
+     * that card's: on another server it is another card's, or nobody's.
+     */
     public List<Ir.CardProgram> find(String name, String group, boolean inCrypt) {
         String n = name.strip();
+        Matcher c = CUSTOM.matcher(n);
+        if (c.find()) {
+            int number = Integer.parseInt(c.group(1));
+            return find(n.substring(0, c.start()), group, inCrypt).stream().filter(p -> CardRegistry.custom(p.id()) && p.id() == number).toList();
+        }
         if (!inCrypt) {
             return exact(named(key(n), false), n);
         }
@@ -177,7 +195,7 @@ public final class CardNames {
 
     /** The cards with the most similar names, the most similar first; empty when none is similar. */
     public List<Ir.CardProgram> near(String name, boolean inCrypt, int limit) {
-        String n = GROUP.matcher(ADVANCED.matcher(name.strip()).replaceFirst("")).replaceFirst("");
+        String n = GROUP.matcher(ADVANCED.matcher(CUSTOM.matcher(name.strip()).replaceFirst("")).replaceFirst("")).replaceFirst("");
         Set<String> wanted = pairs(key(n));
         record Hit(Ir.CardProgram card, double score) {
         }

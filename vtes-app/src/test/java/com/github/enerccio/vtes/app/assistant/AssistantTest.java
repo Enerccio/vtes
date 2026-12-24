@@ -14,6 +14,8 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.vtes.app.assistant.Assistant.Choice;
 import com.github.enerccio.vtes.app.assistant.Assistant.Work;
+import com.github.enerccio.vtes.app.cards.CustomCardService;
+import com.github.enerccio.vtes.app.cards.Skeleton;
 import com.github.enerccio.vtes.app.decks.AppContext;
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.CollectionService;
@@ -255,6 +257,43 @@ class AssistantTest {
         assertEquals(1, talks.of(id).size());
         assertThrows(IllegalArgumentException.class, () -> assistant.ask(id, null, t.getUuid(), annas, "Still there?"));
         assertThrows(IllegalArgumentException.class, () -> assistant.ask(id, null, null, annas, "  "));
+    }
+
+    /** A deck with custom cards: the ones the person may use are read like any other, of the others the model learns only the number. */
+    @Test
+    void aDeckWithCustomCards() throws Exception {
+        as(bob);
+        CustomCardService service = context.bean(CustomCardService.class);
+        var hers = service.create("Quixotic Plan", Skeleton.ACTION).card(); // Bob's own, never shared
+        service.publish(hers.getUuid(), null);
+        as(anna);
+        var mine = service.create("Vermilion Plan", Skeleton.ACTION).card();
+        service.publish(mine.getUuid(), null);
+        String id = deck("v5-toreador");
+        Cards c = decks.visible(id).cards();
+        java.util.Map<Integer, Integer> library = new java.util.TreeMap<>(c.library());
+        library.put(mine.getNumber(), 2);
+        decks.edit(id, null, new Cards(c.crypt(), library, List.of()));
+        List<String> told = new ArrayList<>();
+        ask(id, null, "How is it?", script(told, Said.call("read_cards", "{'names':['Vermilion Plan','Quixotic Plan','Quixotic Plan (custom " + hers.getNumber() + ")']}"),
+                Said.call("search_cards", "{'name':'plan','custom':true}"), Said.call("search_cards", "{'name':'Vermilion'}"),
+                Said.call("propose_change", "{'in':['1 Vermilion Plan'],'out':['1 Villein'],'reason':'More of it.'}"), Said.call("propose_change", "{'in':['1 Quixotic Plan'],'reason':'r'}"),
+                Said.call("analysis", "{}"), Said.text("Fine.")));
+        assertTrue(asked().contains("2x Vermilion Plan (custom " + mine.getNumber() + ")") && asked().contains("Not legal in tournaments: 1 custom card."), asked());
+        assertTrue(told.get(0).contains("Bleed with +1 bleed") && told.get(0).contains("no card \"Quixotic Plan\""), told.get(0));
+        assertTrue(told.get(1).contains("Vermilion Plan") && !told.get(1).contains("Quixotic"), told.get(1));
+        assertFalse(told.get(2).contains("Vermilion Plan (custom"), "only when it asks for them: " + told.get(2));
+        assertTrue(told.get(3).startsWith("Shown to the person as change 1"), told.get(3));
+        assertTrue(told.get(4).contains("no card \"Quixotic Plan\""), told.get(4));
+
+        // a card that is gone, and one that was never hers to know
+        library.put(hers.getNumber(), 1);
+        decks.edit(id, null, new Cards(c.crypt(), library, List.of()));
+        service.trash(mine.getUuid(), true);
+        ask(id, null, "And now?", script(told, Said.call("read_deck", "{}"), Said.text("Hm.")));
+        String all = asked() + told.getLast();
+        assertTrue(all.contains("Vermilion Plan is in the trash"), all);
+        assertTrue(all.contains("The custom card " + hers.getNumber() + " is not shared") && !all.contains("Quixotic"), all);
     }
 
     /** A proposal changes nothing; what the person did with it, and to the deck by hand, is told with the next question. */
@@ -557,7 +596,7 @@ class AssistantTest {
         assertNotNull(r, w.failure());
         assertEquals(StoredTalk.Kind.REVIEW, r.getKind());
         assertEquals(1, r.getVersion());
-        assertEquals(c.fingerprint(), r.getCards());
+        assertEquals(c.fingerprint(cards), r.getCards());
         StoredTalk kept = talks.of(id, r.getUuid());
         assertTrue(kept.getReport().contains("## Tests played for this review") && kept.getReport().contains("+1 Villein, \u22121 " + out + " (50 pairs of games)"), kept.getReport());
         assertThrows(IllegalArgumentException.class, () -> assistant.ask(id, null, r.getUuid(), annas, "A review is no conversation"));

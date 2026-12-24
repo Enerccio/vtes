@@ -1,8 +1,8 @@
 package com.github.enerccio.vtes.app.ui.decks;
 
 import com.github.enerccio.vtes.app.decks.Cards;
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.vtes.app.decks.StoredDeckVersion;
-import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.trials.StoredTrial;
 import com.github.enerccio.vtes.app.trials.TrialService;
 import com.github.enerccio.vtes.app.trials.Trials;
@@ -51,9 +51,10 @@ class TrialPanel extends Div {
      *
      * @param id       its id, as in {@link com.github.enerccio.vtes.app.decks.DeckShelf}
      * @param version  the version shown, 0 for a bundled deck
+     * @param known    what the user knows of its cards
      * @param versions all of them, the last one first
      */
-    record Shown(String id, int version, Cards cards, List<StoredDeckVersion> versions) {
+    record Shown(String id, int version, Cards cards, Known known, List<StoredDeckVersion> versions) {
     }
 
     /** An item of the list of tests: an open one or one that is over. */
@@ -68,9 +69,6 @@ class TrialPanel extends Div {
 
     @Autowired
     private TrialService kept;
-
-    @Autowired
-    private ReplayService replays;
 
     private final CheckboxGroup<Field> field = new CheckboxGroup<>("Against");
     private final Select<Integer> games = new Select<>();
@@ -104,7 +102,7 @@ class TrialPanel extends Div {
     private boolean filling;
 
     TrialPanel(CardFinder.Host host) {
-        result = new TrialResult(host, replays.library().registry());
+        result = new TrialResult(host);
         addClassNames("analysis", "trial");
         Div about = new Div("How the bots do with the deck: five seats, twelve rounds, scored as a tournament round, four other decks drawn for each game. "
                 + "They make no deals and don't talk, and a combo they don't know makes a deck look worse than it is.");
@@ -237,8 +235,8 @@ class TrialPanel extends Div {
             stop.setEnabled(!j.stopping());
         }
         try {
-            if (s.getVersion() != shown.version || !s.getCards().equals(shown.cards.fingerprint())) {
-                Div stale = new Div(s.getVersion() == 0 ? "The deck has changed since this test." : s.getCards().equals(shown.cards.fingerprint())
+            if (s.getVersion() != shown.version || !s.getCards().equals(shown.cards.fingerprint(shown.known.registry()))) {
+                Div stale = new Div(s.getVersion() == 0 ? "The deck has changed since this test." : s.getCards().equals(shown.cards.fingerprint(shown.known.registry()))
                         ? "Of version " + s.getVersion() + ", which has the same cards." : "Of version " + s.getVersion() + ", not of the cards shown here.");
                 stale.addClassName("trial-stale");
                 state.add(stale);
@@ -247,7 +245,7 @@ class TrialPanel extends Div {
             if (j == null && s.getState() == StoredTrial.State.STOPPED) {
                 state.add(new Div("Stopped after " + report.games() + " of " + report.asked() + (pairs ? " pairs of games." : " games.")));
             }
-            result.show(s, report, j != null);
+            result.show(shown.known, s, report, j != null);
         } catch (RuntimeException e) {
             log.error("The test {} could not be shown", s.getUuid(), e);
             result.clear();
@@ -269,7 +267,7 @@ class TrialPanel extends Div {
         if (shown == null || games.getValue() == null || bot.getValue() == null) {
             return;
         }
-        String problem = shown.cards.problem(replays.library().registry());
+        String problem = shown.cards.problem(shown.known);
         int decks = field.getValue().stream().mapToInt(f -> sizes.getOrDefault(f, 0)).sum();
         run.setEnabled(problem == null && decks > 0);
         if (problem != null || decks == 0) {

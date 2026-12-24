@@ -1,7 +1,9 @@
 package com.github.enerccio.vtes.app.assistant;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.github.enerccio.vtes.app.cards.CustomCards;
 import com.github.enerccio.vtes.app.decks.Cards;
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.vtes.app.decks.StoredDeckVersion;
 import com.github.enerccio.vtes.app.play.PlatformModels;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
@@ -139,7 +141,7 @@ final class AssistantTools implements Toolbox {
     private final boolean review;
     private final String deckId;
     private final CardLibrary library;
-    private final CardRegistry registry;
+    private final CustomCards customs;
     private final WinningDeckArchive archive;
     private final Trials trials;
     private final int most;
@@ -149,6 +151,8 @@ final class AssistantTools implements Toolbox {
     private final Map<String, Integer> asked = new HashMap<>();
     /** The cards at the last call: a change of the person's in between is told. */
     private Cards last;
+    /** The cards the person may use, as of the last call. */
+    private Known known;
     private Running running;
     /** The tests that found a change better. */
     private final List<Change> better = new ArrayList<>();
@@ -162,13 +166,14 @@ final class AssistantTools implements Toolbox {
      * @param review whether a report is to be handed in, instead of an answer in words
      * @param most   the calls it is allowed
      */
-    AssistantTools(Host host, boolean review, String deckId, Cards told, CardLibrary library, WinningDeckArchive archive, Trials trials, int most) {
+    AssistantTools(Host host, boolean review, String deckId, Seen told, CardLibrary library, CustomCards customs, WinningDeckArchive archive, Trials trials, int most) {
         this.host = host;
         this.review = review;
         this.deckId = deckId;
-        this.last = told;
+        this.last = told.cards();
+        this.known = told.known();
         this.library = library;
-        this.registry = library.registry();
+        this.customs = customs;
         this.archive = archive;
         this.trials = trials;
         this.most = most;
@@ -231,12 +236,13 @@ final class AssistantTools implements Toolbox {
 
     private String checked(String name, JsonNode in) throws Exception {
         Seen deck = host.deck();
+        known = deck.known();
         String changed = "";
         if (last != null && !last.equals(deck.cards())) {
-            changed = "NOTE: the deck has changed since you last looked: " + String.join(", ", deck.cards().since(last, registry)) + ". What follows is of the deck as it is now.\n\n";
+            changed = "NOTE: the deck has changed since you last looked: " + String.join(", ", deck.cards().since(last, known)) + ". What follows is of the deck as it is now.\n\n";
         }
         last = deck.cards();
-        if (!name.equals("test_result") && asked.merge(name + in + deck.cards().fingerprint(), 1, Integer::sum) > 2) {
+        if (!name.equals("test_result") && asked.merge(name + in + deck.cards().fingerprint(known.registry()), 1, Integer::sum) > 2) {
             return changed + "You have asked exactly this twice already, and the answer is the same. Go on with what you know.";
         }
         return changed + switch (name) {
@@ -244,7 +250,7 @@ final class AssistantTools implements Toolbox {
             case "read_cards" -> readCards(DeckTools.strings(in.has("names") ? in.path("names") : in.path("name")), in.path("rulings").asBoolean(false));
             case "search_cards" -> searchCards(deck, in);
             case "analysis" -> analysis(deck, in);
-            case "who_can_play", "draw_chances" -> new DeckTools(registry, deck.deck(registry), host::step).call(name, in);
+            case "who_can_play", "draw_chances" -> new DeckTools(known.registry(), deck.deck(), host::step).call(name, in);
             case "suggestions" -> suggestions(deck, in.path("free_only").asBoolean(false));
             case "strategy_notes" -> notes(deck);
             case "test_deck" -> test(deck, null, in, "games", 100, 1000);
@@ -261,7 +267,7 @@ final class AssistantTools implements Toolbox {
     }
 
     private Change change(Seen deck, JsonNode in) {
-        return Change.read(DeckTools.strings(in.path("in")), DeckTools.strings(in.path("out")), deck.cards(), registry);
+        return Change.read(DeckTools.strings(in.path("in")), DeckTools.strings(in.path("out")), deck.cards(), known.registry());
     }
 
     // ---- looking things up ------------------------------------------------------------------------------------------
@@ -270,14 +276,14 @@ final class AssistantTools implements Toolbox {
         int version = in.path("version").asInt(0);
         if (version == 0 || version == deck.number()) {
             host.step("Reads the deck");
-            String history = deck.history(registry);
-            return deck.words(registry) + (history.isEmpty() ? "" : "\n\n" + history);
+            String history = deck.history();
+            return deck.words() + (history.isEmpty() ? "" : "\n\n" + history);
         }
         host.step("Reads version " + version);
         StoredDeckVersion v = deck.versions().stream().filter(x -> x.getNumber() == version).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("there is no version " + version + " to be seen"));
-        List<String> since = deck.cards().since(v.cards(), registry);
-        return "Version " + version + "\n" + DeckWords.list(v.cards().deck("", registry), registry, p -> "")
+        List<String> since = deck.cards().since(v.cards(), known);
+        return "Version " + version + "\n" + DeckWords.list(v.cards().deck("", known.registry()), known.registry(), p -> "")
                 + "\n\nWhat the deck now has different from it: " + (since.isEmpty() ? "nothing" : String.join(", ", since));
     }
 
@@ -291,7 +297,7 @@ final class AssistantTools implements Toolbox {
         for (String n : some) {
             String text;
             try {
-                text = Seen.cut(PlayerTools.whole(Change.card(n, last, registry), rulings), MOST_CARD);
+                text = Seen.cut(PlayerTools.whole(Change.card(n, last, known.registry()), rulings), MOST_CARD);
             } catch (IllegalArgumentException e) {
                 text = n + ": " + e.getMessage() + ".";
             }
@@ -320,9 +326,9 @@ final class AssistantTools implements Toolbox {
             }
         });
         host.step("Searches the cards: " + Seen.cut(String.join(", ", asked), 200));
-        return SearchTool.find(library.search(), in, p -> !owned || deck.holdings().free(p.id()) > 0, p -> {
+        return SearchTool.find(customs.search(known.registry()), in, p -> !owned || !CardRegistry.custom(p.id()) && deck.holdings().free(p.id()) > 0, p -> {
             int has = deck.cards().count(p.id());
-            return String.join("; ", Stream.of(has == 0 ? "" : has + " in the deck", !deck.holdings().kept() ? "" : deck.holdings().owned().count(p.id()) + " owned, "
+            return String.join("; ", Stream.of(has == 0 ? "" : has + " in the deck", !deck.holdings().kept() || CardRegistry.custom(p.id()) ? "" : deck.holdings().owned().count(p.id()) + " owned, "
                     + deck.holdings().free(p.id()) + " free").filter(s -> !s.isEmpty()).toList());
         });
     }
@@ -330,13 +336,13 @@ final class AssistantTools implements Toolbox {
     private String analysis(Seen deck, JsonNode in) {
         if (DeckTools.strings(in.path("in")).isEmpty() && DeckTools.strings(in.path("out")).isEmpty()) {
             host.step("Counts the deck");
-            return DeckWords.analysis(DeckAnalysis.of(deck.deck(registry), registry));
+            return DeckWords.analysis(DeckAnalysis.of(deck.deck(), known.registry()));
         }
         Change c = change(deck, in);
-        host.step("Counts the deck with " + c.words(registry));
-        List<String> problems = c.problems(deck.cards(), registry);
-        return "THE DECK WITH " + c.words(registry) + " (" + (problems.isEmpty() ? "legal" : "NOT LEGAL: " + String.join(" ", problems)) + ")\n\n"
-                + DeckWords.analysis(DeckAnalysis.of(c.on(deck.cards(), registry).deck("", registry), registry));
+        host.step("Counts the deck with " + c.words(known));
+        List<String> problems = c.problems(deck.cards(), known);
+        return "THE DECK WITH " + c.words(known) + " (" + (problems.isEmpty() ? "legal" : "NOT LEGAL: " + String.join(" ", problems)) + ")\n\n"
+                + DeckWords.analysis(DeckAnalysis.of(c.on(deck.cards(), known).deck("", known.registry()), known.registry()));
     }
 
     private String suggestions(Seen deck, boolean free) {
@@ -347,7 +353,7 @@ final class AssistantTools implements Toolbox {
             throw new IllegalArgumentException("the deck has no crypt cards yet, on which the suggestions depend");
         }
         host.step("Compares the deck with winning decks" + (free ? ", of the cards you have free" : ""));
-        return DeckWords.suggestions(archive.advisor().suggest(deck.deck(registry), free ? deck.holdings()::free : null));
+        return DeckWords.suggestions(archive.advisor().suggest(deck.deck(), free ? deck.holdings()::free : null, known.registry()));
     }
 
     /** What the models keep about the deck. Of another user's deck nothing but what its page says: the rest is not theirs to give. */
@@ -392,11 +398,11 @@ final class AssistantTools implements Toolbox {
             case "own" -> Trials.Field.OWN;
             default -> throw new IllegalArgumentException("\"against\" is precons, tournament or own");
         };
-        Cards after = change == null ? null : change.on(deck.cards(), registry);
-        String what = change == null ? "the deck as it is" : change.words(registry);
+        Cards after = change == null ? null : change.on(deck.cards(), known);
+        String what = change == null ? "the deck as it is" : change.words(known);
         Trials.Job job = trials.start(new Trials.Request(deckId, deck.older() ? deck.number() : null, null, after, Set.of(field), games, DeckTrial.Bot.RULES));
         host.step("Tests " + what + ": " + games + (change == null ? " games" : " pairs of games") + " against " + field.label().toLowerCase(Locale.ROOT));
-        running = new Running(job, change, what, deck.cards().fingerprint(), after == null ? null : after.fingerprint());
+        running = new Running(job, change, what, deck.cards().fingerprint(known.registry()), after == null ? null : after.fingerprint(known.registry()));
         host.testing(job);
         return await();
     }
@@ -427,7 +433,7 @@ final class AssistantTools implements Toolbox {
         host.tested(new Talk.Tested(0, r.what(), r.change(), played, verdict, r.change() == null
                 ? String.format(Locale.ROOT, "%.2f victory points a game (± %.2f), an average seat %.2f", report.tested().vp().value(), report.tested().vp().margin(), report.tested().averageVp())
                 : DeckWords.difference(report.difference()) + " victory points a game, " + words(verdict), r.before(), r.after()));
-        return (r.job().stopping() ? "The person stopped the test early.\n" : "") + (r.change() == null ? "THE DECK AS IT IS: " + DeckWords.test(report, registry)
+        return (r.job().stopping() ? "The person stopped the test early.\n" : "") + (r.change() == null ? "THE DECK AS IT IS: " + DeckWords.test(report, known.registry())
                 : "THE CHANGE " + r.what() + ": " + DeckWords.change(report)) + "\nGames left in the budget: " + host.games() + ".";
     }
 
@@ -480,26 +486,26 @@ final class AssistantTools implements Toolbox {
             throw new IllegalArgumentException("say why, in \"reason\"");
         }
         Change c = change(deck, in);
-        List<String> before = new Change(Map.of(), Map.of()).problems(deck.cards(), registry).stream().map(AssistantTools::kind).toList();
-        List<String> problems = new ArrayList<>(c.problems(deck.cards(), registry));
+        List<String> before = new Change(Map.of(), Map.of()).problems(deck.cards(), known).stream().map(AssistantTools::kind).toList();
+        List<String> problems = new ArrayList<>(c.problems(deck.cards(), known));
         List<String> worse = problems.stream().filter(p -> !before.contains(kind(p))).toList();
         if (!worse.isEmpty() && !in.path("illegal_ok").asBoolean(false)) {
             return "Not shown: with this change the deck would be ILLEGAL. " + String.join(" ", worse) + " Propose a change that leaves the deck legal, or tell the person why it can't be done.";
         }
-        DeckAnalysis after = DeckAnalysis.of(c.on(deck.cards(), registry).deck("", registry), registry);
+        DeckAnalysis after = DeckAnalysis.of(c.on(deck.cards(), known).deck("", known.registry()), known.registry());
         after.cards(DeckAnalysis.Who.NOBODY).stream().filter(p -> c.in().containsKey(p.card().id())).forEach(p -> problems.add("Nobody in the crypt can play " + p.card().name() + "."));
         if (deck.holdings().kept()) {
             c.in().keySet().forEach(id -> {
                 int needs = deck.cards().count(id) + c.in().get(id);
                 if (needs > deck.holdings().free(id)) {
-                    problems.add("You have " + (deck.holdings().free(id) == 0 ? "no" : "only " + deck.holdings().free(id)) + " free " + DeckWords.name(registry.get(id)) + ", the deck would need " + needs + ".");
+                    problems.add("You have " + (deck.holdings().free(id) == 0 ? "no" : "only " + deck.holdings().free(id)) + " free " + DeckWords.name(known.registry().get(id)) + ", the deck would need " + needs + ".");
                 }
             });
         }
-        host.step("Proposes " + c.words(registry));
+        host.step("Proposes " + c.words(known));
         int number = host.propose(c, Seen.cut(reason, 600), problems);
         proposals++;
-        return "Shown to the person as change " + number + ": " + c.words(registry) + ". The deck is not changed until they apply it; you will learn that with their next question."
+        return "Shown to the person as change " + number + ": " + c.words(known) + ". The deck is not changed until they apply it; you will learn that with their next question."
                 + (problems.isEmpty() ? " The deck would be legal." : " Beside it stands: " + String.join(" ", problems));
     }
 
@@ -551,7 +557,7 @@ final class AssistantTools implements Toolbox {
         String t = text.replaceAll("[`*]", "").strip();
         for (int end = t.length(); end > 0; end = Math.max(Math.max(t.lastIndexOf(' ', end - 1), t.lastIndexOf(',', end - 1)), t.lastIndexOf(':', end - 1))) {
             try {
-                return Change.card(t.substring(0, end).strip(), last, registry).id();
+                return Change.card(t.substring(0, end).strip(), last, known.registry()).id();
             } catch (IllegalArgumentException e) {
                 // a shorter beginning may be a name
             }

@@ -104,12 +104,12 @@ class TrialsTest {
         assertEquals(12, r.tested().rounds().size());
         assertEquals(1, r.tested().library().size());
         assertTrue(r.other().library().size() > 10);
-        assertEquals(t.getCards(), decks.visible(id).cards().fingerprint());
+        assertEquals(t.getCards(), decks.visible(id).cards().fingerprint(context.bean(CardLibrary.class).registry()));
 
         e = decks.edit(id, e.open(), first);
         assertEquals(3, decks.versions(id).size(), "the edit goes on in a new version");
         assertEquals(3, e.version().getNumber());
-        assertNotEquals(t.getCards(), decks.visible(id).cards().fingerprint());
+        assertNotEquals(t.getCards(), decks.visible(id).cards().fingerprint(context.bean(CardLibrary.class).registry()));
         kept.forget(t.getUuid());
         assertEquals(List.of(), kept.ended(id));
     }
@@ -163,7 +163,7 @@ class TrialsTest {
         assertTrue(t.pairs());
         assertNull(t.getAgainst());
         assertEquals(1, t.getVersion());
-        assertEquals(cards.fingerprint(), t.getCards());
+        assertEquals(cards.fingerprint(context.bean(CardLibrary.class).registry()), t.getCards());
         TrialReport r = t.report();
         assertNotNull(r.difference());
         int in = registry.byName("Telepathic Misdirection").id();

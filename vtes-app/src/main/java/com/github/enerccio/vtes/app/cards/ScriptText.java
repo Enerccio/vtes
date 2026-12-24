@@ -84,6 +84,38 @@ final class ScriptText {
         return out.append(script.substring(from)).toString();
     }
 
+    /** The script without its first line, its traits and what is for official cards only: what is left are the rules, at the margin. */
+    static String rules(String script) {
+        String own = copied(script, 1, "x");
+        VtesLexer lexer = new VtesLexer(CharStreams.fromString(own));
+        lexer.removeErrorListeners();
+        List<? extends Token> tokens = lexer.getAllTokens().stream().filter(t -> t.getChannel() == Token.DEFAULT_CHANNEL).toList();
+        int from = -1;
+        int to = -1;
+        int depth = 0;
+        boolean traits = false;
+        for (Token t : tokens) {
+            if (t.getText().equals("{")) {
+                depth++;
+                from = depth == 1 ? t.getStopIndex() + 1 : from;
+            } else if (t.getText().equals("}")) {
+                depth--;
+                if (depth == 1 && traits) {
+                    from = t.getStopIndex() + 1;
+                    traits = false;
+                } else if (depth == 0) {
+                    to = t.getStartIndex();
+                }
+            } else if (depth == 1 && t.getText().equals("traits")) {
+                traits = true;
+            }
+        }
+        if (from < 0 || to < from) {
+            return "";
+        }
+        return own.substring(own.offsetByCodePoints(0, from), own.offsetByCodePoints(0, to)).stripIndent().strip() + "\n";
+    }
+
     /** The name in the script's first line, null when it has none that a card can have. */
     static String name(String script) {
         Matcher m = HEADER.matcher(script);

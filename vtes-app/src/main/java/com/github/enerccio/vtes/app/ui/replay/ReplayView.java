@@ -1,10 +1,14 @@
 package com.github.enerccio.vtes.app.ui.replay;
 
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.vtes.bots.llm.Chat;
 import com.github.enerccio.vtes.app.cards.CardTries;
+import com.github.enerccio.vtes.app.cards.CustomCardImages;
+import com.github.enerccio.vtes.app.cards.CustomCards;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
+import com.github.enerccio.vtes.app.replay.GameCards;
 import com.github.enerccio.vtes.app.replay.Replay;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
@@ -63,6 +67,15 @@ public class ReplayView extends VerticalLayout {
 
     @Autowired
     private CardTries tries;
+
+    @Autowired
+    private CustomCards customs;
+
+    @Autowired
+    private CustomCardImages images;
+
+    @Autowired
+    private User user;
 
     static final int MAX_SEATS = 5;
 
@@ -321,12 +334,24 @@ public class ReplayView extends VerticalLayout {
         }
         stopAutoplay();
         try {
-            replay = replays.play(chosen, chosenBots, s);
+            GameCards cards = shelf.game(chosen);
+            replay = replays.play(cards.registry(), chosen, chosenBots, s, ReplayService.TURN_LIMIT);
+            pictures(cards.scripts());
         } catch (RuntimeException e) {
             error("The game failed: " + e.getMessage());
             return;
         }
         show(n, List.of());
+    }
+
+    /** The pictures of the custom cards as the game has them. */
+    private void pictures(java.util.Map<Integer, String> scripts) {
+        try {
+            table.pictures(images.played(user, scripts));
+        } catch (Exception e) {
+            log.warn("The custom cards of a game have no pictures", e);
+            table.pictures(java.util.Map.of());
+        }
     }
 
     private void refreshSaved() {
@@ -342,7 +367,8 @@ public class ReplayView extends VerticalLayout {
         }
         stopAutoplay();
         try {
-            replay = replays.replay(g);
+            replay = replays.replay(g, customs.of(g.cards()));
+            pictures(g.cards());
         } catch (RuntimeException e) {
             error(e.getMessage());
             return;

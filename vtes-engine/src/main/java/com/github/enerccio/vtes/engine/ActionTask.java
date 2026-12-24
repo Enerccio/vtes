@@ -1534,8 +1534,9 @@ final class ActionTask extends Task {
                     rec.recruitSuccesses = 0;
                 }
                 rec.recruitSuccesses++;
-                g.enterReady(card, seat);
                 CardInstance ally = g.card(card);
+                ally.costX = x; // read as it enters play (Reanimated Corpse)
+                g.enterReady(card, seat);
                 ally.mode = mode; // Shambling Hordes [NEC]: 4 life, read by its mode's static
                 ally.counters = Rearrange.startingLife(g, card);
                 ally.recruitedTurn = g.turnNumber;
@@ -1845,7 +1846,7 @@ final class ActionTask extends Task {
     /** The action card's cost: blood, pool. */
     private int[] cost(Game g) {
         Ir.CardProgram program = g.program(card);
-        return kind.equals("recruit") || kind.equals("employ") ? CardPlays.allyCost(g, program, acting)
+        return kind.equals("recruit") || kind.equals("employ") ? CardPlays.allyCost(g, program, acting, x, false)
                 : kind.equals("equip") ? CardPlays.equipCost(g, program, acting) : new int[]{CardPlays.bloodCost(g, program, mode, acting, x), CardPlays.poolCost(program, x)};
     }
 

@@ -1,5 +1,9 @@
 package com.github.enerccio.vtes.app.cards;
 
+import com.github.enerccio.vtes.engine.Deck;
+import com.github.enerccio.vtes.engine.CardSearch;
+import com.github.enerccio.vtes.app.replay.GameCards;
+import com.github.enerccio.vtes.app.decks.Known;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.vtes.app.cards.CustomCardService.Published;
 import com.github.enerccio.vtes.app.decks.Cards;
@@ -14,11 +18,14 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /**
  * The registries that hold custom cards: the official cards with a few of the users' laid over them. The user is always asked for:
@@ -40,6 +47,7 @@ public class CustomCards {
     private final Map<Source, CardScripts.Result> programs = kept(PROGRAMS);
     /** By their cards' numbers and versions. */
     private final Map<Map<Integer, String>, CardRegistry> registries = kept(REGISTRIES);
+    private final Map<CardRegistry, CardSearch> searches = kept(REGISTRIES);
 
     public CustomCards(CardLibrary library, CustomCardService service) {
         this.library = library;
@@ -55,6 +63,16 @@ public class CustomCards {
         });
     }
 
+    /** The search over a registry of these; its custom cards are found first. */
+    public CardSearch search(CardRegistry registry) {
+        CardSearch s = searches.get(registry);
+        if (s == null) {
+            s = CardSearch.over(library.search(), registry);
+            searches.put(registry, s);
+        }
+        return s;
+    }
+
     /** The official cards, the user's own published ones and those that are shared: what a user builds decks from. */
     public CardRegistry of(User user) {
         return registry(read(() -> service.usable(user)));
@@ -65,6 +83,44 @@ public class CustomCards {
         TreeSet<Integer> numbers = new TreeSet<>();
         decks.forEach(d -> d.all().keySet().stream().filter(CardRegistry::custom).forEach(numbers::add));
         return numbers.isEmpty() ? library.registry() : registry(read(() -> service.usable(user, numbers)));
+    }
+
+    /** What the user knows of the cards of these decks: {@link #of(User)}, and what is with the custom cards in them that are not there. */
+    public Known known(User user, Collection<Cards> decks) {
+        CardRegistry registry = of(user);
+        Map<Integer, Known.Lost> lost = new TreeMap<>();
+        decks.stream().flatMap(d -> d.custom().stream()).distinct().filter(n -> registry.find(n).isEmpty())
+                .forEach(n -> lost.put(n, new Known.Lost(read(() -> service.name(user, n)), Objects.requireNonNullElse(why(user, n), "custom card " + n + " can't be read"))));
+        return new Known(registry, lost);
+    }
+
+    /** What a game of these decks needs, as far as the user may use the cards ({@link CardLibrary#custom}). */
+    public GameCards game(User user, Collection<Deck> decks) {
+        TreeSet<Integer> numbers = new TreeSet<>();
+        decks.forEach(d -> numbers.addAll(library.custom(d)));
+        if (numbers.isEmpty()) {
+            return GameCards.official(library.registry());
+        }
+        List<Published> cards = read(() -> service.usable(user, numbers));
+        CardRegistry registry = registry(cards);
+        return new GameCards(registry, cards.stream().filter(c -> registry.find(c.number()).isPresent()).collect(Collectors.toMap(Published::number, c -> c.version().getScript())));
+    }
+
+    /** The names of those of these cards the user may use that were published again after that time. */
+    public List<String> since(User user, Collection<Integer> numbers, Date time) {
+        return numbers.isEmpty() ? List.of() : read(() -> service.usable(user, numbers)).stream().filter(c -> c.version().getNumber() > 1 && c.version().getCreation().after(time))
+                .map(Published::name).sorted().toList();
+    }
+
+    /** The names of the cards in these decks that the user may use and other users may not. */
+    public List<String> unshared(User user, Collection<Cards> decks) {
+        List<Integer> numbers = decks.stream().flatMap(d -> d.custom().stream()).distinct().toList();
+        return numbers.isEmpty() ? List.of() : read(() -> service.usable(user, numbers)).stream().filter(c -> !c.shared()).map(Published::name).sorted().toList();
+    }
+
+    /** The cards of a saved game ({@link com.github.enerccio.vtes.app.replay.SavedGame#cards}), as {@link #of(Map)}. */
+    public GameCards game(Map<Integer, String> scripts) {
+        return new GameCards(of(scripts), scripts);
     }
 
     /**

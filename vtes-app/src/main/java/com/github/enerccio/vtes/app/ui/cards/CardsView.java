@@ -4,7 +4,9 @@ import com.github.enerccio.vtes.app.cards.CustomCardImages;
 import com.github.enerccio.vtes.app.cards.CustomCardService;
 import com.github.enerccio.vtes.app.cards.CustomCardService.Own;
 import com.github.enerccio.vtes.app.cards.CustomCardService.Published;
+import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.ui.main.CardGuidePage;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Anchor;
@@ -19,6 +21,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.router.RouterLink;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -38,6 +41,9 @@ public class CardsView extends VerticalLayout {
     @Autowired
     private ReplayService replays;
 
+    @Autowired
+    private DeckService decks;
+
     private final TextField search = new TextField();
     private final Div all = new Div();
     private List<Own> own = List.of();
@@ -53,10 +59,11 @@ public class CardsView extends VerticalLayout {
         Button create = new Button("New card", VaadinIcon.PLUS.create(), e -> new NewCardDialog(service).open());
         create.addThemeVariants(ButtonVariant.PRIMARY);
         Button copy = new Button("Copy an official card", VaadinIcon.COPY.create(), e -> new CopyCardDialog(images, replays.library().registry()).open());
-        Button trash = new Button("Trash", VaadinIcon.TRASH.create(), e -> new CardTrashDialog(service, this::load).open());
+        Button read = new Button("Import a card", VaadinIcon.UPLOAD.create(), e -> new CardImportDialog(images).open());
+        Button trash = new Button("Trash", VaadinIcon.TRASH.create(), e -> new CardTrashDialog(service, decks, this::load).open());
         trash.addThemeVariants(ButtonVariant.TERTIARY);
         trash.setTooltipText("Your deleted cards: bring them back, or delete them for good");
-        HorizontalLayout top = new HorizontalLayout(search, create, copy, trash);
+        HorizontalLayout top = new HorizontalLayout(search, create, copy, read, trash, new RouterLink("How cards are written", CardGuidePage.class));
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         H2 title = new H2("Card designer");

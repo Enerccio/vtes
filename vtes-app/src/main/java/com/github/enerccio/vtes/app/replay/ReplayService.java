@@ -45,24 +45,32 @@ public final class ReplayService {
         g.bargains(true).pleas(true); // the bots strike bargains, shown in the log
         Agent[] agents = new Agent[decks.size()];
         for (int i = 0; i < agents.length; i++) {
-            agents[i] = bots.get(i).create(seed * 31 + i * 7 + 1, library::plan, null, false, library.plans(decks.get(i), library.botPlan(decks.get(i))));
+            agents[i] = bots.get(i).create(seed * 31 + i * 7 + 1, library::plan, null, false, library.plans(decks.get(i), library.botPlan(decks.get(i), registry), registry));
         }
         return run(g, seed, q -> agents[q.seat()].choose(g.view(q.seat()), q));
     }
 
+    public Replay replay(SavedGame save) {
+        return replay(save, library.registry());
+    }
+
     /**
      * A saved game played again from its answers, which gives the same game; a game saved in the middle stops where it
-     * was. Fails when an answer is no longer one of the options (the card scripts changed since).
+     * was, and one that a card's text stopped there. Fails when an answer is no longer one of the options (the card scripts changed since).
+     *
+     * @param registry the official cards with those of the save ({@link SavedGame#cards})
      */
-    public Replay replay(SavedGame save) {
-        Game g = Game.start(library.registry(), save.decks(), save.seed());
+    public Replay replay(SavedGame save, CardRegistry registry) {
+        Game g = Game.start(registry, save.decks(), save.seed());
         g.bargains(save.bargains()).pleas(save.pleas());
         java.util.Iterator<String> answers = save.answers().iterator();
         String note = library.registry().version().equals(save.version()) ? null
                 : "the card scripts changed since this game was played";
         try {
             Replay r = run(g, save.seed(), q -> answers.hasNext() ? answers.next() : null);
-            String result = save.result() != null ? save.result() : r.result();
+            // a game that stops where it once went on ends there all the same
+            boolean stops = r.result().startsWith(STOPPED);
+            String result = save.result() == null || stops && !save.result().startsWith(STOPPED) ? r.result() : save.result();
             return new Replay(r.seed(), r.deckNames(), r.log(), r.steps(), r.answers(), r.scripts(),
                     note == null ? result : result + " (" + note + ")");
         } catch (IllegalArgumentException e) {

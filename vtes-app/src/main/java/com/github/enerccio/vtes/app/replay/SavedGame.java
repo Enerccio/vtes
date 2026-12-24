@@ -4,6 +4,7 @@ import com.github.enerccio.vtes.engine.Deck;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A game saved to be replayed: the decks, the seed and every answer given, by option id, which replay it exactly (the
@@ -19,16 +20,18 @@ import java.util.List;
  * @param pleas    rescues could be asked for across the table; off for games saved before that
  * @param traitors the models' seats may break their promises (docs/llm-player-prompt.md, Traitors)
  * @param plans    the plan each seat's bot played its deck to, null for none; empty for a game whose bots had none (saved before they did)
+ * @param cards    the scripts of its custom cards as it was played with them, by number: it is replayed with these, whatever the cards are now
  */
 public record SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks,
                         List<Bot> bots, List<String> answers, String result, boolean bargains, boolean pleas,
-                        boolean traitors, List<BotPlan> plans) {
+                        boolean traitors, List<BotPlan> plans, Map<Integer, String> cards) {
 
     public SavedGame {
         decks = List.copyOf(decks);
         bots = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(bots));
         answers = List.copyOf(answers);
         plans = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(plans));
+        cards = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(cards));
     }
 
     /** A game that hasn't ended: it can be carried on in the play page. */

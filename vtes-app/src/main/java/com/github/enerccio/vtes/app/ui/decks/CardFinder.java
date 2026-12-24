@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.app.ui.decks;
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.Discipline;
 import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.CardSearch;
 import com.github.enerccio.vtes.engine.CardSets;
 import com.github.enerccio.vtes.engine.DeckList;
@@ -52,6 +53,19 @@ class CardFinder extends VerticalLayout {
         void change(Ir.CardProgram card, int by);
     }
 
+    /** Whether the custom cards are among those found. */
+    private enum Custom {
+        WITH("Official and custom cards", null), ONLY("Custom cards", true), WITHOUT("Official cards", false);
+
+        final String label;
+        final Boolean asked;
+
+        Custom(String label, Boolean asked) {
+            this.label = label;
+            this.asked = asked;
+        }
+    }
+
     private final CardSearch search;
     private final Host host;
     private final Grid<Ir.CardProgram> grid = new Grid<>();
@@ -74,6 +88,7 @@ class CardFinder extends VerticalLayout {
     private final MultiSelectComboBox<CardSets.CardSet> sets;
     private final MultiSelectComboBox<String> tags;
     private final Checkbox legal = new Checkbox("No banned cards");
+    private final Select<Custom> custom = new Select<>();
     private final Div filters = new Div();
     private List<Ir.CardProgram> shown = List.of();
 
@@ -104,6 +119,14 @@ class CardFinder extends VerticalLayout {
         kind.setValue("Crypt and library");
         kind.setWidthFull();
 
+        custom.setItems(Custom.values());
+        custom.setItemLabelGenerator(c -> c.label);
+        custom.setValue(Custom.WITH);
+        custom.setWidthFull();
+        custom.setAriaLabel("Official or custom cards");
+        custom.setVisible(search.custom());
+        custom.addValueChangeListener(e -> find());
+
         types = several("Type", List.of(CardType.values()), CardType::csvName);
         clans = several("Clan", search.clans(), c -> c);
         disciplines = several("Discipline", List.of(Discipline.values()), d -> d.names().getLast());
@@ -132,7 +155,7 @@ class CardFinder extends VerticalLayout {
         grid.addItemClickListener(e -> host.open(e.getItem()));
         grid.setSizeFull();
         found.addClassName("card-found");
-        add(name, kind, more, found, grid);
+        add(name, kind, custom, more, found, grid);
         expand(grid);
         find();
     }
@@ -169,6 +192,9 @@ class CardFinder extends VerticalLayout {
         what.addClassName("deck-facts");
         Div d = new Div(new Span(CardPanel.name(p)), what);
         d.addClassName("finder-card");
+        if (CardRegistry.custom(p.id())) {
+            d.addComponentAtIndex(1, CardPanel.custom());
+        }
         d.getElement().addEventListener("mouseenter", e -> host.point(p));
         return d;
     }
@@ -213,6 +239,7 @@ class CardFinder extends VerticalLayout {
         q.sets = sets.getValue().stream().map(CardSets.CardSet::code).collect(java.util.stream.Collectors.toSet());
         q.tags = tags.getValue();
         q.legal = legal.getValue();
+        q.custom = custom.getValue().asked;
         List<Predicate<Ir.CardProgram>> also = conditions.entrySet().stream().filter(e -> e.getKey().getValue()).map(Map.Entry::getValue).toList();
         shown = search.find(q).stream().filter(p -> also.stream().allMatch(a -> a.test(p))).toList();
         grid.setItems(new ArrayList<>(shown));

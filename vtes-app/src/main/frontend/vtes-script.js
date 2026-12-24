@@ -1,9 +1,104 @@
-// <vtes-script>: the text of a card script, with line numbers and marks where the compiler has something to say. A plain text field
-// underneath, so everything a browser's field can do works. The server sets `value` (without taking the caret away), `marks`
-// ([{line, error, text}]) and `readonly`; `script-change` {value} tells what was typed a moment after the last key. What the server
-// sets while something is typed that it doesn't know yet is not taken: what is typed goes first.
+// <vtes-script>: the text of a card script, in CodeMirror. The server sets `value` (without taking the caret away), `marks`
+// ([{line, column, error, text}]), `words` ({keywords: [name], words: [{name, kind, sign, doc}]}: what is coloured and offered while typing) and
+// `readonly`; `script-change` {value} tells what was typed a moment after the last key, `script-word` {word} the word the caret stands on. What
+// the server sets while something is typed that it doesn't know yet is not taken: what is typed goes first.
+import { Annotation, Compartment, EditorSelection, EditorState, Prec } from '@codemirror/state';
+import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars, keymap, lineNumbers } from '@codemirror/view';
+import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, StreamLanguage, syntaxHighlighting, syntaxTree } from '@codemirror/language';
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
+import { lintGutter, lintKeymap, setDiagnostics } from '@codemirror/lint';
+import { tags } from '@lezer/highlight';
+
 const DELAY = 15;
-const LINE = 19;
+const REST = 250;
+const FROM_SERVER = Annotation.define();
+const WORD = /[A-Za-z_][A-Za-z_0-9]*/;
+
+// the tokens of the language, line by line; `depth` counts the open braces for the indents
+function language(keywords, known) {
+  return StreamLanguage.define({
+    startState: () => ({ text: false, comment: false, depth: 0, dot: false }),
+    copyState: s => ({ ...s }),
+    token(stream, s) {
+      if (s.text) {
+        if (stream.skipTo('"""')) {
+          stream.match('"""');
+          s.text = false;
+        } else {
+          stream.skipToEnd();
+        }
+        return 'string';
+      }
+      if (s.comment) {
+        if (stream.skipTo('*/')) {
+          stream.match('*/');
+          s.comment = false;
+        } else {
+          stream.skipToEnd();
+        }
+        return 'comment';
+      }
+      if (stream.eatSpace()) return null;
+      const dot = s.dot;
+      s.dot = false;
+      if (stream.match('//')) {
+        stream.skipToEnd();
+        return 'comment';
+      }
+      if (stream.match('/*')) {
+        s.comment = true;
+        return 'comment';
+      }
+      if (stream.match('"""')) {
+        s.text = true;
+        return 'string';
+      }
+      if (stream.match(/^"(?:[^"\\]|\\.)*"?/)) return 'string';
+      if (stream.match(/^\[[A-Za-z][A-Za-z ]*\]/)) return 'atom';
+      if (stream.match(/^\d+/)) return 'number';
+      if (stream.match(/^#[A-Za-z_]\w*/)) return 'atom';
+      if (stream.match(WORD)) {
+        const word = stream.current();
+        if (!dot && keywords.has(word) && !stream.match(/^\s*[(:]/, false)) return 'keyword';
+        return known.has(word) ? 'variableName.function' : 'variableName';
+      }
+      const c = stream.next();
+      if (c === '{') s.depth++;
+      if (c === '}') s.depth = Math.max(0, s.depth - 1);
+      s.dot = c === '.';
+      return null;
+    },
+    indent: (s, after, cx) => s.text || s.comment ? null : cx.unit * Math.max(0, s.depth - (/^\s*\}/.test(after) ? 1 : 0)),
+    languageData: { commentTokens: { line: '//' }, indentOnInput: /^\s*\}$/, closeBrackets: { brackets: ['(', '[', '{', '"'] } },
+  });
+}
+
+const colours = HighlightStyle.define([
+  { tag: tags.keyword, color: 'var(--script-keyword)', fontWeight: '600' },
+  { tag: tags.function(tags.variableName), color: 'var(--script-word)' },
+  { tag: tags.string, color: 'var(--script-text)' },
+  { tag: tags.comment, color: 'var(--lumo-tertiary-text-color)', fontStyle: 'italic' },
+  { tag: tags.number, color: 'var(--script-number)' },
+  { tag: tags.atom, color: 'var(--script-number)' },
+]);
+
+const theme = EditorView.theme({
+  '&': { height: '100%', color: 'var(--lumo-body-text-color)', backgroundColor: 'transparent', fontSize: '13px' },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-scroller': { fontFamily: 'ui-monospace, Menlo, Consolas, monospace', lineHeight: '19px' },
+  '.cm-content': { caretColor: 'var(--lumo-body-text-color)', padding: '8px 0' },
+  '.cm-cursor': { borderLeftColor: 'var(--lumo-body-text-color)' },
+  '.cm-gutters': { backgroundColor: 'var(--lumo-contrast-5pct)', color: 'var(--lumo-tertiary-text-color)', border: 'none' },
+  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--lumo-contrast-5pct)' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'var(--lumo-primary-color-50pct)' },
+  '&.cm-focused .cm-matchingBracket': { backgroundColor: 'var(--lumo-primary-color-10pct)', outline: '1px solid var(--lumo-primary-color-50pct)' },
+  '.cm-tooltip': { backgroundColor: 'var(--lumo-base-color)', color: 'var(--lumo-body-text-color)', border: '1px solid var(--lumo-contrast-20pct)', borderRadius: 'var(--lumo-border-radius-m)',
+    maxWidth: 'min(34em, 90vw)' },
+  '.cm-tooltip.cm-completionInfo': { padding: '6px 10px', whiteSpace: 'pre-wrap' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--lumo-primary-color)', color: 'var(--lumo-primary-contrast-color)' },
+  '.cm-completionDetail': { fontStyle: 'normal', opacity: 0.7 },
+});
 
 class VtesScript extends HTMLElement {
   constructor() {
@@ -11,136 +106,126 @@ class VtesScript extends HTMLElement {
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>
       :host { display: block; position: relative; box-sizing: border-box; min-height: 8em; border: 1px solid var(--lumo-contrast-20pct); border-radius: var(--lumo-border-radius-m);
-        overflow: hidden; background: var(--lumo-base-color); }
+        overflow: hidden; background: var(--lumo-base-color);
+        --script-keyword: var(--lumo-primary-text-color); --script-word: light-dark(#7a3e9d, #d2a8ff); --script-text: var(--lumo-success-text-color);
+        --script-number: light-dark(#9a5b00, #ffb86b); }
       :host(:focus-within) { border-color: var(--lumo-primary-color-50pct); }
-      .all { position: absolute; inset: 0; display: flex; font: 13px/${LINE}px ui-monospace, Menlo, Consolas, monospace; }
-      .lines { flex: none; overflow: hidden; text-align: right; color: var(--lumo-tertiary-text-color); background: var(--lumo-contrast-5pct);
-        padding: 8px 6px 8px 8px; user-select: none; box-sizing: border-box; min-width: 3.2em; }
-      .lines div { height: ${LINE}px; }
-      .lines .warning, .lines .error { cursor: pointer; font-weight: bold; border-radius: 3px; }
-      .lines .warning { color: var(--lumo-warning-text-color, #8a6200); background: rgba(255, 190, 0, 0.25); }
-      .lines .error { color: var(--lumo-error-contrast-color, white); background: var(--lumo-error-color); }
-      textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; margin: 0; padding: 8px; font: inherit; tab-size: 2; white-space: pre;
-        color: var(--lumo-body-text-color); background: transparent; overflow: auto; box-sizing: border-box; }
-    </style>
-    <div class="all"><div class="lines" aria-hidden="true"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>`;
-    this.lines = root.querySelector('.lines');
-    this.area = root.querySelector('textarea');
-    this.area.setAttribute('aria-label', 'Script');
-    this._marks = [];
+      .all { position: absolute; inset: 0; }
+    </style><div class="all"></div>`;
+    this.language = new Compartment();
+    this.locked = new Compartment();
     this.timer = 0;
-    this.count = 0;
-    this.area.addEventListener('input', () => { this.number(); this.later(); });
-    this.area.addEventListener('scroll', () => { this.lines.scrollTop = this.area.scrollTop; });
-    this.area.addEventListener('blur', () => this.tell());
-    this.area.addEventListener('keydown', e => this.key(e));
-    this.number();
+    this.rest = 0;
+    this.known = [];
+    this.view = new EditorView({
+      parent: root.querySelector('.all'),
+      root,
+      state: EditorState.create({
+        extensions: [lineNumbers(), lintGutter(), highlightActiveLineGutter(), highlightActiveLine(), highlightSpecialChars(), history(), drawSelection(), indentUnit.of('  '), EditorState.tabSize.of(2),
+          indentOnInput(), bracketMatching(), closeBrackets(), syntaxHighlighting(colours), theme, this.language.of(language(new Set(), new Set())), this.locked.of([]),
+          autocompletion({ override: [c => this.complete(c)], maxRenderedOptions: 60 }),
+          keymap.of([...closeBracketsKeymap, ...completionKeymap, ...lintKeymap, ...historyKeymap, ...defaultKeymap, indentWithTab]),
+          EditorView.contentAttributes.of({ 'aria-label': 'Script', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
+          Prec.lowest(EditorView.updateListener.of(u => this.updated(u)))],
+      }),
+    });
+    this.view.contentDOM.addEventListener('blur', () => this.tell());
+  }
+
+  connectedCallback() { this.view.requestMeasure(); }
+
+  updated(u) {
+    if (u.docChanged && !u.transactions.some(t => t.annotation(FROM_SERVER))) {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.tell(), DELAY);
+    }
+    if (u.selectionSet && this.view.hasFocus) {
+      clearTimeout(this.rest);
+      this.rest = setTimeout(() => this.word(), REST);
+    }
   }
 
   set value(v) {
-    if (this.timer || v === this.area.value) return; // what is typed here goes first
-    const { selectionStart: from, selectionEnd: to, scrollTop, scrollLeft } = this.area;
-    this.area.value = v == null ? '' : v;
-    this.area.setSelectionRange(from, to);
-    this.area.scrollTop = scrollTop;
-    this.area.scrollLeft = scrollLeft;
-    this.number();
+    const now = this.value;
+    const to = v == null ? '' : v.replace(/\r\n?/g, '\n');
+    if (this.timer || to === now) return; // what is typed here goes first
+    let from = 0;
+    while (from < now.length && from < to.length && now[from] === to[from]) from++;
+    let end = 0;
+    while (end < now.length - from && end < to.length - from && now[now.length - 1 - end] === to[to.length - 1 - end]) end++;
+    this.view.dispatch({ changes: { from, to: now.length - end, insert: to.slice(from, to.length - end) }, annotations: FROM_SERVER.of(true) });
+    this.marks = this.marked; // they may have come before their text
   }
-  get value() { return this.area.value; }
+  get value() { return this.view.state.doc.toString(); }
 
   set marks(json) {
-    this._marks = json ? JSON.parse(json) : [];
-    this.count = 0;
-    this.number();
-  }
-  set readonly(on) { this.area.readOnly = !!on; }
-
-  // the numbers beside the lines, those with a message marked
-  number() {
-    const n = this.area.value.split('\n').length;
-    if (n === this.count) return;
-    this.count = n;
-    const by = new Map();
-    for (const m of this._marks) {
-      const old = by.get(m.line);
-      if (!old || m.error && !old.error) by.set(m.line, m);
-    }
-    this.lines.textContent = '';
-    for (let i = 1; i <= n; i++) {
-      const d = document.createElement('div');
-      d.textContent = i;
-      const m = by.get(i);
-      if (m) {
-        d.className = m.error ? 'error' : 'warning';
-        d.title = m.text;
-        d.addEventListener('click', () => this.goTo(i, 1));
-      }
-      this.lines.appendChild(d);
-    }
-    const end = document.createElement('div'); // room for the field's scroll bar
-    this.lines.appendChild(end);
-    this.lines.scrollTop = this.area.scrollTop;
+    this.marked = json;
+    const doc = this.view.state.doc;
+    const all = (json ? JSON.parse(json) : []).map(m => {
+      const line = doc.line(Math.max(1, Math.min(m.line, doc.lines)));
+      const from = Math.min(line.to, line.from + Math.max(0, m.column - 1));
+      const word = line.text.slice(from - line.from).match(/^\w+/);
+      return { from, to: word ? from + word[0].length : Math.min(line.to, from + 1), severity: m.error ? 'error' : 'warning', message: m.text };
+    });
+    this.view.dispatch(setDiagnostics(this.view.state, all));
   }
 
-  later() {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.tell(), DELAY);
+  set words(json) {
+    const w = JSON.parse(json);
+    this.known = [...w.keywords.map(k => ({ label: k, type: 'keyword', boost: 1 })),
+      ...w.words.map(x => ({ label: x.name, type: x.kind, detail: x.sign, info: x.doc || undefined }))];
+    this.view.dispatch({ effects: this.language.reconfigure(language(new Set(w.keywords), new Set(w.words.map(x => x.name)))) });
+  }
+
+  set readonly(on) {
+    this.view.dispatch({ effects: this.locked.reconfigure(on ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : []) });
+  }
+
+  complete(c) {
+    const word = c.matchBefore(/\w+/);
+    if (!word && !c.explicit) return null;
+    const line = c.state.doc.lineAt(c.pos).text.slice(0, c.pos - c.state.doc.lineAt(c.pos).from);
+    if (/string|comment/.test(syntaxTree(c.state).resolveInner(c.pos, -1).name)) return null;
+    const before = line.slice(0, word ? word.from - c.state.doc.lineAt(c.pos).from : line.length);
+    const property = /\.\s*$/.test(before);
+    if (word && word.text.length < 2 && !property && !c.explicit) return null;
+    return { from: word ? word.from : c.pos, options: this.known.filter(k => property === (k.type === 'property')), validFor: /^\w*$/ };
   }
 
   tell() {
     if (!this.timer) return;
     clearTimeout(this.timer);
     this.timer = 0;
-    this.dispatchEvent(new CustomEvent('script-change', { detail: { value: this.area.value } }));
+    this.dispatchEvent(new CustomEvent('script-change', { detail: { value: this.value } }));
   }
 
+  // the word the caret stands on, for the help beside the script
+  word() {
+    const at = this.view.state.selection.main.head;
+    const w = this.view.state.wordAt(at);
+    const word = w ? this.view.state.sliceDoc(w.from, w.to) : '';
+    if (word && word !== this.last) {
+      this.last = word;
+      this.dispatchEvent(new CustomEvent('script-word', { detail: { word } }));
+    }
+  }
+
+  // puts text in the place of what is selected; before the card's last brace while the caret is still at the very start
   insert(text) {
-    if (!document.execCommand('insertText', false, text)) { // keeps the browser's undo
-      this.area.setRangeText(text, this.area.selectionStart, this.area.selectionEnd, 'end');
-      this.area.dispatchEvent(new Event('input'));
+    const end = this.value.lastIndexOf('}');
+    if (this.view.state.selection.main.to === 0 && end > 0) {
+      this.view.dispatch({ changes: { from: end, insert: '\n' }, selection: EditorSelection.cursor(end) });
     }
-  }
-
-  key(e) {
-    if (e.key === 'Escape') {
-      this.leaving = true; // Escape, then Tab leaves the field
-      return;
-    }
-    if (this.area.readOnly || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-    const { value: v, selectionStart: from, selectionEnd: to } = this.area;
-    const start = v.lastIndexOf('\n', from - 1) + 1;
-    if (e.key === 'Tab' && !this.leaving) {
-      e.preventDefault();
-      if (from === to && !e.shiftKey) {
-        this.insert('  ');
-      } else {
-        const text = v.slice(start, to);
-        const now = e.shiftKey ? text.replace(/^ {1,2}/gm, '') : text.replace(/^/gm, '  ');
-        if (now !== text) {
-          this.area.setSelectionRange(start, to);
-          this.insert(now);
-          this.area.setSelectionRange(from === to ? Math.max(start, from - (text.length - now.length)) : start, from === to ? Math.max(start, from - (text.length - now.length)) : start + now.length);
-        }
-      }
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      const indent = v.slice(start, from).match(/^ */)[0];
-      this.insert('\n' + indent + (/\{\s*$/.test(v.slice(start, from)) ? '  ' : ''));
-    }
-    if (e.key !== 'Shift') this.leaving = false;
+    this.view.dispatch(this.view.state.replaceSelection(text), { scrollIntoView: true, userEvent: 'input' });
+    this.view.focus();
   }
 
   // puts the caret there and the line in sight
   goTo(line, column) {
-    const lines = this.area.value.split('\n');
-    const l = Math.max(1, Math.min(line, lines.length));
-    let at = 0;
-    for (let i = 0; i < l - 1; i++) at += lines[i].length + 1;
-    at += Math.max(0, Math.min(column - 1, lines[l - 1].length));
-    this.area.focus();
-    this.area.setSelectionRange(at, at);
-    this.area.scrollTop = Math.max(0, (l - 1) * LINE - this.area.clientHeight / 2);
-    this.area.scrollLeft = Math.max(0, (column - 40) * 8);
+    const l = this.view.state.doc.line(Math.max(1, Math.min(line, this.view.state.doc.lines)));
+    const at = l.from + Math.max(0, Math.min(column - 1, l.length));
+    this.view.dispatch({ selection: EditorSelection.cursor(at), effects: EditorView.scrollIntoView(at, { y: 'center' }) });
+    this.view.focus();
   }
 }
 customElements.define('vtes-script', VtesScript);

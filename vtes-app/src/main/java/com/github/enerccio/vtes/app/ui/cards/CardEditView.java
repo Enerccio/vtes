@@ -5,7 +5,9 @@ import com.github.enerccio.vtes.app.cards.CustomCardService;
 import com.github.enerccio.vtes.app.cards.CustomCardService.Own;
 import com.github.enerccio.vtes.app.cards.CustomCardService.Published;
 import com.github.enerccio.vtes.app.cards.Look;
+import com.github.enerccio.vtes.app.cards.ScriptHelp;
 import com.github.enerccio.vtes.app.cards.draw.CardPainter;
+import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.dsl.Diagnostic;
 import com.github.enerccio.vtes.dsl.compile.ScriptTraits;
@@ -31,12 +33,16 @@ import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.server.streams.DownloadHandler;
+import com.vaadin.flow.server.streams.DownloadResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.io.ByteArrayInputStream;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * One card. For its designer: a form with what stands on it, its script with what the compiler says, and its picture as it is being written;
@@ -48,11 +54,20 @@ public class CardEditView extends VerticalLayout {
 
     private static final Logger log = LoggerFactory.getLogger(CardEditView.class);
 
+    /** The decks named before the rest is only counted. */
+    private static final int DECKS = 5;
+
     @Autowired
     private CustomCardService service;
 
     @Autowired
     private CustomCardImages images;
+
+    @Autowired
+    private DeckService decks;
+
+    @Autowired
+    private ScriptHelp words;
 
     private String uuid;
     private Own own;
@@ -75,10 +90,11 @@ public class CardEditView extends VerticalLayout {
     private final Div pictureProblems = new Div();
     private final LookPanel looks = new LookPanel(this::lookChanged, this::artChanged);
     private final TryPanel tries = new TryPanel();
+    private final HelpPanel help = new HelpPanel(this::insert);
     private final Tabs tabs = new Tabs();
     private final Tab formTab = new Tab("Card");
     private final Tab scriptTab = new Tab("Script");
-    private final Tab pictureTab = new Tab("Picture and tests");
+    private final Tab pictureTab = new Tab("Picture and help");
 
     public CardEditView() {
         setSizeFull();
@@ -92,11 +108,23 @@ public class CardEditView extends VerticalLayout {
         picture.addClassName("card-image");
         picture.setAlt("The card as it is now");
         editor.setSizeFull();
+        editor.words(words.all());
+        editor.onWord(w -> {
+            if (help.isVisible()) {
+                help.word(w);
+            }
+        });
         form.addComponentAsFirst(locked);
         form.add("Picture and flavour text", looks, true);
         tabs.add(formTab, scriptTab, pictureTab);
         tabs.addClassName("card-tabs");
         tabs.addSelectedChangeListener(e -> front());
+    }
+
+    /** Puts text of the help into the script, which comes to the front to show it. */
+    private void insert(String text) {
+        tabs.setSelectedTab(scriptTab);
+        editor.insert(text);
     }
 
     /** Which part is in front on a window too narrow for all: the style sheet hides the others ("card-edit"). */
@@ -172,16 +200,34 @@ public class CardEditView extends VerticalLayout {
         Checkbox share = new Checkbox("Shared with everybody", own.card().isShared());
         Tooltip.forComponent(share).withPosition(Tooltip.TooltipPosition.TOP).setText("Every user of this app can see, copy and use the published card");
         share.addValueChangeListener(e -> {
-            if (e.isFromClient()) {
-                run("shared", () -> service.share(uuid, e.getValue()));
+            if (!e.isFromClient()) {
+                return;
+            }
+            if (e.getValue()) {
+                run("shared", () -> service.share(uuid, true));
                 refreshState();
+            } else {
+                unshare(share);
             }
         });
         Button versions = quiet("Versions", VaadinIcon.TIME_BACKWARD, () -> new VersionsDialog(service, uuid, this::load).open());
         Button copy = quiet("Copy", VaadinIcon.COPY, () -> copy(own.card().getNumber()));
         copy.setTooltipText("A new card that begins as this one");
         Button delete = quiet("Delete", VaadinIcon.TRASH, this::delete);
-        HorizontalLayout buttons = new HorizontalLayout(publish, share, versions, copy, delete, new Anchor("cards", "All custom cards"));
+        Anchor export = new Anchor(DownloadHandler.fromInputStream(e -> {
+            try {
+                byte[] file = images.file(own.card().getUuid());
+                return new DownloadResponse(new ByteArrayInputStream(file), own.card().getName().replaceAll("[^\\p{L}\\p{N} .,&()'_-]", "_") + ".zip", "application/zip", file.length);
+            } catch (Exception x) {
+                log.error("The custom card {} could not be exported", uuid, x);
+                return DownloadResponse.error(500);
+            }
+        }), "");
+        Button file = quiet("Export", VaadinIcon.DOWNLOAD, () -> {
+        });
+        file.setTooltipText("The card as it is now with its art, as a file that \u201cImport a card\u201d reads in any copy of this app");
+        export.add(file);
+        HorizontalLayout buttons = new HorizontalLayout(publish, share, versions, copy, export, delete, new Anchor("cards", "All custom cards"));
         buttons.setWrap(true);
         buttons.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         buttons.addClassName("deck-buttons");
@@ -190,7 +236,18 @@ public class CardEditView extends VerticalLayout {
         scriptPart.addClassNames("card-part", "part-script");
         Div formPart = new Div(form);
         formPart.addClassNames("card-part", "part-form");
-        Div picturePart = new Div(picture, pictureProblems, tries, notes());
+        Div shown = new Div(picture, pictureProblems, tries, notes());
+        shown.addClassName("picture-content");
+        Tab pictures = new Tab("Picture and tests");
+        Tab helps = new Tab("Help");
+        Tabs beside = new Tabs(pictures, helps);
+        beside.addClassName("beside-tabs");
+        beside.addSelectedChangeListener(e -> {
+            shown.setVisible(beside.getSelectedTab() == pictures);
+            help.setVisible(beside.getSelectedTab() == helps);
+        });
+        help.setVisible(false);
+        Div picturePart = new Div(beside, shown, help);
         picturePart.addClassNames("card-part", "part-picture");
         Div parts = new Div(formPart, scriptPart, picturePart);
         parts.addClassName("card-parts");
@@ -379,14 +436,50 @@ public class CardEditView extends VerticalLayout {
         }).open();
     }
 
+    /** Asks first when others use the card. */
+    private void unshare(Checkbox share) {
+        run("unshared", () -> {
+            DeckService.Holding held = decks.holding(own.card().getNumber());
+            if (held.others() == 0 && held.shared() == 0) {
+                service.share(uuid, false);
+                refreshState();
+                return;
+            }
+            ConfirmDialog d = new ConfirmDialog("Stop sharing " + own.card().getName() + "?", String.join(" ", Stream.of(others(held),
+                    held.shared() == 0 ? "" : (held.shared() == 1 ? "A deck of yours that you share has" : held.shared() + " decks of yours that you share have")
+                            + " it: other users still see the deck, but can't play it.").filter(x -> !x.isEmpty()).toList()), "Stop sharing", e -> {
+                run("unshared", () -> service.share(uuid, false));
+                refreshState();
+            });
+            d.setCancelable(true);
+            d.addCancelListener(e -> share.setValue(true));
+            d.open();
+        });
+    }
+
+    /** What other users lose with the card, empty when nobody else has it in a deck. */
+    static String others(DeckService.Holding held) {
+        return held.others() == 0 ? "" : (held.others() == 1 ? "Another user has" : held.others() + " other users have") + " it in decks, which can't be played without it.";
+    }
+
+    /** Which decks a card is in, for the question whether it may go; empty when it is in none. */
+    static String held(DeckService.Holding held) {
+        List<String> own = held.own();
+        return (own.isEmpty() ? "" : " It is in " + (own.size() == 1 ? "a deck" : own.size() + " decks") + " of yours, which can't be played without it: "
+                + String.join(", ", own.stream().limit(DECKS).toList()) + (own.size() > DECKS ? " and others." : ".")) + (held.others() == 0 ? "" : " " + others(held));
+    }
+
     private void delete() {
-        ConfirmDialog d = new ConfirmDialog("Delete " + own.card().getName() + "?", "It goes to the trash of the card designer, where you can restore it.", "Delete", e -> run("deleted", () -> {
-            service.trash(uuid, true);
-            getUI().ifPresent(ui -> ui.navigate("cards"));
-        }));
-        d.setCancelable(true);
-        d.setConfirmButtonTheme("error primary");
-        d.open();
+        run("deleted", () -> {
+            ConfirmDialog d = new ConfirmDialog("Delete " + own.card().getName() + "?", "It goes to the trash of the card designer, where you can restore it."
+                    + held(decks.holding(own.card().getNumber())), "Delete", e -> run("deleted", () -> {
+                service.trash(uuid, true);
+                getUI().ifPresent(ui -> ui.navigate("cards"));
+            }));
+            d.setCancelable(true);
+            d.setConfirmButtonTheme("error primary");
+            d.open();
+        });
     }
 
     private Details notes() {

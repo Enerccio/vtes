@@ -59,6 +59,14 @@ public class JpaDeckRepository extends JpaOwnedRepository<StoredDeck> implements
     }
 
     @Override
+    public List<StoredDeck> holding(int card) throws Exception {
+        // the cards are kept as "id:count,...": no number ends as another one does
+        return getEntityManager().createQuery("SELECT v FROM StoredDeckVersion v JOIN FETCH v.deck d JOIN FETCH d.owner WHERE d.deleted = false AND d.owner.deleted = false"
+                + " AND (CAST(v.crypt AS string) LIKE :card OR CAST(v.library AS string) LIKE :card) AND v.number = (SELECT MAX(w.number) FROM StoredDeckVersion w WHERE w.deck.id = d.id)",
+                StoredDeckVersion.class).setParameter("card", "%" + card + ":%").getResultList().stream().map(StoredDeckVersion::getDeck).toList();
+    }
+
+    @Override
     public StoredDeckVersion saveVersion(StoredDeckVersion version) throws Exception {
         if (version.getId() == null) {
             version.setUuid(UUID.randomUUID().toString());

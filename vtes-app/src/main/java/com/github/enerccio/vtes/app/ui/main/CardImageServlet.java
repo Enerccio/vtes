@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 /**
  * {@code /card-image/<card id>.jpg}: a card's image, for the table canvas and the deck pages: an official card's from {@link CardImages}, a
  * custom one's from {@link CustomCardImages}, which only those see who may use the card. {@code /card-image/draft/<uuid>.jpg} is the draft of a
- * custom card, {@code /card-image/art/<uuid>.jpg} the whole of its art, both for its owner alone. Only for a logged-in user (the art is copyrighted, for local use only: never served to anyone who isn't signed in to this app).
+ * custom card, {@code /card-image/played/<key>.jpg} a card as a saved game has it, of which only the page that shows the game knows the address, {@code /card-image/art/<uuid>.jpg} the whole of its art, both for its owner alone. Only for a logged-in user (the art is copyrighted, for local use only: never served to anyone who isn't signed in to this app).
  */
 public class CardImageServlet extends HttpServlet {
 
@@ -31,6 +31,7 @@ public class CardImageServlet extends HttpServlet {
 
     private static final Pattern NAME = Pattern.compile("/(\\d{1,9})\\.jpg");
     private static final Pattern ART = Pattern.compile("/art/([0-9a-fA-F-]{36})\\.jpg");
+    private static final Pattern PLAYED = Pattern.compile("/played/([0-9a-f]{24})\\.jpg");
     private static final Pattern DRAFT = Pattern.compile("/draft/([0-9a-fA-F-]{36})\\.jpg");
 
     @Override
@@ -49,6 +50,7 @@ public class CardImageServlet extends HttpServlet {
         Matcher m = NAME.matcher(path);
         Matcher draft = DRAFT.matcher(path);
         Matcher art = ART.matcher(path);
+        Matcher played = PLAYED.matcher(path);
         CustomCardImages custom = ctx.getBean(CustomCardImages.class);
         if (draft.matches()) {
             String uuid = draft.group(1);
@@ -56,6 +58,9 @@ public class CardImageServlet extends HttpServlet {
         } else if (art.matches()) {
             String uuid = art.group(1);
             custom(req, resp, () -> custom.artKey(uuid), () -> new CustomCardImages.Picture(custom.artKey(uuid), custom.art(uuid)));
+        } else if (played.matches()) {
+            String key = played.group(1);
+            custom(req, resp, () -> key, () -> custom.played(key));
         } else if (!m.matches()) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
         } else if (CardRegistry.custom(Integer.parseInt(m.group(1)))) {
