@@ -710,7 +710,7 @@ public final class LiveGame {
         List<String> said = decisions.get(seat);
         List<String> log = v.log(0);
         return b.append("\nYOUR NOTES\n").append(String.join("\n", a.notes())).append("\n\nYOUR DECISIONS\n").append(String.join("\n", last(said, 200, 24_000)))
-                .append("\n\nTHE END OF THE LOG\n").append(String.join("\n", last(log, 200, 14_000))).toString();
+                .append("\n\nTHE END OF THE LOG\n").append(String.join("\n", last(log, 1000, 20_000))).toString();
     }
 
     /** The last lines, at most {@code n} and so many characters. */

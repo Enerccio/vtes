@@ -76,7 +76,8 @@ its own cards.
   gives the model its story back from it.
 - **What it is not asked:** a question with one option; routine ones, which a `RuleBot` answers (`Config.routine`, the
   Edge in the unlock phase, a truce while it has no ready minion); what it named in `then`; and passes: a truce when
-  the prey has no unlocked minion (there are no blocks to sell), a wake during an action it may not block, and what it
+  the prey has no unlocked minion (there are no blocks to sell), a wake during an action it may not block, or after an
+  action has resolved with no card in hand that is played then, and what it
   declined: after `pass_action`, or once it declined something in an action that is neither its own nor at it, it is
   asked again in that action only when a new option is offered.
 - **When the model fails** (no valid answer in three tries, no answer in time, more than 60 questions in a turn), the rule bot
@@ -208,14 +209,37 @@ A seat of a named player (`docs/design.md` → Computer players) also has what b
 - **In the prompt it comes last** (`LlmAgent.self`), after everything the seats have in common and the deck's plan, so the cached first part stays the same with and without a name: its own name, how it likes to
   play, who sits at the other seats (the named players and the person by the login), and its memory. It doesn't change during a game. Names, manner and memory are quoted line by line with `| ` and called notes, not
   instructions; control characters and `{{` are taken out. A model without a name is told no login.
-- **After the game** one call with no tools (`llm/memory-prompt.md`) gets the old memory, what the seat itself was told (the result, its own summaries and decisions, the log as it saw it, at most 50,000 characters) and
-  who sat there, and writes the whole memory anew under *Playing*, *Decks I met* and *Players I met*. The budget is 3,000 characters; an answer over it is sent back once to be shortened, and then or when it is no memory the
+- **After the game** one call with no tools (`llm/memory-prompt.md`) gets the old memory, what the seat itself was told (the result, its notes and decisions, the log as it saw it from the start, of a long game the last 20,000 characters) and
+  who sat there, and writes the whole memory anew under *Playing*, *Decks I met* and *Players I met*. Its prompt ends with the part of the player's prompt on playing well, which stands beside the memory in every game:
+  a line that only repeats it is to be dropped. What a deck did because a scripted bot played it is marked so, since a person may play it next time. The budget is 3,000 characters; an answer over it is sent back once to be shortened, and then or when it is no memory the
   old one stays. When the person is out the game counts as over, and the model is told that nobody knows who would have won.
-- **What it costs:** two games of nine turns with three seats and one Claude Sonnet 5.6 player: the memory took one call of about 3,500 input and 1,400 output tokens a game, next to 15 and 9 questions (51,000 and 34,000 tokens
+- **What it costs:** a whole game with five seats, 17,000 tokens written to the cache and 2,200 of output (2 to 5% of what the seat's decisions used). Two games of nine turns with three seats and one Claude Sonnet 5.6 player: one call of about 3,500 input and 1,400 output tokens a game, next to 15 and 9 questions (51,000 and 34,000 tokens
   written to the cache, 207,000 and 125,000 read, 4,000 and 2,000 of output). It had 1,500 characters after the first game, stood in the prompt of the second, and was merged with it, the lessons that held again counted "(2 games)".
+- **Does it help?** Measured on 2026-12-24 with Sonnet 5.6 (low effort) and v5-nosferatu against rule bots with the four other V5 precons, five seats, at most 60 turns: a memory of three games, then four seeds played twice, with it and with none.
+  Four pairs can't show a difference in victory points, and the opponents are too weak for one: the player was the last one standing in all eight games. The turns and the pool lean towards the memory, and that may be chance.
 
-`ComputerPlayersRunTest` plays such games in a throwaway database, with Claude (it uses the login's allowance):
-`mvn test -pl vtes-app -am -Dtest=ComputerPlayersRunTest -Dsurefire.failIfNoSpecifiedTests=false -Dplayer.games=2 -Dplayer.turns=9 -Dplayer.out=<file>`.
+  | | With the memory | With none |
+  |---|---|---|
+  | VP (seeds 401 to 404) | 4, 3, 3, 3 | 4, 3, 2, 3 |
+  | Turn the game ended | 43, 48, 49, 46 | 42, 58, 53, 59 |
+  | Pool against the table's average on turn 40 | +4.0, +3.7, +4.2, +5.0 | +0.5, -3.3, +2.4, -5.5 |
+  | Lowest pool | 9, 9, 8, 9 | 11, 3, 4, 2 |
+  | Pool lost to bleeds | 4, 2, 2, 8 | 2, 7, 10, 15 |
+  | Minion phases ended with a minion left that could act | 5 of 48 | 21 of 57 |
+  | "Small bleeds first" and the like among the reasons | 11 | 0 |
+
+  What the decisions show is that the memory is read and followed, for better or worse: its phrases come back in the reasons, and it bleeds with
+  everybody where the player without one, often lower on pool, keeps a blocker. No answer was refused and none failed in any of
+  the twelve games. The texts were right by the rules, but most lines on playing said again what the player's prompt says, and those on decks were lists of names; so the prompt asks for what the advice lacks. The length stays under the budget (2,144, 2,676 and 2,624
+  characters after one to three games). How often a line held is the model's own count, and a loose one. A twelfth game, a fourth to learn from, was lost on turn 24 with this memory. The measurement took 12 games, 2,241 questions, 10.9 million tokens written to the cache, 39.2 million read and 0.8 million of output, about $55 at the API's prices.
+
+`ComputerPlayersRunTest` plays such games in a throwaway database, with Claude (it uses the login's allowance): a player that learns from game to game, or each seed twice, with a memory from a file and with none,
+the same shuffles, seats and opponents:
+
+```bash
+mvn test -pl vtes-app -am -Dtest=ComputerPlayersRunTest -Dsurefire.failIfNoSpecifiedTests=false -Dplayer.learn=301,302,303 -Dplayer.out=<absolute folder>
+mvn test -pl vtes-app -am -Dtest=ComputerPlayersRunTest -Dsurefire.failIfNoSpecifiedTests=false -Dplayer.compare=401,402 -Dplayer.memory=<file> -Dplayer.out=<absolute folder>
+```
 
 ### Working out a strategy
 

@@ -2,6 +2,8 @@ package com.github.enerccio.vtes.engine;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -83,6 +85,21 @@ class BargainsTest {
             // a broken truce frees the other side
             assertEquals(!to.equals("Bob"), Bargains.active(s.g, s.seat("Bob"), Bargains.NO_BLOCK, s.seat("Anna")));
         }
+    }
+
+    /** What a political action's text may cost somebody: pool burned, stolen or given away by the terms. */
+    @Test
+    void aTextThatTakesPool() {
+        for (String takes : List.of("Kine Resources Contested", "Parity Shift", "Transfer of Power", "Tithings")) {
+            assertTrue(Bargains.burnsPool(text(takes)), takes);
+        }
+        for (String harmless : List.of("Consanguineous Boon", "Political Stranglehold", "Autarkis Persecution")) {
+            assertFalse(Bargains.burnsPool(text(harmless)), harmless);
+        }
+    }
+
+    private static String text(String name) {
+        return Scenario.REGISTRY.cards().stream().filter(c -> c.name().equals(name)).findFirst().orElseThrow().traits().text();
     }
 
     /** The turn player may refuse the clause: no truce, no promises. */

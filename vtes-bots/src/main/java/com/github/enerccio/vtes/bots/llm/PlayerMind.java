@@ -98,7 +98,7 @@ public final class PlayerMind {
      * @return the new memory, or null when nothing usable came: then the old one stays
      */
     public static String rewrite(String name, String before, String game, DeckNotes.Writer model) {
-        String system = DeckNotes.resource("memory-prompt.md").replace("{{BUDGET}}", String.valueOf(BUDGET));
+        String system = DeckNotes.resource("memory-prompt.md").replace("{{BUDGET}}", String.valueOf(BUDGET)).replace("{{ADVICE}}", Prompts.advice());
         String text = usable(model.write(system, "YOUR NAME\n" + quoted(name) + "\n\nYOUR MEMORY SO FAR\n" + (before == null || before.isBlank() ? "(none)" : quoted(before))
                 + "\n\nTHE GAME\n" + quoted(game.length() > GAME ? game.substring(0, GAME) : game)));
         if (text != null && text.length() > BUDGET) {

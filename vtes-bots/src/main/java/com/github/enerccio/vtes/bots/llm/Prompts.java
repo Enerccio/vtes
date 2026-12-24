@@ -20,13 +20,21 @@ public final class Prompts {
 
     /** The first part of the player's prompt: the rules of the game, without how to play it well. */
     private static String rules() {
+        return "THE RULES OF VAMPIRE: THE ETERNAL STRUGGLE (as a player learns them: \"you\" is the player of a deck)\n\n" + part("# The goal", "PART 2:") + "\n\n";
+    }
+
+    /** The second part of the player's prompt: how to play well, which every model with a seat is told. */
+    static String advice() {
+        return part("# The shape of a game", "PART 3:");
+    }
+
+    private static String part(String begins, String next) {
         String all = DeckNotes.resource("player-prompt.md");
-        String line = "=".repeat(20);
-        int from = all.indexOf("# The goal");
-        int to = all.lastIndexOf("\n" + line, all.indexOf("PART 2:"));
+        int from = all.indexOf(begins);
+        int to = all.lastIndexOf("\n" + "=".repeat(20), all.indexOf(next));
         if (from < 0 || to < from) {
-            throw new IllegalStateException("the player's prompt has no part with the rules");
+            throw new IllegalStateException("the player's prompt has no part from " + begins + " to " + next);
         }
-        return "THE RULES OF VAMPIRE: THE ETERNAL STRUGGLE (as a player learns them: \"you\" is the player of a deck)\n\n" + all.substring(from, to).strip() + "\n\n";
+        return all.substring(from, to).strip();
     }
 }

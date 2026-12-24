@@ -99,12 +99,12 @@ public final class Bargains {
         }
     }
 
-    /** Whether a card's text has somebody burn or lose pool. */
+    /** Whether a card's text has somebody burn or lose pool, or takes it from them (Parity Shift, Transfer of Power). */
     public static boolean burnsPool(String text) {
         return BURNS_POOL.matcher(text.toLowerCase(java.util.Locale.ROOT)).find();
     }
 
-    private static final java.util.regex.Pattern BURNS_POOL = java.util.regex.Pattern.compile("(burns?|loses?) [^.]*\\bpool");
+    private static final java.util.regex.Pattern BURNS_POOL = java.util.regex.Pattern.compile("(burns?|loses?) [^.]*\\bpool|\\bsteals? \\d+ pool|\\b\\d+ of (their|his or her) pool");
 
     private static void logBroken(Game g, Promise p) {
         g.log(g.seatName(p.by()) + " breaks the bargain with " + g.seatName(p.other()) + " (" + label(p.kind()) + ")");

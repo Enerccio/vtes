@@ -111,6 +111,7 @@ and what a model is told and writes in `docs/llm-player-prompt.md` → Computer 
 
 - A player sits at one seat of a table, and only on `/play`: not in the bot games of `/replay` or the tests of a deck.
 - What it knows of the decks it met is in its prompt from the start of the game: a seat goes by its deck's name, so it knows a deck before a card of it is shown. Holding that back until enough cards are seen needs seats that go by another name.
+- Whether the memory makes a player better is open: eight paired games on 2026-12-24 show that it is followed, not that it helps (`docs/llm-player-prompt.md` → Computer players). Stronger opponents than the rule bots would show more.
 - With several people at a table each would need a memory of their own at it; now a game has one person.
 - A person can't be named to a player otherwise than by the login.
 

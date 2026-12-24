@@ -3062,7 +3062,8 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
     "I won't bleed you" leaves votes open, so either may offer it with the clause that the turn player calls no political action
     that costs the prey pool (`NO_POOL`), and a prey offered it without may accept only with it; the turn player accepts that or there
     is no truce. The clause is broken once a referendum's terms are known and cost the prey pool (`Bargains.costsPool`), passed or not.
-    The rule bot never asks for it; it accepts it unless it holds a political action that burns pool, and then calls none.
+    The rule bot never asks for it; it accepts it unless it holds a political action that burns or takes pool
+    (`Bargains.burnsPool`: also Parity Shift, which allocates a Methuselah's pool to others), and then calls none.
   - **The rule bot** (`Tactic.BARGAIN`, `TRUCE_AS_PREY`, `THREAT`) wants the truce as the turn player when it holds
     undirected plays (political actions, equipment, allies, retainers, undirected action cards), the prey has an
     unlocked minion to block them and its bleed couldn't oust the prey; as the prey, when the turn player's unlocked

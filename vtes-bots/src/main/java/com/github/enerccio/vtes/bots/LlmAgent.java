@@ -257,6 +257,10 @@ public final class LlmAgent implements Agent, AutoCloseable {
         if (truce(q)) { // no bleed against no block, when the prey has nobody to block with
             return v.publicZone(v.prey(v.turnPlayer()), Zone.READY).stream().allMatch(m -> v.card(m).locked());
         }
+        // waking once the action has resolved, with no card in hand that is played then
+        if (q.kind().equals("action.after") || q.kind().equals("action.after_combat")) {
+            return q.options().stream().allMatch(o -> o.pass() || wakes(v, o)) && v.hand().stream().noneMatch(i -> late(v.program(i)));
+        }
         // waking for an action the seat may not block; if it is bounced to the seat, it is asked then
         PlayerView.ActionInfo a = v.action();
         if (a == null || !q.kind().equals("action.reactions") && !q.kind().equals("card.as_played") || a.kind().equals("political")
@@ -264,6 +268,13 @@ public final class LlmAgent implements Agent, AutoCloseable {
             return false;
         }
         return q.options().stream().allMatch(o -> o.pass() || wakes(v, o));
+    }
+
+    private static final Set<String> LATE = Set.of("after_resolution", "after_combat", "any_time", "blood_gained");
+
+    /** Whether a card, or one of its modes, may be played after an action has resolved (Fast Reaction, for which a minion may wake then). */
+    static boolean late(Ir.CardProgram p) {
+        return p.modes().stream().map(Ir.ModeProgram::play).anyMatch(x -> x != null && x.when() != null && LATE.contains(x.when().timing().name()));
     }
 
     private static boolean truce(Question q) {

@@ -62,6 +62,7 @@ class PlayersAtTheTableTest {
         LlmAgent a = new LlmAgent(LlmAgent.Config.STORY, (s, t) -> null, n -> null, new com.github.enerccio.vtes.bots.RuleBot(1));
         String told = live.told(0, a);
         assertTrue(told.length() <= PlayerMind.GAME);
+        assertTrue(told.contains("\nturn 2: "), "the log from the game's beginning");
         var g = live.game();
         var v = g.view(0);
         int hidden = 0;

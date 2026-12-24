@@ -113,7 +113,7 @@ mvn test -pl vtes-app -am -Dtest='PlayedGamesTest,LinkedDeckServletTest' -Dsuref
                                               # the saved games of a deck (which are its own, what no longer replays), and a deck shown by a link (visitor, two users, revoked, expired, purged)
 mvn test -pl vtes-app -am -Dtest='ComputerPlayersTest,PlayersAtTheTableTest' -Dsurefire.failIfNoSpecifiedTests=false
                                               # the computer players: rights, memories, learning, at the table (a stubbed model; with Claude by hand:
-                                              # ComputerPlayersRunTest -Dplayer.games=2 -Dplayer.turns=9 -Dplayer.out=<file>)
+                                              # ComputerPlayersRunTest -Dplayer.learn=301,302 -Dplayer.out=<folder>, or -Dplayer.compare=401 -Dplayer.memory=<file>: with and without a memory)
 mvn test -pl vtes-app -am -Dtest=ManualTest -Dsurefire.failIfNoSpecifiedTests=false -Dmanual.write=true
                                               # writes manual/reference from the catalog and the scripts (after a change of either; without the switch: is it
                                               # current, do the manual's examples work)

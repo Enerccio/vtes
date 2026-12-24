@@ -457,6 +457,75 @@ class LlmAgentTest {
         assertFalse(d.all(-1, 2, first), "no action");
     }
 
+    /** Who writes a memory knows what a player is told anyway, so that it isn't written down again. */
+    @Test
+    void theMemoryIsWrittenBesideTheAdvice() {
+        String[] system = {null};
+        assertEquals("## Playing\n- (1 game) a line", com.github.enerccio.vtes.bots.llm.PlayerMind.rewrite("Zoe", "", "a game", (s, m) -> {
+            system[0] = s;
+            return "## Playing\n- (1 game) a line";
+        }));
+        assertTrue(system[0].contains("# Offense: your prey") && system[0].contains("# Counting your deck"), system[0]);
+        assertFalse(system[0].contains("{{") || system[0].contains("PART 3") || system[0].contains("# The goal"), system[0]);
+    }
+
+    /** Waking a vampire after the action is over isn't put to the model, unless its hand has a card for then. */
+    @Test
+    void aWakeAfterTheActionNeedsACardForThen() {
+        for (String late : List.of("Fast Reaction", "Vendetta", "Touch of Pain")) {
+            assertTrue(LlmAgent.late(BotGamesTest.REGISTRY.get(id(late))), late);
+        }
+        for (String other : List.of("Eyes of Argus", "On the Qui Vive", "Deflection")) {
+            assertFalse(LlmAgent.late(BotGamesTest.REGISTRY.get(id(other))), other);
+        }
+        int[] passed = {0};
+        for (long seed = 1; seed <= 3; seed++) {
+            Game g = game(2, seed);
+            g.turnLimit(24);
+            Agent[] seats = new Agent[2];
+            for (int i = 0; i < 2; i++) {
+                RuleBot rules = new RuleBot(i);
+                Question[] now = {null};
+                PlayerView[] view = {null};
+                LlmAgent a = agent(LlmAgent.Config.DEFAULT, s -> {
+                    Question q = now[0];
+                    if (q.kind().startsWith("action.after")) {
+                        assertFalse(q.options().stream().allMatch(o -> o.pass() || o.label().contains("Eyes of Argus [AUS]") || o.label().contains("On the Qui Vive")),
+                                q.options().toString());
+                    }
+                    s.answer(rules.choose(view[0], q), "");
+                }).listener(d -> passed[0] += d.by().equals("pass") && d.kind().startsWith("action.after") ? 1 : 0);
+                seats[i] = (v, q) -> {
+                    view[0] = v;
+                    now[0] = q;
+                    return a.choose(v, q);
+                };
+            }
+            g.play(s -> seats[s], 100_000);
+        }
+        assertTrue(passed[0] > 0, "no wake was offered after an action");
+    }
+
+    /** A rule bot that promised no pool damage by votes doesn't call Parity Shift, which takes pool without burning it. */
+    @Test
+    void ruleBotsKeepThePoolClause() {
+        int struck = 0;
+        for (long seed = 1; seed <= 12; seed++) {
+            Game g = Game.start(BotGamesTest.REGISTRY, TournamentTest.decks(List.of("v5-ventrue.txt", "v5-toreador.txt", "v5-tremere.txt", "v5-nosferatu.txt")), seed);
+            g.bargains(true);
+            g.turnLimit(40);
+            RuleBot[] bots = {new RuleBot(1), new RuleBot(2), new RuleBot(3), new RuleBot(4)};
+            g.play(s -> (v, q) -> {
+                String id = bots[s].choose(v, q);
+                String clause = "counter:" + com.github.enerccio.vtes.engine.Bargains.NO_POOL;
+                return q.options().stream().anyMatch(o -> o.id().equals(clause)) ? clause : id;
+            }, 100_000);
+            struck += (int) g.log().stream().filter(l -> l.contains("calls no political action")).count();
+            assertTrue(g.log().stream().noneMatch(l -> l.contains("breaks the bargain")), "seed " + seed);
+        }
+        assertTrue(struck > 10, struck + " truces with the clause");
+    }
+
     /** Truces with a prey who has nobody to block with aren't put to the model; the others are. */
     @Test
     void aTruceNeedsABlocker() {
