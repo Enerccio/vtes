@@ -15,4 +15,8 @@ card 101507 "Psyche!" {
     ruling "LSJ 20021213": "the new combat is still part of the action"
     effect { queue_combat() }
   }
+  draft {
+    text: """[obt] Press."""
+    mode [obt] { effect { press() } }
+  }
 }

@@ -13,4 +13,11 @@ Only usable on an action directed at another Laibon you control or on a bleed ag
     on block_failed if action.blocker == this { may by a.controller { end_action(fails: true) } }
     on action_resolved if action.successful and this.ready and not this.locked { may { together { lock(this); enter_combat(this, a) } } }
   }
+  draft {
+    text: """This Laibon gets +1 intercept."""
+    mode {
+      requires this.sect == Laibon
+      effect { intercept(+1) }
+    }
+  }
 }

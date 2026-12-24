@@ -14,4 +14,11 @@ Put this card on this Ahrimane. This Ahrimane gets +1 level of Spiritus [spi]. I
   effect { put_on(self, this) }
   static if not bearer.has([spi]) { discipline(bearer, [spi]) }
   static if bearer.has([spi]) { discipline(bearer, [SPI]) }
+  draft {
+    text: """Hunt. If this hunt is successful, this vampire untaps."""
+    mode {
+      act hunt undirected { on action_resolved if action.hunt_successful { unlock(this) } }
+      effect { gain_blood(this, 1) }
+    }
+  }
 }

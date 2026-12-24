@@ -11,4 +11,11 @@ card 100667 "Eternals of Sirius, The" {
       choose v: card in uncontrolled(you) where vampire(v).clan == Follower_of_Set and v.crypt_capacity >= 9 { add_blood(vampire(v), 5) }
     }
   }
+  draft {
+    text: """Move 5 blood to any vampire in your uncontrolled region."""
+    mode {
+      target v: vampire in uncontrolled(you)
+      effect { add_blood(v, 5) }
+    }
+  }
 }

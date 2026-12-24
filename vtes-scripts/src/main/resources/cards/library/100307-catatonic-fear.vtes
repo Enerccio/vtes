@@ -19,4 +19,8 @@ card 100307 "Catatonic Fear" {
       }
     }
   }
+  draft {
+    text: """[obf] Strike: combat ends."""
+    mode [obf] { strike { effect { end_combat() } } }
+  }
 }

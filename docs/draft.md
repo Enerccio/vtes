@@ -1,7 +1,7 @@
 # Draft
 
-A plan, of which the sets of custom cards, the rarities and the switch for draft effects with the effects that repeat a mode of their card are built. Left are the **draft effects** of their own, and the **draft** itself in the web app.
-Both need **sets with an order and rarities**, which official and custom cards have.
+A plan, of which the sets of custom cards, the rarities and the draft effects are built. Left is the **draft** itself in the web app.
+It needs **sets with an order and rarities**, which official and custom cards have.
 
 ## Sets of custom cards
 
@@ -18,7 +18,7 @@ with a set chosen it means the rarity in that set. A card without one gets it fr
 
 223 library cards of Third Edition, Sword of Caine, Lords of the Night, Twilight Rebellion, Keepers of Tradition, Ebony Kingdom and Heirs to the Blood were printed
 with an additional text for limited play. The VEKN CSVs don't have it, so it comes from a list of its own, `data/draft/draft-effects.tsv` (its origin: the README
-beside it), matched to the cards by id. `DraftEffectsTest` holds the scripts' `draft` blocks against it.
+beside it), matched to the cards by id. `DraftEffectsTest` holds the scripts' `draft` blocks against it: every text of the list has its block.
 
 **In the language**: a `draft` block in the card's script with its own `text` and further modes, so a card stays one file:
 
@@ -39,10 +39,10 @@ draft {
 | `target`: "As above, but for any vampire." | 11 (built) | `as` with the target of that name again |
 | `changed`: "As above, but remove only …" | 11 (built) | `as` with the effect or ability that is another one |
 | `added`: "As above, and …" | 12 (built) | `as` with what comes to it |
-| `own`: "+1 stealth action. Burn the Edge to gain 2 pool." | 96 | an ordinary mode in the block, which takes nothing from the card but its type and cost |
+| `own`: "+1 stealth action. Burn the Edge to gain 2 pool." | 96 (built) | an ordinary mode in the block, which takes nothing from the card but its type and cost |
 
 What stands in the braces after `as` takes the place of the same part of the mode; `docs/dsl.md`, "Draft effects" has the rules. What a text requires in words stays in "As above"; its clan, Discipline and
-path are those of the draft text (ENGINE-CONV-045).
+path are those of the draft text (ENGINE-CONV-045). An effect of its own may be of another card type, which stands with its marker: `mode [Banu Haqim] [ACTION]` (Warrant, a political action card).
 
 - *Nothing*: an empty `draft { }`, for a card with a draft marking and no text (the list has none). With draft effects on, the card is played as printed and its requirements (clan, Discipline, title, sect) are ignored; its cost and its targets stay.
 
@@ -53,61 +53,8 @@ modes sees them, and a mode's number means the same in both. `ModeProgram.traits
 "Draft effects" on the play page (off by default), a line `draft` in a save (a save without it is off), `SavedGame.registry` for whatever plays a save again.
 
 **Checks**: the text is compared with the list as the card's text is with the CSV; each effect has a test, `as` modes one test per kind
-(`DraftEffectsGameTest`), and `DraftCheckTest` plays each of them at the test table. `DraftGamesTest`: a game without them is the game it would be if no card had a block, and the bots' games with them. What a text leaves open is an engine convention.
+(`DraftEffectsGameTest`), those of their own a scenario each or with others alike (`DraftOwnEffectsTest`), and `DraftCheckTest` plays each of them at the test table. `DraftGamesTest`: a game without them is the game it would be if no card had a block, and the bots' games with them. What a text leaves open is an engine convention (ENGINE-CONV-047).
 Texts written for older rules (tapping, "damage" without a kind, cards replaced late) follow the current rules.
-
-### Still to be written
-
-The cards whose draft text is an effect of its own, by the first set that has the text and by type. A card is done when its script has the block; the test asks for one on every row that is not `own`.
-
-**Third Edition** (53)
-
-- Action: Art Scam; Enchant Kindred; Far Mastery; Flurry of Action; Force of Will; Intimidation; New Management; Restructure
-- Action Modifier: Awe; Command; Command of the Beast; Cryptic Rider; Elder Impersonation; Faceless Night; Forgotten Labyrinth; Kindred Manipulation; Lost in Crowds; Spying Mission; Uncontrollable Rage
-- Action Modifier/Combat: Rapid Change; Swallowed by the Night
-- Combat: Acrobatics; Aid from Bats; Apportation; Backstab; Blur; Body Flare; Burst of Sunlight; Catatonic Fear; Chiropteran Marauder; Coma; Form of Mist; Immortal Grapple; Kraken's Kiss; Meld with the Land; Psyche!; Pursuit; Quick Meld; Quickness; Resilience; Soul Burn; Staredown; Stunt Cycle; Superior Mettle; Walk of Flame
-- Master: Art of Love, The
-- Reaction: Darksight; Enhanced Senses; Guard Dogs; Instinctive Reaction; Precognition; Read the Winds; Telepathic Misdirection
-
-**Sword of Caine** (6)
-
-- Action: Epiphany; Vermin Channel
-- Combat: Psychic Assault; Sanguinary Wind
-- Master: Trophy: Chosen
-- Reaction: Forced Vigilance
-
-**Lords of the Night** (14)
-
-- Action: Community Justice; Conceal; Khazar's Diary (Endless Night); Poison the Well of Life; Precision; Public Trust
-- Action Modifier: Leverage; Mirror's Visage
-- Action Modifier/Combat: Hide the Mind
-- Action Modifier/Reaction: Promise of 1528
-- Combat: Quick Jab
-- Master: Eternals of Sirius, The
-- Political Action: Warrant
-- Reaction: Open Dossier
-
-**Twilight Rebellion** (2)
-
-- Action: Haven Hunting
-- Political Action: Patsy
-
-**Keepers of Tradition** (1)
-
-- Combat: Charismatic Aura
-
-**Ebony Kingdom** (6)
-
-- Action: 419 Operation; Despiral
-- Combat: Invoke Poison Glands; Jua Vema; Taming the Beast
-- Reaction: Familial Bond
-
-**Heirs to the Blood** (14)
-
-- Action: Harmony; Hive Mind; Off Kilter; Oppugnant Night; Threading the Path of Orpheus; Visionquest
-- Combat: Clockwerx; Death Seeker; Olid Loa
-- Equipment: Amulet of Temporal Perception
-- Master: Blessed Resilience; Development; Tend the Flock; Thicker than Blood
 
 ## The draft
 
@@ -204,7 +151,7 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 0 (built) | Rarities of official cards in the list of sets, the card details and the search |
 | 1 (built) | Sets of custom cards: name, order, rarity, symbol, the printed lines; import from the card maker |
 | 2 (built) | `draft` in the language, the switch in the engine, the texts that repeat a mode |
-| 3 | The other draft effects, in batches by set: the 96 cards above |
+| 3 (built) | The other draft effects: the 96 of their own |
 | 4 | Products: official boosters, cubes and boosters of one's own |
 | 5 | Tournaments: seating, rounds, final, standings; for decks that exist already |
 | 6 | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |

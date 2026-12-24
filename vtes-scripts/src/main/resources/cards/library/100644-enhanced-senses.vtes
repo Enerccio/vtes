@@ -8,4 +8,8 @@ card 100644 "Enhanced Senses" {
   when during_action
   mode [aus] { effect { intercept(+1) } }
   mode [AUS] { effect { intercept(+2) } }
+  draft {
+    text: """[ani] +1 intercept."""
+    mode [ani] { effect { intercept(+1) } }
+  }
 }

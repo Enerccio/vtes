@@ -15,12 +15,12 @@ card 201406 "Umdava" {
     cost { spend_master_phase_action(you) }
     effect {
       either {
-        choose c: card in library(you) where c.name == "Aye" or c.name == "Orun" {
+        choose c: card in library(you) where c.goes_by("Aye") or c.goes_by("Orun") {
           choose v: vampire where v.ready and v.controller == you and v.sect == Laibon { put_on(c, v) }
         }
         shuffle(library(you))
       } or {
-        choose c: card in ash_heap(you) where c.name == "Aye" or c.name == "Orun" {
+        choose c: card in ash_heap(you) where c.goes_by("Aye") or c.goes_by("Orun") {
           choose v: vampire where v.ready and v.controller == you and v.sect == Laibon { put_on(c, v) }
         }
       }

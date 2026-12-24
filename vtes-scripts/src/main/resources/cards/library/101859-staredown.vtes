@@ -7,4 +7,8 @@ card 101859 "Staredown" {
   }
   mode [pre] { strike { effect { dodge() } } }
   mode [PRE] { strike { effect { end_combat() } } }
+  draft {
+    text: """[aus] Strike: dodge."""
+    mode [aus] { strike { effect { dodge() } } }
+  }
 }

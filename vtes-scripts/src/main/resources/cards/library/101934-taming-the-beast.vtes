@@ -28,4 +28,8 @@ card 101934 "Taming the Beast" {
       }
     }
   }
+  draft {
+    text: """[pot] Strike: hand strike at +1 damage."""
+    mode [pot] { strike { effect { hand_strike(bonus: 1) } } }
+  }
 }

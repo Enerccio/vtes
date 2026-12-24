@@ -7,4 +7,8 @@ card 102112 "Vermin Channel" {
 (D) Bleed."""
   }
   act bleed directed { stealth(+3) }
+  draft {
+    text: """[ani] (D) Bleed."""
+    mode [ani] { act bleed directed }
+  }
 }

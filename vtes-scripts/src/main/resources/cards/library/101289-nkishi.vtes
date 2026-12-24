@@ -10,13 +10,13 @@ You may use a master phase action to search your library or ash heap for an Aye 
     when master_phase(you)
     cost { spend_master_phase_action(you) }
     effect {
-      choose c: card in library(you) where c.name == "Aye" or c.name == "Orun" { put_on(c, bearer) }
+      choose c: card in library(you) where c.goes_by("Aye") or c.goes_by("Orun") { put_on(c, bearer) }
       shuffle(library(you))
     }
   }
   ability "recover" {
     when master_phase(you)
     cost { spend_master_phase_action(you) }
-    effect { choose c: card in ash_heap(you) where c.name == "Aye" or c.name == "Orun" { put_on(c, bearer) } }
+    effect { choose c: card in ash_heap(you) where c.goes_by("Aye") or c.goes_by("Orun") { put_on(c, bearer) } }
   }
 }

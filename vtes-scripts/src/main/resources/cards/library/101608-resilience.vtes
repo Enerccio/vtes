@@ -13,4 +13,11 @@ card 101608 "Resilience" {
       if damage.amount - damage.aggravated >= 3 { prevent(damage, 3) } else { prevent(damage, damage.amount - damage.aggravated) }
     }
   }
+  draft {
+    text: """[pro] Prevent 1 damage."""
+    mode [pro] {
+      when damage_prevention if damage.target == this
+      effect { prevent(damage, 1) }
+    }
+  }
 }

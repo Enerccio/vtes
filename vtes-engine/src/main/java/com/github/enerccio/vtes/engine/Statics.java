@@ -56,7 +56,7 @@ final class Statics {
             "hand_size_by_capacity", "no_uncontrolled_transfers", "contest_in_blood", "discipline_basic_for", "strikes_only_dodge_or_end", "play_as_vampire_from_card", "capacity_for_others", "chosen_discipline_level", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "press_step_burn", "cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "counter_sect", "merged_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "no_replacement_while_unlocked", "kind_cost", "no_more", "no_blood_hunt",
-            "cannot_hunt", "mends_two_per_blood", "cannot_enter_combat_with", "retainer_damage_reduction", "kind_instead", "sterile", "any_circle", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "no_equipment_intercept", "no_pool_gain_own_turn", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "cannot_use_ranged_strikes", "aggravated_melee_strikes", "rescue_cost",
+            "cannot_hunt", "mends_two_per_blood", "cannot_enter_combat_with", "retainer_damage_reduction", "kind_instead", "sterile", "any_circle", "counts_as", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "no_equipment_intercept", "no_pool_gain_own_turn", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "cannot_use_ranged_strikes", "aggravated_melee_strikes", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "reactions_not_replaced", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
@@ -152,6 +152,10 @@ final class Statics {
                         if (gives(g, on, primitive)) {
                             return true;
                         }
+                        // a card on a weapon the minion has (Forger's Hammer)
+                        if (!g.card(on).attached.isEmpty() && g.card(on).attached.stream().anyMatch(x -> gives(g, x, primitive))) {
+                            return true;
+                        }
                     }
                 }
             }
@@ -164,7 +168,8 @@ final class Statics {
         return false;
     }
 
-    private static boolean gives(Game g, int iid, String primitive) {
+    /** Whether a mode of the card has a static with that primitive. */
+    static boolean gives(Game g, int iid, String primitive) {
         CardInstance c = g.card(iid);
         if (c.gives == null || c.givesMerged != c.merged || c.givesPlaceholder != c.placeholder) {
             Set<String> gives = new HashSet<>();
@@ -219,6 +224,9 @@ final class Statics {
                     collect(g, iid, out);
                     for (int on : g.card(iid).attached) {
                         collect(g, on, out);
+                        if (!g.card(on).attached.isEmpty()) {
+                            g.card(on).attached.forEach(x -> collect(g, x, out)); // on an equipment (Forger's Hammer)
+                        }
                     }
                 }
             }
@@ -496,6 +504,9 @@ final class Statics {
                     case "starting_life" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 0,
                             null, -1, -1));
+                    case "counts_as" -> {
+                        // read from the program, wherever the card is (Game.goesBy)
+                    }
                     case "circle" -> out.add(new Effect("circle", Prims.cardArg(g, a.get(0), env), 0,
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "counter_sect" -> out.add(new Effect("counter_sect", -1, 0, String.valueOf(Eval.expr(g, a.get(0), env)),

@@ -7,4 +7,16 @@ Take control of an ally controlled by another Methuselah until the end of your t
   }
   target a: card where a.in_play and a.card_type == Ally and a.controller != you
   effect { take_control(a, you, until_end_of_turn: true) }
+  draft {
+    text: """Put this card on a vampire you control. You may burn this card to give this vampire +1 bleed for the current action."""
+    mode {
+      target v: vampire where v.controller == you
+      effect { put_on(self, v) }
+      ability "+1 bleed" {
+        when during_action if action.acting == bearer and action.kind == bleed
+        cost { burn(self) }
+        effect { bleed(action.acting, +1) }
+      }
+    }
+  }
 }

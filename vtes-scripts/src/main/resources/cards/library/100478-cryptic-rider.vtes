@@ -9,4 +9,8 @@ The next referendum a vampire you control calls this turn passes automatically."
   when after_resolution if action.kind == political and referendum.passed
   effect { pass_next_referendum(you) }
   ruling "PIB 20150105": "'can be used after a referendum that is automatically passing'"
+  draft {
+    text: """The next referendum a vampire you control calls before the end of your next turn passes automatically."""
+    mode { effect { pass_next_referendum(you, until_next_turn: true) } }
+  }
 }

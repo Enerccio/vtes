@@ -26,4 +26,16 @@ Put this card in play. During your unlock phase, you may move 1 pool from your p
       burn(self)
     }
   }
+  draft {
+    text: """Put this card on this Laibon and untap him or her. This card counts as an Aye or an Orun, even when not in play."""
+    mode {
+      requires this.sect == Laibon
+      act other undirected
+      effect {
+        put_on(self, this)
+        unlock(this)
+      }
+      static { counts_as("Aye") counts_as("Orun") }
+    }
+  }
 }

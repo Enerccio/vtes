@@ -14,4 +14,12 @@ card 101125 "Lost in Crowds" {
   mode [OBF] {
     effect { stealth(+2) }
   }
+  draft {
+    text: """[pro] +1 stealth."""
+    // Into Thin Air says it too: not both in one action
+    mode [pro] {
+      limit 1 per action per minion shared thin_air
+      effect { stealth(+1) }
+    }
+  }
 }

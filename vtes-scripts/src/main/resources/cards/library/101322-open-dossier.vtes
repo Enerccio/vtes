@@ -12,4 +12,8 @@ card 101322 "Open Dossier" {
     let v = this
     on blocked if blocker == v { grant_optional_maneuver(v, 1) }
   }
+  draft {
+    text: """[Banu Haqim] +1 intercept."""
+    mode [Banu Haqim] { effect { intercept(+1) } }
+  }
 }

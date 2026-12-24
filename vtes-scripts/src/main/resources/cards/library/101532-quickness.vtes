@@ -10,4 +10,11 @@ card 101532 "Quickness" {
   limit 1 per round per minion
   mode [cel] { effect { additional_strike(this, 1, limited: true) } }
   mode [CEL] { effect { additional_strike(this, 1) } }
+  draft {
+    text: """[aus] Additional strike."""
+    mode [aus] {
+      tags limited
+      effect { additional_strike(this, 1, limited: true) }
+    }
+  }
 }

@@ -17,4 +17,11 @@ card 100762 "Forced Vigilance" {
     requires this.locked
     effect { unlock(this) }
   }
+  draft {
+    text: """Reduce a bleed against you by 2."""
+    mode {
+      when during_action if action.kind == bleed and action.target == you
+      effect { bleed(-2) }
+    }
+  }
 }

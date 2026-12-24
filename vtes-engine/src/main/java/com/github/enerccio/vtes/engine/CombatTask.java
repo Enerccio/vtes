@@ -2481,7 +2481,8 @@ final class CombatTask extends Task {
         int src = sourceCard(desc);
         if (desc.startsWith("card:")) {
             Ir.ModeProgram mode = g.program(src).modes().get(Integer.parseInt(desc.split(":")[2]));
-            String sel = String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
+            // a draft effect is named, as the card can have a strike of its own (Quick Jab)
+            String sel = mode.traits() != null ? CardPlays.selector(mode) : String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
             return "strike with " + g.name(src) + (sel.isEmpty() ? "" : " " + sel);
         }
         return g.name(src) + ": " + (s.label() == null ? "strike" : s.label());
@@ -2746,7 +2747,7 @@ final class CombatTask extends Task {
                 return;
             }
             if (!c.longRange) {
-                int amount = Prims.capDamage(g, c.minions[1 - side], Math.max(0, g.strength(m) + Prims.damageTakenBonus(g, c.minions[1 - side])
+                int amount = Prims.capDamage(g, c.minions[1 - side], Math.max(0, g.strength(m) + Prims.strikeBonus(g, c, m, Map.of(), true)
                         - Prims.reduction(g, c, 1 - side, Map.of("this", new Eval.CardRef(m)))));
                 if (Statics.has(g, "aggravated_hand_strikes", m)) {
                     c.aggravated[1 - side] += amount; // "damage from this vampire's hand strikes is aggravated"

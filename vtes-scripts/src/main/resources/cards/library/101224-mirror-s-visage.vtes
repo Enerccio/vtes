@@ -19,4 +19,8 @@ card 101224 "Mirror's Visage" {
     when during_action if action.acting == this
     effect { if action.directed { stealth(+1) } else { stealth(+2) } }
   }
+  draft {
+    text: """[nec] +1 stealth."""
+    mode [nec] { effect { stealth(+1) } }
+  }
 }

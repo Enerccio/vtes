@@ -10,4 +10,8 @@ Cancel a combat card played by the opposing minion as it is played, and its cost
   limit 1 per round per minion
   when as_played if played.played_by == opponent and played.card_type == Combat
   effect { cancel(played, cost_paid: false) }
+  draft {
+    text: """Strike: hand strike at +1 damage."""
+    mode { strike { effect { hand_strike(bonus: 1) } } }
+  }
 }

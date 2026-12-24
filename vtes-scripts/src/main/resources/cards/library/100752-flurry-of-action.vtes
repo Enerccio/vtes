@@ -18,4 +18,12 @@ card 100752 "Flurry of Action" {
     act bleed directed
     effect { if action.bleed_successful { unlock(this) } }
   }
+  draft {
+    text: """+1 stealth action.
+Discard up to three cards (draw afterward)."""
+    mode {
+      act other undirected { stealth(+1) }
+      effect { for each c: card in select(hand(you), 3) { discard(c) } }
+    }
+  }
 }

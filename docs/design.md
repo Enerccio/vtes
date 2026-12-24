@@ -2808,6 +2808,7 @@ contest a star vampire while the field has others. A round is five turns, whoeve
   one would. A game that throws is counted and named, and is in no number.
 - **Speed:** 14 to 20 five-seat rule bot games a second on 5 threads, 1 to 2 with the lookahead bot. Reading the standing effects
   (`Statics`) is the engine's hot spot: `Statics.possible` passes over the cards whose script never gives the effect asked for.
+  It looks at the cards in play, those on them, and those on these (Forger's Hammer or Blood Tempering on a minion's weapon), as `Abilities.inPlay` does for abilities and triggers.
 
 **Built: the tournament harness** (`Tournament`, run by hand through `TournamentTest`, see its class comment). It
 measures a candidate bot against a baseline: each game seats the candidate in one seat and the baseline in the others,
@@ -4746,7 +4747,8 @@ The rulebook has no draft text (`docs/draft.md`). In a game with draft effects (
 - **Elsewhere the card is the printed one**: in the hand, library and ash heap its clan, cost and life are those printed; "a card that requires a Discipline" counts its draft modes too, as it does the others.
 
 ### ENGINE-CONV-046: cards put in play by another effect, and draft effects (Convention)
-An effect that equips, recruits, employs or puts into play a card (not the card's own action) uses the card's own modes, never the draft one.
+An effect that equips, recruits, employs or puts into play a card (not the card's own action) uses the card's own modes, never the draft one. The exception is a card looked for because its draft effect
+counts as one of that name (419 Operation and Despiral, "counts as an Aye or an Orun, even when not in play"): put on a Laibon as an Aye or an Orun (Nkishi, Umdava), it is there in that mode.
 
 ### ENGINE-CONV-047: single draft texts (Convention)
 - **Research** ("As above, but place the card on the top of your library"): the three cards, which go on top after the shuffle, the first chosen uppermost. With fewer than three cards in the library nothing is moved.
@@ -4756,3 +4758,22 @@ An effect that equips, recruits, employs or puts into play a card (not the card'
 - **Narrow Minds**: an action modifier that raises the bleed is one whose mode in use does.
 - **Urban Jungle** ("vampires get 2 additional votes in referendums they call"): the vampire whose action called it, for the polling.
 - **Consanguineous Boon** ("choose two clans"): two different ones.
+- **"Dodge."** (Apportation) is a strike: dodge.
+- **Additional strikes and bleed** follow the current limits: Backstab's, Quickness's and Sanguinary Wind's additional strikes are limited (Rulebook p. 30), and Promise of 1528's +1 bleed (p. 20).
+- **Art Scam, Off Kilter** ("burn the Edge to …"): the Edge is a cost, burned when the action succeeds; the action is announced only with the Edge.
+- **Cryptic Rider** ("the next referendum … before the end of your next turn"): played at any time in an action, it counts for the next referendum called after it, that of the same action too (p. 27).
+- **Kindred Manipulation**: the younger vampire abstains; one with an equal or higher capacity can't be chosen.
+- **Lost in Crowds** stays under the limit it shares with Into Thin Air.
+- **Eternals of Sirius, Tend the Flock**: what an uncontrolled vampire gets is blood from the bank.
+- **Trophy: Chosen**: any Black Hand vampire in play; the card is then burned, and is no trophy.
+- **419 Operation, Despiral**: count as an Aye or an Orun, whichever is asked for, and as one card where both are counted. In play only in the draft mode, elsewhere always.
+- **"This Laibon"** without a marker requires a Laibon to play it, **"this vampire"** and "any vampire" a vampire (Faceless Night, Guard Dogs, Epiphany, Patsy).
+- **Guard Dogs** is a wake, for a locked vampire only.
+- **Khazar's Diary**: the hunt gives 3 blood in all, and the card doesn't stay in play.
+- **Visionquest** ("if this hunt is successful"): a hunt that gained blood; one that gained none doesn't unlock the vampire.
+- **Amulet of Temporal Perception** is still unique.
+- **Thicker than Blood**: the vampire it becomes has the sect, the circle and the values of the copied one as they are then, no blood, and may act.
+- **Blessed Resilience**: any vampire in torpor.
+- **Quick Jab**: a hand strike or a strike with a melee weapon.
+- **Community Justice** ("since your last turn"): since the beginning of it.
+- **Cards found or returned to the hand**: with more than the hand size, discard down to it.

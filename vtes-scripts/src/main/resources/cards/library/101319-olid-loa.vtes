@@ -12,4 +12,8 @@ card 101319 "Olid Loa" {
       cannot_press_to_continue(opponent)
     }
   }
+  draft {
+    text: """Maneuver, only usable to go to long range."""
+    mode { effect { maneuver(long_only: true) } }
+  }
 }

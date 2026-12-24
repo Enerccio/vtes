@@ -26,4 +26,8 @@ card 101829 "Soul Burn" {
       }
     }
   }
+  draft {
+    text: """[cel] Strike: 1R damage."""
+    mode [cel] { strike { range ranged effect { damage(opponent, 1) } } }
+  }
 }

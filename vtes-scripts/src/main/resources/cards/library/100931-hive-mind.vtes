@@ -21,4 +21,8 @@ card 100931 "Hive Mind" {
     target b: vampire in uncontrolled(you) where b.clan == Blood_Brother and b.same_circle(this)
     effect { add_blood(b, 3) }
   }
+  draft {
+    text: """[san] (D) Bleed (without the restriction of [san] above)."""
+    mode [san] { act bleed directed }
+  }
 }

@@ -15,4 +15,12 @@ card 100863 "Guard Dogs" {
       on blocked if blocker == this { grant_optional_maneuver(this, 1) }
     }
   }
+  draft {
+    text: """This reacting vampire can play reaction cards and attempt to block as though untapped until the current action is concluded."""
+    mode {
+      tags wake
+      requires this.locked and this.is_vampire
+      effect { wake(this) }
+    }
+  }
 }

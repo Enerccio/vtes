@@ -28,4 +28,8 @@ card 101857 "Spying Mission" {
       }
     }
   }
+  draft {
+    text: """[pro] +1 stealth."""
+    mode [pro] { effect { stealth(+1) } }
+  }
 }

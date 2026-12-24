@@ -507,4 +507,84 @@ class CardClausesTest {
         assertEquals(3, s.c(azrael).counters, log(s) + asked(s));
         assertEquals(3, s.c(kathy).counters, log(s));
     }
+
+    /** Forger's Hammer and Blood Tempering lie on an equipment, not on the minion: "this weapon inflicts +1 damage each strike", its other strikes not. */
+    @Test
+    void cardsOnAWeapon() {
+        for (String card : java.util.List.of("", "Forger's Hammer", "Blood Tempering")) {
+            for (String weapon : java.util.List.of("Bastard Sword", ".44 Magnum")) {
+                Scenario s = Scenario.table("Anna", "Bob");
+                int v = s.ready("Anna", "Kathy Glens", 5);
+                int bob = s.ready("Bob", "Calebos", 6);
+                int w = s.on("Anna", weapon, v);
+                if (!card.isEmpty()) {
+                    s.on("Anna", card, w);
+                }
+                s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Calebos blocks", "Anna: " + weapon + ":");
+                int plus = card.isEmpty() || card.equals("Blood Tempering") && weapon.equals(".44 Magnum") ? 0 : 1; // "this melee weapon"
+                assertEquals(6 - 2 - plus, s.c(bob).counters, card + " on " + weapon + "\n" + log(s));
+            }
+        }
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Kathy Glens", 5);
+        int w = s.on("Anna", "Bastard Sword", v);
+        s.on("Anna", "Forger's Hammer", w);
+        s.ready("Bob", "Calebos", 6);
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Calebos blocks", "Anna: hand strike");
+        assertEquals(5, s.c(s.g.player(1).zone(Zone.READY).getFirst()).counters, "not with her hands\n" + log(s));
+    }
+
+    /** Blood Tempering on a Flak Jacket: it prevents 1 more. */
+    @Test
+    void bloodTemperingPrevents() {
+        // Calebos's 2 strength and the sword's 1
+        for (boolean tempered : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int v = s.ready("Anna", "Kathy Glens", 5);
+            int jacket = s.on("Anna", "Flak Jacket", v);
+            if (tempered) {
+                s.on("Anna", "Blood Tempering", jacket);
+            }
+            int bob = s.ready("Bob", "Calebos", 6);
+            s.on("Bob", "Bastard Sword", bob);
+            s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Calebos blocks", "Bob: Bastard Sword", "Anna: use Flak Jacket");
+            assertEquals(tempered ? 4 : 3, s.c(v).counters, log(s));
+        }
+    }
+
+    /** Salt of Thoth and Ensconced lie on a location, in play by itself or one that a minion has (Living Manse): burned, they make the action directed at it fail. */
+    @Test
+    void cardsOnALocation() {
+        for (String card : java.util.List.of("Salt of Thoth", "Ensconced")) {
+            for (String location : java.util.List.of("Barrens, The", "Living Manse")) {
+                Scenario s = Scenario.table("Anna", "Bob");
+                s.ready("Anna", "Kathy Glens", 5);
+                int bob = s.ready("Bob", "Calebos", 6);
+                int l = location.equals("Living Manse") ? s.on("Bob", location, bob) : s.card("Bob", location, Zone.IN_PLAY);
+                int c = s.on("Bob", card, l);
+                s.c(c).marked = bob;
+                s.hand("Anna", "Arson");
+                s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens plays Arson", "Anna: Bob", "Anna: " + location, "Bob: use " + card);
+                assertTrue(s.g.inPlayNow(l), log(s));
+                assertEquals(Zone.ASH_HEAP, s.c(c).zone, log(s));
+                assertEquals(card.equals("Ensconced"), log(s).contains("combat: Kathy Glens and Calebos"), log(s));
+            }
+        }
+    }
+
+    /** Skin of the Adder [SER]: "hand strikes inflict +1 damage": the basic hand strike too, a weapon's strike not. */
+    @Test
+    void handStrikesInflictMore() {
+        for (boolean sword : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int v = s.ready("Anna", "Shahara al-Rashwa", 5);
+            int bob = s.ready("Bob", "Calebos", 6);
+            s.hand("Anna", "Skin of the Adder");
+            if (sword) {
+                s.on("Anna", "Bastard Sword", v);
+            }
+            s.turn("Anna", Phase.MINION).run("Anna: Shahara al-Rashwa bleeds Bob", "Bob: Calebos blocks", "Anna: Skin of the Adder [SER]", sword ? "Anna: Bastard Sword" : "Anna: take the damage");
+            assertEquals(4, s.c(bob).counters, "1 + 1, or the sword's strength + 1\n" + log(s));
+        }
+    }
 }

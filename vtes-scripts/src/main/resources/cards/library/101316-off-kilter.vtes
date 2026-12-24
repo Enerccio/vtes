@@ -17,4 +17,13 @@ Gain 1 pool. If you do not have the Edge, you get the Edge. Otherwise, you can b
       gain_edge(you)
     }
   }
+  draft {
+    text: """Burn the Edge to gain 2 pool."""
+    mode {
+      act other undirected
+      requires you.has_edge
+      cost { burn_edge(you) }
+      effect { gain_pool(you, 2) }
+    }
+  }
 }

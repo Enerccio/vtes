@@ -26,7 +26,15 @@ class DraftEffectsGameTest {
             List.of("Tha Only", "Caitiff", "Camarilla", "5", "[tha]"),
             List.of("A Tzimisce", "Tzimisce", "Sabbat", "5", "none"),
             List.of("A Laibon", "Akunanse", "Laibon", "5", "none"),
-            List.of("A Kiasyd", "Kiasyd", "Sabbat", "5", "none"));
+            List.of("A Kiasyd", "Kiasyd", "Sabbat", "5", "none"),
+            List.of("All Round", "Caitiff", "Camarilla", "8", "[ani] [aus] [cel] [chi] [dem] [dom] [for] [nec] [obf] [obt] [pot] [pre] [pro] [qui] [san]"),
+            List.of("Young One", "Caitiff", "Camarilla", "3", "none"),
+            List.of("Old One", "Caitiff", "Camarilla", "10", "none"),
+            List.of("A Haqim", "Banu_Haqim", "Independent", "8", "none"),
+            List.of("A Giovanni", "Giovanni", "Independent", "5", "none"),
+            List.of("A Daughter", "Daughter_of_Cacophony", "Independent", "5", "none"),
+            List.of("A Hand", "Caitiff", "Sabbat", "5", "none", "tags black_hand", " Black Hand."),
+            List.of("A Brother", "Blood_Brother", "Sabbat", "4", "[pot] [san]", "static { circle(self, \"Chicago\") }", " Chicago Circle."));
 
     private static final Map<String, Integer> IDS = new LinkedHashMap<>();
     private static final CardRegistry PLAIN = registry();
@@ -38,22 +46,23 @@ class DraftEffectsGameTest {
             int id = 999100 + IDS.size();
             IDS.put(v.getFirst(), id);
             files.put("crypt/" + id + "-" + v.getFirst().toLowerCase().replace(' ', '-') + ".vtes", "card " + id + " \"" + v.getFirst() + "\" { traits { type: [VAMPIRE] clan: " + v.get(1)
-                    + " capacity: " + v.get(3) + " disciplines: " + v.get(4) + " sect: " + v.get(2) + " group: 4 text: \"\"\"" + v.get(2) + ".\"\"\" } }");
+                    + " capacity: " + v.get(3) + " disciplines: " + v.get(4) + " sect: " + v.get(2) + " group: 4 text: \"\"\"" + v.get(2) + (v.size() > 6 ? v.get(6) : ".") + "\"\"\" } "
+                    + (v.size() > 5 ? v.get(5) : "") + " }");
         }
         CardScripts.Result r = CardScripts.compileCardFiles(files, null);
         assertTrue(r.ok(), r.errors().toString());
         return Scenario.REGISTRY.with(r.scripts().cards());
     }
 
-    private static Scenario table(boolean draft) {
+    static Scenario table(boolean draft) {
         return Scenario.table(draft ? DRAFT : PLAIN, "Anna", "Bob", "Cid");
     }
 
-    private static int vampire(Scenario s, String player, String name, Zone zone, int blood) {
+    static int vampire(Scenario s, String player, String name, Zone zone, int blood) {
         return new TableSetup(s.g).minion(IDS.get(name), s.seat(player), zone, blood);
     }
 
-    private static boolean offered(Scenario s, String card) {
+    static boolean offered(Scenario s, String card) {
         return s.asked.stream().flatMap(q -> q.options().stream()).map(Question.Option::label).anyMatch(l -> l.contains(card) && !l.startsWith("discard") && !l.startsWith("burn"));
     }
 

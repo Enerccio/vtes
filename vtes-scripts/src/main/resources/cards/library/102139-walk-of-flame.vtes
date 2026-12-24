@@ -8,4 +8,8 @@ card 102139 "Walk of Flame" {
   }
   mode [tha] { strike { range ranged requires combat.round > 1 effect { damage(opponent, 1, aggravated: true) } } }
   mode [THA] { strike { range ranged requires combat.round > 1 effect { damage(opponent, 2, aggravated: true) } } }
+  draft {
+    text: """[obt] Strike: 2R damage."""
+    mode [obt] { strike { range ranged effect { damage(opponent, 2) } } }
+  }
 }

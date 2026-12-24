@@ -198,7 +198,7 @@ final class ReferendumTask extends Task {
                     g.referendum.caller = a.acting;
                     // "the next referendum a vampire you control calls this turn passes automatically" (Cryptic Rider)
                     PlayerState caller = g.player(a.actingSeat);
-                    if ((caller.autoPassTurn == g.turnNumber || caller.autoPassTurn == Prims.ANY_TURN)
+                    if (caller.autoPasses(g.turnNumber)
                             && (caller.autoPassSect == null || caller.autoPassSect.equals(g.sect(a.acting)))) {
                         caller.autoPassTurn = -1;
                         g.referendum.autoPass = true;

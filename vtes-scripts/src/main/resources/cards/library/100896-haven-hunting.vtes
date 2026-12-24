@@ -19,4 +19,12 @@ Put this card in play. At the end of a combat involving an anarch you control, i
     }
   }
   ruling "RTR 20020501": "not with another combat already queued"
+  draft {
+    text: """(D) Enter combat with a ready minion."""
+    mode {
+      act other directed at m: methuselah where m != you
+      target t: minion where t.ready and t.controller == m
+      effect { enter_combat(this, t) }
+    }
+  }
 }

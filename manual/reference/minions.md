@@ -83,13 +83,14 @@ effect {
 
 ### choose_circle
 
-The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); the vampire belongs to it. The engine offers the circles of the Blood Brothers in play and a new one of its own. A card that names a circle (Achilles' Heel: "choose a circle") holds it the same way, read by `same_circle`.
+The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); the vampire belongs to it. The engine offers the circles of the Blood Brothers in play and a new one of its own. A card that names a circle (Achilles' Heel: "choose a circle") holds it the same way, read by `same_circle`. like: no choice, but the circle of that Blood Brother; a choice only when it counts as of any circle (Thicker than Blood's draft effect).
 
 ```kotlin
-choose_circle(vampire: card)
+choose_circle(vampire: card, like: minion?)
 ```
 
 - `vampire`: a card
+- `like`: a minion, can be left out
 
 As in [New Blood](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/crypt/201052-new-blood.vtes) and [Achilles' Heel](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/library/100017-achilles-heel.vtes):
 
@@ -802,7 +803,7 @@ static if self.first_named_on_bearer and bearer.sect == Laibon { standing_votes(
 on successful_bleed if action.acting == bearer and bearer.sect == Laibon and action.bleed_amount > 2 and self.first_named_on_bearer { burn(self) }
 on action_resolved if action.acting == bearer and bearer.sect == Laibon and action.successful and action.directed
     and action.targets_non_mortal and self.first_named_on_bearer { burn(self) }
-on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye") + bearer.count_named_on("Orun") > bearer.capacity { burn(self) }
+on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye", or_named: "Orun") > bearer.capacity { burn(self) }
 ```
 
 ### chosen_discipline_level

@@ -386,6 +386,7 @@ Every word of the language. A word that means several things stands here once fo
 | [counter_sect](minions.md#counter_sect) | modifier |
 | [counters](things/of-card.md#counters) | of a card |
 | [counters_of](things/of-card.md#counters_of) | of a card |
+| [counts_as](players-turns-and-chance.md#counts_as) | modifier |
 | [crypt](cards.md#crypt) | value |
 | [crypt_capacity](things/of-card.md#crypt_capacity) | of a card |
 | [crypt_showdown](players-turns-and-chance.md#crypt_showdown) | effect |
@@ -598,6 +599,7 @@ Every word of the language. A word that means several things stands here once fo
 | [ghoul](tags.md) | tag |
 | [ghoul_weapon](tags.md) | tag |
 | [Giovanni](names.md#clans-and-creeds) | name of a clan |
+| [goes_by](things/of-card.md#goes_by) | of a card |
 | [goes_to_torpor](moments.md#goes_to_torpor) | moment, after on |
 | [going_to_torpor](things/of-minion.md#going_to_torpor) | of a minion |
 | [government](tags.md) | tag |

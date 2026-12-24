@@ -19,4 +19,8 @@ card 100959 "Immortal Grapple" {
       close_range_next_round()
     }
   }
+  draft {
+    text: """[obt] Press."""
+    mode [obt] { effect { press() } }
+  }
 }

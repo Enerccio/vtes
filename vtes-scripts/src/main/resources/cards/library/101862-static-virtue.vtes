@@ -17,21 +17,21 @@ Choose a Laibon you control. If this Laibon was moved to your ready region durin
           and k <= count_name(hand(you), "Orun") + count_name(library(you), "Orun") {
         let aye = v.count_named_on("Aye")
         let orun = v.count_named_on("Orun")
-        for each c: card in select(hand(you), k) where c.name == "Aye" { put_on(c, v) }
-        for each c: card in select(library(you), k - (v.count_named_on("Aye") - aye), exact: true) where c.name == "Aye" { put_on(c, v) }
-        for each c: card in select(hand(you), k) where c.name == "Orun" { put_on(c, v) }
-        for each c: card in select(library(you), k - (v.count_named_on("Orun") - orun), exact: true) where c.name == "Orun" { put_on(c, v) }
+        for each c: card in select(hand(you), k) where c.goes_by("Aye") { put_on(c, v) }
+        for each c: card in select(library(you), k - (v.count_named_on("Aye") - aye), exact: true) where c.goes_by("Aye") { put_on(c, v) }
+        for each c: card in select(hand(you), k) where c.goes_by("Orun") { put_on(c, v) }
+        for each c: card in select(library(you), k - (v.count_named_on("Orun") - orun), exact: true) where c.goes_by("Orun") { put_on(c, v) }
       }
     } else {
       may {
         either {
-          choose c: card in hand(you) where c.name == "Aye" { put_on(c, v) }
+          choose c: card in hand(you) where c.goes_by("Aye") { put_on(c, v) }
         } or {
-          choose c: card in library(you) where c.name == "Aye" { put_on(c, v) }
+          choose c: card in library(you) where c.goes_by("Aye") { put_on(c, v) }
         } or {
-          choose c: card in hand(you) where c.name == "Orun" { put_on(c, v) }
+          choose c: card in hand(you) where c.goes_by("Orun") { put_on(c, v) }
         } or {
-          choose c: card in library(you) where c.name == "Orun" { put_on(c, v) }
+          choose c: card in library(you) where c.goes_by("Orun") { put_on(c, v) }
         }
       }
     }

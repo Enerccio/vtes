@@ -24,4 +24,8 @@ card 100771 "Form of Mist" {
       }
     }
   }
+  draft {
+    text: """[cel] Strike: dodge."""
+    mode [cel] { strike { effect { dodge() } } }
+  }
 }

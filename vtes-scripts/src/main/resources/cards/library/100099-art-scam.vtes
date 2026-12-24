@@ -7,4 +7,14 @@ Gain 2 pool."""
   }
   act other undirected { stealth(+1) }
   effect { gain_pool(you, 2) }
+  draft {
+    text: """+1 stealth action.
+Burn the Edge to gain 2 pool."""
+    mode {
+      act other undirected { stealth(+1) }
+      requires you.has_edge
+      cost { burn_edge(you) }
+      effect { gain_pool(you, 2) }
+    }
+  }
 }

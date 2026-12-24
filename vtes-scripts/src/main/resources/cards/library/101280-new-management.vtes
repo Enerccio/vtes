@@ -9,4 +9,12 @@ card 101280 "New Management" {
   target l: card where l.in_play and l.has_tag(#location) and l.pool_cost + l.blood_cost <= 1
   ruling "LSJ 20080803-2": "it may take a location of your own"
   effect { take_control(l, you) }
+  draft {
+    text: """(D) Burn a location."""
+    mode {
+      act other directed
+      target l: card where l.in_play and l.has_tag(#location)
+      effect { burn(l) }
+    }
+  }
 }

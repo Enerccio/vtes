@@ -259,7 +259,8 @@ final class Abilities {
             return false;
         }
         Object bearer = env.get("bearer");
-        int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
+        // a card on a location (Salt of Thoth, Ensconced) is on no minion
+        int minion = bearer instanceof Eval.CardRef b && g.isMinion(b.iid()) ? b.iid() : -1;
         if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.BEFORE_VOTES, Window.BEFORE_REFERENDUM, Window.AFTER, Window.AFTER_COMBAT, Window.PREVENT, Window.ENTERS, Window.PAYING,
                 Window.COMBAT, Window.AS_PLAYED, Window.BLOCKED, Window.WOULD_BURN, Window.BLOOD_HUNT_BURNS, Window.WOULD_GAIN).contains(w)
                 && !actionMinionOk(g, seat, w, minion, play, card)) {

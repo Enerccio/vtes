@@ -10,4 +10,8 @@ card 100769 "Forgotten Labyrinth" {
   when during_action if action.kind != bleed
   mode [obf] { effect { stealth(+2) } }
   mode [OBF] { effect { stealth(+3) } }
+  draft {
+    text: """+1 stealth."""
+    mode { effect { stealth(+1) } }
+  }
 }

@@ -66,7 +66,7 @@ final class Prims {
             "contested", "pick_seating", "pick_yields", "empty_crypts", "whose_turn", "acting_minion",
             "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters", "count_named", "red_list_count", "others_tagged");
     /** Properties {@link Eval} evaluates, of any owner type. */
-    static final Set<String> PROPERTIES = Set.of("fizzled", "may_steal_tagged", "blood_lost_by", "combat_ended_by", "reactions_unplayable", "cost_reduced", "targets_clan", "enslaved_to", "chose", "recruited", "recruited_by", "contests_with", "played_named", "used_shared_this_turn", "attached", "ready_unlocked_minions", "made_anarch", "follows", "path", "has_card_requiring_discipline", "printed_level", "targets_marked", "targets_tagged_of", "hunted_successfully_this_turn", "gained_blood_in_combat", "gained_blood_in_action", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by",
+    static final Set<String> PROPERTIES = Set.of("goes_by", "fizzled", "may_steal_tagged", "blood_lost_by", "combat_ended_by", "reactions_unplayable", "cost_reduced", "targets_clan", "enslaved_to", "chose", "recruited", "recruited_by", "contests_with", "played_named", "used_shared_this_turn", "attached", "ready_unlocked_minions", "made_anarch", "follows", "path", "has_card_requiring_discipline", "printed_level", "targets_marked", "targets_tagged_of", "hunted_successfully_this_turn", "gained_blood_in_combat", "gained_blood_in_action", "title_contested", "stole_from", "requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by",
             "ready_minions", "locked_minions", "ready_imbued", "imbued_in_play", "ready_clans", "hunted_since_turn_of", "vampires_with_counters", "has_named", "has_tagged",
             "succeeded_this_turn", "actions_this_turn", "combat_opponent", "previous_range", "minion_of", "declares_title", "requires_any_discipline", "puts_itself_in_play",
             "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "chosen_clan", "modifier_requiring", "requires_title", "others_control_kind", "damage_dealt_by", "aggravated_dealt_by", "used_discipline", "remove_named_everywhere", "red_list_count", "count_named", "remove_named", "first_round_strikes", "lacks_discipline_for",
@@ -1106,6 +1106,9 @@ final class Prims {
             case "put_on" -> {
                 int card = cardArg(g, a.get(0), env);
                 int host = cardArg(g, a.get(1), env);
+                if (!(env.get("self") instanceof Eval.CardRef self && self.iid() == card)) {
+                    g.asCounted(card);
+                }
                 if (CardRegistry.is(g.program(card), CardType.EQUIPMENT) && g.inPlay(g.card(card).zone)
                         && g.card(card).host != host && !Rearrange.mayHold(g, card, host)) {
                     // equipment moved to a minion that may not have it is burned (Wooden Stake, Rowan Ring: LSJ 19980831)
@@ -2792,7 +2795,14 @@ final class Prims {
                     action.blockFailed = true;
                 }
             }
-            case "choose_circle" -> g.push(new Rearrange.ChooseCircle(cardArg(g, a.get(0), env)));
+            case "choose_circle" -> {
+                String circle = a.size() > 1 && a.get(1) != null ? Statics.circle(g, cardArg(g, a.get(1), env)) : null;
+                if (circle != null) {
+                    g.card(cardArg(g, a.get(0), env)).circle = circle;
+                } else {
+                    g.push(new Rearrange.ChooseCircle(cardArg(g, a.get(0), env)));
+                }
+            }
             case "set_city" -> g.card(cardArg(g, a.get(0), env)).city = (String) Eval.expr(g, a.get(1), env);
             case "reverse_turn_order" -> {
                 g.reversed = !g.reversed;
@@ -2807,6 +2817,7 @@ final class Prims {
                 PlayerState p = g.player(seatArg(g, a.get(0), env));
                 p.autoPassTurn = a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? ANY_TURN : g.turnNumber;
                 p.autoPassSect = a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null;
+                p.autoPassNextTurn = a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env);
             }
             case "gain_master_phase_action" -> {
                 int seat = seatArg(g, a.get(0), env);
@@ -3081,7 +3092,7 @@ final class Prims {
         int self = env.get("self") instanceof Eval.CardRef r ? r.iid() : -1;
         List<Integer> out = new java.util.ArrayList<>();
         for (int c : g.card(minion).attached) {
-            if (c != self && g.name(c).equals(name) && !g.card(c).locked) {
+            if (c != self && g.goesBy(c, name) && !g.card(c).locked) {
                 out.add(c);
             }
         }

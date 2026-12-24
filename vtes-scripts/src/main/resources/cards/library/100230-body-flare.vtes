@@ -8,4 +8,13 @@ card 100230 "Body Flare" {
   }
   mode [pro] { strike { effect { damage(opponent, 2, aggravated: true) } } }
   mode [PRO] { strike { range ranged effect { damage(opponent, 2, aggravated: true) } } }
+  draft {
+    text: """Only usable in combat with an ally or a younger vampire. Strike: 2 aggravated damage."""
+    mode {
+      strike {
+        requires opponent.is_ally or opponent.younger_than(this)
+        effect { damage(opponent, 2, aggravated: true) }
+      }
+    }
+  }
 }

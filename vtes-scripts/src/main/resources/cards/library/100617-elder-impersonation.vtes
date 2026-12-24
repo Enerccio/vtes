@@ -17,4 +17,8 @@ card 100617 "Elder Impersonation" {
       }
     }
   }
+  draft {
+    text: """[dem] +1 stealth."""
+    mode [dem] { effect { stealth(+1) } }
+  }
 }

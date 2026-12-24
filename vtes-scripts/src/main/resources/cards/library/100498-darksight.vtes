@@ -23,4 +23,11 @@ card 100498 "Darksight" {
     effect { burn(self) }
   }
   ruling "ANK 20220805": "from the ash heap it went to as it was played: removed from there, it does nothing"
+  draft {
+    text: """[dom] Reduce a bleed against you by 1."""
+    mode [dom] {
+      when during_action if action.kind == bleed and action.target == you
+      effect { bleed(-1) }
+    }
+  }
 }

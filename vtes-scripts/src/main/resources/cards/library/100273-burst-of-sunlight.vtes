@@ -23,4 +23,8 @@ card 100273 "Burst of Sunlight" {
       }
     }
   }
+  draft {
+    text: """[aus] Strike: combat ends."""
+    mode [aus] { strike { effect { end_combat() } } }
+  }
 }

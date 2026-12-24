@@ -22,4 +22,11 @@ card 100029 "Aid from Bats" {
       ability "optional maneuver" { when maneuver effect { maneuver() } }
     }
   }
+  draft {
+    text: """Do not replace until after combat. Maneuver."""
+    mode {
+      replace until combat_ends
+      effect { maneuver() }
+    }
+  }
 }

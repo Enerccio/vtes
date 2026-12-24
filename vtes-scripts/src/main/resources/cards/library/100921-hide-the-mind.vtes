@@ -13,4 +13,8 @@ card 100921 "Hide the Mind" {
     when as_played if played.card_type == Reaction and played.played_requiring([aus])
     effect { cancel(played, cost_paid: false) }
   }
+  draft {
+    text: """[obf] (modifier) +1 stealth."""
+    mode [obf] [ACTION MODIFIER] { effect { stealth(+1) } }
+  }
 }

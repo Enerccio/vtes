@@ -13,4 +13,11 @@ card 101678 "Sanguinary Wind" {
     when after_strikes
     effect { lasting round { undodgeable_strikes(this) } }
   }
+  draft {
+    text: """[cel] Additional strike."""
+    mode [cel] {
+      tags limited
+      effect { additional_strike(this, 1, limited: true) }
+    }
+  }
 }

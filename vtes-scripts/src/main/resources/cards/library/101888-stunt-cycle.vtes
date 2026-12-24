@@ -27,4 +27,8 @@ card 101888 "Stunt Cycle" {
       }
     }
   }
+  draft {
+    text: """[obt] Strike: 2R damage."""
+    mode [obt] { strike { range ranged effect { damage(opponent, 2) } } }
+  }
 }

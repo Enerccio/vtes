@@ -14,4 +14,11 @@ card 100344 "Chiropteran Marauder" {
       lasting round { aggravated_hand_strikes(this) }
     }
   }
+  draft {
+    text: """Do not replace until after combat. Maneuver."""
+    mode {
+      replace until combat_ends
+      effect { maneuver() }
+    }
+  }
 }

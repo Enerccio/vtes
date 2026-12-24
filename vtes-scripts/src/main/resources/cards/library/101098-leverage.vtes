@@ -11,4 +11,8 @@ Burn the Edge to get +1 bleed {that does not count against the limit}. You canno
     lasting action { cannot_gain_edge(you) }
   }
   ruling "LSJ 20100218": "a limited bleed modifier can be played before or after: its +1 does not count against the limit"
+  draft {
+    text: """[dom] +1 stealth."""
+    mode [dom] { effect { stealth(+1) } }
+  }
 }

@@ -18,4 +18,8 @@ card 101513 "Public Trust" {
     }
   }
   ruling "ANK 20240706": "the uncontrolled vampire is chosen as the action is announced"
+  draft {
+    text: """[obf] (D) Bleed at +1 stealth."""
+    mode [obf] { act bleed directed { stealth(+1) } }
+  }
 }

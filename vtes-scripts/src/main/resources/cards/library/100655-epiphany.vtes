@@ -11,4 +11,12 @@ Unlock this acting vampire and search your crypt, uncontrolled region, or ash he
     unlock(this)
     merge_from_crypt(this, anywhere: true)
   }
+  draft {
+    text: """Gain 2 pool. Usable by any vampire (base, advance or merged)."""
+    mode {
+      act other undirected
+      requires this.is_vampire
+      effect { gain_pool(you, 2) }
+    }
+  }
 }

@@ -113,7 +113,7 @@ public final class TableSetup {
             CardPlays.checkMembers(program);
             for (Ir.ModeProgram m : program.modes()) {
                 if (m.play() != null && !CardPlays.empty(m.play().effect())) {
-                    CardPlays.checkRunnable(program, m.play());
+                    CardPlays.checkRunnable(program.as(m), m.play()); // a draft mode with its own requirement
                 }
             }
             return Optional.empty();

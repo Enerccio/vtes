@@ -38,7 +38,7 @@ class DraftEffectsTest {
             assertEquals(p.name(), TestData.CARDS.find(r.id()).orElseThrow().name());
             assertEquals(p.name(), r.name());
             if (p.draft() == null) {
-                assertEquals("own", r.kind(), r.name() + " only repeats a mode, and has no draft block");
+                wrong.append(r.id()).append(' ').append(r.name()).append(" has no draft block\n");
             } else if (!r.text().equals(p.draft().text())) {
                 wrong.append(r.id()).append(' ').append(r.name()).append(": ").append(p.draft().text()).append("\n  the list: ").append(r.text()).append('\n');
             }

@@ -14,4 +14,12 @@ card 100640 "Enchant Kindred" {
     target v: vampire in uncontrolled(you) where v.younger_than(this) hidden
     effect { add_blood(v, 2) }
   }
+  draft {
+    text: """Do not replace until the end of this action.
+(D) Bleed at +1 bleed."""
+    mode {
+      replace until action_resolved
+      act bleed directed { bleed(+1) }
+    }
+  }
 }

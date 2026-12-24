@@ -330,6 +330,18 @@ ability "trade" {
 
 Something is different for as long as it holds: in `static` while the card is in play, in `lasting` for a while, in an `effect` for the action under way. One that works only in some of these places says so.
 
+### counts_as
+
+The card counts as a card of that name too, wherever it is, for cards that look for the name (`goes_by`, `count_named_on`, `count_name`, `lock_named_on`). In play only in the mode the static stands in; an effect of another card that puts it in play from elsewhere puts it there in that mode (419 Operation's draft effect: "counts as an Aye or an Orun, even when not in play"). Only in `static`.
+
+```kotlin
+counts_as(name: string)
+```
+
+- `name`: the name of a card, exactly as it is printed
+
+No official card uses it.
+
 ### last_stand
 
 When any Methuselah other than the player is ousted, the current turn ends once the current action is over, with no discard phase, the card is burned, and the ousted Methuselah's predator takes the next turn (if several were ousted, the first clockwise from the turn player's left) (Last Stand, LSJ 20090731).

@@ -36,4 +36,8 @@ card 101066 "Kraken's Kiss" {
       effect { steal_blood(opponent, this, 2) }
     }
   }
+  draft {
+    text: """Strike: 1R damage."""
+    mode { strike { range ranged effect { damage(opponent, 1) } } }
+  }
 }

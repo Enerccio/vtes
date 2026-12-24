@@ -24,4 +24,12 @@ card 100759 "Force of Will" {
       on action_resolved { damage(this, 1, aggravated: true, unpreventable: true) }
     }
   }
+  draft {
+    text: """[aus] +1 stealth action.
+This vampire untaps."""
+    mode [aus] {
+      act other undirected { stealth(+1) }
+      effect { unlock(this) }
+    }
+  }
 }

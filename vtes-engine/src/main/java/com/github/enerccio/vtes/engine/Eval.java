@@ -305,7 +305,7 @@ final class Eval {
                 case "count_name" -> {
                     Choices.ZoneRef z = (Choices.ZoneRef) expr(g, q.args().getFirst(), env);
                     String nm = String.valueOf(expr(g, q.args().get(1), env));
-                    yield (int) g.player(z.seat()).zone(z.zone()).stream().filter(i -> g.name(i).equals(nm)).count();
+                    yield (int) g.player(z.seat()).zone(z.zone()).stream().filter(i -> g.goesBy(i, nm)).count();
                 }
                 case "count_named" -> {
                     Choices.ZoneRef z = (Choices.ZoneRef) expr(g, q.args().getFirst(), env);
@@ -1210,8 +1210,10 @@ final class Eval {
             case "count_named_on" -> {
                 String n = String.valueOf(expr(g, args.getFirst(), env));
                 boolean unlocked = args.size() > 1 && args.get(1) != null && (boolean) expr(g, args.get(1), env);
-                yield (int) c.attached.stream().filter(x -> g.name(x).equals(n) && !(unlocked && g.card(x).locked)).count();
+                String or = args.size() > 2 && args.get(2) != null ? String.valueOf(expr(g, args.get(2), env)) : null;
+                yield (int) c.attached.stream().filter(x -> (g.goesBy(x, n) || or != null && g.goesBy(x, or)) && !(unlocked && g.card(x).locked)).count();
             }
+            case "goes_by" -> g.goesBy(iid, String.valueOf(expr(g, args.getFirst(), env)));
             // the earliest card of its name on its bearer: an effect counted once for all copies (Orun's votes)
             case "first_named_on_bearer" -> {
                 int host = c.host();

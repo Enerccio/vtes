@@ -254,7 +254,7 @@ public final class Compiler {
                 List<Ast.Member> all = new ArrayList<>(common);
                 all.addAll(m.members());
                 all.removeIf(Ast.Requires.class::isInstance);
-                Ir.Traits t = with(printed, printed.text().replaceAll("Requires [^.]*\\.\\s*", ""), List.of(), List.of(), null, null);
+                Ir.Traits t = with(printed.types(), printed, printed.text().replaceAll("Requires [^.]*\\.\\s*", ""), List.of(), List.of(), null, null);
                 out.add(compiled(new Ir.Selector(List.of(), null, m.label() == null ? "draft" : m.label()), m.pos(), all, modeTags, t));
             }
             return List.copyOf(out);
@@ -356,7 +356,15 @@ public final class Compiler {
                         : Clans.canonical(s.trim().replace(' ', '_'));
                 clan.ifPresentOrElse(clans::add, () -> rest.add(s));
             }
+            // a card type the card does not have: it is one of that type in this mode ("(action)" on a political action card: Warrant)
+            CardType other = rest.stream().flatMap(x -> CardType.find(x).stream()).filter(x -> !printed.types().contains(x)).findFirst().orElse(null);
+            if (other != null && inherited == null) {
+                rest.removeIf(x -> CardType.find(x).filter(other::equals).isPresent());
+            }
             Ir.Selector s = selector(new Ast.Mode(m.pos(), rest, m.label() == null ? "draft" : m.label(), List.of()));
+            if (other != null && inherited == null) {
+                return new Requirement(new Ir.Selector(s.disciplines(), other, s.label()), List.copyOf(clans));
+            }
             return new Requirement(s.type() != null || inherited == null ? s : new Ir.Selector(s.disciplines(), inherited, s.label()), List.copyOf(clans));
         }
 
@@ -394,7 +402,7 @@ public final class Compiler {
             List<List<DisciplineLevel>> disciplines = r.selector.disciplines().isEmpty() ? List.of() : List.of(r.selector.disciplines());
             boolean requires = members.stream().anyMatch(Ast.Requires.class::isInstance);
             // an effect of its own reads only its own text, the repeated one the card's
-            return with(t, repeats ? t.text() : draftText(), r.clans, disciplines, repeats && !requires ? t.requirement() : null, null);
+            return with(repeats || r.selector.type() == null || printed.types().contains(r.selector.type()) ? t.types() : List.of(r.selector.type()), t, repeats ? t.text() : draftText(), r.clans, disciplines, repeats && !requires ? t.requirement() : null, null);
         }
 
         private String draftText() {
@@ -402,8 +410,8 @@ public final class Compiler {
                     .filter(Ast.StrLit.class::isInstance).map(s -> ((Ast.StrLit) s).value()).findFirst().orElse("");
         }
 
-        private static Ir.Traits with(Ir.Traits t, String text, List<String> clans, List<List<DisciplineLevel>> disciplines, String requirement, String path) {
-            return new Ir.Traits(t.types(), text, t.poolCost(), t.bloodCost(), t.convictionCost(), t.burnOption(), clans, disciplines, requirement,
+        private static Ir.Traits with(List<CardType> types, Ir.Traits t, String text, List<String> clans, List<List<DisciplineLevel>> disciplines, String requirement, String path) {
+            return new Ir.Traits(types, text, t.poolCost(), t.bloodCost(), t.convictionCost(), t.burnOption(), clans, disciplines, requirement,
                     t.capacity(), t.sect(), t.title(), t.city(), t.group(), t.advanced(), t.life(), t.strength(), t.bleed(), t.playsAsCapacity(), path);
         }
 

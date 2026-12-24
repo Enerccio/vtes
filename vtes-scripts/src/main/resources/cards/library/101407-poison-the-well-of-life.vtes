@@ -16,4 +16,12 @@ card 101407 "Poison the Well of Life" {
     act other undirected { stealth(+1) }
     effect { for each h: card where h.in_play and h.has_tag(#hunting_ground) and h.controller != you { burn(h) } }
   }
+  draft {
+    text: """[qui] (D) Burn a vampire in torpor."""
+    mode [qui] {
+      act other directed
+      target v: vampire where v.in_torpor
+      effect { burn(v) }
+    }
+  }
 }

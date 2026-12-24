@@ -23,4 +23,8 @@ card 101559 "Read the Winds" {
       attempt_block(this)
     }
   }
+  draft {
+    text: """[aus] +1 intercept."""
+    mode [aus] { effect { intercept(+1) } }
+  }
 }

@@ -8,4 +8,14 @@ card 100181 "Blessed Resilience" {
       and minion(v).has([NEC])
   effect { move_to_ready(minion(v)) }
   ruling "ANK 20210813": "'who was burned from play': not from an uncontrolled region or a contest"
+  draft {
+    text: """Move a vampire in torpor to the ready region. That vampire gains 1 blood from the bank."""
+    mode {
+      target v: vampire where v.in_torpor
+      effect {
+        move_to_ready(v)
+        gain_blood(v, 1)
+      }
+    }
+  }
 }

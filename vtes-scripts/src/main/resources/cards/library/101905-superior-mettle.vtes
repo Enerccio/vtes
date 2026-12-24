@@ -21,4 +21,8 @@ card 101905 "Superior Mettle" {
       }
     }
   }
+  draft {
+    text: """[dom] Strike: dodge."""
+    mode [dom] { strike { effect { dodge() } } }
+  }
 }

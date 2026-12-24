@@ -16,4 +16,8 @@ card 100020 "Acrobatics" {
       }
     }
   }
+  draft {
+    text: """Strike: dodge."""
+    mode { strike { effect { dodge() } } }
+  }
 }

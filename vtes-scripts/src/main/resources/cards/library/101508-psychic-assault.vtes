@@ -17,4 +17,8 @@ card 101508 "Psychic Assault" {
       effect { damage(opponent, 2, unpreventable: this.black_hand, never_aggravated: true) }
     }
   }
+  draft {
+    text: """[pre] Strike: combat ends."""
+    mode [pre] { strike { effect { end_combat() } } }
+  }
 }

@@ -20,4 +20,12 @@ Put this card in play and unlock this Blood Brother. Each Blood Brother of this 
     effect { enter_combat(this, t) }
   }
   on minion_phase_ends(any: true) { burn(self) }
+  draft {
+    text: """[for] (D) Enter combat with a ready minion."""
+    mode [for] {
+      act other directed at m: methuselah where m != you
+      target t: minion where t.ready and t.controller == m
+      effect { enter_combat(this, t) }
+    }
+  }
 }

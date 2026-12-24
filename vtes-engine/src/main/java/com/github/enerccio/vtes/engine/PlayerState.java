@@ -39,6 +39,13 @@ public final class PlayerState {
     int lastTurn = -1;
     /** The turn number of this Methuselah's turn before {@link #lastTurn}, -1 if none. */
     int previousTurn = -1;
+
+    /** Whether the next referendum a vampire of this Methuselah calls in that turn passes automatically. */
+    boolean autoPasses(int turn) {
+        return autoPassTurn == turn || autoPassTurn == Prims.ANY_TURN
+                || autoPassNextTurn && autoPassTurn >= 0 && (lastTurn <= autoPassTurn || previousTurn <= autoPassTurn && turn == lastTurn);
+    }
+
     /** Bleed actions of this Methuselah's minions that were blocked (Dream World [PRE]: "until a bleed action is blocked"). */
     int bleedsBlocked;
     /** The cards this Methuselah played, as "name@turn" (Hanging Fermata: "during your previous turn"). */
@@ -49,6 +56,8 @@ public final class PlayerState {
     int failedBleedTurn = -1;
     /** The turn in which the next referendum a vampire of this Methuselah calls passes automatically (Cryptic Rider). */
     int autoPassTurn = -1;
+    /** It passes until the end of this Methuselah's next turn after {@link #autoPassTurn} (Cryptic Rider's draft effect). */
+    boolean autoPassNextTurn;
     /** The turn this Methuselah last played a master card from hand in their master phase (Winchester Mansion). */
     int masterFromHandTurn = -1;
     /** Only a referendum called by a vampire of this sect passes (Día de los Muertos); null: any. */
@@ -105,6 +114,7 @@ public final class PlayerState {
         p.vpTurn = vpTurn;
         p.failedBleedTurn = failedBleedTurn;
         p.autoPassTurn = autoPassTurn;
+        p.autoPassNextTurn = autoPassNextTurn;
         p.masterFromHandTurn = masterFromHandTurn;
         p.autoPassSect = autoPassSect;
         p.burnOptionTurn = burnOptionTurn;

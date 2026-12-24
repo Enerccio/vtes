@@ -9,4 +9,12 @@ card 100387 "Community Justice" {
   requires this.sect == Independent or this.sect == Anarch
   target v: vampire where v.in_play and v.diablerized_clan_since_turn_of(this, you)
   effect { burn(v) }
+  draft {
+    text: """(D) Inflict one unpreventable damage on a vampire who successfully bled you since your last turn."""
+    mode {
+      act other directed
+      target v: vampire where v.bled_since_turn_of(you)
+      effect { damage(v, 1, unpreventable: true) }
+    }
+  }
 }

@@ -20,4 +20,12 @@ card 100124 "Backstab" {
       additional_strike(this, 1, limited: true)
     }
   }
+  draft {
+    text: """Additional strike."""
+    // one source of additional strikes a round (Rulebook p. 30)
+    mode {
+      tags limited
+      effect { additional_strike(this, 1, limited: true) }
+    }
+  }
 }

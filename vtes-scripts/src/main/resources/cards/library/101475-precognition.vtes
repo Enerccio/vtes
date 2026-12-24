@@ -20,4 +20,8 @@ card 101475 "Precognition" {
       }
     }
   }
+  draft {
+    text: """[dem] +1 interpect."""
+    mode [dem] { effect { intercept(+1) } }
+  }
 }

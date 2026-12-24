@@ -16,4 +16,15 @@ When drawing to replace this card, you may take your choice of one of the cards 
       }
     }
   }
+  draft {
+    text: """Search your library for a card, shuffle your library, and put the chosen card on the top of your library."""
+    mode {
+      effect {
+        choose c: card in library(you) {
+          shuffle(library(you))
+          move_to_library(c)
+        }
+      }
+    }
+  }
 }

@@ -1215,7 +1215,7 @@ static if self.first_named_on_bearer and bearer.sect == Laibon { standing_votes(
 on successful_bleed if action.acting == bearer and bearer.sect == Laibon and action.bleed_amount > 2 and self.first_named_on_bearer { burn(self) }
 on action_resolved if action.acting == bearer and bearer.sect == Laibon and action.successful and action.directed
     and action.targets_non_mortal and self.first_named_on_bearer { burn(self) }
-on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye") + bearer.count_named_on("Orun") > bearer.capacity { burn(self) }
+on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye", or_named: "Orun") > bearer.capacity { burn(self) }
 ```
 
 ## undirected

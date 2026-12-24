@@ -19,4 +19,13 @@ End the action. (Do not lock this vampire if they are blocking.)"""
       and referendum.chose(this)
     effect { end_action() }
   }
+  draft {
+    text: """[Giovanni] (modifier) +1 bleed."""
+    // one modifier that raises the bleed (Rulebook p. 20)
+    mode [Giovanni] [ACTION MODIFIER] {
+      tags limited
+      when during_action if action.kind == bleed
+      effect { bleed(+1) }
+    }
+  }
 }

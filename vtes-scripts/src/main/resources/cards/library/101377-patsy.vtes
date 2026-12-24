@@ -12,4 +12,11 @@ Choose a titled non-{A}narch vampire. Successful referendum means that you burn 
     lose_title(v)
     burn_pool(v.controller, 2)
   }
+  draft {
+    text: """Requires any vampire (and the Edge). Successful referendum means your prey burns 3 pool."""
+    mode {
+      requires this.is_vampire and you.has_edge
+      passes { burn_pool(you.prey, 3) }
+    }
+  }
 }

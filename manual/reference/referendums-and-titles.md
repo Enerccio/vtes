@@ -303,15 +303,16 @@ ability "liaison" {
 
 ### pass_next_referendum
 
-The next referendum a vampire of the Methuselah calls this turn passes automatically, with no polling (Cryptic Rider, LSJ 19980107). `any_turn`: the next one, whenever it is called (Malkavian Rider Clause). sect: the first one a vampire of that sect calls (Día de los Muertos).
+The next referendum a vampire of the Methuselah calls this turn passes automatically, with no polling (Cryptic Rider, LSJ 19980107). `any_turn`: the next one, whenever it is called (Malkavian Rider Clause). sect: the first one a vampire of that sect calls (Día de los Muertos). `until_next_turn`: the next one before the end of the Methuselah's next turn (Cryptic Rider's draft effect).
 
 ```kotlin
-pass_next_referendum(player: methuselah, any_turn: bool?, sect: sect?)
+pass_next_referendum(player: methuselah, any_turn: bool?, sect: sect?, until_next_turn: bool?)
 ```
 
 - `player`: a player
 - `any_turn`: true or false, can be left out
 - `sect`: a sect, can be left out
+- `until_next_turn`: true or false, can be left out
 
 As in [Día de los Muertos](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/library/100541-dia-de-los-muertos.vtes) and [Malkavian Rider Clause](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/library/101156-malkavian-rider-clause.vtes):
 

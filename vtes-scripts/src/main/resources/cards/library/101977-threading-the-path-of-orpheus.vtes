@@ -12,4 +12,14 @@ Burn a card played by another Methuselah on a vampire you control. Lock that vam
     burn(c)
     lock(v)
   }
+  draft {
+    text: """[nec] Move a card from your ash heap to your hand (discard afterward)."""
+    mode [nec] {
+      act other undirected
+      effect {
+        choose c: card in ash_heap(you) { move_to_hand(c) }
+        discard_down(you)
+      }
+    }
+  }
 }

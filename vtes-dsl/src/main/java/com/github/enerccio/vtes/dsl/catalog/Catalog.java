@@ -516,8 +516,9 @@ public final class Catalog {
                 + "before the prince loses the title).", req("card", CARD), req("city", CITY));
         effect("choose_circle", "The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); "
                 + "the vampire belongs to it. The engine offers the circles of the Blood Brothers in play and a new one of its own. "
-                + "A card that names a circle (Achilles' Heel: \"choose a circle\") holds it the same way, read by same_circle.",
-                req("vampire", CARD));
+                + "A card that names a circle (Achilles' Heel: \"choose a circle\") holds it the same way, read by same_circle. "
+                + "like: no choice, but the circle of that Blood Brother; a choice only when it counts as of any circle (Thicker than Blood's draft effect).",
+                req("vampire", CARD), opt("like", MINION));
         effect("exempt", "The Methuselah ignores the card's effects for the rest of the game (Recalled to the Founder).",
                 req("player", METHUSELAH), req("card", CARD));
         effect("reverse_turn_order", "The direction of play is reversed: the next turn is the predator's; prey and predator, "
@@ -534,8 +535,9 @@ public final class Catalog {
                 + "(The Admonitions).", req("card", CARD), req("sect", SECT));
         effect("pass_next_referendum", "The next referendum a vampire of the Methuselah calls this turn passes automatically, "
                 + "with no polling (Cryptic Rider, LSJ 19980107). any_turn: the next one, whenever it is called (Malkavian "
-                + "Rider Clause). sect: the first one a vampire of that sect calls (Día de los Muertos).", req("player", METHUSELAH),
-                opt("any_turn", BOOL), opt("sect", SECT));
+                + "Rider Clause). sect: the first one a vampire of that sect calls (Día de los Muertos). until_next_turn: the next one before "
+                + "the end of the Methuselah's next turn (Cryptic Rider's draft effect).", req("player", METHUSELAH),
+                opt("any_turn", BOOL), opt("sect", SECT), opt("until_next_turn", BOOL));
         effect("gain_master_phase_action", "The Methuselah gets more master phase actions this master phase.",
                 req("player", METHUSELAH), req("amount", INT));
         effect("reduce_cost", "The card being played costs less pool or blood (the player chooses which, within its cost): "
@@ -931,8 +933,10 @@ public final class Catalog {
                 + "circle (Angelo): same_circle holds between it and any minion.", req("minion", MINION));
         query("oldest_untitled_capacity", INT, "The capacity of the oldest ready untitled Laibon of the clan, 0 if there is "
                 + "none (the kholo titles: \"not usable if there are any older ready untitled Laibon\").", req("clan", CLAN));
-        pred(MINION, "count_named_on", INT, "Cards of that name on the minion; unlocked: only unlocked ones (Aye, Orun).",
-                req("name", CARD_NAME), opt("unlocked", BOOL));
+        pred(MINION, "count_named_on", INT, "Cards of that name on the minion, those that count as one too (counts_as); unlocked: only unlocked ones (Aye, "
+                + "Orun). or_named: cards of that other name too, one that is both only once.",
+                req("name", CARD_NAME), opt("unlocked", BOOL), opt("or_named", CARD_NAME));
+        pred(CARD, "goes_by", BOOL, "The card has that name, or counts as a card of that name (counts_as): \"search your library for an Aye\".", req("name", CARD_NAME));
         pred(ACTION, "targets_card_on", BOOL, "The action targets a card on the minion (Bind the Night-Walker).", req("minion", MINION));
         pred(ACTION, "targets_card_of", BOOL, "The action targets a card the Methuselah controls (Peacemaker, Scry the "
                 + "Hearthstone: \"directed at you (or a card you control)\").", req("player", METHUSELAH));
@@ -1001,6 +1005,10 @@ public final class Catalog {
                 req("discipline", DISCIPLINE), req("extra", INT), opt("minion", MINION));
         standing("strikes_only_dodge_or_end", "The minion cannot strike except to dodge or end combat (Tanginé against a Salubri).",
                 req("minion", MINION));
+        standing("counts_as", "The card counts as a card of that name too, wherever it is, for cards that look for the name (goes_by, count_named_on, "
+                + "count_name, lock_named_on). In play only in the mode the static stands in; an effect of another card that puts it in play from "
+                + "elsewhere puts it there in that mode (419 Operation's draft effect: \"counts as an Aye or an Orun, even when not in play\").",
+                req("name", CARD_NAME));
         standing("circle", "The minion belongs to that Blood Brother circle (Rulebook p. 41: \"Chicago Circle:\" on the card).",
                 req("minion", MINION), req("name", CIRCLES));
         standing("untargetable", "The minion cannot be the target of other Methuselahs' actions (Secure Haven). capacity: only "

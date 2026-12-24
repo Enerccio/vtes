@@ -8,4 +8,8 @@ card 101542 "Rapid Change" {
   }
   mode [pro][ACTION MODIFIER] { effect { stealth(+1) } }
   mode [PRO][COMBAT] { strike { effect { end_combat() } } }
+  draft {
+    text: """[obf] (modifier) +1 stealth."""
+    mode [obf] [ACTION MODIFIER] { effect { stealth(+1) } }
+  }
 }

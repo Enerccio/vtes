@@ -7,4 +7,9 @@ card 100077 "Apportation" {
   }
   mode [tha] { effect { press(continue_only: true) } }
   mode [THA] { effect { maneuver() } }
+  draft {
+    text: """[aus] Dodge."""
+    // "Dodge.": strike: dodge (ENGINE-CONV-047)
+    mode [aus] { strike { effect { dodge() } } }
+  }
 }

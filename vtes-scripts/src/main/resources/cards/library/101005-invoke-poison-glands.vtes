@@ -23,4 +23,8 @@ card 101005 "Invoke Poison Glands" {
       }
     }
   }
+  draft {
+    text: """[aus] Strike: dodge."""
+    mode [aus] { strike { effect { dodge() } } }
+  }
 }

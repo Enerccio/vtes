@@ -17,4 +17,8 @@ card 100363 "Clockwerx" {
       and this.may_hold(e)
     effect { put_on(e, this) }
   }
+  draft {
+    text: """[san] Strike: 2R damage."""
+    mode [san] { strike { range ranged effect { damage(opponent, 2) } } }
+  }
 }

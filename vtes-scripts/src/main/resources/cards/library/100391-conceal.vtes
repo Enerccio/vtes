@@ -15,4 +15,12 @@ card 100391 "Conceal" {
     target l: card where l.in_play and l.has_tag(#location)
     effect { burn(l) }
   }
+  draft {
+    text: """[chi] (D) Burn an equipment of location."""
+    mode [chi] {
+      act other directed
+      target c: card where c.in_play and (c.card_type == Equipment or c.has_tag(#location))
+      effect { burn(c) }
+    }
+  }
 }

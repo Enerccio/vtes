@@ -837,6 +837,7 @@ final class CardPlays {
             }
             for (int i = 0; i < Math.max(1, inHand.modes().size()); i++) {
                 program = inHand.as(i);
+                political = CardRegistry.is(program, CardType.POLITICAL_ACTION); // not in a draft mode that is an action (Warrant)
                 for (int m : minions) {
                     if (g.card(c).playableBy >= 0 && g.card(c).playableBy != m) {
                         continue; // only the vampire it is stored on plays it (Echo of Harmonies [MEL])

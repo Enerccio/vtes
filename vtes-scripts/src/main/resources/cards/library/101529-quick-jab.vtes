@@ -10,4 +10,8 @@ Strike: hand strike (at strength damage) with first strike. If more than 1 damag
     range close
     effect { if this.strength > 1 { hand_strike(bonus: 1 - this.strength) } else { hand_strike() } }
   }
+  draft {
+    text: """Strike: make a hand or melee weapon strike at +1 damage."""
+    mode { strike { effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) } } } }
+  }
 }

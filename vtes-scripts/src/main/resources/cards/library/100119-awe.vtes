@@ -12,4 +12,12 @@ card 100119 "Awe" {
   ruling "LSJ 20030502": "X can be zero, but not less"
   mode [pre] { effect { votes(X + 1) } }
   mode [PRE] { effect { votes(2 * X + 1) } }
+  draft {
+    text: """[pot] This vampire gains X votes."""
+    mode [pot] {
+      when polling if referendum.political
+      requires X >= 0
+      effect { votes(X) }
+    }
+  }
 }

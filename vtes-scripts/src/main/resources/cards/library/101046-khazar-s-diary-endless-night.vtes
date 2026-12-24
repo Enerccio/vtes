@@ -27,4 +27,11 @@ Put the Diary in play, or add 1 counter to one in play. After a unique minion in
       add_counters(c, 1, kind: "wraith_ally")
     }
   }
+  draft {
+    text: """[nec] Hunt for +2 blood."""
+    mode [nec] {
+      act hunt undirected
+      effect { gain_blood(this, 3) }
+    }
+  }
 }

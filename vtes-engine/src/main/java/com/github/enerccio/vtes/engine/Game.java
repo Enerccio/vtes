@@ -2930,6 +2930,33 @@ public final class Game {
         }
     }
 
+    /** "This card counts as an Aye or an Orun, even when not in play" (419 Operation's draft effect): the name is the card's, or one it counts as. */
+    boolean goesBy(int iid, String name) {
+        if (name(iid).equals(name)) {
+            return true;
+        }
+        if (!Statics.gives(this, iid, "counts_as")) {
+            return false;
+        }
+        List<Ir.ModeProgram> modes = program(iid).modes();
+        return inPlayNow(iid) ? countsAs(modes.get(Math.min(card(iid).mode, modes.size() - 1)), name) : modes.stream().anyMatch(m -> countsAs(m, name));
+    }
+
+    /** Another card found it as one of those (Nkishi) and puts it in play: it is there in the mode that counts as one. */
+    void asCounted(int iid) {
+        CardInstance c = card(iid);
+        if (!inPlay(c.zone) && Statics.gives(this, iid, "counts_as")) {
+            List<Ir.ModeProgram> modes = program(iid).modes();
+            c.mode = java.util.stream.IntStream.range(0, modes.size()).filter(i -> modes.get(i).statics().stream()
+                    .anyMatch(s -> !Prims.invokes(s.body(), "counts_as").isEmpty())).findFirst().orElse(c.mode);
+        }
+    }
+
+    private static boolean countsAs(Ir.ModeProgram mode, String name) {
+        return mode.statics().stream().flatMap(s -> Prims.invokes(s.body(), "counts_as").stream())
+                .anyMatch(i -> i.args().getFirst() instanceof Ir.Const k && name.equals(k.value()));
+    }
+
     void putOn(int iid, int host) {
         CardInstance c = card(iid);
         if (unmovable(iid) && c.host != host) {

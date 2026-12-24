@@ -7,4 +7,11 @@ This vampire can burn 1 blood to play a card requiring Temporis [tem] as if they
   tags unique, grant_once_each_turn
   // "burn 1 blood to play a card requiring Temporis as if they had basic Temporis": the blood is the card's extra cost
   static { discipline_basic_for(bearer.controller, [tem], 1, minion: bearer) }
+  draft {
+    text: """This vampire gains 1 level of Temporis."""
+    mode {
+      tags unique
+      static { discipline_level(bearer, [tem]) }
+    }
+  }
 }

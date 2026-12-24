@@ -25,4 +25,13 @@ card 101615 "Restructure" {
     ruling "TOM 19960226-1": "requirements do not apply"
     effect { take_control(a, you) }
   }
+  draft {
+    text: """[dem] (D) Bleed at +1 bleed. Allies cannot block this action."""
+    mode [dem] {
+      act bleed directed {
+        bleed(+1)
+        cannot_be_blocked(this, by: allies)
+      }
+    }
+  }
 }

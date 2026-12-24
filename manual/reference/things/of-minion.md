@@ -338,14 +338,15 @@ static { strength(bearer, +1) }
 
 ## count_named_on
 
-Cards of that name on the minion; unlocked: only unlocked ones (Aye, Orun).
+Cards of that name on the minion, those that count as one too (`counts_as`); unlocked: only unlocked ones (Aye, Orun). `or_named`: cards of that other name too, one that is both only once.
 
 ```kotlin
-this.count_named_on(name: string, unlocked: bool?) -> a number
+this.count_named_on(name: string, unlocked: bool?, or_named: string?) -> a number
 ```
 
 - `name`: the name of a card, exactly as it is printed
 - `unlocked`: true or false, can be left out
+- `or_named`: the name of a card, exactly as it is printed, can be left out
 
 As in [Luanda Magere](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/crypt/200864-luanda-magere.vtes) and [Arriette Sylla](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/crypt/200141-arriette-sylla.vtes):
 

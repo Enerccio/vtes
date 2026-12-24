@@ -516,7 +516,7 @@ static if self.first_named_on_bearer and bearer.sect == Laibon { standing_votes(
 on successful_bleed if action.acting == bearer and bearer.sect == Laibon and action.bleed_amount > 2 and self.first_named_on_bearer { burn(self) }
 on action_resolved if action.acting == bearer and bearer.sect == Laibon and action.successful and action.directed
     and action.targets_non_mortal and self.first_named_on_bearer { burn(self) }
-on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye") + bearer.count_named_on("Orun") > bearer.capacity { burn(self) }
+on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye", or_named: "Orun") > bearer.capacity { burn(self) }
 ```
 
 ## first_of_name_in_play
@@ -561,6 +561,23 @@ on enters_play(any: true) if entering.controller == you and entering.from_uncont
     set_sect(vampire(entering), Anarch)
   }
 }
+```
+
+## goes_by
+
+The card has that name, or counts as a card of that name (`counts_as`): "search your library for an Aye".
+
+```kotlin
+self.goes_by(name: string) -> true or false
+```
+
+- `name`: the name of a card, exactly as it is printed
+
+As in [Nkishi](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/library/101289-nkishi.vtes) and [Umdava](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/crypt/201406-umdava.vtes):
+
+```kotlin
+choose c: card in library(you) where c.goes_by("Aye") or c.goes_by("Orun") { put_on(c, bearer) }
+effect { choose c: card in ash_heap(you) where c.goes_by("Aye") or c.goes_by("Orun") { put_on(c, bearer) } }
 ```
 
 ## had_tagged

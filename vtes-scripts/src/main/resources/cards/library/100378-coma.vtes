@@ -20,4 +20,13 @@ card 100378 "Coma" {
       }
     }
   }
+  draft {
+    text: """[obt] Strike: opposing younger vampire goes into torpor."""
+    mode [obt] {
+      strike {
+        requires opponent.is_vampire and opponent.younger_than(this)
+        effect { send_to_torpor(vampire(opponent)) }
+      }
+    }
+  }
 }

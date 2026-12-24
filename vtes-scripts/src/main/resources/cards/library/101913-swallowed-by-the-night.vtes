@@ -7,4 +7,11 @@ card 101913 "Swallowed by the Night" {
   }
   mode [obf] [ACTION MODIFIER] { effect { stealth(+1) } }
   mode [OBF] [COMBAT] { effect { maneuver() } }
+  draft {
+    text: """(combat) Do not replace until after combat. Maneuver."""
+    mode [COMBAT] {
+      replace until combat_ends
+      effect { maneuver() }
+    }
+  }
 }

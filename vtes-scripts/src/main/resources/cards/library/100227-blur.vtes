@@ -9,4 +9,8 @@ card 100227 "Blur" {
   tags limited
   mode [cel] { effect { additional_strike(this, 1, limited: true) } }
   mode [CEL] { effect { additional_strike(this, 2, limited: true) } }
+  draft {
+    text: """Maneuver."""
+    mode { effect { maneuver() } }
+  }
 }

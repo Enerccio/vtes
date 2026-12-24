@@ -13,9 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** Every card with a draft effect at the test table, in a game with draft effects: each of its draft modes is offered and does something. */
 class DraftCheckTest {
 
-    /** What the test table lacks: Aye and Orun, a vampire in torpor who acts, cards in the crypt or the uncontrolled region. DraftEffectsGameTest has them. */
+    /** What the test table lacks: Aye and Orun, a vampire in torpor who acts, cards in the crypt or the uncontrolled region, a vampire that has bled. DraftEffectsGameTest and DraftOwnEffectsTest have them. */
     private static final java.util.Set<String> ELSEWHERE = java.util.Set.of("Dusk Work", "Neebi", "Supernatural Resistance", "Unholy Radiance", "Forger's Hammer", "Great Symposium", "Recruiting Party",
-            "Recure of the Homeland", "Shroud of Night");
+            "Recure of the Homeland", "Shroud of Night", "Community Justice");
 
     @Test
     void everyDraftModeCanBePlayed() {

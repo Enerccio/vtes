@@ -14,4 +14,11 @@ card 101196 "Meld with the Land" {
     }
   }
   mode [VIC] { strike { effect { end_combat() } } }
+  draft {
+    text: """Do not replace until after combat. Strike: dodge."""
+    mode {
+      replace until combat_ends
+      strike { effect { dodge() } }
+    }
+  }
 }

@@ -15,4 +15,8 @@ card 100995 "Instinctive Reaction" {
       on blocked { if blocker == me { grant_optional_maneuver(me, 1) } }
     }
   }
+  draft {
+    text: """[aus] +1 intercept."""
+    mode [aus] { effect { intercept(+1) } }
+  }
 }

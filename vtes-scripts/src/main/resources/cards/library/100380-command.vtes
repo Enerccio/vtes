@@ -25,4 +25,11 @@ card 100380 "Command" {
     static { does_not_unlock(bearer) }
     on unlock_phase(bearer.controller) { burn(self) }
   }
+  draft {
+    text: """Only usable when the action is announced. Allies cannot block this action."""
+    mode {
+      when action_announced
+      effect { cannot_be_blocked(this, by: allies) }
+    }
+  }
 }

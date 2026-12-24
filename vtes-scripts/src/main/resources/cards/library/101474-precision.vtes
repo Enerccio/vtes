@@ -20,4 +20,8 @@ card 101474 "Precision" {
       }
     }
   }
+  draft {
+    text: """[cel] (D) Bleed."""
+    mode [cel] { act bleed directed }
+  }
 }

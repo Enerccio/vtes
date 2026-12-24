@@ -14,4 +14,9 @@ card 100333 "Charismatic Aura" {
   mode [AUS][PRE] {
     strike "combat ends" { effect { end_combat() } }
   }
+  draft {
+    text: """[aus] or [pre] Strike: dodge."""
+    mode [aus] { strike { effect { dodge() } } }
+    mode [pre] { strike { effect { dodge() } } }
+  }
 }

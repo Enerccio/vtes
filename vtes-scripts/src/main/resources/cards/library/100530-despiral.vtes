@@ -19,4 +19,16 @@ Put this card on this Ishtarri and put 1 counter on this card. This Ishtarri get
     cost { burn_blood(this, self.counters) }
     effect { add_counters(self, 1) }
   }
+  draft {
+    text: """Put this card on this Laibon and untap him or her. This card counts as an Aye or an Orun, even when not in play."""
+    mode {
+      requires this.sect == Laibon
+      act other undirected
+      effect {
+        put_on(self, this)
+        unlock(this)
+      }
+      static { counts_as("Aye") counts_as("Orun") }
+    }
+  }
 }

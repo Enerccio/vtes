@@ -12,4 +12,16 @@ card 102148 "Warrant" {
     cost { burn_blood(this, 1) }
     effect { enter_combat(this, bearer) }
   }
+  draft {
+    text: """[Banu Haqim] (action) (D) Return this card to your hand (discard afterward) and enter combat with a younger vampire."""
+    mode [Banu Haqim] [ACTION] {
+      act other directed at m: methuselah where m != you
+      target v: vampire where v.ready and v.controller == m and v.younger_than(this)
+      effect {
+        move_to_hand(self)
+        discard_down(you)
+        enter_combat(this, v)
+      }
+    }
+  }
 }

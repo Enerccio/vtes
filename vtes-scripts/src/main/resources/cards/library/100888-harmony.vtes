@@ -12,4 +12,11 @@ card 100888 "Harmony" {
       burn(c)
     }
   }
+  draft {
+    text: """[Daughters of Cacophony] (D) Your prey burns 3 pool."""
+    mode [Daughter of Cacophony] {
+      act other directed at m: methuselah where m == you.prey
+      effect { burn_pool(m, 3) }
+    }
+  }
 }

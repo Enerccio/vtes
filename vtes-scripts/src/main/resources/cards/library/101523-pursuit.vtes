@@ -8,4 +8,8 @@ card 101523 "Pursuit" {
   tags limited
   mode [cel] { effect { maneuver() } }
   mode [CEL] { effect { additional_strike(this, 1, limited: true) } }
+  draft {
+    text: """[pot] Maneuver."""
+    mode [pot] { effect { maneuver() } }
+  }
 }

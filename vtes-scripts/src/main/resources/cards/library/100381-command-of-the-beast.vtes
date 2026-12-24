@@ -12,4 +12,8 @@ card 100381 "Command of the Beast" {
     effect { bleed(+1) }
   }
   mode [DOM] { effect { bleed(+1) } }
+  draft {
+    text: """[obt] +1 stealth."""
+    mode [obt] { effect { stealth(+1) } }
+  }
 }

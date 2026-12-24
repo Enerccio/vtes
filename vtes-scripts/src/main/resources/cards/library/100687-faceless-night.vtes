@@ -18,4 +18,12 @@ card 100687 "Faceless Night" {
       lock_failed_blockers()
     }
   }
+  draft {
+    text: """This acting vampire burns 2 blood to get +1 stealth."""
+    mode {
+      requires this.is_vampire
+      cost { burn_blood(this, 2) }
+      effect { stealth(+1) }
+    }
+  }
 }

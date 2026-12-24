@@ -8,4 +8,11 @@ Change the votes and ballots of a younger vampire to votes and ballots of your c
   }
   when polling
   effect { coerce_votes(this, 1, change: true, younger: true) }
+  draft {
+    text: """Cancel the votes of a younger vampire."""
+    mode {
+      when polling
+      effect { coerce_votes(this, 1, younger: true) }
+    }
+  }
 }

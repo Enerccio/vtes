@@ -17,4 +17,8 @@ card 101949 "Telepathic Misdirection" {
     }
   }
   ruling "PIB 20130711": "chosen as played: with no valid new target the card can't be played"
+  draft {
+    text: """[dom] +1 intercept"""
+    mode [dom] { effect { intercept(+1) } }
+  }
 }

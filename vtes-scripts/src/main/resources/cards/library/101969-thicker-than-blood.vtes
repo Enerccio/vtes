@@ -12,4 +12,17 @@ card 101969 "Thicker than Blood" {
       move_to_ready(u)
     }
   }
+  draft {
+    text: """[Blood brother] Put this card in play. It represents a non-unique Blood brother with the same circle, capacity and Disciplines as one you control."""
+    mode [Blood Brother] {
+      target b: vampire where b.controller == you and b.clan == Blood_Brother
+      effect {
+        put_in_play(self)
+        become_vampire(self, b.capacity, b.sect, clan_of: b)
+        let v = minion(self)
+        copy_disciplines(v, b)
+        choose_circle(v, like: b)
+      }
+    }
+  }
 }

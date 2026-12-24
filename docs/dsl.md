@@ -119,7 +119,7 @@ draft {
 | `mode [Tzimisce] as above` | The card's only mode, for a clan (written with spaces or `_`). |
 | `mode [cel] "name" as [aus] "other"` | A name for the mode, which the option shows (`draft` when there is none), and the name of the one it repeats. |
 | `mode [cel] as [aus] { … }` | The same with differences, below. |
-| `mode [cel] { … }`, `mode { … }` | An effect of its own. Nothing of the card is in it but its type and its costs: what stands at card level (`act`, `replace until`, `tags`, `static`) is written again if it is meant. |
+| `mode [cel] { … }`, `mode { … }` | An effect of its own. Nothing of the card is in it but its type and its costs: what stands at card level (`act`, `replace until`, `tags`, `static`) is written again if it is meant. A card type among the markers is the type of the card in that mode: `mode [Banu Haqim] [ACTION] { act other directed … }` (Warrant). |
 | nothing: `draft { }` | A master card can be played as printed without its requirements (clan, Discipline, path, `requires`). |
 
 What stands in the braces after `as` takes the place of **the same part** of the mode or of the card level:
@@ -129,6 +129,14 @@ What stands in the braces after `as` takes the place of **the same part** of the
 - `static` and `ruling` come to those there are, as does anything that has no counterpart.
 - An empty `on enters_play { }` or `ability "x" { }` takes away what was there.
 - `traits { pool_cost: 4 }`: a `pool_cost`, `blood_cost`, `conviction_cost`, `life`, `strength` or `bleed` of its own.
+
+A strike's condition stands in its `strike { requires … }`.
+
+Used by draft effects:
+
+- `static { counts_as("Aye") }`: the card counts as one of that name, wherever it is; in play only in that mode. `card.goes_by("Aye")` asks it, and `count_named_on(name, or_named: "Orun")` counts a card that is both once
+  (419 Operation, Despiral). An effect of another card that puts such a card in play puts it there in that mode.
+- `pass_next_referendum(you, until_next_turn: true)` (Cryptic Rider); `choose_circle(self, like: v)`: the circle of that Blood Brother (Thicker than Blood).
 
 A target can't be taken away: write such a mode out, as an effect of its own (Gramle, Power of All). In the IR the block is `CardProgram.draft`; `CardProgram.withDraft()` is the card with these modes after its own.
 

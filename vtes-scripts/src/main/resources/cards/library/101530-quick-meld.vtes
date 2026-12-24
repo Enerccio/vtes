@@ -20,4 +20,8 @@ card 101530 "Quick Meld" {
       }
     }
   }
+  draft {
+    text: """[cel] Maneuver."""
+    mode [cel] { effect { maneuver() } }
+  }
 }

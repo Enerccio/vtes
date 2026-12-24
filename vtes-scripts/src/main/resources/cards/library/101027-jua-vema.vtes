@@ -19,4 +19,11 @@ card 101027 "Jua Vema" {
       }
     }
   }
+  draft {
+    text: """[for] Prevent 1 damage."""
+    mode [for] {
+      when damage_prevention if damage.target == this
+      effect { prevent(damage, 1) }
+    }
+  }
 }

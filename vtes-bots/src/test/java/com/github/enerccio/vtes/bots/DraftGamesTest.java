@@ -69,7 +69,7 @@ class DraftGamesTest {
                 }
             }
         }
-        System.out.println(played.size() + " draft effects played: " + played.stream().map(l -> l.replaceFirst(".*?: play ", "").replaceFirst(" with .*", "")).collect(Collectors.groupingBy(l -> l, java.util.TreeMap::new, Collectors.counting())));
+        System.out.println(played.size() + " draft effects played: " + played.stream().map(l -> l.replaceFirst(".*?: play ", "").replaceFirst("^.* strikes: strike with ", "").replaceFirst(" with .*", "")).collect(Collectors.groupingBy(l -> l, java.util.TreeMap::new, Collectors.counting())));
         assertTrue(played.size() >= 5, played.toString());
     }
 

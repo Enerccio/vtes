@@ -17,4 +17,18 @@ card 100703 "Far Mastery" {
     target a: minion where a.is_ally and a.controller == m
     effect { take_control(a, you) }
   }
+  draft {
+    text: """Search your library for a retainer or ally and move that card to your hand (discard afterward)."""
+    mode {
+      act other undirected
+      effect {
+        choose c: card in library(you) where c.card_type == Ally or c.card_type == Retainer {
+          reveal(c)
+          move_to_hand(c)
+        }
+        shuffle(library(you))
+        discard_down(you)
+      }
+    }
+  }
 }

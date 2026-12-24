@@ -7,4 +7,8 @@ card 100999 "Intimidation" {
   }
   mode [pre] { act bleed directed { bleed(+1) } }
   mode [PRE] { act bleed directed { bleed(+2) } }
+  draft {
+    text: """[pot] (D) Bleed with +1 bleed."""
+    mode [pot] { act bleed directed { bleed(+1) } }
+  }
 }
