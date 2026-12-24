@@ -1375,6 +1375,9 @@ final class ActionTask extends Task {
             g.log(g.name(acting) + "'s action fizzles: " + fizzle);
             if (!fizzle.equals(UNPAYABLE) && card >= 0 && !ability) {
                 payCost(g, seat);
+                if (!g.program(card).modes().isEmpty() && textCostPayable(g, play(g), env, 0, 0)) {
+                    payTextCost(g, seat);
+                }
             }
             g.reducedPool = 0;
             g.reducedBlood = 0;
@@ -1544,9 +1547,9 @@ final class ActionTask extends Task {
                 g.log(g.name(acting) + " recruits " + g.name(card));
             }
             case "employ" -> {
-                if (directedEmploy(g)) {
-                    // a retainer put on another Methuselah's minion as a (D) employ action (Charnas the Imp): its own
-                    // effect places it, below; still an employ action (ANK 20230408)
+                if (placesItself(g)) {
+                    // "put it on a minion" (Charnas the Imp): its own effect places it, below; still an employ action, also
+                    // as a (D) action on another Methuselah's minion (ANK 20230408)
                     break;
                 }
                 // on the acting minion, with its life as counters from the blood bank (p. 22)
@@ -1614,24 +1617,27 @@ final class ActionTask extends Task {
         if (ability && !g.over) {
             g.push(new EffectTask(play(g).effect(), env, seat, card));
         } else if (card >= 0 && !g.over && !CardRegistry.is(g.program(card), CardType.EQUIPMENT)
-                && !kind.equals("recruit") && (!kind.equals("employ") || directedEmploy(g))) {
+                && !kind.equals("recruit") && (!kind.equals("employ") || placesItself(g))) {
             Ir.Play p = play(g);
             if (p != null && !CardPlays.empty(p.effect())) {
                 g.push(new EffectTask(p.effect(), env, seat, card));
             }
         }
+        payTextCost(g, seat);
+    }
+
+    /** What the ability or the card says is burned or locked "to" do it: paid when the action succeeds (p. 25), before its effect. */
+    private void payTextCost(Game g, int seat) {
         Ir.Play paid = card >= 0 && !g.over ? play(g) : null;
         if (paid != null && !CardPlays.empty(paid.cost())) {
-            // what the ability or the card says is burned or locked "to" do it: paid when the action succeeds (p. 25), before its effect
             g.push(new EffectTask(paid.cost(), env, seat, card, true));
         }
     }
 
-    /** An employ action directed at another Methuselah, whose retainer's own effect places it (Charnas the Imp). */
-    private boolean directedEmploy(Game g) {
-        ActionState a = g.action;
+    /** An employ action of the retainer's own, whose effect places it on the minion chosen (Charnas the Imp). */
+    private boolean placesItself(Game g) {
         Ir.Play p = card >= 0 && !ability ? play(g) : null;
-        return a != null && a.directed() && p != null && !CardPlays.empty(p.effect());
+        return p != null && p.act() != null && !CardPlays.empty(p.effect());
     }
 
     /** The political action card in hand an action card names as its referendum (Charming Lobby), -1 if none. */
@@ -1782,7 +1788,8 @@ final class ActionTask extends Task {
             if (!Game.inPlay(c.zone) || equipmentMoved) {
                 return g.name(card) + " no longer provides it";
             }
-            return null;
+            // a card locked as the action was announced is paid for already (Mobile HQ)
+            return g.program(card).tags().contains("announced_lock") || Abilities.payable(g, play(g).cost(), env) ? null : UNPAYABLE;
         }
         Ir.CardProgram program = g.program(card);
         Ir.ModeProgram m = program.modes().isEmpty() ? null : program.modes().get(mode);
@@ -1790,7 +1797,7 @@ final class ActionTask extends Task {
         if (m != null && !CardPlays.meetsRequirements(g, seat, program, m, acting)) {
             return g.name(acting) + " no longer meets the card's requirements";
         }
-        Ir.Play p = play(g);
+        Ir.Play p = m == null ? null : play(g);
         Map<String, Object> e = env;
         if (!e.containsKey("this")) {
             // the acting minion, read now (a card of combined modes, Mask of a Thousand Faces)
@@ -1822,11 +1829,29 @@ final class ActionTask extends Task {
             return gone;
         }
         int[] cost = cost(g);
-        if (Math.max(0, cost[0] - g.reducedBlood) > g.card(acting).counters
-                || Math.max(0, cost[1] - g.reducedPool) > g.player(seat).pool) {
+        int blood = Math.max(0, cost[0] - g.reducedBlood);
+        int pool = Math.max(0, cost[1] - g.reducedPool);
+        if (blood > g.card(acting).counters || pool > g.player(seat).pool || !textCostPayable(g, p, e, blood, pool)) {
             return UNPAYABLE;
         }
         return null;
+    }
+
+    /** Whether the cost in the card's own text can be paid beside its blood and pool cost. */
+    private boolean textCostPayable(Game g, Ir.Play p, Map<String, Object> e, int blood, int pool) {
+        if (p == null || CardPlays.empty(p.cost())) {
+            return true;
+        }
+        CardInstance m = g.card(acting);
+        PlayerState payer = g.player(g.controller(acting));
+        m.counters -= blood;
+        payer.pool -= pool;
+        try {
+            return Abilities.payable(g, p.cost(), e);
+        } finally {
+            m.counters += blood;
+            payer.pool += pool;
+        }
     }
 
     /** The action card's cost, as reduced in its paying_cost window, paid as it succeeds (p. 25). */

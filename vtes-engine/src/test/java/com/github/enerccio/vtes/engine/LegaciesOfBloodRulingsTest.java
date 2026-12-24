@@ -692,7 +692,7 @@ class LegaciesOfBloodRulingsTest {
         s.on("Bob", "Mr. Winthrop", l);
         s.on("Bob", "Atonement", l);
         s.hand("Anna", "Swarm", "Dodge");
-        s.turn("Anna", Phase.MINION).until("Anna: Ugadja employs Swarm");
+        s.turn("Anna", Phase.MINION).until("Anna: Ugadja plays Swarm");
         s.answer("Anna: Bob");
         s.answer("Anna: Lumumba");
         s.until("Bob: Lumumba blocks");

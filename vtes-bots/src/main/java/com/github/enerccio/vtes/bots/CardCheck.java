@@ -17,6 +17,7 @@ import com.github.enerccio.vtes.engine.Zone;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -25,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -300,7 +302,7 @@ public final class CardCheck {
                 null, null, null, false, List.of(clan), levels.isEmpty() ? List.of() : List.of(levels), null, capacity, imbued ? null : sect, title, null, "ANY", false, null, null,
                 null, null, t.crypt() ? null : t.path());
         Ir.CardProgram p = blank(program, TESTERS + testers.size(), name, mine);
-        return new Ir.CardProgram(p.id(), p.name(), p.file(), p.version(), p.traits(), List.of(tags), p.modes(), null, List.of());
+        return new Ir.CardProgram(p.id(), p.name(), p.file(), p.version() + " " + String.join(" ", tags), p.traits(), List.of(tags), p.modes(), null, List.of());
     }
 
     /** A card with these traits that does nothing. */
@@ -407,6 +409,8 @@ public final class CardCheck {
         final List<RuleBot> bots = new ArrayList<>();
         boolean acted;
         int lastBlock = -1;
+        /** The card is being used for an action of its own. */
+        boolean cardsAction;
         /** Your minion was given a maneuver and a press. */
         boolean readied;
 
@@ -459,7 +463,8 @@ public final class CardCheck {
                     return act;
                 }
             }
-            if (q.kind().equals("action.block") && g.action() != null && lastBlock != g.action().id()) {
+            // the situation's own action is blocked, not the card's: a combat of any blocked action is no effect of the card
+            if (q.kind().equals("action.block") && !(used && cardsAction) && g.action() != null && lastBlock != g.action().id()) {
                 int blocker = switch (s) {
                     case BLOCKED, RUSHED, LONG, SECOND -> testersOfYours;
                     case BLOCKING, HUNTED -> actor;
@@ -598,28 +603,36 @@ public final class CardCheck {
         Game with = g.copy();
         Game without = g.copy();
         int from = g.log().size();
+        TableFacts now = TableFacts.of(g);
         TableFacts[] soon = new TableFacts[2];
         int[] resolved = {-1};
         with.answer(o.id());
         Driver one = again(d);
+        one.cardsAction = o.id().startsWith("act:") || o.id().startsWith("useact:");
         Driver other = again(d);
         go(with, one, -1, true, x -> soon[0] = TableFacts.of(x));
         Question.Option pass = q.options().stream().filter(Question.Option::pass).findFirst().orElse(null);
-        without.answer(pass != null ? pass.id() : q.options().stream().filter(x -> use(x.id(), card) == null).map(Question.Option::id).findFirst().orElse(o.id()));
+        String[] p = o.id().split(":");
+        int minion = minion(o.id(), with, d);
+        boolean action = p[0].equals("act") || p[0].equals("useact");
+        // the situation's own action is still taken, unless its minion takes the card's
+        String next = !(action && minion == d.actor) && d.s != Situation.ROUND ? other.answer(without, q, false) : null;
+        without.answer(next != null && use(next, card) == null ? next : pass != null ? pass.id() : q.options().stream().filter(x -> use(x.id(), card) == null).map(Question.Option::id).findFirst().orElse(o.id()));
         go(without, other, -1, false, x -> soon[1] = TableFacts.of(x));
+        if (q.main()) {
+            soon[1] = now; // passing is the end of the phase
+        }
         TableFacts end = TableFacts.of(with);
         TableFacts end2 = TableFacts.of(without);
         with.skipped().forEach(x -> skipped.add(x.why()));
 
-        String[] p = o.id().split(":");
-        int minion = minion(o.id(), with, d);
-        boolean action = p[0].equals("act") || p[0].equals("useact");
         Set<String> changes = new LinkedHashSet<>();
+        Paid paid = paid(key);
         // an action takes the time of another one or of none: only what is left of it can be compared
         Set<String> told = new HashSet<>(); // the same fact at the end and right after is one change
         for (List<Change> some : action ? List.of(end2.to(end)) : List.of(end2.to(end), soon[1].to(soon[0]))) {
             for (Change c : some) {
-                if (!incidental(c, card, minion, action, p) && told.add(c.card() + c.about() + "/" + c.what())) {
+                if (!incidental(c, card, minion, action, p, paid) && told.add(c.card() + c.about() + "/" + c.what())) {
                     changes.add(yours(c.toString()));
                 }
             }
@@ -634,6 +647,13 @@ public final class CardCheck {
         List<String> lines = new ArrayList<>(with.log().subList(Math.min(from, with.log().size()), with.log().size()));
         Set<String> anyway = new LinkedHashSet<>(without.log().subList(Math.min(from, without.log().size()), without.log().size()));
         lines.removeIf(anyway::contains);
+        if (changes.isEmpty()) { // what leaves no trace on the table
+            Map.of("You look at ", "you look at cards", "You take control of ", "you control something for a while").forEach((line, what) -> {
+                if (lines.stream().map(CardCheck::yours).anyMatch(l -> l.startsWith(line))) {
+                    changes.add(what);
+                }
+            });
+        }
         boolean does = !changes.isEmpty();
         Use u = new Use(label(key), when(g, d.s), minion < 0 ? null : with.name(minion), lines.stream().limit(LINES).map(CardCheck::yours).toList(), List.copyOf(changes), does);
         if (does || !uses.containsKey(key)) {
@@ -682,25 +702,84 @@ public final class CardCheck {
         }
     }
 
-    /** What comes of any use of any card: the card leaves the hand and is replaced, the cost is paid, the minion locks. */
-    private boolean incidental(Change c, int card, int minion, boolean action, String[] option) {
-        if (c.card() == card) {
-            return c.what().equals("place") && !stays(c.after());
+    /**
+     * The cost in the text of a way to use the card, as far as it is a fixed one.
+     *
+     * @param blood by "this" and by "self"
+     * @param locks "this", "self"
+     * @param leaves the card itself is burned or removed
+     */
+    private record Paid(int pool, Map<String, Integer> blood, Set<String> locks, boolean edge, boolean leaves) {
+    }
+
+    private Paid paid(String key) {
+        String[] k = key.split(" ");
+        int i = Integer.parseInt(k[1]);
+        List<Ir.Play> of = switch (k[0]) {
+            case "mode" -> modes().stream().map(Ir.ModeProgram::play).toList();
+            case "ability" -> modes().stream().flatMap(m -> m.abilities().stream()).map(Ir.Ability::play).toList();
+            default -> modes().stream().flatMap(m -> m.strikes().stream()).map(Ir.Strike::play).toList();
+        };
+        int[] pool = {0};
+        boolean[] edge = {false};
+        boolean[] leaves = {false};
+        Map<String, Integer> blood = new HashMap<>();
+        Set<String> locks = new HashSet<>();
+        pay(i < of.size() && of.get(i) != null ? of.get(i).cost() : null, (what, args) -> {
+            String who = args.getFirst() instanceof Ir.Var v ? v.name() : "";
+            int n = args.size() > 1 && args.get(1) instanceof Ir.Const c && c.value() instanceof Integer x ? x : 0;
+            switch (what) {
+                case "burn_pool" -> pool[0] += who.equals("you") ? n : 0;
+                case "burn_blood" -> blood.merge(who, n, Integer::sum);
+                case "lock" -> locks.add(who);
+                case "burn_edge" -> edge[0] = true;
+                case "burn", "remove_from_game" -> leaves[0] |= who.equals("self");
+                default -> {
+                }
+            }
+        });
+        return new Paid(pool[0], blood, locks, edge[0], leaves[0]);
+    }
+
+    /** What is paid whatever is chosen. */
+    private static void pay(Ir.Effect cost, BiConsumer<String, List<Ir.Expr>> each) {
+        switch (cost) {
+            case Ir.Seq x -> x.steps().forEach(e -> pay(e, each));
+            case Ir.Together x -> x.parts().forEach(e -> pay(e, each));
+            case Ir.Invoke x when !x.args().isEmpty() -> each.accept(x.primitive().name(), x.args());
+            case null, default -> {
+            }
         }
+    }
+
+    /** What comes of any use of any card: the card leaves the hand and is replaced, the cost is paid, the minion locks. */
+    private boolean incidental(Change c, int card, int minion, boolean action, String[] option, Paid paid) {
+        int lost = number(c.before()) - number(c.after());
+        boolean blood = c.what().equals("blood") || c.what().equals("life");
         if (c.card() < 0) {
             boolean count = c.what().equals("hand") || c.what().equals("library");
-            return c.about().equals("You") && (count && Math.abs(number(c.after()) - number(c.before())) <= 1 || c.what().equals("pool")
-                    && number(c.before()) - number(c.after()) == cost(program.traits().poolCost(), option));
+            return c.about().equals("You") && (count && Math.abs(lost) <= 1
+                    || c.what().equals("pool") && lost == (played(option) ? cost(program.traits().poolCost(), option) : 0) + paid.pool()
+                    || c.what().equals("the Edge") && c.after() == null && paid.edge());
+        }
+        if (c.card() == card && (c.what().equals("place") && !stays(c.after()) && (!stays(c.before()) || paid.leaves()) || c.what().equals("locked") && paid.locks().contains("self")
+                || blood && lost > 0 && lost == paid.blood().getOrDefault("self", 0) + (card == minion ? paid.blood().getOrDefault("this", 0) : 0))) {
+            return true;
         }
         if (c.what().equals("place") && c.after() != null && c.after().endsWith("hand") && c.before() == null) {
             return true; // the card drawn for it
         }
         if (c.card() == minion) {
-            return action && c.what().equals("locked") || (c.what().equals("blood") || c.what().equals("life"))
-                    && number(c.before()) - number(c.after()) == cost(program.traits().bloodCost(), option)
+            return c.what().equals("locked") && (action || paid.locks().contains("this"))
+                    || blood && lost == (played(option) ? cost(program.traits().bloodCost(), option) : 0) + paid.blood().getOrDefault("this", 0)
                     || action && c.what().equals("stealth");
         }
         return false;
+    }
+
+    /** Whether the option plays the card, at its printed cost, and does not use it in play. */
+    private static boolean played(String[] option) {
+        return option[0].equals("play") || option[0].equals("act") || option[0].equals("strike");
     }
 
     private static boolean stays(String place) {
@@ -841,15 +920,15 @@ public final class CardCheck {
     private String why() {
         List<Ir.Expr> requires = Stream.concat(modes().stream().map(Ir.ModeProgram::play), modes().stream().flatMap(m -> m.strikes().stream()).map(Ir.Strike::play))
                 .filter(p -> p != null && p.requires() != null).map(Ir.Play::requires).distinct().toList();
-        if (!requires.isEmpty() && offered(p -> new Ir.Play(p.when(), p.condition(), null, p.targets(), p.cost(), p.effect(), p.act(), p.terms(), p.passes(), p.replaceUntil(), p.limits()))) {
+        if (!requires.isEmpty() && offered("requirement", p -> new Ir.Play(p.when(), p.condition(), null, p.targets(), p.cost(), p.effect(), p.act(), p.terms(), p.passes(), p.replaceUntil(), p.limits()))) {
             return "Nobody at the test table can play it: it needs " + requires.stream().map(CardWords::requirement).distinct().collect(Collectors.joining(", or ")) + ".";
         }
         List<Ir.Target> targets = modes().stream().filter(m -> m.play() != null).flatMap(m -> m.play().targets().stream()).toList();
-        if (!targets.isEmpty() && offered(p -> new Ir.Play(p.when(), p.condition(), p.requires(), List.of(), p.cost(), p.effect(), p.act(), p.terms(), p.passes(), p.replaceUntil(), p.limits()))) {
+        if (!targets.isEmpty() && offered("targets", p -> new Ir.Play(p.when(), p.condition(), p.requires(), List.of(), p.cost(), p.effect(), p.act(), p.terms(), p.passes(), p.replaceUntil(), p.limits()))) {
             return "Nobody at the test table can play it: there is nothing it could be aimed at. It needs " + targets.stream().map(CardWords::target).distinct().collect(Collectors.joining(" and ")) + ".";
         }
         List<Ir.Expr> conditions = modes().stream().filter(m -> m.play() != null && m.play().condition() != null).map(m -> m.play().condition()).distinct().toList();
-        if (!conditions.isEmpty() && offered(p -> new Ir.Play(p.when(), null, p.requires(), p.targets(), p.cost(), p.effect(), p.act(), p.terms(), p.passes(), p.replaceUntil(), p.limits()))) {
+        if (!conditions.isEmpty() && offered("condition", p -> new Ir.Play(p.when(), null, p.requires(), p.targets(), p.cost(), p.effect(), p.act(), p.terms(), p.passes(), p.replaceUntil(), p.limits()))) {
             return "It is never the moment to play it at the test table: it waits for " + conditions.stream().map(CardWords::source).collect(Collectors.joining(", or ")) + ".";
         }
         List<String> when = modes().stream().filter(m -> m.play() != null && m.play().when() != null).map(m -> m.play().when().timing().name().replace('_', ' ')).distinct().toList();
@@ -869,11 +948,12 @@ public final class CardCheck {
         return "Nobody at the test table could play it" + (all.isEmpty() ? "." : ": " + String.join("; ", all) + ".");
     }
 
-    private boolean offered(java.util.function.UnaryOperator<Ir.Play> less) {
+    /** @param without what the easier card does without */
+    private boolean offered(String without, java.util.function.UnaryOperator<Ir.Play> less) {
         List<Ir.ModeProgram> easier = modes().stream().map(m -> m.play() == null && m.strikes().isEmpty() ? m
                 : new Ir.ModeProgram(m.selector(), m.tags(), m.play() == null ? null : less.apply(m.play()), m.statics(), m.triggers(), m.abilities(),
                 m.strikes().stream().map(s -> s.play() == null ? s : new Ir.Strike(s.label(), s.range(), less.apply(s.play()), s.abilities())).toList(), m.holdingLimit())).toList();
-        Ir.CardProgram p = new Ir.CardProgram(EASIER, program.name(), program.file(), program.version() + " easier " + less.hashCode(), program.traits(), program.tags(), easier, null, List.of());
+        Ir.CardProgram p = new Ir.CardProgram(EASIER, program.name(), program.file(), program.version() + " without " + without, program.traits(), program.tags(), easier, null, List.of());
         CardCheck c = new CardCheck(this, p);
         try {
             for (Situation s : Situation.values()) {

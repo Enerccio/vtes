@@ -263,7 +263,7 @@ public final class ScriptHelp {
         statement(out, "let", "let n = you.pool", "Gives a value a name, to use it further down.");
         statement(out, "may", "may { draw(you) }", "\"You may \u2026\": the player says whether.");
         statement(out, "either", "either { \u2026 } or { \u2026 }", "The player takes one of them.");
-        statement(out, "lasting", "lasting turn { bleed(v, +1) }", "What holds for a while: for the action, combat, round, turn, referendum or game.");
+        statement(out, "lasting", "lasting turn { bleed(v, +1) }", "What holds for a while: for the action, combat, round, turn, referendum or game. An \"on\" stands beside it, not in it.");
         statement(out, "grant", "grant \"name\" { \u2026 }", "Inside \"lasting\": gives something that can be done meanwhile, written like an ability.");
         statement(out, "where", "where v.ready and v.clan == Toreador", "What has to be true of something that is chosen.");
         statement(out, "not", "not this.locked", "The opposite.");

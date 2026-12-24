@@ -1,12 +1,15 @@
 package com.github.enerccio.vtes.dsl;
 
 import com.github.enerccio.vtes.dsl.compile.CustomChecks;
+import com.github.enerccio.vtes.dsl.compile.ScriptTraits;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -45,6 +48,15 @@ class CustomChecksTest {
                 "static { bleed(self, +1) }")));
     }
 
+    /** The engine lets X be chosen for cards that are played and for allies. */
+    @Test
+    void costsOfX() {
+        String gun = "type: [EQUIPMENT] pool_cost: %s text: \"\"";
+        CardScripts.Result r = CardScripts.compileCustom(ID, script(gun.formatted("X"), "static { bleed(bearer, +1) }"), null);
+        assertTrue(r.ok() && r.diagnostics().size() == 1 && r.diagnostics().getFirst().message().contains("a cost of X"), r.diagnostics().toString());
+        assertEquals(java.util.List.of(), CardScripts.compileCustom(ID, script(gun.formatted("2"), "static { bleed(bearer, +1) }"), null).diagnostics());
+    }
+
     /** A card changed into an action whose type was left as it was. */
     @Test
     void anActionThatIsNoActionCard() {
@@ -65,9 +77,42 @@ class CustomChecksTest {
         assertEquals("", errors(effect("gain_pool(you, 1" + "+1".repeat(200) + ")")));
     }
 
+    /** The form beside the script reads the traits without {@link CustomChecks#before}. */
+    @Test
+    void traitsThatWouldOverflowTheParser() {
+        for (String value : new String[] {"(".repeat(9000) + "1" + ")".repeat(9000), "-".repeat(9000) + "1", "not ".repeat(4500) + "1", "1" + "+1".repeat(9000)}) {
+            assertNotNull(ScriptTraits.read(script("type: [MASTER] capacity: " + value, "")).problem());
+        }
+        assertEquals("5000", ScriptTraits.read(script("type: [MASTER] pool_cost: 5000", "")).traits().poolCost(), "what is only too much can be mended in the form");
+    }
+
+    /** The version tells two scripts from each other also behind characters that take two places in a Java text. */
+    @Test
+    void theVersionIsOfTheWholeScript() {
+        String s = script("type: [MASTER] text: \"\"\"" + "\ud83d\ude00".repeat(30) + "\"\"\"", "tags trifle effect { gain_pool(you, 1) }");
+        CardScripts.Result one = CardScripts.compileCustom(ID, s, null);
+        CardScripts.Result nine = CardScripts.compileCustom(ID, s.replace("(you, 1)", "(you, 9)"), null);
+        assertTrue(one.ok() && nine.ok(), one.diagnostics().toString());
+        assertNotEquals(one.scripts().cards().getFirst().version(), nine.scripts().cards().getFirst().version());
+    }
+
+    /** The engine keeps no trigger in a lasting effect: it stands beside it. */
+    @Test
+    void noTriggerInALasting() {
+        refused(effect("lasting turn { on discard_phase(you) { gain_pool(you, 1) } }"), "'on' is not allowed in a lasting block");
+        assertEquals("", errors(effect("on discard_phase(you) { gain_pool(you, 1) }")));
+    }
+
+    @Test
+    void onlyTheCardsTextStandsInThreeQuotes() {
+        refused(effect("add_counter(self, \"\"\"a@b|c\"\"\", 1)"), "only the card's text stands in three quotes");
+        refused(effect("choose(text: \"\"\"a|b\"\"\")"), "only the card's text stands in three quotes");
+        assertEquals("", errors(script("type: [MASTER] text: \"\"\"Say \"a|b\".\"\"\"", "tags trifle effect { gain_pool(you, 1) }")));
+    }
+
     @Test
     void garbageGetsAFewMessages() {
-        for (String s : new String[] {"", "\"".repeat(19_999), "\u0001%$".repeat(6000), "card ".repeat(3900), "}".repeat(19_999)}) {
+        for (String s : new String[] {"", "\"".repeat(19_999), "\u0001%$".repeat(6000), "card ".repeat(3900), "}".repeat(19_999), "\"@\" ".repeat(4000)}) {
             CardScripts.Result r = assertTimeout(Duration.ofSeconds(2), () -> CardScripts.compileCustom(ID, s, null));
             assertTrue(!r.ok() && r.errors().size() <= 60, r.errors().size() + " messages");
         }

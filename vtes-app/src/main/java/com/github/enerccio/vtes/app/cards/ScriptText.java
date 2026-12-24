@@ -18,7 +18,8 @@ import java.util.regex.Pattern;
 /** The text of scripts as far as the app writes it: a new card's, and a copy's. */
 final class ScriptText {
 
-    private static final Pattern HEADER = Pattern.compile("(?m)^\\s*card\\s+\\d+\\s+\"((?:[^\"\\\\\\n]|\\\\.)*)\"");
+    /** A name is far shorter than what is taken here. */
+    private static final Pattern HEADER = Pattern.compile("(?m)^\\s*card\\s+\\d+\\s+\"((?:[^\"\\\\\\n]|\\\\.){0,300})\"");
     private static final String COPY = "A copy of ";
     private static final int NAME = 60;
 

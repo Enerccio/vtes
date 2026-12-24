@@ -161,6 +161,13 @@ final class EffectTask extends Task {
                     return ask(new Question(x.by(), "effect.select", about(g) + "choose " + x.left() + " more card(s)", options, false));
                 }
                 case Run r -> {
+                    if (r.effect() instanceof Ir.Invoke i && i.primitive().name().equals("enter_combat")) {
+                        // "Enter combat with a minion. At the end of that combat ..." (Abuse of Power): what waits for it is there as it begins
+                        while (!work.isEmpty() && work.getFirst() instanceof Run(Ir.On on)) {
+                            work = work.subList(1, work.size());
+                            run(g, on);
+                        }
+                    }
                     Step s;
                     try {
                         s = run(g, r.effect());

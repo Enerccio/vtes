@@ -225,6 +225,22 @@ class CustomCardsTest {
         assertEquals("division by zero", s.g.skipped().getFirst().why());
     }
 
+    /** An amount below nothing is nothing: a burn does not give, a steal does not turn round. */
+    @Test
+    void lessThanNothingIsNothing() {
+        for (String e : List.of("burn_pool(you, 0 - 3)", "gain_pool(you, 0 - 3)", "move_pool(you, you.prey, 0 - 3)", "burn_blood(v, 0 - 3)", "gain_blood(v, 0 - 3)", "add_blood(v, 0 - 3)",
+                "add_counters(v, 0 - 3)", "remove_counters(v, 0 - 3)", "move_blood(v, w, 0 - 3)", "steal_blood(v, w, 0 - 3)", "damage(v, 0 - 3, unpreventable: true)")) {
+            Scenario s = Scenario.table(with(master(ID, "Less", "effect { choose v: vampire where v.controller == you choose w: vampire where w.controller != you " + e + " }")), "Anna", "Bob");
+            int v = s.ready("Anna", "Mister Schwartz", 4);
+            int w = s.ready("Bob", "Lambach", 4);
+            int pool = s.pool("Anna");
+            int prey = s.pool("Bob");
+            s.g.newCard(ID, 0, Zone.HAND);
+            s.turn("Anna", Phase.MASTER).run("Anna: Less", "Anna: Mister Schwartz", "Anna: Lambach");
+            assertEquals(List.of(4, 4, pool, prey), List.of(s.c(v).counters, s.c(w).counters, s.pool("Anna"), s.pool("Bob")), e + "\n" + s.g.log);
+        }
+    }
+
     @Test
     void numbersStayInReach() {
         Scenario s = play(master(ID, "Blood Tithe", "effect { gain_pool(you, 999 * 999 * 999 * 999) gain_pool(you, 999 * 999) gain_pool(you, 999 * 999) }"))

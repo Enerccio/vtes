@@ -361,6 +361,13 @@ class CustomCardServiceTest {
         assertNotNull(published("Taken by Me", 3).published());
     }
 
+    /** A draft can have anything in quotes on its first line; what is far too long for a name is none. */
+    @Test
+    void aNameWithoutEnd() {
+        assertNull(ScriptText.name("card 1000001 \"" + "a".repeat(15_000) + "\" {"));
+        assertEquals("Blood \"Tithe\"", ScriptText.name("// mine\ncard 1000001 \"Blood \\\"Tithe\\\"\" {"));
+    }
+
     /** Copying any official card gives a card that can be published at once, under another name. */
     @Test
     void everyOfficialCardCanBeCopied() throws Exception {

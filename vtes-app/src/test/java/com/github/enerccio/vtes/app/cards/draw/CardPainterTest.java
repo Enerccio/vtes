@@ -15,6 +15,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Cards as they are drawn without any graphics or fonts but the JDK's: the text's words, lines and size, and the plain card. */
@@ -68,6 +70,9 @@ class CardPainterTest {
         assertEquals("Lock (limited) now i:(this i:is i:a i:reminder).", shown(CardText.of("Lock (limited) now (this is a reminder).", false)));
         assertEquals("Not [known], # nor [Such].", shown(CardText.of("Not [known], [2 CONVICTION] nor [Such].", false)));
         assertEquals("", shown(CardText.of("", false)));
+        assertEquals("i:(or i:a # i:action i:of i:yours) (D)".replace("(D)", "#"), shown(CardText.of("(or a (D) action of yours) (D)", false)));
+        // a bracket that is never closed, in a text as long as a script can be
+        assertTimeout(Duration.ofSeconds(2), () -> CardText.of("(" + "a ".repeat(19_000), false));
     }
 
     @Test

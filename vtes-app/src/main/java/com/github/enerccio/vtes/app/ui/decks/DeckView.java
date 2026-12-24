@@ -122,6 +122,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
 
     public DeckView() {
         setSizeFull();
+        addClassName("page-fill");
         problems.addClassName("deck-problems");
         cards.addClassName("deck-cards");
         cards.setSizeFull();

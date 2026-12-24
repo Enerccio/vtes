@@ -117,22 +117,39 @@ class VtesScript extends HTMLElement {
     this.timer = 0;
     this.rest = 0;
     this.known = [];
-    this.view = new EditorView({
-      parent: root.querySelector('.all'),
-      root,
-      state: EditorState.create({
-        extensions: [lineNumbers(), lintGutter(), highlightActiveLineGutter(), highlightActiveLine(), highlightSpecialChars(), history(), drawSelection(), indentUnit.of('  '), EditorState.tabSize.of(2),
-          indentOnInput(), bracketMatching(), closeBrackets(), syntaxHighlighting(colours), theme, this.language.of(language(new Set(), new Set())), this.locked.of([]),
-          autocompletion({ override: [c => this.complete(c)], maxRenderedOptions: 60 }),
-          keymap.of([...closeBracketsKeymap, ...completionKeymap, ...lintKeymap, ...historyKeymap, ...defaultKeymap, indentWithTab]),
-          EditorView.contentAttributes.of({ 'aria-label': 'Script', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
-          Prec.lowest(EditorView.updateListener.of(u => this.updated(u)))],
-      }),
-    });
+    this.show(EditorState.create({
+      extensions: [lineNumbers(), lintGutter(), highlightActiveLineGutter(), highlightActiveLine(), highlightSpecialChars(), history(), drawSelection(), indentUnit.of('  '), EditorState.tabSize.of(2),
+        indentOnInput(), bracketMatching(), closeBrackets(), syntaxHighlighting(colours), theme, this.language.of(language(new Set(), new Set())), this.locked.of([]),
+        autocompletion({ override: [c => this.complete(c)], maxRenderedOptions: 60 }),
+        keymap.of([...closeBracketsKeymap, ...completionKeymap, ...lintKeymap, ...historyKeymap, ...defaultKeymap, indentWithTab]),
+        EditorView.contentAttributes.of({ 'aria-label': 'Script', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
+        Prec.lowest(EditorView.updateListener.of(u => this.updated(u)))],
+    }));
+  }
+
+  show(state) {
+    this.view = new EditorView({ parent: this.shadowRoot.querySelector('.all'), root: this.shadowRoot, state });
     this.view.contentDOM.addEventListener('blur', () => this.tell());
   }
 
-  connectedCallback() { this.view.requestMeasure(); }
+  connectedCallback() {
+    if (this.gone) {
+      this.gone = false;
+      this.show(this.view.state);
+    }
+    this.view.requestMeasure();
+  }
+
+  // the editor listens to the window and the document: it goes with the element, unless that is only moved
+  disconnectedCallback() {
+    setTimeout(() => {
+      if (!this.isConnected && !this.gone) {
+        this.gone = true;
+        clearTimeout(this.rest);
+        this.view.destroy();
+      }
+    });
+  }
 
   updated(u) {
     if (u.docChanged && !u.transactions.some(t => t.annotation(FROM_SERVER))) {
@@ -210,13 +227,48 @@ class VtesScript extends HTMLElement {
     }
   }
 
-  // puts text in the place of what is selected; before the card's last brace while the caret is still at the very start
-  insert(text) {
-    const end = this.value.lastIndexOf('}');
-    if (this.view.state.selection.main.to === 0 && end > 0) {
-      this.view.dispatch({ changes: { from: end, insert: '\n' }, selection: EditorSelection.cursor(end) });
+  // where the card's rules may stand: {from, to, traits: {from, to}}, or null when the script has no card
+  body() {
+    const doc = this.value;
+    let depth = 0, from = -1, to = -1, traits = null, last = '';
+    for (const m of doc.matchAll(/"""[^]*?(?:"""|$)|"(?:[^"\\\n]|\\.)*"?|\/\/.*|\/\*[^]*?(?:\*\/|$)|[{}]|\w+/g)) {
+      const t = m[0];
+      if (t[0] === '/') continue;
+      if (t === '{') {
+        depth++;
+        if (depth === 1 && from < 0) from = m.index + 1;
+      } else if (t === '}') {
+        depth--;
+        if (depth === 1 && traits && traits.to < 0) traits.to = m.index + 1;
+        if (depth === 0) to = m.index;
+      } else if (depth === 1 && t === 'traits' && !traits) {
+        traits = { from: m.index, to: -1 };
+      }
     }
-    this.view.dispatch(this.view.state.replaceSelection(text), { scrollIntoView: true, userEvent: 'input' });
+    if (from < 0) return null;
+    if (to < 0) to = Math.max(from, doc.lastIndexOf('}'));
+    return { from, to, traits };
+  }
+
+  // puts text in the place of what is selected, before the word the caret stands in; before the card's last brace when
+  // the caret is not among the card's rules
+  insert(text) {
+    const doc = this.value;
+    const body = this.body();
+    let { from, to } = this.view.state.selection.main;
+    let before = '', after = '';
+    const inTraits = body && body.traits && to > body.traits.from && (body.traits.to < 0 || from < body.traits.to);
+    if (body && (from < body.from || to > body.to || inTraits)) {
+      from = to = body.to;
+      const line = doc.slice(doc.lastIndexOf('\n', to - 1) + 1, to);
+      if (line.trim()) before = '\n';
+      if (!text.endsWith('\n')) after = '\n';
+    } else {
+      if (from === to) while (/\w/.test(doc[from - 1] || '') && /\w/.test(doc[to] || '')) to = --from;
+      if (/[\w)}]/.test(doc[from - 1] || '')) before = ' ';
+      if (/\w/.test(doc[to] || '') && !text.endsWith('\n')) after = ' ';
+    }
+    this.view.dispatch({ changes: { from, to, insert: before + text + after }, selection: EditorSelection.cursor(from + before.length + text.length), scrollIntoView: true, userEvent: 'input' });
     this.view.focus();
   }
 

@@ -100,7 +100,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 ## Statements
 
 Statements in a block run **in order**, each a full event through the pipeline: one statement per sentence of card
-text. Effects joined by "and" in one sentence go in `together { … }` (one event batch, all or nothing).
+text. An `on` that follows `enter_combat` waits from the beginning of that combat (Abuse of Power: "At the end of that combat ..."). Effects joined by "and" in one sentence go in `together { … }` (one event batch, all or nothing).
 This is ENGINE-CONV-002 (`design.md`).
 
 | Statement | Meaning |
@@ -113,8 +113,8 @@ This is ENGINE-CONV-002 (`design.md`).
 | `let x = <expr>` | Names a value. |
 | `may [by <methuselah>] { … }` | Optional ("may", "can"): a decision of the controller, or of `by` ("that Methuselah can move 1 blood": Blood Trade). |
 | `either [by <methuselah>] { … } or { … }` | The controller (or `by`) picks one: "that Methuselah burns 1 pool unless they burn a vampire" (Antediluvian Awakening) is `either by turn_player`. |
-| `lasting <scope> { … }` | Modifiers, `on` triggers and `grant`s that hold for `action combat round first_round turn referendum game next_unlock`. |
-| `on <event> [if <bool>] { … }` | A delayed trigger, alive as long as the enclosing scope (by default the current action). |
+| `lasting <scope> { … }` | Modifiers and `grant`s that hold for `action combat round first_round turn referendum game next_unlock`. |
+| `on <event> [if <bool>] { … }` | A delayed trigger. It waits until the current action is over; an event of the turn's course (`on discard_phase(you)`) until the end of the turn; `on turn_begins` until it comes. It does not stand in a `lasting`. |
 | `grant ["label"] { … }` | Gives an ability for the enclosing `lasting` scope. |
 
 A `may` that is the whole body of an `on replacing` trigger is the choice offered beside the normal replacement draw
@@ -122,7 +122,7 @@ A `may` that is the whole body of an `on replacing` trigger is the choice offere
 
 Where statements are allowed: `effect`, `terms`, `passes` and trigger bodies take effects and modifiers (a modifier
 there lasts the current action); `cost` takes costable primitives, `choose`, `either`, `together`; `static` and `act`
-take modifiers only; `lasting` takes modifiers, `on` and `grant`.
+take modifiers only; `lasting` takes modifiers and `grant`.
 
 ## Expressions and names
 
@@ -144,7 +144,7 @@ Constants: clans (`Toreador`, `Tremere_antitribu`; `Follower_of_Set` is the Mini
 (`prince`, `justicar`, `inner_circle`), action kinds (`bleed`, `political`), card types (`Equipment`, `Action_Modifier`).
 
 Costs of X: `blood_cost: X` or `pool_cost: X`. The player chooses X as the card is played, from 0 up to what they can
-pay (G00032), and `requires` narrows it (Monkey Wrench: `requires X >= 1 and X <= 3`); Awe's votes are `votes(2 * X + 1)`.
+pay (G00032; not for equipment and retainers, which are not offered with such a cost), and `requires` narrows it (Monkey Wrench: `requires X >= 1 and X <= 3`); Awe's votes are `votes(2 * X + 1)`.
 
 Titles: `title(bearer, prince, city: "Berlin")` on a card representing a title. A vampire holds one title (the latest
 gained replaces the one it had), and two claiming the same city contest it (no title for either). `capacity(bearer, +1)`
@@ -785,7 +785,7 @@ is one card with an id from 1,000,000 to 8,388,607, and has at most:
 |---|---|
 | The script | 20,000 characters, 300 statements |
 | Brackets in each other; `else if` in a row; operators in one expression (a dot is one) | 40; 40; 200 |
-| A number; a text in quotes; the card's text | 999; 200 characters, without `@` and `\|`; 2,000 characters |
+| A number; a text in quotes; the card's text, the only one in three quotes | 999; 200 characters, without `@` and `\|`; 2,000 characters |
 | Modes | 12, or 4 with `combine_modes` (every set of them becomes a mode) |
 | Abilities, triggers, statics and strikes together; tags; targets of a play | 20; 20; 4 |
 | `for each` in each other; `choose` with a body in each other | 3; 6 |
@@ -793,8 +793,8 @@ is one card with an id from 1,000,000 to 8,388,607, and has at most:
 | Capacity; costs, life, strength, bleed | 1 to 11; 20 |
 | The name | 60 characters, without `@`, `\|`, control and direction marks |
 
-It has no `native` and no `ruling`. Every official script but for its rulings passes these checks. Two things get a warning: a `requirement` without `requires`, and an `act` on a card whose type is
-not played as an action.
+It has no `native` and no `ruling`. Every official script but for its rulings passes these checks. Three things get a warning: a `requirement` without `requires`, equipment or a retainer with a cost of X,
+and an `act` on a card whose type is not played as an action.
 
 ## Adding a card
 

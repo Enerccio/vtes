@@ -67,6 +67,7 @@ public class CollectionView extends VerticalLayout implements CardFinder.Host {
 
     public CollectionView() {
         setSizeFull();
+        addClassName("page-fill");
         try {
             cards = collection.cards();
         } catch (Exception e) {

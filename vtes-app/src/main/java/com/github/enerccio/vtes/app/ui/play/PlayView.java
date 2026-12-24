@@ -206,6 +206,7 @@ public class PlayView extends VerticalLayout {
 
     public PlayView() {
         setSizeFull();
+        addClassName("page-fill");
         setPadding(true);
         setSpacing(true);
 

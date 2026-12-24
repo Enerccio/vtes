@@ -189,6 +189,53 @@ class BloodlinesRulingsTest {
         assertEquals("Anna", blocked.edge(), "a blocked action is not paid for: " + log(blocked));
     }
 
+    /**
+     * The cost in an action card's text as any other: only who can pay it takes the action (Rulebook p. 8), and when it can't be
+     * paid any more as the action succeeds, there is no effect (G00077).
+     */
+    @Test
+    void theCostInAnActionCardsTextMustBePayable() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ariel", 0);
+        s.c(s.ready("Anna", "Tamoszius", 3)).locked = true;
+        s.hand("Anna", "Panacea");
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().noneMatch(o -> o.contains("Panacea")), s.labels().toString());
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        int ariel = t.ready("Anna", "Ariel", 1);
+        int young = t.ready("Anna", "Tamoszius", 3);
+        t.c(young).locked = true;
+        t.hand("Anna", "Panacea");
+        t.turn("Anna", Phase.MINION).until("Anna: Ariel plays Panacea [aus]").until("Anna: Tamoszius");
+        t.c(ariel).counters = 0;
+        t.run();
+        assertTrue(log(t).contains("its cost can't be paid in full"), log(t));
+        assertTrue(t.c(young).locked, log(t));
+
+        // it fizzles for its target: the cost is paid (G00078)
+        Scenario u = Scenario.table("Anna", "Bob");
+        ariel = u.ready("Anna", "Ariel", 2);
+        young = u.ready("Anna", "Tamoszius", 3);
+        u.c(young).locked = true;
+        u.hand("Anna", "Panacea");
+        u.turn("Anna", Phase.MINION).until("Anna: Ariel plays Panacea [aus]").until("Anna: Tamoszius");
+        u.g.burn(young);
+        u.run();
+        assertTrue(log(u).contains("fizzles"), log(u));
+        assertEquals(1, u.c(ariel).counters, log(u));
+    }
+
+    /** "Pariah cannot take undirected actions other than hunting": one with a cost of X (Bloodlust) neither. */
+    @Test
+    void pariahTakesNoUndirectedActionOfX() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Pariah", 4);
+        s.hand("Anna", "Bloodlust");
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().noneMatch(o -> o.contains("Bloodlust")), s.labels().toString());
+    }
+
     /** Riddle Phantastique with no counters burns at once (LSJ 20070307). */
     @Test
     void riddlePhantastiqueWithNoCounters() {

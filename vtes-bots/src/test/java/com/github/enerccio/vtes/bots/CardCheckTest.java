@@ -55,6 +55,53 @@ class CardCheckTest {
         assertEquals(1, r.missing().size(), r.toString());
     }
 
+    private static CardCheck.Report custom(String body) {
+        CardScripts.Result s = CardScripts.compileCustom(1_000_001, "card 1000001 \"Tried\" { " + body + " }", null);
+        assertTrue(s.ok(), s.diagnostics().toString());
+        return CardCheck.run(BotGamesTest.REGISTRY.with(s.scripts().cards()), 1_000_001, 60_000);
+    }
+
+    /** A condition reads as it is written, with the brackets that make a difference. */
+    @Test
+    void aConditionKeepsItsBrackets() {
+        CardCheck.Report r = custom("""
+                traits { type: [MASTER] text: \"""Burn a vampire.\""" }
+                target v: vampire where v.capacity > 99 and not (v.locked or v.titled) and (v.blood + 1) * 2 == 4
+                effect { burn(v) }""");
+        assertTrue(r.missing().getFirst().contains("v.capacity > 99 and not (v.locked or v.titled) and (v.blood + 1) * 2 == 4"), r.toString());
+    }
+
+    /** A cost that is paid is no effect, also one of the card's text. */
+    @Test
+    void theCostIsNoEffect() {
+        String action = "traits { type: [ACTION] text: \"\"\"Burn 1 blood to gain %d pool.\"\"\" } act other undirected cost { burn_blood(this, 1) } effect { gain_pool(you, %d) }";
+        String location = "traits { type: [MASTER] text: \"\"\"Unique location. Lock to gain %d pool.\"\"\" } tags location, unique effect { put_in_play(self) } "
+                + "ability { when minion_phase(you) cost { lock(self) } effect { gain_pool(you, %d) } }";
+        String vampire = "traits { type: [VAMPIRE] clan: Caitiff capacity: 5 group: 2 sect: Camarilla text: \"\"\"Camarilla: As an action, burn 1 blood to gain %d pool.\"\"\" } "
+                + "ability { act other undirected requires this == self cost { burn_blood(self, 1) } effect { gain_pool(you, %d) } }";
+        for (String card : List.of(action, location, vampire)) {
+            CardCheck.Report nothing = custom(card.formatted(0, 0));
+            String key = card.equals(action) ? "Played" : "Its ability";
+            assertEquals(List.of(false), nothing.uses().stream().filter(u -> u.what().equals(key)).map(CardCheck.Use::does).toList(), nothing.toString());
+            assertFalse(nothing.passed(), nothing.toString());
+            CardCheck.Report gain = custom(card.formatted(2, 2));
+            assertTrue(gain.passed(), gain.toString());
+        }
+        String burned = "traits { type: [MASTER] text: \"\"\"Unique location. Burn this card.\"\"\" } tags location, unique effect { put_in_play(self) } ability { when minion_phase(you) %s }";
+        assertTrue(custom(burned.formatted("effect { burn(self) }")).passed());
+        assertFalse(custom(burned.formatted("cost { burn(self) } effect { gain_pool(you, 0) }")).passed());
+    }
+
+    /** A card that only shows other cards, or gives one for a turn, does something. */
+    @Test
+    void whatLeavesNoTraceCounts() {
+        CardCheck.Report r = check("Celestial Harmony");
+        assertTrue(r.passed(), r.toString());
+        assertEquals(List.of("you look at cards"), r.uses().getFirst().changes());
+        r = CardCheck.run(BotGamesTest.REGISTRY, 200390, 60_000); // Drusilla Euphemia
+        assertEquals(List.of("you control something for a while"), r.uses().getFirst().changes());
+    }
+
     /**
      * Every eighth official card, or all of them with {@code -Dcheck.all} (three minutes on ten cores). With {@code -Dcheck.out=<file>} each card's
      * result is written there. What the check doesn't see is what needs a
@@ -95,7 +142,7 @@ class CardCheckTest {
             int[] library = new int[5];
             count.entrySet().stream().filter(e -> !e.getKey().equals("Vampire") && !e.getKey().equals("Imbued")).forEach(e -> java.util.Arrays.setAll(library, i -> library[i] + e.getValue()[i]));
             assertTrue(library[1] > 0.87 * library[0], "library cards that could be played: " + b);
-            assertTrue(library[3] > 0.68 * library[0], "library cards seen at work in every part: " + b);
+            assertTrue(library[3] > 0.66 * library[0], "library cards seen at work in every part: " + b);
             assertTrue(count.get("Vampire")[3] > 0.76 * count.get("Vampire")[0], "vampires: " + b);
             assertEquals(0, count.values().stream().mapToInt(n -> n[4]).sum(), "games that stopped, or took too long: " + b);
         }

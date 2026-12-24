@@ -55,7 +55,7 @@ record CardText(List<Paragraph> paragraphs) {
     private static final Pattern CONVICTION = Pattern.compile("([1-9]) CONVICTION");
     private static final Pattern CARD_NAME = Pattern.compile("(?<![\\p{L}\\p{N}])/(\\p{L}[^/\\n]{0,40})/(?![\\p{L}\\p{N}])");
     /** A reminder in brackets; a word or two in brackets, as "(limited)", is no reminder. */
-    private static final Pattern REMINDER = Pattern.compile("\\((?!D\\))[^()\\n]*\\s[^()\\n]*\\s(?:[^()\\n]|\\(D\\))*\\)");
+    private static final Pattern REMINDER = Pattern.compile("\\((?!D\\))(?=[^()\\n]*\\s[^()\\n]*\\s)(?:[^()\\n]++|\\(D\\))*+\\)");
     /** What a vampire is, before what he does. */
     private static final Pattern STATUS = Pattern.compile("(?:Advanced, )?(?:Camarilla|Sabbat|Anarch|Independent|Laibon)\\b[^:\\n]{0,110}?(?::|$)");
     private static final Pattern SECT = Pattern.compile("(?:Advanced, )?(?:Camarilla|Sabbat|Anarch|Independent|Laibon)\\b[^:.\\n]{0,60}\\.");

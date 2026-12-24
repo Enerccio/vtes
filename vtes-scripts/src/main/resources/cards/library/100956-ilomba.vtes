@@ -6,10 +6,17 @@ Put Ilomba on any minion (this is a +1 stealth (D) action if that minion is cont
   }
   requires this.sect == Laibon
   holding_limit 1
-  // "Put Ilomba on any minion": employed by the acting Laibon, or on another Methuselah's minion as a +1 stealth (D)
-  // action, as Charnas the Imp
-  act employ directed at p: methuselah where p != you { stealth(+1) }
-  target t: minion where t.ready and t.controller == p
-  effect { put_on(self, t); set_counters(self, 1) }
+  // "Put Ilomba on any minion": on one of yours, or on another Methuselah's minion as a +1 stealth (D) action, as
+  // Charnas the Imp
+  mode "yours" {
+    act employ undirected
+    target t: minion where t.ready and t.controller == you
+    effect { put_on(self, t); set_counters(self, 1) }
+  }
+  mode "another's" {
+    act employ directed at p: methuselah where p != you { stealth(+1) }
+    target t: minion where t.ready and t.controller == p
+    effect { put_on(self, t); set_counters(self, 1) }
+  }
   static { life_from_bearer(self) }
 }

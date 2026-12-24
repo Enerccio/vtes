@@ -122,9 +122,25 @@ final class CardWords {
             case Ir.Var v -> v.name();
             case Ir.Prop p -> source(p.target()) + "." + p.property().name() + arguments(p.args());
             case Ir.Query q -> q.primitive().name() + (q.args().stream().allMatch(java.util.Objects::isNull) ? "()" : arguments(q.args()));
-            case Ir.Unary u -> u.op().equals("not") ? "not " + source(u.operand()) : u.op() + source(u.operand());
-            case Ir.Binary b -> source(b.left()) + " " + b.op() + " " + source(b.right());
+            case Ir.Unary u -> (u.op().equals("not") ? "not " : u.op()) + part(u.operand(), u.op().equals("not") ? 3 : 6);
+            case Ir.Binary b -> part(b.left(), binds(b)) + " " + b.op() + " " + part(b.right(), binds(b) + 1);
             case Ir.In in -> source(in.value()) + " in {" + in.options().stream().map(CardWords::source).collect(Collectors.joining(", ")) + "}";
+        };
+    }
+
+    /** A part of an expression, in brackets when it would be read otherwise without them. */
+    private static String part(Ir.Expr e, int least) {
+        return e instanceof Ir.Binary b && binds(b) < least ? "(" + source(e) + ")" : source(e);
+    }
+
+    /** What binds tighter has the higher number. */
+    private static int binds(Ir.Binary b) {
+        return switch (b.op()) {
+            case "or" -> 1;
+            case "and" -> 2;
+            case "+", "-" -> 4;
+            case "*", "/", "%" -> 5;
+            default -> 3;
         };
     }
 

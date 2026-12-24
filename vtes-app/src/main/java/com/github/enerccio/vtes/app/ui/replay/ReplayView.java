@@ -123,6 +123,7 @@ public class ReplayView extends VerticalLayout {
 
     public ReplayView() {
         setSizeFull();
+        addClassName("page-fill");
         setPadding(true);
         setSpacing(true);
 
@@ -172,6 +173,7 @@ public class ReplayView extends VerticalLayout {
         });
         flip.setTooltipText("In the turned layout, draw the cards of the seats facing away from you upside down, so they read straight");
         flip.addValueChangeListener(e -> table.flip(e.getValue()));
+        options2.setWrap(true);
         options2.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         saved.setLabel("Saved games");
         saved.setWidth("32em");
@@ -191,6 +193,7 @@ public class ReplayView extends VerticalLayout {
         reload.setTooltipText("Look for saved games again");
         refreshSaved();
         HorizontalLayout savedRow = new HorizontalLayout(saved, load, carryOn, reload);
+        savedRow.setWrap(true);
         savedRow.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         setup = new VerticalLayout(options2, seatRow, savedRow);
         setup.setPadding(false);
@@ -214,6 +217,7 @@ public class ReplayView extends VerticalLayout {
         forward.setTooltipText("Step forward (→)");
         last.setTooltipText("To the end");
         HorizontalLayout controls = new HorizontalLayout(first, back, play, forward, last, position);
+        controls.setWrap(true);
         controls.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         HorizontalLayout footer = new HorizontalLayout(controls, result);
         footer.setWidthFull();

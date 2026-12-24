@@ -1464,6 +1464,66 @@ class OpenRulingsTest {
         assertEquals(Zone.HAND, s.c(other).zone(), log(s));
     }
 
+    /** "Put Ilomba on any minion": on one of yours too, also when the others have none. */
+    @Test
+    void ilombaOnOnesOwnMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adhiambo", 3);
+        int mystic = s.ready("Anna", "Vagabond Mystic", 1);
+        int ilomba = s.card("Anna", "Ilomba", Zone.HAND);
+        s.turn("Anna", Phase.MINION);
+        assertEquals(1, s.labels().stream().filter(o -> o.startsWith("Adhiambo") && o.contains("Ilomba")).count(), s.labels().toString());
+        s.run("Anna: Adhiambo plays Ilomba", "Anna: Vagabond Mystic");
+        assertEquals(mystic, s.c(ilomba).host(), log(s));
+        assertEquals(1, s.c(ilomba).counters, log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Adhiambo", 3);
+        mystic = t.ready("Anna", "Vagabond Mystic", 1);
+        int swarm = t.card("Anna", "Swarm", Zone.HAND);
+        t.turn("Anna", Phase.MINION).run("Anna: Adhiambo plays Swarm", "Anna: Anna", "Anna: Vagabond Mystic");
+        assertEquals(mystic, t.c(swarm).host(), log(t));
+        assertEquals(1, t.c(swarm).counters, log(t));
+    }
+
+    /** With one minion card in the ash heap Undele's terms can't be met: "move two minion cards" (G00158). */
+    @Test
+    void undeleNeedsTwoCards() {
+        for (int cards : new int[] {1, 2}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Undele", 6);
+            for (int i = 0; i < cards; i++) {
+                s.card("Anna", "Raven Spy", Zone.ASH_HEAP);
+            }
+            s.turn("Anna", Phase.MINION);
+            assertEquals(cards == 2, s.labels().stream().anyMatch(o -> o.startsWith("Undele calls a referendum")), s.labels().toString());
+        }
+    }
+
+    /** "Choose an ally or retainer. If the acting Laibon is a magaji, choose up to two": the second choice reads the first. */
+    @Test
+    void theSecretMustBeKeptByAnyLaibon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adhiambo", 3);
+        s.ready("Bob", "Vagabond Mystic", 1);
+        s.hand("Anna", "Secret Must Be Kept, The");
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().anyMatch(o -> o.contains("Secret Must Be Kept")), s.labels().toString());
+    }
+
+    /** "At the end of that combat, if only one combatant is ready, the controller of the opposing minion burns 1 pool" (Abuse of Power). */
+    @Test
+    void abuseOfPowerAtTheEndOfItsCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Berenguela, The Vicious", 6);
+        int other = s.ready("Bob", "Mister Schwartz", 0);
+        s.hand("Anna", "Abuse of Power");
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: plays Abuse of Power", "Anna: Bob", "Anna: Mister Schwartz");
+        assertEquals(Zone.TORPOR, s.c(other).zone(), log(s));
+        assertEquals(pool - 1, s.pool("Bob"), log(s));
+    }
+
     /**
      * Lord of Serenity [for] chooses its vampires as it is announced, and fizzles only when none of them is in torpor
      * any more as it resolves (G00080): with one of the two gone it rescues the other; with both gone it fizzles.

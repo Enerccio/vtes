@@ -31,6 +31,8 @@ public final class CustomChecks {
     public static final int LAST_ID = (1 << 23) - 1;
 
     static final int CHARACTERS = 20_000;
+    /** More of them help nobody. */
+    static final int MESSAGES = 20;
     static final int BRACKETS = 40;
     static final int OPERATORS = 200;
     static final int ELSE_IFS = 40;
@@ -69,12 +71,24 @@ public final class CustomChecks {
                     + CHARACTERS + " are allowed"));
             return out;
         }
+        return tokens(file, source, true);
+    }
+
+    /** What the parser itself could not take: brackets, operators and 'else if' in too great numbers. */
+    static List<Diagnostic> shape(String file, String source) {
+        return tokens(file, source, false);
+    }
+
+    /** @param words whether the numbers and the texts in quotes are looked at too */
+    private static List<Diagnostic> tokens(String file, String source, boolean words) {
+        List<Diagnostic> out = new ArrayList<>();
         VtesLexer lexer = new VtesLexer(CharStreams.fromString(source, file));
         lexer.removeErrorListeners();
         int depth = 0;
         int operators = 0;
         int elseIfs = 0;
         String last = "";
+        String beforeLast = "";
         boolean ended = false; // the last token can end an expression
         for (Token t = lexer.nextToken(); t.getType() != Token.EOF; t = lexer.nextToken()) {
             String s = t.getText();
@@ -104,17 +118,24 @@ public final class CustomChecks {
                 default -> {
                 }
             }
-            if (t.getType() == VtesLexer.INT && !last.equals("card") && (s.length() > 9 || Integer.parseInt(s) > NUMBER)) {
+            if (words && t.getType() == VtesLexer.INT && !last.equals("card") && (s.length() > 9 || Integer.parseInt(s) > NUMBER)) {
                 out.add(error(file, t, "the number " + shortened(s) + " is too large: at most " + NUMBER));
             }
-            if (t.getType() == VtesLexer.STRING && s.length() > STRING + 2) {
+            if (words && t.getType() == VtesLexer.STRING && s.length() > STRING + 2) {
                 out.add(error(file, t, "the text in quotes is too long: at most " + STRING + " characters"));
             }
             // the engine joins these to a counter's kind and to what a card does
-            if (t.getType() == VtesLexer.STRING && (s.contains("@") || s.contains("|"))) {
+            if (words && t.getType() == VtesLexer.STRING && (s.contains("@") || s.contains("|"))) {
                 out.add(error(file, t, "'@' and '|' are not allowed in quotes"));
             }
+            if (words && t.getType() == VtesLexer.TEXT && !(depth == 2 && last.equals(":") && beforeLast.equals("text"))) {
+                out.add(error(file, t, "only the card's text stands in three quotes"));
+            }
+            if (out.size() >= MESSAGES) {
+                return out;
+            }
             ended = begins || s.equals(")");
+            beforeLast = last;
             last = s;
         }
         return out;
@@ -229,6 +250,9 @@ public final class CustomChecks {
         }
         if (t.requirement() != null && !requires(decl.members())) {
             out.add(Diagnostic.warning(pos, "a card with a 'requirement' is not offered until 'requires' says what must hold"));
+        }
+        if (("X".equals(t.poolCost()) || "X".equals(t.bloodCost())) && (t.types().contains(CardType.EQUIPMENT) || t.types().contains(CardType.RETAINER))) {
+            out.add(Diagnostic.warning(pos, "equipment and retainers with a cost of X are not offered: give the card a number as its cost"));
         }
         if (t.clans().size() > CLANS) {
             out.add(Diagnostic.error(pos, "at most " + CLANS + " clans"));

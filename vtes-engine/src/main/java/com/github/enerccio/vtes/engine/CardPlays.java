@@ -850,7 +850,11 @@ final class CardPlays {
                         continue;
                     }
                     try {
-                        ActionPlay a = ally ? recruit(g, seat, program, c, i, m, xCost(program) ? 0 : -1) : retainer ? employ(g, seat, program, c, i, m)
+                        // a retainer with an action of its own (Charnas the Imp: "a +1 stealth (D) action if the target
+                        // minion is controlled by another Methuselah") is offered as that action, with its targets
+                        boolean own = retainer && !program.modes().isEmpty() && program.modes().get(i).play() != null
+                                && program.modes().get(i).play().act() != null;
+                        ActionPlay a = own ? null : ally ? recruit(g, seat, program, c, i, m, xCost(program) ? 0 : -1) : retainer ? employ(g, seat, program, c, i, m)
                                 : equipment ? equip(g, seat, program, c, m)
                                 : political ? political(g, seat, program, c, i, m, xCost(program) ? 0 : -1)
                                 : action(g, seat, program, c, i, m, xCost(program) || program.tags().contains("announced_count") ? 0 : -1);
@@ -864,18 +868,14 @@ final class CardPlays {
                             for (int x = 0; x <= top; x++) {
                                 ActionPlay ax = political ? political(g, seat, program, c, i, m, x) : ally ? recruit(g, seat, program, c, i, m, x)
                                         : action(g, seat, program, c, i, m, x);
-                                if (ax != null && g.mayTake(m, "card:" + program.id())) {
+                                if (ax != null && mayTake(g, seat, program, ax, x)) {
                                     out.add(new ActionPlay(ax.card(), ax.mode(), ax.minion(), ax.kind(), ax.target(),
                                             ax.label() + " (X = " + x + ")", ":x" + x));
                                 }
                             }
                             continue;
                         }
-                        if (a != null && g.mayTake(m, "card:" + program.id())
-                                && !(a.kind().equals("bleed") && a.target() >= 0 && Statics.cannotBleed(g, m, a.target()))
-                                && !(directed(program, i) && Statics.has(g, "cannot_take_directed_actions", m))
-                                && !(!directed(program, i) && !a.kind().equals("hunt")
-                                && Statics.has(g, "cannot_take_undirected_actions", m))) {
+                        if (a != null && mayTake(g, seat, program, a, -1)) {
                             // "the controller can choose how he meets it" (Vlad Tepes, PIB 20150306): an action of its own
                             // for each title he may meet the requirements as
                             List<String> titles = asIfTitles(g, seat, new Play(c, i, m));
@@ -888,13 +888,9 @@ final class CardPlays {
                                 out.add(a);
                             }
                         }
-                        // a retainer with an action of its own (Charnas the Imp: "a +1 stealth (D) action if the target
-                        // minion is controlled by another Methuselah") is offered as that action too
-                        if (retainer && !program.modes().isEmpty() && program.modes().get(i).play() != null
-                                && program.modes().get(i).play().act() != null) {
+                        if (own) {
                             ActionPlay b = action(g, seat, program, c, i, m, -1);
-                            if (b != null && g.mayTake(m, "card:" + program.id())) {
-                                // an id of its own beside the employ's
+                            if (b != null && mayTake(g, seat, program, b, -1)) {
                                 out.add(new ActionPlay(b.card(), b.mode(), b.minion(), b.kind(), b.target(), b.label(), ":own"));
                             }
                         }
@@ -905,6 +901,30 @@ final class CardPlays {
             }
         }
         return out;
+    }
+
+    /** Whether nothing keeps the minion from that action, and the cost in the card's own text can be paid. */
+    private static boolean mayTake(Game g, int seat, Ir.CardProgram program, ActionPlay a, int x) {
+        int m = a.minion();
+        boolean directed = directed(program, a.mode());
+        if (!g.mayTake(m, "card:" + program.id())
+                || a.kind().equals("bleed") && a.target() >= 0 && Statics.cannotBleed(g, m, a.target())
+                || directed && Statics.has(g, "cannot_take_directed_actions", m)
+                || !directed && !a.kind().equals("hunt") && Statics.has(g, "cannot_take_undirected_actions", m)) {
+            return false;
+        }
+        Ir.Play play = program.modes().isEmpty() ? null : program.modes().get(a.mode()).play();
+        if (play == null || empty(play.cost())) {
+            return true;
+        }
+        Map<String, Object> env = env(g, seat, new Play(a.card(), a.mode(), m, x));
+        env.remove("action");
+        List<Ir.Target> targets = new ArrayList<>();
+        if (play.act() != null && play.act().at() != null) {
+            targets.add(play.act().at());
+        }
+        targets.addAll(play.targets());
+        return Abilities.exists(g, targets, 0, env, e -> Abilities.payable(g, play.cost(), e));
     }
 
     /**
@@ -1146,20 +1166,67 @@ final class CardPlays {
     }
 
     static boolean termsPossible(Game g, Ir.Effect terms, Map<String, Object> env) {
-        return switch (terms) {
-            case null -> true;
-            case Ir.Seq s -> s.steps().stream().allMatch(x -> termsPossible(g, x, env));
-            case Ir.Together t -> t.parts().stream().allMatch(x -> termsPossible(g, x, env));
-            case Ir.Choose c -> !Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), env).isEmpty();
+        return termsPossible(g, terms == null ? List.of() : List.of(terms), env);
+    }
+
+    /** The steps in their order: a later choice may name an earlier one ("move two cards": {@code b != a}, Undele). */
+    private static boolean termsPossible(Game g, List<Ir.Effect> steps, Map<String, Object> env) {
+        if (steps.isEmpty()) {
+            return true;
+        }
+        List<Ir.Effect> rest = steps.subList(1, steps.size());
+        return switch (steps.getFirst()) {
+            case Ir.Seq s -> termsPossible(g, joined(s.steps(), rest), env);
+            case Ir.Together t -> termsPossible(g, joined(t.parts(), rest), env);
+            case Ir.Choose c -> {
+                List<Object> found = Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), env);
+                if (c.body() != null || !names(rest, c.name())) {
+                    yield !found.isEmpty() && termsPossible(g, rest, env);
+                }
+                yield found.stream().anyMatch(o -> {
+                    Map<String, Object> e = new HashMap<>(env);
+                    e.put(c.name(), o);
+                    return termsPossible(g, rest, e);
+                });
+            }
             // "allocate 5 points among two or more other Methuselahs" needs that many recipients (Camarilla's Iron
             // Fist can't be played with one opponent left: LSJ 20100129)
             case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("allocate") -> {
                 List<Ir.Expr> a = q.args();
                 int min = a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 1;
                 int excluded = a.size() > 2 && a.get(2) != null ? 1 : 0;
-                yield g.alive().size() - excluded >= min;
+                yield g.alive().size() - excluded >= min && termsPossible(g, rest, env);
             }
-            default -> true;
+            default -> termsPossible(g, rest, env);
+        };
+    }
+
+    private static List<Ir.Effect> joined(List<Ir.Effect> first, List<Ir.Effect> rest) {
+        List<Ir.Effect> out = new ArrayList<>(first);
+        out.addAll(rest);
+        return out;
+    }
+
+    /** Whether a choice among these steps names {@code name}. */
+    private static boolean names(List<Ir.Effect> steps, String name) {
+        return steps.stream().anyMatch(e -> switch (e) {
+            case Ir.Seq s -> names(s.steps(), name);
+            case Ir.Together t -> names(t.parts(), name);
+            case Ir.Choose c -> names(c.zone(), name) || names(c.where(), name);
+            case null, default -> false;
+        });
+    }
+
+    private static boolean names(Ir.Expr e, String name) {
+        return switch (e) {
+            case null -> false;
+            case Ir.Var v -> v.name().equals(name);
+            case Ir.Prop p -> names(p.target(), name) || p.args().stream().anyMatch(x -> names(x, name));
+            case Ir.Query q -> q.args().stream().anyMatch(x -> names(x, name));
+            case Ir.Binary x -> names(x.left(), name) || names(x.right(), name);
+            case Ir.Unary x -> names(x.operand(), name);
+            case Ir.In x -> names(x.value(), name) || x.options().stream().anyMatch(o -> names(o, name));
+            default -> false;
         };
     }
 

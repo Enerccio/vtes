@@ -479,6 +479,7 @@ final class Abilities {
                                 || play.condition() != null && !Eval.bool(g, play.condition(), env)
                                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
                                 || !payable(g, play.cost(), env)
+                                || play.act().kind().equals("political") && !CardPlays.termsPossibleFor(g, play.terms(), env, m, seat)
                                 || !exists(g, actionTargets(play), 0, env, e -> limitsOk(g, play.limits(), e, card, -1, seat))
                                 || !Choices.targetsExist(g, actionTargets(play), 0, env, seat)) {
                             continue;

@@ -208,8 +208,11 @@ public final class ScriptTraits {
     /** Compiles the block on its own. */
     private void values() {
         String alone = "card 1 \"x\" { traits {" + script.substring(open, close) + "} }";
-        ScriptParser.Result r = ScriptParser.parse("traits", alone);
-        List<Diagnostic> found = new ArrayList<>(r.diagnostics());
+        List<Diagnostic> found = new ArrayList<>(CustomChecks.shape("traits", alone));
+        ScriptParser.Result r = found.isEmpty() ? ScriptParser.parse("traits", alone) : null;
+        if (r != null) {
+            found.addAll(r.diagnostics());
+        }
         if (found.isEmpty()) {
             traits = new TraitCompiler(found, true).compile(r.cards().getFirst());
         }

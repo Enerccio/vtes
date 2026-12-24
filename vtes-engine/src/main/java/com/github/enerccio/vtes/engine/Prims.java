@@ -851,6 +851,11 @@ final class Prims {
         return Math.max(-MOST, Math.min(MOST, Eval.integer(g, e, env)));
     }
 
+    /** How much an effect gains, burns, moves, deals or prevents: less than nothing is nothing. */
+    static int amount(Game g, Ir.Expr e, Map<String, Object> env) {
+        return Math.max(0, intArg(g, e, env));
+    }
+
     /** What a primitive's pool change is logged with: the card whose effect it is. */
     private static String cause(Game g, int source) {
         return source >= 0 ? g.name(source) : null;
@@ -996,7 +1001,7 @@ final class Prims {
             case "burn_blood" -> {
                 int m = cardArg(g, a.get(0), env);
                 CardInstance c = g.card(m);
-                int amount = Math.min(c.counters, intArg(g, a.get(1), env));
+                int amount = Math.min(c.counters, amount(g, a.get(1), env));
                 if (amount > 0) {
                     String cause = cause(g, source);
                     g.log(g.name(m) + " burns " + amount + (g.isVampire(m) ? " blood" : g.isMinion(m) ? " life" : " counters")
@@ -1009,8 +1014,8 @@ final class Prims {
                     g.burnAtNoLife(m);
                 }
             }
-            case "burn_pool" -> g.burnPool(seatArg(g, a.get(0), env), intArg(g, a.get(1), env), cause(g, source));
-            case "gain_blood" -> gain(g, cardArg(g, a.get(0), env), intArg(g, a.get(1), env));
+            case "burn_pool" -> g.burnPool(seatArg(g, a.get(0), env), amount(g, a.get(1), env), cause(g, source));
+            case "gain_blood" -> gain(g, cardArg(g, a.get(0), env), amount(g, a.get(1), env));
             case "slake" -> {
                 int to = cardArg(g, a.get(0), env);
                 int from = cardArg(g, a.get(1), env);
@@ -1024,14 +1029,14 @@ final class Prims {
             }
             case "add_blood" -> {
                 int m = cardArg(g, a.get(0), env);
-                int n = intArg(g, a.get(1), env);
+                int n = amount(g, a.get(1), env);
                 if (GainWindow.applies(g, m, n)) {
                     g.push(new GainWindow(m, n, true)); // onto a vampire in play it is a gain like another
                 } else {
                     g.card(m).counters = Math.min(MOST, g.card(m).counters + n);
                 }
             }
-            case "burn_conviction" -> g.burnConviction(cardArg(g, a.get(0), env), intArg(g, a.get(1), env));
+            case "burn_conviction" -> g.burnConviction(cardArg(g, a.get(0), env), amount(g, a.get(1), env));
             case "gain_conviction" -> {
                 int m = cardArg(g, a.get(0), env);
                 List<Zone> zones = new java.util.ArrayList<>();
@@ -1060,24 +1065,24 @@ final class Prims {
                     g.incapacitate(m);
                 }
             }
-            case "gain_pool" -> g.gainPool(seatArg(g, a.get(0), env), intArg(g, a.get(1), env), cause(g, source));
+            case "gain_pool" -> g.gainPool(seatArg(g, a.get(0), env), amount(g, a.get(1), env), cause(g, source));
             case "move_pool" -> {
                 int from = seatArg(g, a.get(0), env);
-                int amount = intArg(g, a.get(2), env);
+                int amount = amount(g, a.get(2), env);
                 g.burnPool(from, amount, cause(g, source));
                 g.gainPool(seatArg(g, a.get(1), env), amount, cause(g, source));
             }
             case "blood_to_pool" -> {
                 int m = cardArg(g, a.get(0), env);
                 int to = a.get(2) == null ? g.controller(m) : seatArg(g, a.get(2), env);
-                int amount = Math.min(g.card(m).counters, intArg(g, a.get(1), env));
+                int amount = Math.min(g.card(m).counters, amount(g, a.get(1), env));
                 g.card(m).counters -= amount;
                 g.gainPool(to, amount, cause(g, source));
             }
             case "pool_to_blood" -> {
                 int m = cardArg(g, a.get(0), env);
                 int from = a.get(2) == null ? g.controller(m) : seatArg(g, a.get(2), env);
-                int amount = intArg(g, a.get(1), env);
+                int amount = amount(g, a.get(1), env);
                 g.burnPool(from, amount, cause(g, source));
                 gain(g, m, amount);
             }
@@ -1281,7 +1286,7 @@ final class Prims {
             }
             case "move_blood_to_card" -> {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
-                int amount = Math.min(from.counters, intArg(g, a.get(2), env));
+                int amount = Math.min(from.counters, amount(g, a.get(2), env));
                 from.counters -= amount;
                 CardInstance onto = g.card(cardArg(g, a.get(1), env));
                 onto.counters = Math.min(MOST, onto.counters + amount);
@@ -1293,7 +1298,7 @@ final class Prims {
             }
             case "spend_transfers" -> {
                 PlayerState p = g.player(g.turnPlayer); // the turn player's, in their influence phase
-                p.transfers -= Math.min(p.transfers, intArg(g, a.get(0), env));
+                p.transfers -= Math.min(p.transfers, amount(g, a.get(0), env));
             }
             case "damage" -> {
                 CombatState c = g.combat;
@@ -1307,13 +1312,13 @@ final class Prims {
                     if (CardRegistry.is(g.program(target), CardType.RETAINER) && !g.isMinion(target)) {
                         // "do 1 unpreventable damage to any ally or retainer" (Cryptic Mission)
                         int from = env.get("this") instanceof Eval.CardRef by && g.isMinion(by.iid()) ? by.iid() : -1;
-                        damageRetainer(g, target, intArg(g, a.get(1), env), a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env), from);
+                        damageRetainer(g, target, amount(g, a.get(1), env), a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env), from);
                         break;
                     }
                     if (g.card(target).zone != Zone.READY && g.card(target).zone != Zone.TORPOR) {
                         break; // a minion out of play takes none (Descent into Darkness after Daring the Dawn, LSJ 20040616)
                     }
-                    int amount = intArg(g, a.get(1), env);
+                    int amount = amount(g, a.get(1), env);
                     boolean agg = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
                     if (Boolean.TRUE.equals(env.get("$strike")) && env.get("this") instanceof Eval.CardRef by && by.iid() != target) {
                         // damage after combat from a strike is still the striking minion's: Nephandus reduces it
@@ -1361,7 +1366,7 @@ final class Prims {
                     // unpreventable damage from an effect, not a strike: resolved at once, mend and torpor, as Weather
                     // Control's (RTR 19970630; The Spawning Pool)
                     int target = cardArg(g, a.get(0), env);
-                    int amount = intArg(g, a.get(1), env);
+                    int amount = amount(g, a.get(1), env);
                     boolean agg = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
                     g.log(g.name(target) + " takes " + amount + " unpreventable damage");
                     g.damage(target, agg ? 0 : amount, agg ? amount : 0);
@@ -1374,7 +1379,7 @@ final class Prims {
                 if (side >= 0 && (selfInflicted || a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env))) {
                     // environmental: inflicted by no minion, so no bonus, reduction or provenance (Zip Gun's kick on its
                     // bearer, LSJ 19970801)
-                    int amount = intArg(g, a.get(1), env);
+                    int amount = amount(g, a.get(1), env);
                     if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
                         c.aggravated[side] += amount;
                     } else {
@@ -1472,7 +1477,7 @@ final class Prims {
             }
             case "damage_retainer" -> {
                 boolean aggravated = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
-                damageRetainer(g, cardArg(g, a.get(0), env), intArg(g, a.get(1), env), aggravated,
+                damageRetainer(g, cardArg(g, a.get(0), env), amount(g, a.get(1), env), aggravated,
                         env.get("this") instanceof Eval.CardRef t ? t.iid() : -1);
             }
             case "borrow_strike" -> {
@@ -1549,7 +1554,7 @@ final class Prims {
                         }
                     }
                 }
-                int amount = Math.min(f.counters, want);
+                int amount = Math.max(0, Math.min(f.counters, want));
                 g.log(g.name(to) + " steals " + amount + " from " + g.name(from));
                 CombatState c = g.combat;
                 // "a vampire stealing life from the Runner takes 1 damage for each point stolen" (Tunnel Runner): environmental,
@@ -1984,7 +1989,7 @@ final class Prims {
             case "prevent" -> {
                 CombatState c = g.combat;
                 int side = ((Eval.DamageRef) Eval.expr(g, a.get(0), env)).side();
-                int asked = intArg(g, a.get(1), env);
+                int asked = amount(g, a.get(1), env);
                 // "if this equipment prevents damage in combat, it can prevent 1 additional point" (Blood Tempering)
                 if (env.get("self") instanceof Eval.CardRef eq && eq.iid() >= 0 && CardRegistry.is(g.program(eq.iid()), CardType.EQUIPMENT)) {
                     for (Statics.Effect e : Statics.of(g, "prevention_bonus")) {
@@ -2013,9 +2018,9 @@ final class Prims {
             case "mend_for" -> {
                 CombatState c = g.combat;
                 int side = ((Eval.DamageRef) Eval.expr(g, a.get(0), env)).side();
-                c.mendCredit[side] += intArg(g, a.get(1), env);
+                c.mendCredit[side] += amount(g, a.get(1), env);
             }
-            case "coerce_votes" -> g.push(new Rearrange.Coerce(cardArg(g, a.get(0), env), intArg(g, a.get(1), env),
+            case "coerce_votes" -> g.push(new Rearrange.Coerce(cardArg(g, a.get(0), env), amount(g, a.get(1), env),
                     a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env),
                     a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env),
                     a.size() > 4 && a.get(4) != null ? String.valueOf(Eval.expr(g, a.get(4), env)) : null,
@@ -2153,7 +2158,7 @@ final class Prims {
                 // "treat 1 aggravated damage inflicted on him as normal damage" (Merrill Molitor)
                 CombatState c = g.combat;
                 int side = ((Eval.DamageRef) Eval.expr(g, a.get(0), env)).side();
-                int n = Math.min(c.aggravated[side], intArg(g, a.get(1), env));
+                int n = Math.min(c.aggravated[side], amount(g, a.get(1), env));
                 c.aggravated[side] -= n;
                 c.normal[side] += n;
                 g.log(g.name(c.minions[side]) + " treats " + n + " aggravated damage as normal");
@@ -2214,7 +2219,7 @@ final class Prims {
                     } else {
                         int high = cost.entrySet().stream().filter(x -> x.getValue() == hi).findFirst().orElseThrow().getKey();
                         int low = cost.entrySet().stream().filter(x -> x.getValue() == lo).findFirst().orElseThrow().getKey();
-                        int amount = Math.min(intArg(g, a.get(0), env), Math.max(0, g.player(low).pool));
+                        int amount = Math.min(amount(g, a.get(0), env), Math.max(0, g.player(low).pool));
                         g.burnPool(low, amount, cause(g, source));
                         g.gainPool(high, amount, cause(g, source));
                     }
@@ -2277,7 +2282,7 @@ final class Prims {
             }
             case "add_counters" -> {
                 CardInstance c = g.card(cardArg(g, a.get(0), env));
-                int n = intArg(g, a.get(1), env);
+                int n = amount(g, a.get(1), env);
                 if (a.size() > 2 && a.get(2) != null) {
                     String kind = String.valueOf(Eval.expr(g, a.get(2), env));
                     c.kinds.merge(kindKey(g, a, env), n, (x, y) -> Math.min(MOST, x + y));
@@ -2290,7 +2295,7 @@ final class Prims {
             }
             case "remove_counters" -> {
                 CardInstance c = g.card(cardArg(g, a.get(0), env));
-                int n = intArg(g, a.get(1), env);
+                int n = amount(g, a.get(1), env);
                 if (a.size() > 2 && a.get(2) != null) {
                     String kind = kindKey(g, a, env);
                     if (kind.startsWith("corruption@") && g.action != null && c.kinds.getOrDefault(kind, 0) > 0) {
@@ -2479,7 +2484,7 @@ final class Prims {
             }
             case "move_blood" -> {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
-                int amount = Math.min(from.counters, intArg(g, a.get(2), env));
+                int amount = Math.min(from.counters, amount(g, a.get(2), env));
                 from.counters -= amount;
                 gain(g, cardArg(g, a.get(1), env), amount);
             }
@@ -2487,11 +2492,11 @@ final class Prims {
                 int from = cardArg(g, a.get(0), env);
                 Choices.ZoneRef z = (Choices.ZoneRef) Eval.expr(g, a.get(2), env);
                 String clan = a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null;
-                g.push(PointTask.distribute(you, from, intArg(g, a.get(1), env), z, clan));
+                g.push(PointTask.distribute(you, from, amount(g, a.get(1), env), z, clan));
             }
             case "burn_controlled_blood" -> {
                 int p = seatArg(g, a.get(0), env);
-                int n = intArg(g, a.get(1), env);
+                int n = amount(g, a.get(1), env);
                 if (n > 0) {
                     g.push(PointTask.burnControlled(p, n));
                 }
@@ -2658,7 +2663,7 @@ final class Prims {
             }
             case "move_blood_from_card" -> {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
-                int n = Math.min(from.counters, intArg(g, a.get(2), env));
+                int n = Math.min(from.counters, amount(g, a.get(2), env));
                 if (n > 0) {
                     from.counters -= n;
                     gain(g, cardArg(g, a.get(1), env), n);
@@ -2812,7 +2817,7 @@ final class Prims {
             case "remove_named" -> {
                 Choices.ZoneRef z = (Choices.ZoneRef) Eval.expr(g, a.get(0), env);
                 String name = g.name(cardArg(g, a.get(1), env));
-                int n = intArg(g, a.get(2), env);
+                int n = amount(g, a.get(2), env);
                 for (int iid : List.copyOf(g.player(z.seat()).zone(z.zone()))) {
                     if (n > 0 && g.name(iid).equals(name)) {
                         n--;
@@ -3016,7 +3021,7 @@ final class Prims {
                         g.log(g.name(m) + " gets no more additional strikes from a limited source this round");
                         return;
                     }
-                    c.additional[side] += intArg(g, a.get(1), env);
+                    c.additional[side] += amount(g, a.get(1), env);
                     if (limited) {
                         c.limitedAdditional[side] = true; // one limited source of additional strikes each round (p. 31)
                     }
@@ -3029,7 +3034,7 @@ final class Prims {
                     if (a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env)) {
                         c.handOnly[side] = true;
                     }
-                    g.log(g.name(m) + " gets " + intArg(g, a.get(1), env) + " additional strike(s)");
+                    g.log(g.name(m) + " gets " + amount(g, a.get(1), env) + " additional strike(s)");
                 }
             }
             case "take_action" -> g.push(new TakeActionTask(cardArg(g, a.get(0), env),

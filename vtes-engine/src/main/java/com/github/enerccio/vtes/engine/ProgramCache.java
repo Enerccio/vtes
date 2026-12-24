@@ -14,6 +14,8 @@ import java.util.function.Function;
  */
 public final class ProgramCache<V> {
 
+    /** The official cards' ids are below: the test table's stand-ins ({@code CardCheck}) are made of custom cards, and change with them. */
+    private static final int STAND_INS = 900_000;
     /** Custom cards' entries kept at most. */
     static final int CUSTOM_ENTRIES = 1_000;
 
@@ -24,12 +26,12 @@ public final class ProgramCache<V> {
     private final Map<Key, V> custom = new ConcurrentHashMap<>();
 
     public V get(Ir.CardProgram p, Function<Ir.CardProgram, V> compute) {
-        return get(new Key(p.id(), p.version(), 0, null), CardRegistry.custom(p.id()), () -> compute.apply(p));
+        return get(new Key(p.id(), p.version(), 0, null), p.id() >= STAND_INS, () -> compute.apply(p));
     }
 
     /** What two cards make together (a merged vampire). */
     static Ir.CardProgram get(ProgramCache<Ir.CardProgram> cache, Ir.CardProgram a, Ir.CardProgram b, BinaryOperator<Ir.CardProgram> compute) {
-        return cache.get(new Key(a.id(), a.version(), b.id(), b.version()), CardRegistry.custom(a.id()) || CardRegistry.custom(b.id()),
+        return cache.get(new Key(a.id(), a.version(), b.id(), b.version()), a.id() >= STAND_INS || b.id() >= STAND_INS,
                 () -> compute.apply(a, b));
     }
 

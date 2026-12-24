@@ -39,7 +39,7 @@ public final class Compiler {
         MODIFIERS,
         /** {@code act}: the action's own modifiers, and its delayed triggers (Force of Will's damage "even if blocked"). */
         ACT,
-        /** {@code lasting}: modifiers, delayed triggers and grants. */
+        /** {@code lasting}: modifiers and grants. A delayed trigger stands beside it, and waits as long as its timing says. */
         LASTING
     }
 
@@ -579,7 +579,7 @@ public final class Compiler {
                 return new Ir.Lasting(l.scope(), block(l.block(), scope, Ctx.LASTING));
             }
             case Ast.On o -> {
-                allowed(s, ctx, Ctx.EFFECT, Ctx.LASTING, Ctx.ACT);
+                allowed(s, ctx, Ctx.EFFECT, Ctx.ACT);
                 Ir.Trigger t = trigger(o.timing(), o.condition(), o.block(), scope);
                 return new Ir.On(t.on(), t.condition(), t.body());
             }

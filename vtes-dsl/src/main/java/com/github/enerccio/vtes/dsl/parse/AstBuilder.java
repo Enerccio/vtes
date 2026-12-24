@@ -37,7 +37,8 @@ final class AstBuilder {
     List<Ast.CardDecl> file(FileContext ctx) {
         List<Ast.CardDecl> out = new ArrayList<>();
         for (CardDeclContext c : ctx.cardDecl()) {
-            String text = source.substring(c.getStart().getStartIndex(), c.getStop().getStopIndex() + 1);
+            // the parser counts code points
+            String text = source.substring(source.offsetByCodePoints(0, c.getStart().getStartIndex()), source.offsetByCodePoints(0, c.getStop().getStopIndex() + 1));
             out.add(new Ast.CardDecl(pos(c), integer(c.INT()), string(c.STRING().getSymbol()),
                     members(c.member()), text));
         }

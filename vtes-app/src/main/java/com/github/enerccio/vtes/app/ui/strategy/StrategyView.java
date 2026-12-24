@@ -109,6 +109,7 @@ public class StrategyView extends VerticalLayout {
 
     public StrategyView() {
         setSizeFull();
+        addClassNames("page-fill", "strategy-page");
         List<DeckOption> playable = shelf.options().stream().filter(DeckOption::playable).toList();
         deck.setItems(playable);
         deck.setItemLabelGenerator(DeckOption::name);
@@ -134,6 +135,7 @@ public class StrategyView extends VerticalLayout {
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         HorizontalLayout keeping = new HorizontalLayout(keep, discard, status);
+        keeping.setWrap(true);
         keeping.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         tabs.add("Strategy", strategy);
         tabs.add("Lessons", lessons);

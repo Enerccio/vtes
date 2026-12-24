@@ -407,7 +407,7 @@ Four steps, each quicker than the next one:
 1. **It compiles** (at once): the compiler, `ScriptChecks`, `CustomChecks`. `ScriptChecks` compares the script with the text (modes and markers, tags for keywords, "Do not replace until", a limit for "During"), which is as useful for a new card as for an official one.
 2. **It does something** (a second or two, 20 at most): *Test it*, `CardCheck` in `vtes-bots`. `TableSetup` in the engine lays a table by hand (`Scenario`, the engine's test class, uses it too): four players, a minion of the user's that fits the card's disciplines, clan and
    title, and something of most things to aim at. The card is looked for in every situation the check knows: the phases, one's own action and somebody else's, a combat, a referendum. Each use offered is carried out in a copy of the game, and compared with a copy in
-   which it was not used (`TableFacts`: pool, blood, places, stealth, bleed …): "Prey: pool 20 → 18". What a card does as long as it is in play is found by comparing the table with and without it. The result says what was not seen, and why the card was not offered:
+   which it was not used (`TableFacts`: pool, blood, places, stealth, bleed …): "Prey: pool 20 → 18". What is paid for it, printed or in the text, is no effect. What a card does as long as it is in play is found by comparing the table with and without it. The result says what was not seen, and why the card was not offered:
    "nobody at the test table can play it: it needs a prince".
 3. **A game** (`CardTries`): four seats, one with the bundled precon that fits the card best, 6 of its library cards (4 of its crypt) replaced by this one, and a deal with the card in the opening hand or the uncontrolled region, found by trying seeds. *Watch a game* opens
    `/replay?card=<uuid>` at the step where the card is used first, in the first of 8 bot games in which it is; when it never is, the page says so. *Play a game* opens `/play?card=<uuid>` with such a deal. That game is not saved. Both use the draft, with its picture on the table.
@@ -416,20 +416,20 @@ Four steps, each quicker than the next one:
 A game that a custom card stops (`GameStopped`) ends there, with the card and the reason as its result, watched or played; parts of a card that were left out (`Game.skipped()`, ENGINE-CONV-044) are named under the result.
 
 **The check over all official cards** (`CardCheckTest`; every eighth by default, all with `-Dcheck.all=true`, the report with `-Dcheck.out=<file>`) is its own test. Of the 2385
-library cards 2166 (91 %) are offered and carried out, and of 1631 (68 %) every part is seen at work; of the 1802 vampires 1583 (88 %) do something and of 1467 (81 %) everything is seen; 10 of the 20 imbued. No game stops. It takes three minutes.
+library cards 2166 (91 %) are offered and carried out, and of 1598 (67 %) every part is seen at work; of the 1802 vampires 1576 (87 %) do something and of 1455 (81 %) everything is seen; 9 of the 20 imbued. No game stops. It takes three minutes.
 
 | Type | Cards | Offered | Every part seen |
 |---|---|---|---|
-| Action | 469 | 428 | 322 |
+| Action | 469 | 428 | 298 |
 | Action modifier | 270 | 225 | 182 |
 | Ally | 125 | 124 | 80 |
 | Combat | 379 | 329 | 280 |
 | Equipment | 165 | 165 | 112 |
-| Event | 40 | 39 | 29 |
-| Master | 534 | 488 | 326 |
-| Political action | 176 | 170 | 160 |
+| Event | 40 | 39 | 30 |
+| Master | 534 | 488 | 316 |
+| Political action | 176 | 170 | 159 |
 | Reaction | 156 | 130 | 96 |
-| Retainer | 54 | 54 | 43 |
+| Retainer | 54 | 54 | 44 |
 | Conviction, Power | 17 | 14 | 1 |
 
 What is not offered waits for something rare (a vampire who would burn, a second copy, a werewolf to aim at) or for a requirement the table does not fulfil, and the check says which. So a fault it finds is a hint and no verdict, and does not forbid publishing.

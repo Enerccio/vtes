@@ -12,10 +12,10 @@ Put the Swarm on any ready minion (employing the Swarm is a +1 stealth (D) actio
   // on your own minion the action is undirected (G00036)
   act employ directed at p: methuselah {
     if p != you { stealth(+1) }
-    on blocked { put_on(self, action.acting) }
+    on blocked { put_on(self, action.acting); set_counters(self, 1) }
   }
   target t: minion where t.ready and t.controller == p
-  effect { put_on(self, t) }
+  effect { put_on(self, t); set_counters(self, 1) }
   on unlock_phase(bearer.controller) {
     if self.counters > 1 { remove_counters(self, 1) } else {
       burn_blood(bearer, 1)
