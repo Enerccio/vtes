@@ -127,7 +127,8 @@ public class CustomCards {
         return with(all);
     }
 
-    private CardRegistry with(List<Ir.CardProgram> cards) {
+    /** The official cards and these. */
+    CardRegistry with(List<Ir.CardProgram> cards) {
         if (cards.isEmpty()) {
             return library.registry();
         }

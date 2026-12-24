@@ -32,8 +32,11 @@ final class Scenario {
     /** Every question asked during the runs, in order. */
     final List<Question> asked = new ArrayList<>();
 
+    private final TableSetup setup;
+
     private Scenario(Game g) {
         this.g = g;
+        this.setup = new TableSetup(g);
     }
 
     /**
@@ -197,32 +200,24 @@ final class Scenario {
     }
 
     int card(String player, String card, Zone zone) {
-        return g.newCard(byName(card).id(), seat(player), zone);
+        return setup.card(byName(card).id(), seat(player), zone);
     }
 
     /** A card the player put on {@code host} (equipment, a master card played on a minion). */
     int on(String player, String card, int host) {
-        int iid = card(player, card, Zone.SET_ASIDE);
-        g.putOn(iid, host);
-        return iid;
+        return setup.on(byName(card).id(), seat(player), host);
     }
 
     int ready(String player, String card, int blood) {
-        int iid = card(player, card, Zone.READY);
-        g.card(iid).counters = blood;
-        return iid;
+        return setup.minion(byName(card).id(), seat(player), Zone.READY, blood);
     }
 
     int torpor(String player, String card, int blood) {
-        int iid = card(player, card, Zone.TORPOR);
-        g.card(iid).counters = blood;
-        return iid;
+        return setup.minion(byName(card).id(), seat(player), Zone.TORPOR, blood);
     }
 
     int uncontrolled(String player, String card, int blood) {
-        int iid = card(player, card, Zone.UNCONTROLLED);
-        g.card(iid).counters = blood;
-        return iid;
+        return setup.minion(byName(card).id(), seat(player), Zone.UNCONTROLLED, blood);
     }
 
     Scenario hand(String player, String... cards) {
@@ -248,20 +243,18 @@ final class Scenario {
     }
 
     Scenario pool(String player, int pool) {
-        g.player(seat(player)).pool = pool;
+        setup.pool(seat(player), pool);
         return this;
     }
 
     Scenario edge(String player) {
-        g.edge = seat(player);
+        setup.edge(seat(player));
         return this;
     }
 
     /** Starts the player's turn at the phase, as the game's turn {@code turnNumber} (default 4: full transfers). */
     Scenario turn(String player, Phase phase, int turnNumber) {
-        g.turnNumber = turnNumber;
-        g.turnLimit(turnNumber);
-        g.beginTurn(seat(player), phase);
+        setup.turn(seat(player), phase, turnNumber);
         return this;
     }
 

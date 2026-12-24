@@ -293,7 +293,7 @@
         <constructor-arg index="0" value="${vtes.games:}" />
         <constructor-arg index="1" ref="configuration" />
     </bean>
-    <bean class="com.github.enerccio.vtes.app.replay.ReplayService">
+    <bean id="replayService" class="com.github.enerccio.vtes.app.replay.ReplayService">
         <constructor-arg index="0" ref="cardLibrary" />
     </bean>
     <!-- the users' decks, and all decks a user can choose -->
@@ -338,6 +338,11 @@
         <constructor-arg index="1" ref="customCardService" />
         <constructor-arg index="2" ref="customCards" />
         <constructor-arg index="3" ref="cardPainter" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.cards.CardTries">
+        <constructor-arg index="0" ref="customCardService" />
+        <constructor-arg index="1" ref="customCards" />
+        <constructor-arg index="2" ref="replayService" />
     </bean>
     <!-- the trials of decks: what is kept of them, and their games, vtes.trial-threads at a time (half of the cores when not set) -->
     <bean id="trialRepository" class="com.github.enerccio.vtes.app.trials.JpaTrialRepository">

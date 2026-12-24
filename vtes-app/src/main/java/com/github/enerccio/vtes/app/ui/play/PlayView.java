@@ -8,7 +8,9 @@ import com.github.enerccio.vtes.app.play.PlatformModels;
 import com.github.enerccio.vtes.app.play.GameRunner;
 import com.github.enerccio.vtes.app.play.LiveGame;
 import com.github.enerccio.vtes.app.replay.Bot;
+import com.github.enerccio.vtes.app.cards.CardTries;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
+import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
@@ -22,6 +24,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -103,6 +106,9 @@ public class PlayView extends VerticalLayout {
     @Autowired
     private ClaudeAccess claude;
 
+    @Autowired
+    private CardTries tries;
+
     private final Select<Integer> players = new Select<>();
     private final List<Select<DeckOption>> decks = new ArrayList<>();
     private final List<Select<Role>> roles = new ArrayList<>();
@@ -122,6 +128,11 @@ public class PlayView extends VerticalLayout {
 
     private final Select<Pace> pace = new Select<>();
     private final Button pause = new Button("Pause", VaadinIcon.PAUSE.create(), e -> togglePause());
+
+    private VerticalLayout setup;
+    /** Instead of the setup while a card is tried. Such a game is not saved: the card may be another one tomorrow. */
+    private final HorizontalLayout tryBar = new HorizontalLayout();
+    private boolean trying;
 
     private LiveGame live;
     /** Plays the game in the background, null when it is played as the person answers. */
@@ -249,7 +260,7 @@ public class PlayView extends VerticalLayout {
         HorizontalLayout top = new HorizontalLayout(players, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
-        VerticalLayout setup = new VerticalLayout(top, seatRow, traitors);
+        setup = new VerticalLayout(top, seatRow, traitors);
         setup.addComponentAtIndex(2, model);
         setup.setPadding(false);
         setup.setSpacing(false);
@@ -271,7 +282,10 @@ public class PlayView extends VerticalLayout {
         split.setSizeFull();
         split.setSplitterPosition(78);
 
-        add(setup, split, status);
+        tryBar.setVisible(false);
+        tryBar.setWrap(true);
+        tryBar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        add(tryBar, setup, split, status);
         expand(split);
         Shortcuts.addShortcutListener(this, table::pass, Key.KEY_N).listenOn(this);
         refresh();
@@ -291,6 +305,29 @@ public class PlayView extends VerticalLayout {
             return;
         }
         decks.get(seat).setValue(d);
+    }
+
+    /** A game against bots with the draft of a card of the user's in their first hand ({@code /play?card=<uuid>}). */
+    public void tryCard(String uuid) {
+        setup.setVisible(false);
+        tryBar.setVisible(true);
+        tryBar.removeAll();
+        Anchor back = new Anchor("cards/" + uuid, "Back to the card");
+        try {
+            Ir.CardProgram card = tries.draft(uuid);
+            CardTries.Table t = tries.table(card, ThreadLocalRandom.current().nextInt(1, 1_000_000));
+            List<Bot> bots = new ArrayList<>();
+            t.decks().forEach(d -> bots.add(bots.isEmpty() ? null : Bot.RULES));
+            LiveGame game = LiveGame.start(replays.library(), t.registry(), t.decks(), bots, 0, t.seed());
+            trying = true;
+            table.pictures(Map.of(card.id(), "card-image/draft/" + uuid + ".jpg?t=" + System.currentTimeMillis()));
+            begin(game, null, null);
+            tryBar.add(new Span("You have " + card.name() + " as it is now " + (card.traits().crypt() ? "in your uncontrolled region." : "in your hand.") + (t.note() == null ? "" : " " + t.note())
+                    + " The game is not saved."), new Button("Another deal", VaadinIcon.RANDOM.create(), e -> tryCard(uuid)), back);
+        } catch (Exception e) {
+            log.warn("The card {} can't be tried", uuid, e);
+            tryBar.add(new Span("The card can't be tried: " + e.getMessage()), back);
+        }
     }
 
     /** Carries on the saved game with that id ({@code /play?resume=<id>}). */
@@ -536,7 +573,7 @@ public class PlayView extends VerticalLayout {
     private boolean leaving;
 
     private void save(boolean tell) {
-        if (live == null) {
+        if (live == null || trying) {
             return;
         }
         try {

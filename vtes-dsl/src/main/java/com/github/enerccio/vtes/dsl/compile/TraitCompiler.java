@@ -53,8 +53,16 @@ final class TraitCompiler {
 
     private final List<Diagnostic> diagnostics;
 
+    /** Only values that can't be read are errors: not what is missing, unknown or for another type of card. */
+    private final boolean valuesOnly;
+
     TraitCompiler(List<Diagnostic> diagnostics) {
+        this(diagnostics, false);
+    }
+
+    TraitCompiler(List<Diagnostic> diagnostics, boolean valuesOnly) {
         this.diagnostics = diagnostics;
+        this.valuesOnly = valuesOnly;
     }
 
     private void error(Ast.Pos pos, String message) {
@@ -92,6 +100,9 @@ final class TraitCompiler {
         for (Ast.Trait t : traits) {
             Spec spec = SPECS.get(t.name());
             if (spec == null) {
+                if (valuesOnly) {
+                    continue;
+                }
                 error(t.pos(), "unknown trait '" + t.name() + "', known: " + new java.util.TreeSet<>(SPECS.keySet()));
                 continue;
             }
@@ -104,7 +115,7 @@ final class TraitCompiler {
                 case CRYPT -> crypt;
                 case ALLY -> ally;
             };
-            if (!fits) {
+            if (!fits && !valuesOnly) {
                 error(t.pos(), "trait '" + t.name() + "' is for " + spec.kind().name().toLowerCase(java.util.Locale.ROOT) + " cards");
             }
             switch (t.name()) {
@@ -133,7 +144,7 @@ final class TraitCompiler {
                 default -> throw new IllegalStateException(t.name());
             }
         }
-        if (blocks > 0) {
+        if (blocks > 0 && !valuesOnly) {
             if (types.isEmpty()) {
                 error(decl.pos(), "traits: 'type' is missing");
             }

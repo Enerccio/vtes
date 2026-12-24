@@ -1,8 +1,11 @@
 package com.github.enerccio.vtes.app.replay;
 
+import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.Agent;
+import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.Game;
+import com.github.enerccio.vtes.engine.GameStopped;
 import com.github.enerccio.vtes.engine.PlayerState;
 import com.github.enerccio.vtes.engine.Question;
 
@@ -16,6 +19,8 @@ import java.util.List;
 public final class ReplayService {
 
     public static final int TURN_LIMIT = 80;
+    /** What the result of a game begins with that a card's text stopped. */
+    public static final String STOPPED = "The game was stopped: ";
     static final int MAX_QUESTIONS = 100_000;
 
     private final CardLibrary library;
@@ -30,8 +35,13 @@ public final class ReplayService {
 
     /** Seat 0 plays {@code decks[0]} and takes the first turn. */
     public Replay play(List<Deck> decks, List<Bot> bots, long seed) {
-        Game g = Game.start(library.registry(), decks, seed);
-        g.turnLimit(TURN_LIMIT);
+        return play(library.registry(), decks, bots, seed, TURN_LIMIT);
+    }
+
+    /** @param registry the cards of the game: the official ones and perhaps some of the users' */
+    public Replay play(CardRegistry registry, List<Deck> decks, List<Bot> bots, long seed, int turns) {
+        Game g = Game.start(registry, decks, seed);
+        g.turnLimit(turns);
         g.bargains(true).pleas(true); // the bots strike bargains, shown in the log
         Agent[] agents = new Agent[decks.size()];
         for (int i = 0; i < agents.length; i++) {
@@ -70,7 +80,13 @@ public final class ReplayService {
         // a step ends where the engine stops for the next question: it writes the lines of what was decided as it
         // runs on (a card's play is logged as it resolves), so the log is read after next(), not after answer()
         for (int n = 0; ; n++) {
-            Question q = g.next();
+            Question q;
+            try {
+                q = g.next();
+            } catch (GameStopped e) {
+                result = stopped(e);
+                q = null;
+            }
             List<String> log = g.log();
             if (log.size() > logged || steps.isEmpty()) {
                 steps.add(new Replay.Step(logged, log.size(), decision, n, TableSnapshot.of(g)));
@@ -83,19 +99,33 @@ public final class ReplayService {
                 result = "stopped after " + MAX_QUESTIONS + " decisions";
                 break;
             }
-            String id = answerer.apply(q);
+            String id;
+            try {
+                id = answerer.apply(q);
+            } catch (GameStopped e) {
+                result = stopped(e);
+                break;
+            }
             if (id == null) {
                 result = "saved at turn " + g.turnNumber();
                 break;
             }
-            g.answer(id);
             decision = decision(g, q, id);
+            try {
+                g.answer(id);
+            } catch (GameStopped e) {
+                result = stopped(e);
+                break;
+            }
         }
         if (result == null) {
             result = result(g);
         }
+        for (Game.Skipped s : g.skipped()) {
+            result += " \u00b7 left out of the game: " + left(g.registry(), s);
+        }
         List<String> names = g.players().stream().map(PlayerState::name).toList();
-        return new Replay(seed, names, g.log(), steps, g.answers(), library.registry().version(), result);
+        return new Replay(seed, names, g.log(), steps, g.answers(), g.registry().version(), result);
     }
 
     /** "seat: option", with the question's prompt when the option alone says nothing ("5", "yes"). */
@@ -105,12 +135,22 @@ public final class ReplayService {
         return g.seatName(q.seat()) + ": " + (bare ? q.prompt() + " → " + label : label);
     }
 
+    /** Why a card's text stopped the game: its message names the card. */
+    public static String stopped(GameStopped e) {
+        return STOPPED + e.getMessage();
+    }
+
+    /** A part of a card that could not be run. */
+    public static String left(CardRegistry registry, Game.Skipped s) {
+        return "a part of " + registry.find(s.card()).map(Ir.CardProgram::name).orElse("a card") + " (" + s.why() + ")";
+    }
+
     private static String result(Game g) {
         List<String> standing = g.players().stream().filter(p -> !p.ousted()).map(PlayerState::name).toList();
         if (g.over()) {
             return standing.size() == 1 ? standing.getFirst() + " wins on turn " + g.turnNumber()
                     : "game over on turn " + g.turnNumber();
         }
-        return "no result by turn " + g.turnNumber() + " (the limit is " + TURN_LIMIT + ")";
+        return "no result by turn " + g.turnNumber() + " (the limit)";
     }
 }

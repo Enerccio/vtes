@@ -37,6 +37,18 @@ class AbilitiesTest {
                 "each card once: after both, the unlock phase has nothing left to offer");
     }
 
+    /** Camera Phone: a bleed at +1 bleed as an action of the equipment, directed at the prey by default, and the minion's one bleed action of the turn (Rulebook p. 20). */
+    @Test
+    void cameraPhone() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cid");
+        int lauren = s.ready("Anna", "Lauren", 3);
+        int phone = s.on("Anna", "Camera Phone", lauren);
+        s.turn("Anna", Phase.MINION).run("Anna: useact:" + phone + ":0:" + lauren);
+        assertEquals(28, s.pool("Bob"));
+        s.c(lauren).locked = false;
+        assertTrue(Abilities.actions(s.g, 0, List.of(lauren)).isEmpty(), "she has bled this turn");
+    }
+
     /** Vessel: once during the bearer's controller's unlock phase, 1 blood to the pool or the other way (p. 16). */
     @Test
     void vessel() {

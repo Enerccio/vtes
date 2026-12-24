@@ -3,6 +3,11 @@ package com.github.enerccio.vtes.app.cards;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.domain.service.CleanupService;
+import com.github.enerccio.vtes.bots.CardCheck;
+import com.github.enerccio.vtes.app.play.LiveGame;
+import com.github.enerccio.vtes.app.replay.Bot;
+import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.app.cards.CustomCardService.Own;
 import com.github.enerccio.vtes.app.cards.CustomCardService.Published;
 import com.github.enerccio.vtes.app.cards.draw.ArtReaderTest;
@@ -157,7 +162,7 @@ class CustomCardServiceTest {
         service.draft(id, master(o.card().getNumber(), "Someone", 1), null);
         assertFalse(service.own(id).card().isCrypt(), "not published yet, it may change");
         service.publish(id, null);
-        service.draft(id, ScriptText.fresh(o.card().getNumber(), "Someone", true), null);
+        service.draft(id, Skeleton.BLANK_VAMPIRE.script(o.card().getNumber(), "Someone"), null);
         assertTrue(service.obstacles(id).getFirst().contains("library card, and stays one"), service.obstacles(id).toString());
         assertFalse(service.own(id).card().isCrypt());
         service.draft(id, master(o.card().getNumber() + 1, "Someone", 1), null);
@@ -172,7 +177,7 @@ class CustomCardServiceTest {
         int number = own.card().getNumber();
         images.art(id, ArtReaderTest.png(300, 200, BufferedImage.TYPE_INT_RGB));
         service.publish(id, null);
-        service.notes(id, "Is one pool too much?");
+        service.notes(id, "Is one pool too much?", null);
 
         context.as(bob);
         assertNull(service.own(id));
@@ -187,7 +192,7 @@ class CustomCardServiceTest {
         assertNull(images.draft(id));
         assertNull(images.draftKey(id));
         for (Refused r : List.<Refused>of(() -> service.draft(id, "x", null), () -> service.publish(id, null), () -> service.share(id, true), () -> service.trash(id, true),
-                () -> service.remove(id), () -> service.notes(id, "x"), () -> service.label(id, 1, "x"), () -> service.art(id, null), () -> images.noArt(id), () -> images.art(id),
+                () -> service.remove(id), () -> service.notes(id, "x", null), () -> service.label(id, 1, "x"), () -> service.art(id, null), () -> images.noArt(id), () -> images.art(id),
                 () -> images.art(id, ArtReaderTest.png(300, 200, BufferedImage.TYPE_INT_RGB)), () -> service.copy(number), () -> images.copy(number), () -> service.obstacles(id))) {
             assertThrows(IllegalArgumentException.class, r::run);
         }
@@ -224,6 +229,101 @@ class CustomCardServiceTest {
         assertNull(service.visible(id));
         assertEquals("Hers Alone is not shared any more, or it was deleted.", registries.why(bob, number));
         assertNotNull(images.art(copy.card().getUuid()));
+    }
+
+    /** Two windows on one card: what the one hasn't seen it doesn't write over, neither the draft nor the notes. */
+    @Test
+    void aStaleWindowWritesNothingOver() throws Exception {
+        context.as(anna);
+        Own first = service.create("Two Windows", false);
+        String id = first.card().getUuid();
+        int n = first.card().getNumber();
+        Own second = service.draft(id, master(n, "Two Windows", 2), null, first.state());
+        assertThrows(CustomCardService.Stale.class, () -> service.draft(id, master(n, "Two Windows", 3), null, first.state()));
+        assertTrue(service.own(id).card().getDraft().contains("Gain 2 pool."));
+        images.art(id, ArtReaderTest.png(300, 200, BufferedImage.TYPE_INT_RGB));
+        assertThrows(CustomCardService.Stale.class, () -> service.draft(id, master(n, "Two Windows", 3), null, second.state()), "the art is part of it");
+        service.draft(id, master(n, "Two Windows", 3), null, service.own(id).state());
+        service.notes(id, "a", "");
+        assertThrows(CustomCardService.Stale.class, () -> service.notes(id, "b", ""));
+        service.notes(id, "b", "a");
+        assertEquals("b", service.own(id).card().getNotes());
+    }
+
+    @Test
+    void aVersionBecomesTheDraftAgain() throws Exception {
+        context.as(anna);
+        Own o = published("Once More", 1);
+        String id = o.card().getUuid();
+        service.draft(id, master(o.card().getNumber(), "Once Less", 4), new Look(null, null, "New.", null, null, null, null, null, null));
+        assertTrue(service.own(id).changed());
+        Own back = service.restore(id, 1);
+        assertFalse(back.changed());
+        assertEquals("Once More", back.card().getName());
+        assertNull(back.card().look().flavor());
+        assertThrows(IllegalArgumentException.class, () -> service.restore(id, 2));
+    }
+
+    /** While a card is in the trash its name can be taken: it stays there until the name is free again. */
+    @Test
+    void aRestoredCardHasItsNameForItself() throws Exception {
+        context.as(anna);
+        String old = published("Phoenix", 1).card().getUuid();
+        service.trash(old, true);
+        String now = published("Phoenix", 2).card().getUuid();
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> service.trash(old, false)).getMessage().contains("another card named Phoenix"));
+        assertTrue(service.thrown().stream().anyMatch(c -> c.getUuid().equals(old)));
+        service.trash(now, true);
+        service.trash(old, false);
+        assertNotNull(service.own(old));
+    }
+
+    /** What a new card can begin as: each can be published at once, and does what it says. */
+    @Test
+    void theCardsToBeginWithWork() throws Exception {
+        context.as(anna);
+        for (Skeleton k : Skeleton.values()) {
+            Own o = service.create("My " + k.title().replace(":", "") + " " + k.ordinal(), k);
+            assertEquals(k.crypt(), o.card().isCrypt());
+            var r = com.github.enerccio.vtes.dsl.CardScripts.compileCustom(o.card().getNumber(), o.card().getDraft(), null);
+            assertEquals(List.of(), service.obstacles(o.card().getUuid()), k + "\n" + o.card().getDraft());
+            assertEquals(List.of(), r.diagnostics(), k.toString());
+            if (!k.blank()) {
+                var registry = library.registry().with(r.scripts().cards());
+                CardCheck.Report c = CardCheck.run(registry, o.card().getNumber(), 60_000);
+                assertTrue(c.passed(), k + ": " + c);
+            }
+        }
+    }
+
+    /** A draft is tried in a game, unpublished: its deal has the card at hand, and the replay begins where the card is used. */
+    @Test
+    void aDraftIsTriedInAGame() throws Exception {
+        context.as(anna);
+        CardTries tries = context.bean(CardTries.class);
+        String id = service.create("Quick Money", Skeleton.MASTER).card().getUuid();
+        Ir.CardProgram card = tries.draft(id);
+        CardTries.Shown s = tries.watch(card, 1, () -> false);
+        assertTrue(s.used(), s.note());
+        var step = s.replay().steps().get(s.step());
+        assertTrue(s.replay().log().subList(step.logFrom(), step.logTo()).stream().anyMatch(l -> l.contains("Quick Money")));
+        assertFalse(s.table().decks().getFirst().name().contains("Quick Money"), "the player's name in the log would count as the card");
+        assertTrue(s.replay().steps().getFirst().table().seats().getFirst().hand().stream().anyMatch(c -> c.cardId() == card.id()));
+        LiveGame mine = LiveGame.start(library, s.table().registry(), s.table().decks(), java.util.Arrays.asList(null, Bot.RULES, Bot.RULES, Bot.RULES), 0, s.table().seed());
+        assertTrue(mine.table().seats().getFirst().hand().stream().anyMatch(c -> c.name().equals("Quick Money")));
+
+        CardTries.Shown v = tries.watch(tries.draft(service.create("Somebody New", Skeleton.VAMPIRE).card().getUuid()), 1, () -> false);
+        assertTrue(v.used(), v.note());
+
+        // one whose text never ends stops the game, and the reason names it; the table stays as it was
+        service.draft(id, service.own(id).card().getDraft().replace("effect { gain_pool(you, 2) }", "effect { for each a: card in library(you) { for each b: card in library(you) { "
+                + "for each c: card in library(you) { if you.pool" + " + you.pool".repeat(90) + " < 0 { gain_pool(you, 1) } } } } }"), null);
+        s = tries.watch(tries.draft(id), 1, () -> false);
+        assertTrue(s.replay().result().startsWith(ReplayService.STOPPED) && s.replay().result().contains("Quick Money"), s.replay().result());
+        assertEquals(s.replay().steps().size() - 1, s.step());
+
+        service.draft(id, "card oh", null);
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> tries.draft(id)).getMessage().contains("line 1"));
     }
 
     private interface Refused {

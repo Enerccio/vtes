@@ -67,6 +67,7 @@ class VtesTable extends HTMLElement {
     this.hits = [];
     this.zones = [];
     this.images = new Map();
+    this._pictures = {};
     this.pending = false;
     this.resizer = new ResizeObserver(() => this.draw());
     this._prompt = null;
@@ -116,6 +117,16 @@ class VtesTable extends HTMLElement {
   get viewSeat() { return this._view; }
   get state() { return this._state ? JSON.stringify(this._state) : null; }
 
+  // where the images are of cards that have none under their number: {id: address}
+  set pictures(json) {
+    this._pictures = json ? JSON.parse(json) : {};
+    this.images.clear();
+    this.draw();
+  }
+  address(id) {
+    return new URL(this._pictures[id] || `card-image/${id}.jpg`, document.baseURI).href;
+  }
+
   // the card's image: null until it has loaded (then the table is drawn again), false when there is none
   image(id) {
     if (!id) return false;
@@ -124,7 +135,7 @@ class VtesTable extends HTMLElement {
       e = { img: new Image(), ok: null };
       e.img.onload = () => { e.ok = true; this.redraw(); };
       e.img.onerror = () => { e.ok = false; };
-      e.img.src = new URL(`card-image/${id}.jpg`, document.baseURI).href;
+      e.img.src = this.address(id);
       this.images.set(id, e);
     }
     return e.ok ? e.img : e.ok;
@@ -255,7 +266,7 @@ class VtesTable extends HTMLElement {
         for (const c of z.list) {
           const im = document.createElement('img');
           im.alt = c.name; im.title = c.name;
-          im.src = new URL(`card-image/${c.id}.jpg`, document.baseURI).href;
+          im.src = this.address(c.id);
           grid.appendChild(im);
         }
         this.modal.style.display = 'flex';

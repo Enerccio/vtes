@@ -488,6 +488,13 @@ final class Abilities {
                             target = owner == seat ? -1 : owner;
                         }
                         String kind = play.act().kind();
+                        // one bleed action each turn; a bleed is directed at the prey by default (Rulebook p. 20)
+                        if (kind.equals("bleed")) {
+                            target = play.act().at() == null ? g.prey(seat) : -1;
+                            if (g.card(m).bledTurn == g.turnNumber || play.act().at() == null && (target < 0 || Statics.cannotBleed(g, m, target))) {
+                                continue;
+                            }
+                        }
                         out.add(new CardPlays.ActionPlay(card, i, m, kind, target, kind.equals("political")
                                 ? g.name(m) + " calls a referendum on " + g.name(card)
                                 : m == card && a.label() != null && !a.label().isEmpty()

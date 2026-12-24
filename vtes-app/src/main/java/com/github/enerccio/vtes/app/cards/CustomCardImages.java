@@ -28,6 +28,7 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
@@ -49,13 +50,20 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
     private static final float QUALITY = 0.9f;
     private static final float ART_QUALITY = 0.93f;
     private static final int WINDOWS = 8;
+    private static final int DRAFTS = 16;
+    /** How much art one user may keep, of all their cards and versions together, in MB. */
+    private static final int MOST_ART = Integer.getInteger("vtes.card-art-mb", 200);
 
     /**
      * A finished picture.
      *
-     * @param key what is in it, as a hash: another picture has another one
+     * @param key      what is in it, as a hash: another picture has another one
+     * @param problems what does not fit on it, for people
      */
-    public record Picture(String key, byte[] jpeg) {
+    public record Picture(String key, byte[] jpeg, List<String> problems) {
+        public Picture(String key, byte[] jpeg) {
+            this(key, jpeg, List.of());
+        }
     }
 
     private record Window(int number, String art, Look.Crop crop, boolean crypt) {
@@ -77,6 +85,14 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
             return size() > WINDOWS;
         }
     };
+
+    /** The drafts last drawn, by their keys: the page draws one and the browser asks for it next. */
+    private final Map<String, Picture> drafts = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Picture> eldest) {
+            return size() > DRAFTS;
+        }
+    });
 
     @Autowired
     private User currentUser;
@@ -136,16 +152,23 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
         return f == null ? null : Files.readAllBytes(f);
     }
 
+    /** What {@link #art(String)} is known by, null when the draft has none or is not the current user's. */
+    public String artKey(String uuid) throws Exception {
+        Own own = service.own(uuid);
+        return own == null || art(own.card().getNumber(), own.card().getDraftArt()) == null ? null : own.card().getDraftArt();
+    }
+
     /** A new card of the current user as a copy of another one, official or custom, with a custom one's art. */
     public Own copy(int number) throws Exception {
         List<Published> from = service.usable(currentUser, List.of(number));
-        Own copy = service.copy(number);
         String hash = !from.isEmpty() ? from.getFirst().version().getArt() : service.own().stream().map(Own::card)
                 .filter(c -> c.getNumber() == number).map(CustomCard::getDraftArt).filter(Objects::nonNull).findFirst().orElse(null);
         Path art = art(number, hash);
         if (art == null) {
-            return copy;
+            return service.copy(number);
         }
+        room(Files.size(art));
+        Own copy = service.copy(number);
         keep(copy.card().getUuid(), copy.card().getNumber(), Files.readAllBytes(art));
         return service.own(copy.card().getUuid());
     }
@@ -153,9 +176,27 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
     private void keep(String uuid, int number, byte[] jpeg) throws Exception {
         String hash = hash(jpeg);
         synchronized (arts) {
+            if (art(number, hash) == null) {
+                room(jpeg.length);
+            }
             write(folder(number).resolve("art-" + hash + ".jpg"), jpeg);
             service.art(uuid, hash);
             tidy(uuid, number);
+        }
+    }
+
+    /** Refuses art for which the user has no room left. */
+    private void room(long more) throws Exception {
+        long all = more;
+        for (CustomCard c : Stream.concat(service.own().stream().map(Own::card), service.thrown().stream()).toList()) {
+            try (Stream<Path> files = Files.isDirectory(folder(c.getNumber())) ? Files.list(folder(c.getNumber())) : Stream.empty()) {
+                for (Path f : files.filter(f -> f.getFileName().toString().startsWith("art-")).toList()) {
+                    all += Files.size(f);
+                }
+            }
+        }
+        if (all > MOST_ART * 1024L * 1024) {
+            throw new IllegalArgumentException("Your cards hold " + MOST_ART + " MB of art, which is all there is room for. Delete cards you don't need, also from the trash.");
         }
     }
 
@@ -239,8 +280,17 @@ public class CustomCardImages implements CleanupService.CleanupContributor {
             return null;
         }
         CustomCard c = own.card();
-        CardPainter.Drawn d = draw(c.getNumber(), CardScripts.compileCustom(c.getNumber(), c.getDraft(), null), c.look(), c.getDraftArt(), c.getOwner().getLogin());
-        return d == null ? null : new Picture(draftKey(uuid), Pictures.jpeg(d.image(), QUALITY));
+        String key = key(c.getDraft(), c.look(), c.getDraftArt(), c.getOwner().getLogin());
+        Picture kept = drafts.get(key);
+        if (kept == null) {
+            CardPainter.Drawn d = draw(c.getNumber(), CardScripts.compileCustom(c.getNumber(), c.getDraft(), null), c.look(), c.getDraftArt(), c.getOwner().getLogin());
+            if (d == null) {
+                return null;
+            }
+            kept = new Picture(key, Pictures.jpeg(d.image(), QUALITY), List.copyOf(d.problems()));
+            drafts.put(key, kept);
+        }
+        return kept;
     }
 
     /**

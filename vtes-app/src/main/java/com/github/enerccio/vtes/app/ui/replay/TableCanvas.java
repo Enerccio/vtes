@@ -53,6 +53,13 @@ public class TableCanvas extends Component implements HasSize {
         getElement().callJsFunction("passNow");
     }
 
+    /** Where the images of cards are that are not under their number: a draft's. */
+    public void pictures(java.util.Map<Integer, String> addresses) {
+        com.fasterxml.jackson.databind.node.ObjectNode all = com.fasterxml.jackson.databind.json.JsonMapper.builder().build().createObjectNode();
+        addresses.forEach((id, address) -> all.put(String.valueOf(id), address));
+        getElement().setProperty("pictures", all.toString());
+    }
+
     public void show(TableSnapshot table) {
         getElement().setProperty("state", table == null ? null : table.toJson());
     }

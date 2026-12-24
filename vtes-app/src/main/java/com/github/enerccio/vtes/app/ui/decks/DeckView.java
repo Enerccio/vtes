@@ -553,7 +553,7 @@ public class DeckView extends VerticalLayout implements CardFinder.Host, PageHis
             b.add(restore);
         }
         if (holdings.kept()) {
-            Checkbox built = new Checkbox("Built with my cards", stored.deck().isBuilt());
+            Checkbox built = new Checkbox("Built with cards of my collection", stored.deck().isBuilt());
             built.setTooltipText("Its cards are in use: other decks can't count on them");
             built.addValueChangeListener(e -> run("changed", () -> {
                 decks.built(id, e.getValue());

@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 /**
  * {@code /card-image/<card id>.jpg}: a card's image, for the table canvas and the deck pages: an official card's from {@link CardImages}, a
  * custom one's from {@link CustomCardImages}, which only those see who may use the card. {@code /card-image/draft/<uuid>.jpg} is the draft of a
- * custom card, for its owner alone. Only for a logged-in user (the art is copyrighted, for local use only: never served to anyone who isn't signed in to this app).
+ * custom card, {@code /card-image/art/<uuid>.jpg} the whole of its art, both for its owner alone. Only for a logged-in user (the art is copyrighted, for local use only: never served to anyone who isn't signed in to this app).
  */
 public class CardImageServlet extends HttpServlet {
 
@@ -30,6 +30,7 @@ public class CardImageServlet extends HttpServlet {
     private static final Logger log = LoggerFactory.getLogger(CardImageServlet.class);
 
     private static final Pattern NAME = Pattern.compile("/(\\d{1,9})\\.jpg");
+    private static final Pattern ART = Pattern.compile("/art/([0-9a-fA-F-]{36})\\.jpg");
     private static final Pattern DRAFT = Pattern.compile("/draft/([0-9a-fA-F-]{36})\\.jpg");
 
     @Override
@@ -47,10 +48,14 @@ public class CardImageServlet extends HttpServlet {
         String path = req.getPathInfo() == null ? "" : req.getPathInfo();
         Matcher m = NAME.matcher(path);
         Matcher draft = DRAFT.matcher(path);
+        Matcher art = ART.matcher(path);
         CustomCardImages custom = ctx.getBean(CustomCardImages.class);
         if (draft.matches()) {
             String uuid = draft.group(1);
             custom(req, resp, () -> custom.draftKey(uuid), () -> custom.draft(uuid));
+        } else if (art.matches()) {
+            String uuid = art.group(1);
+            custom(req, resp, () -> custom.artKey(uuid), () -> new CustomCardImages.Picture(custom.artKey(uuid), custom.art(uuid)));
         } else if (!m.matches()) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
         } else if (CardRegistry.custom(Integer.parseInt(m.group(1)))) {

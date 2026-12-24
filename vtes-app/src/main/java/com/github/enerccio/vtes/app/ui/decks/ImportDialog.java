@@ -45,7 +45,7 @@ class ImportDialog extends Dialog {
         /** One list: the cards of a deck there is. */
         VERSION("New version from a list"),
         /** Every list's cards together: what the user owns. */
-        COLLECTION("Import into my cards");
+        COLLECTION("Import into my collection");
 
         final String title;
 

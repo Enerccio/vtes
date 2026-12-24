@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.app.ui.home;
 import com.github.enerccio.llm.commons.domain.security.AdminGuard;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.ui.main.CardsPage;
 import com.github.enerccio.vtes.app.ui.main.PlayPage;
 import com.github.enerccio.vtes.app.ui.main.ReplayPage;
 import com.github.enerccio.vtes.app.ui.main.StrategyPage;
@@ -55,6 +56,8 @@ public class HomeView extends VerticalLayout {
                         new RouterLink("Open the replay", ReplayPage.class)),
                 tile("Strategy", "Have a model work out how to play a deck, with what you tell it, and change what it plays by.",
                         new RouterLink("Open the strategies", StrategyPage.class)),
+                tile("Card designer", "Make a card of your own: its text, its script and its picture, tried at a test table and in a game.",
+                        new RouterLink("Open the card designer", CardsPage.class)),
                 tile("Cards", cards.size() + " cards scripted: " + crypt + " crypt, " + (cards.size() - crypt)
                         + " library. Only decks made of scripted cards can be played.", null),
                 tile("Decks", playable + " of " + decks.size() + " deck lists playable (" + replays.library().decksSource()

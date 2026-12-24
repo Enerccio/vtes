@@ -910,6 +910,285 @@ circle.trial-others, rect.trial-lost {
     overflow-wrap: anywhere;
 }
 
+/* The card designer (ui.cards): the shelf of cards */
+.card-shelf {
+    width: 100%;
+    overflow-y: auto;
+}
+
+.card-shelf h3 {
+    margin: var(--lumo-space-m) 0 var(--lumo-space-s);
+}
+
+.card-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(11em, 42vw), 1fr));
+    gap: var(--lumo-space-m);
+}
+
+.card-tiles > span {
+    grid-column: 1 / -1;
+}
+
+.card-tile {
+    display: flex;
+    flex-direction: column;
+    color: var(--lumo-body-text-color);
+}
+
+.card-tile:hover {
+    text-decoration: none;
+    color: var(--lumo-primary-text-color);
+}
+
+.tile-picture {
+    aspect-ratio: 752 / 1050;
+    background: var(--lumo-contrast-10pct);
+    border-radius: 4.5% / 3.2%;
+    overflow: hidden;
+}
+
+.tile-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.skeletons::part(group-field) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(16em, 100%), 1fr));
+}
+
+.copy-picture {
+    width: min(18em, 100%);
+    margin: var(--lumo-space-m) auto 0;
+}
+
+/* One custom card: its fields, its script and its picture side by side; with less room the fields and the script take turns beside the picture,
+   on a narrow window all three do. "front" is the part whose tab is chosen */
+.card-parts {
+    display: grid;
+    grid-template-columns: minmax(20em, 1fr) minmax(24em, 1.3fr) minmax(17em, 21em);
+    gap: var(--lumo-space-m);
+    width: 100%;
+    min-height: 0;
+}
+
+.card-part {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.part-script {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    overflow: hidden;
+}
+
+.part-script vtes-script {
+    flex: 1 1 12em;
+    min-height: 12em;
+}
+
+.card-tabs {
+    display: none;
+    flex-shrink: 0;
+    width: 100%;
+}
+
+.trait-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5em, 100%), 1fr));
+    gap: 0 var(--lumo-space-s);
+    align-items: start;
+}
+
+.trait-fields > * {
+    width: 100%;
+    min-width: 0;
+}
+
+.trait-fields > .wide {
+    grid-column: 1 / -1;
+}
+
+.trait-form.locked .trait-fields {
+    opacity: 0.5;
+}
+
+.look-border {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+    padding-top: var(--lumo-space-m);
+}
+
+.look-panel input[type="color"] {
+    width: 3em;
+    height: 2em;
+    padding: 0;
+    border: 1px solid var(--lumo-contrast-30pct);
+}
+
+.script-messages {
+    flex: 0 1 auto;
+    max-height: 35%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: var(--lumo-font-size-s);
+}
+
+.script-message {
+    white-space: normal;
+    text-align: left;
+    height: auto;
+    font-weight: normal;
+}
+
+.script-message::part(label) {
+    white-space: normal;
+}
+
+.script-message.error {
+    color: var(--lumo-error-text-color);
+}
+
+.script-message.warning {
+    color: var(--lumo-warning-text-color, #8a6200);
+}
+
+.script-fine, .try-head.good {
+    color: var(--lumo-success-text-color);
+}
+
+.card-state {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.card-stale, .card-locked {
+    padding: var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-m);
+    background: var(--lumo-error-color-10pct);
+}
+
+.part-picture > .card-image {
+    display: block;
+    max-width: 21em;
+}
+
+.try-panel {
+    margin-top: var(--lumo-space-s);
+}
+
+.try-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-s);
+}
+
+.try-result {
+    font-size: var(--lumo-font-size-s);
+    overflow-wrap: anywhere;
+}
+
+.try-head {
+    font-weight: 600;
+    margin-bottom: var(--lumo-space-xs);
+}
+
+.try-head.bad, .try-missing {
+    color: var(--lumo-error-text-color);
+}
+
+.try-use {
+    margin: var(--lumo-space-s) 0;
+}
+
+.try-use > span {
+    font-weight: 600;
+}
+
+.try-use > div {
+    padding-left: var(--lumo-space-m);
+}
+
+.version-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--lumo-space-m);
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.version-row > span {
+    flex: 1 1 10em;
+    overflow-wrap: anywhere;
+}
+
+.version-script {
+    flex-basis: 100%;
+    min-width: 0;
+}
+
+.card-script {
+    overflow: auto;
+    font-size: var(--lumo-font-size-s);
+    white-space: pre;
+}
+
+.card-read {
+    display: grid;
+    grid-template-columns: minmax(12em, 24em) minmax(0, 1fr);
+    gap: var(--lumo-space-l);
+    width: 100%;
+    overflow-y: auto;
+}
+
+@media (max-width: 1280px) {
+    .card-parts {
+        grid-template-columns: minmax(0, 1fr) minmax(16em, 20em);
+    }
+
+    .card-tabs {
+        display: flex;
+    }
+
+    .card-edit[front="form"] .part-script, .card-edit[front="picture"] .part-script, .card-edit[front="script"] .part-form {
+        display: none;
+    }
+}
+
+@media (min-width: 901px) {
+    /* the picture stands beside whatever is in front */
+    .card-tabs vaadin-tab:last-child {
+        display: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .card-parts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .card-edit[front="form"] .part-picture, .card-edit[front="script"] .part-picture, .card-edit[front="picture"] .part-form {
+        display: none;
+    }
+
+    .part-picture > .card-image {
+        margin: 0 auto;
+    }
+
+    .card-read {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 /* The parts of a page (ui.decks.Parts): side by side, on a narrow window one at a time under their tabs */
 .parts-bar {
     display: none;

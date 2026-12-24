@@ -74,6 +74,11 @@ public class CardPainter {
     public record Drawn(BufferedImage image, List<String> problems) {
     }
 
+    /** The width of the window for the art by its height. */
+    public static double ratio(boolean crypt) {
+        return crypt ? (double) PORTRAIT_WIDTH / PORTRAIT_HEIGHT : (double) ART_WIDTH / ART_HEIGHT;
+    }
+
     /** The part of a picture that fills the card's window: that of the look, else its middle, never distorted. */
     public static BufferedImage window(BufferedImage art, Look.Crop crop, boolean crypt) {
         int w = crypt ? PORTRAIT_WIDTH : ART_WIDTH;

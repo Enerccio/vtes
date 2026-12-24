@@ -138,11 +138,21 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
     @Override
     @CommonTx
     public Own create(String name, boolean crypt) throws Exception {
+        return begun(name, crypt ? Skeleton.BLANK_VAMPIRE : Skeleton.BLANK);
+    }
+
+    @Override
+    @CommonTx
+    public Own create(String name, Skeleton as) throws Exception {
+        return begun(name, as);
+    }
+
+    private Own begun(String name, Skeleton as) throws Exception {
         String n = name == null || name.isBlank() ? "New card" : name.replaceAll("\\s+", " ").strip();
         CustomChecks.nameProblem(n).ifPresent(p -> {
             throw new IllegalArgumentException(sentence(p));
         });
-        return made(n, crypt, number -> ScriptText.fresh(number, n, crypt), Look.DEFAULT, null);
+        return made(n, as.crypt(), number -> as.script(number, n), Look.DEFAULT, null);
     }
 
     @Override
@@ -189,7 +199,30 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
     @Override
     @CommonTx
     public Own draft(String uuid, String script, Look look) throws Exception {
+        return kept(mine(uuid), script, look);
+    }
+
+    @Override
+    @CommonTx
+    public Own draft(String uuid, String script, Look look, String seen) throws Exception {
         CustomCard card = mine(uuid);
+        if (!own(card, null).state().equals(seen)) {
+            throw new Stale();
+        }
+        return kept(card, script, look);
+    }
+
+    @Override
+    @CommonTx
+    public Own restore(String uuid, int version) throws Exception {
+        CustomCard card = mine(uuid);
+        CustomCardVersion v = getRepository().versions(card).stream().filter(x -> x.getNumber() == version).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("There is no version " + version + "."));
+        card.setDraftArt(v.getArt());
+        return kept(card, v.getScript(), v.look());
+    }
+
+    private Own kept(CustomCard card, String script, Look look) throws Exception {
         if (script == null || script.length() > SCRIPT) {
             throw new IllegalArgumentException("The script is too long.");
         }
@@ -233,11 +266,14 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
 
     @Override
     @CommonTx
-    public void notes(String uuid, String notes) throws Exception {
+    public void notes(String uuid, String notes, String seen) throws Exception {
         if (notes != null && notes.length() > NOTES) {
             throw new IllegalArgumentException("The notes are too long: at most " + NOTES + " characters.");
         }
         CustomCard card = mine(uuid);
+        if (!Objects.requireNonNullElse(card.getNotes(), "").equals(Objects.requireNonNullElse(seen, ""))) {
+            throw new Stale();
+        }
         card.setNotes(notes == null || notes.isBlank() ? null : notes);
         save(card);
     }
@@ -263,16 +299,19 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
         if (taken != null) {
             out.add(taken);
         }
-        String key = CardNames.key(p.name());
-        List<Integer> own = getRepository().findAll(currentUser).stream().map(CustomCard::getNumber).filter(n -> n != card.getNumber()).toList();
-        for (CustomCardVersion v : getRepository().usable(currentUser, own)) {
-            if (CardNames.key(v.getName()).equals(key)) {
-                out.add("You have another card named " + v.getName() + ": give this one another name.");
-                break;
-            }
+        String other = namesake(card, p.name());
+        if (other != null) {
+            out.add("You have another card named " + other + ": give this one another name.");
         }
         out.addAll(painter.draw(new CardPainter.Face(p.name(), p.traits(), card.look(), null)).problems());
         return out;
+    }
+
+    /** The name of another published card of the user's which can't be told apart from this one, null when there is none. */
+    private String namesake(CustomCard card, String name) throws Exception {
+        String key = CardNames.key(name);
+        List<Integer> own = getRepository().findAll(currentUser).stream().map(CustomCard::getNumber).filter(n -> n != card.getNumber()).toList();
+        return getRepository().usable(currentUser, own).stream().map(CustomCardVersion::getName).filter(n -> CardNames.key(n).equals(key)).findFirst().orElse(null);
     }
 
     private static String line(Diagnostic d) {
@@ -344,6 +383,11 @@ public class CustomCardServiceImpl extends OwnedServiceImpl<CustomCard, CustomCa
         if (trashed) {
             delete(card, false);
         } else {
+            CustomCardVersion last = last(card);
+            String other = last == null ? null : namesake(card, last.getName());
+            if (other != null) {
+                throw new IllegalArgumentException("You have another card named " + other + " now. Give that one another name and publish it, or delete it, then restore this one.");
+            }
             card.setDeleted(false);
             save(card);
         }

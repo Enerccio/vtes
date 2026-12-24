@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 import static com.github.enerccio.vtes.dsl.TestData.card;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The checker has to reject a wrong script with a message that points at the problem. */
@@ -30,6 +31,15 @@ class CompilerErrorsTest {
     @Test
     void syntaxErrorsHavePositions() {
         assertError("card 101225 \"Misdirection\" {\n  target m minion\n}", "test.vtes:2:");
+    }
+
+    @Test
+    void syntaxErrorsAreToldInWords() {
+        assertError("card 101225 \"Misdirection\" {\n  traits {\n    requires: 1\n  }\n}", "'requires' does not belong here");
+        assertError("card 101225 \"Misdirection\" {\n  traits {\n    type: [ACTION\n  }\n}", "something begins here that has no end");
+        assertError("card 101225 \"Misdirection\" {", "the script ends too early");
+        String all = errors("card 101225 \"Misdirection\" {\n  traits {\n    requires: 1\n");
+        assertFalse(all.contains("extraneous") || all.contains("mismatched") || all.contains("token recognition"), all);
     }
 
     @Test

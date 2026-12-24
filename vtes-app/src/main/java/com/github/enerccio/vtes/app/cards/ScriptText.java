@@ -1,6 +1,5 @@
 package com.github.enerccio.vtes.app.cards;
 
-import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.dsl.compile.CustomChecks;
 import com.github.enerccio.vtes.dsl.grammar.VtesLexer;
 import com.github.enerccio.vtes.dsl.ir.Ir;
@@ -24,22 +23,6 @@ final class ScriptText {
     private static final int NAME = 60;
 
     private ScriptText() {
-    }
-
-    /** A card with a name and a type, which can be published once it has a text and rules. */
-    static String fresh(int number, String name, boolean crypt) {
-        String traits = crypt ? """
-                    type: [%s]
-                    clan: Caitiff
-                    capacity: 1
-                    group: ANY
-                    sect: Camarilla
-                    text: \"""Camarilla.\"""
-                """.formatted(CardType.VAMPIRE.name()) : """
-                    type: [%s]
-                    text: \"""\"""
-                """.formatted(CardType.MASTER.name());
-        return "card " + number + " " + quoted(name) + " {\n  traits {\n" + traits + "  }\n}\n";
     }
 
     /** The script of an official card. */
@@ -108,7 +91,7 @@ final class ScriptText {
         return name == null || CustomChecks.nameProblem(name).isPresent() ? null : name;
     }
 
-    private static String quoted(String s) {
+    static String quoted(String s) {
         return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 }

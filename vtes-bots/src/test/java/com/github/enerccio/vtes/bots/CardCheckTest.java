@@ -1,0 +1,107 @@
+package com.github.enerccio.vtes.bots;
+
+import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.dsl.CardScripts;
+import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.CardRegistry;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The check of a card at the test table: what it says of cards that work and of cards that don't, and how many of the official ones it sees at work. */
+class CardCheckTest {
+
+    private static CardCheck.Report check(String name) {
+        Ir.CardProgram p = BotGamesTest.REGISTRY.names().find(name, null, false).getFirst();
+        return CardCheck.run(BotGamesTest.REGISTRY, p.id(), 60_000);
+    }
+
+    /** What a card does is told by how the table differs from the one where it was not used. */
+    @Test
+    void whatACardDoes() {
+        CardCheck.Report r = check("Computer Hacking");
+        assertTrue(r.passed(), r.toString());
+        CardCheck.Use u = r.uses().getFirst();
+        assertEquals("in your minion phase", u.when());
+        assertTrue(u.changes().stream().anyMatch(c -> c.contains("Prey") && c.contains("pool")), u.toString());
+        r = check("Enhanced Senses");
+        assertEquals(List.of("[aus]", "[AUS]"), r.uses().stream().map(CardCheck.Use::what).toList());
+        assertTrue(r.passed(), r.toString());
+    }
+
+    /** Why a card can't be played, in words. */
+    @Test
+    void whatIsMissing() {
+        CardCheck.Report r = check("Abomination");
+        assertFalse(r.offered());
+        assertTrue(r.missing().getFirst().contains("nothing it could be aimed at"), r.toString());
+        r = check("Drop Point Network");
+        assertTrue(r.offered() || r.missing().getFirst().contains("needs"), r.toString());
+        CardScripts.Result s = CardScripts.compileCustom(1_000_001, """
+                card 1000001 "Nothing Yet" { traits { type: [MASTER] text: \"""Gain 1 pool.\""" } }
+                """, null);
+        r = CardCheck.run(BotGamesTest.REGISTRY.with(s.scripts().cards()), 1_000_001, 60_000);
+        assertFalse(r.passed());
+        assertEquals(1, r.missing().size(), r.toString());
+    }
+
+    /**
+     * Every eighth official card, or all of them with {@code -Dcheck.all} (three minutes on ten cores). With {@code -Dcheck.out=<file>} each card's
+     * result is written there. What the check doesn't see is what needs a
+     * table of its own: a certain card in play, an event of the game that none of the situations has.
+     */
+    @Test
+    void theOfficialCards() throws Exception {
+        CardRegistry r = BotGamesTest.REGISTRY;
+        List<String> out = Collections.synchronizedList(new ArrayList<>());
+        Map<String, int[]> count = Collections.synchronizedMap(new TreeMap<>());
+        long begun = System.nanoTime();
+        List<Integer> only = Integer.getInteger("check.card") == null ? List.of() : List.of(Integer.getInteger("check.card"));
+        int step = Boolean.getBoolean("check.all") || !only.isEmpty() ? 1 : 8;
+        r.cards().parallelStream().filter(p -> step == 1 || p.id() % step == 0).filter(p -> only.isEmpty() || only.contains(p.id())).forEach(p -> {
+            long t = System.nanoTime();
+            CardCheck.Report c;
+            try {
+                c = CardCheck.run(r, p.id(), 60_000);
+            } catch (RuntimeException e) {
+                throw new AssertionError(p.name(), e);
+            }
+            String type = p.traits().types().stream().map(CardType::csvName).findFirst().orElse("");
+            int[] n = count.computeIfAbsent(type, k -> new int[5]);
+            synchronized (n) {
+                n[0]++;
+                n[1] += c.offered() ? 1 : 0;
+                n[2] += c.works() || p.traits().crypt() && c.passed() ? 1 : 0;
+                n[3] += c.passed() ? 1 : 0;
+                n[4] += c.stopped() != null || c.cut() ? 1 : 0;
+            }
+            out.add(p.id() + "\t" + p.name() + "\t" + type + "\t" + (c.passed() ? "PASSED" : c.works() ? "WORKS" : c.offered() ? "OFFERED" : "NO") + "\t" + (System.nanoTime() - t) / 1_000_000 + "\t" + c.stopped()
+                    + "\t" + c.missing() + (only.isEmpty() ? "" : "\n" + c));
+        });
+        StringBuilder b = new StringBuilder("seconds " + (System.nanoTime() - begun) / 1_000_000_000 + "\ntype\tcards\toffered\tworks\tpassed\tstopped\n");
+        count.forEach((k, n) -> b.append(k).append('\t').append(n[0]).append('\t').append(n[1]).append('\t').append(n[2]).append('\t').append(n[3]).append('\t').append(n[4]).append('\n'));
+        System.out.println(b);
+        if (only.isEmpty()) {
+            int[] library = new int[5];
+            count.entrySet().stream().filter(e -> !e.getKey().equals("Vampire") && !e.getKey().equals("Imbued")).forEach(e -> java.util.Arrays.setAll(library, i -> library[i] + e.getValue()[i]));
+            assertTrue(library[1] > 0.87 * library[0], "library cards that could be played: " + b);
+            assertTrue(library[3] > 0.68 * library[0], "library cards seen at work in every part: " + b);
+            assertTrue(count.get("Vampire")[3] > 0.76 * count.get("Vampire")[0], "vampires: " + b);
+            assertEquals(0, count.values().stream().mapToInt(n -> n[4]).sum(), "games that stopped, or took too long: " + b);
+        }
+        if (System.getProperty("check.out") != null) {
+            Collections.sort(out);
+            Files.writeString(Path.of(System.getProperty("check.out")), b + String.join("\n", out));
+        }
+    }
+}

@@ -74,7 +74,7 @@ public class CollectionView extends VerticalLayout implements CardFinder.Host {
             add(new Span("The collection could not be read: " + e.getMessage()));
             return;
         }
-        H2 title = new H2("My cards");
+        H2 title = new H2("My collection");
         title.addClassName("deck-name");
         Button add = new Button("Import", VaadinIcon.UPLOAD.create(), e -> {
             ImportDialog[] d = new ImportDialog[1];
@@ -86,7 +86,7 @@ public class CollectionView extends VerticalLayout implements CardFinder.Host {
         });
         add.addThemeVariants(ButtonVariant.PRIMARY);
         Anchor export = new Anchor(DownloadHandler.fromInputStream(e -> new DownloadResponse(new ByteArrayInputStream(
-                cards.text("My cards", "", "", replays.library().registry()).getBytes(StandardCharsets.UTF_8)), "My cards.txt", "text/plain", -1)), "");
+                cards.text("My collection", "", "", replays.library().registry()).getBytes(StandardCharsets.UTF_8)), "My collection.txt", "text/plain", -1)), "");
         export.add(new Button("Export", VaadinIcon.DOWNLOAD.create()));
         Button remove = new Button("Remove all", VaadinIcon.TRASH.create(), e -> set(Cards.NONE));
         HorizontalLayout buttons = new HorizontalLayout(add, new Button("Add a deck or precon", VaadinIcon.PLUS.create(), e -> addDeck()), export, undo, remove);

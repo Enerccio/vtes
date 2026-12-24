@@ -3,8 +3,10 @@ package com.github.enerccio.vtes.app.cards;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.OwnedService;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * The cards the users make. The owner works on a draft and publishes versions of it; what others get, of a shared card, is its last
@@ -19,6 +21,19 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
      * @param changed   the draft is another one than that version
      */
     record Own(CustomCard card, CustomCardVersion published, boolean changed) {
+
+        /** Known by this: the draft, its look and its art as they are now. */
+        public String state() {
+            String all = String.join("\u0000", card.getDraft(), card.look().json(), String.valueOf(card.getDraftArt()));
+            return UUID.nameUUIDFromBytes(all.getBytes(StandardCharsets.UTF_8)).toString();
+        }
+    }
+
+    /** What was to be kept was written over something its writer hadn't seen: another window changed it. */
+    final class Stale extends IllegalArgumentException {
+        Stale() {
+            super("The card was changed in another window.");
+        }
     }
 
     /**
@@ -68,6 +83,9 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
     /** A new card of the current user, with little in it. */
     Own create(String name, boolean crypt) throws Exception;
 
+    /** A new card of the current user that begins as this one. */
+    Own create(String name, Skeleton as) throws Exception;
+
     /**
      * A new card that begins as a copy: of an official card, or of a custom one the current user may use, with its look. The art of a custom card is
      * copied by {@link CustomCardImages#copy}, which calls this.
@@ -81,10 +99,27 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
      */
     Own draft(String uuid, String script, Look look) throws Exception;
 
+    /**
+     * The same, unless somebody else changed the draft meanwhile.
+     *
+     * @param seen {@link Own#state} as the writer last saw it
+     * @throws Stale when it is another one now
+     */
+    Own draft(String uuid, String script, Look look, String seen) throws Exception;
+
+    /** Makes a version the draft again: its script, look and art. */
+    Own restore(String uuid, int version) throws Exception;
+
     /** Gives the draft art that {@link CustomCardImages} keeps, or takes it away with null. */
     void art(String uuid, String art) throws Exception;
 
-    void notes(String uuid, String notes) throws Exception;
+    /**
+     * Keeps the designer's notes.
+     *
+     * @param seen the notes as the writer last saw them
+     * @throws Stale when they are others now
+     */
+    void notes(String uuid, String notes, String seen) throws Exception;
 
     /** Why the draft can't be published, for people; empty when it can. */
     List<String> obstacles(String uuid) throws Exception;
@@ -100,7 +135,10 @@ public interface CustomCardService extends OwnedService<CustomCard, CustomCardRe
 
     // ---- the trash ----------------------------------------------------------------------------------------------
 
-    /** Puts a card of the current user in the trash, or takes it out again. */
+    /**
+     * Puts a card of the current user in the trash, or takes it out again. A published card stays there while another one of the user's
+     * has its name.
+     */
     void trash(String uuid, boolean trashed) throws Exception;
 
     /** The cards of the current user that are in the trash, the last deleted first. */

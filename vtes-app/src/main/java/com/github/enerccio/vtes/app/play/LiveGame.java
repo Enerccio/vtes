@@ -7,12 +7,15 @@ import com.github.enerccio.vtes.app.play.Prompt.Mode;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.BotPlan;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.TableSnapshot;
 import com.github.enerccio.vtes.bots.LlmAgent;
 import com.github.enerccio.vtes.engine.Agent;
+import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.Game;
+import com.github.enerccio.vtes.engine.GameStopped;
 import com.github.enerccio.vtes.engine.Phase;
 import com.github.enerccio.vtes.engine.PlayerState;
 import com.github.enerccio.vtes.engine.Question;
@@ -91,6 +94,8 @@ public final class LiveGame {
     private Intent intent;
     private String notice;
     private boolean ended;
+    /** Why a card's text stopped the game, null when none did. */
+    private String stopped;
     /** Shown as it goes: every step makes a frame, not only the ones the game stops at. */
     private boolean watched;
     private volatile Frame frame;
@@ -122,7 +127,14 @@ public final class LiveGame {
      * @param human the person's seat
      */
     public static LiveGame start(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
-        LiveGame live = prepare(library, decks, bots, human, seed);
+        return start(library, library.registry(), decks, bots, human, seed);
+    }
+
+    /** @param registry the cards of the game: the official ones and perhaps some of the users'. Such a game can't be carried on once it is left. */
+    public static LiveGame start(CardLibrary library, CardRegistry registry, List<Deck> decks, List<Bot> bots, int human, long seed) {
+        List<BotPlan> plans = new ArrayList<>();
+        decks.forEach(d -> plans.add(null));
+        LiveGame live = registry == library.registry() ? prepare(library, decks, bots, human, seed) : create(library, registry, decks, bots, human, seed, true, true, false, Map.of(), plans);
         live.advance();
         return live;
     }
@@ -144,12 +156,12 @@ public final class LiveGame {
         for (int i = 0; i < decks.size(); i++) {
             plans.add(i == human || bots.get(i) == null || bots.get(i).model() ? null : library.botPlan(decks.get(i)));
         }
-        LiveGame live = create(library, decks, bots, human, seed, true, true, traitors, models, plans); // new games strike bargains
+        LiveGame live = create(library, library.registry(), decks, bots, human, seed, true, true, traitors, models, plans); // new games strike bargains
         live.publish(null);
         return live;
     }
 
-    private static LiveGame create(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed,
+    private static LiveGame create(CardLibrary library, CardRegistry registry, List<Deck> decks, List<Bot> bots, int human, long seed,
                                    boolean bargains, boolean pleas, boolean traitors, Map<Bot, Models> models,
                                    List<BotPlan> plans) {
         if (bots.contains(Bot.LOCAL) && !models.containsKey(Bot.LOCAL)) {
@@ -159,10 +171,10 @@ public final class LiveGame {
             throw new IllegalArgumentException("Claude plays a seat of the game, and it is not there to be asked.");
         }
         String game = hash(seed + decks.stream().map(LiveGame::hash).toList().toString());
-        Game g = Game.start(library.registry(), decks, seed);
+        Game g = Game.start(registry, decks, seed);
         g.bargains(bargains).pleas(pleas);
         if (human < 0) {
-            g.turnLimit(com.github.enerccio.vtes.app.replay.ReplayService.TURN_LIMIT); // bots alone may never finish
+            g.turnLimit(ReplayService.TURN_LIMIT); // bots alone may never finish
         }
         Agent[] agents = new Agent[decks.size()];
         List<Bot> seats = new ArrayList<>();
@@ -264,7 +276,7 @@ public final class LiveGame {
         for (int i = 0; i < save.decks().size(); i++) {
             bots.add(i == save.human() ? null : save.bot(i));
         }
-        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
+        LiveGame live = create(library, library.registry(), save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
                 save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList());
         Game g = live.g;
         live.chat.addAll(chat);
@@ -376,6 +388,9 @@ public final class LiveGame {
     }
 
     public String result() {
+        if (stopped != null) {
+            return stopped;
+        }
         if (human >= 0 && g.player(human).ousted()) {
             return "You were ousted on turn " + g.turnNumber();
         }
@@ -397,6 +412,15 @@ public final class LiveGame {
 
     /** Takes the person's answer without playing on; false when it answers nothing (a late one, an unknown option). */
     boolean accept(int seq, String optionId) {
+        try {
+            return accepted(seq, optionId);
+        } catch (GameStopped e) {
+            stop(e);
+            return false;
+        }
+    }
+
+    private boolean accepted(int seq, String optionId) {
         if (prompt == null || seq != prompt.seq()) {
             return false; // a late answer to a question that is gone
         }
@@ -437,6 +461,24 @@ public final class LiveGame {
      *               was left meanwhile)
      */
     boolean step(java.util.function.BooleanSupplier wanted) {
+        try {
+            return stepped(wanted);
+        } catch (GameStopped e) {
+            stop(e);
+            return false;
+        }
+    }
+
+    /** A card's text broke the game off: it is over here, and says why. */
+    private void stop(GameStopped e) {
+        stopped = ReplayService.stopped(e);
+        ended = true;
+        prompt = null;
+        question = null;
+        publish(null);
+    }
+
+    private boolean stepped(java.util.function.BooleanSupplier wanted) {
         // the rest of the game after the person is ousted is the bots' and of no use to them
         Question q = human >= 0 && g.player(human).ousted() ? null : g.next();
         if (q == null) {
@@ -479,6 +521,10 @@ public final class LiveGame {
             if (agents[i] instanceof LlmAgent a && a.gone() != null) {
                 warning = g.seatName(i) + ": the model can't be asked (" + a.gone() + "); the rule bot plays on";
             }
+        }
+        if (!g.skipped().isEmpty()) {
+            warning = (warning == null ? "" : warning + " \u00b7 ") + "left out of the game: " + g.skipped().stream().map(s -> ReplayService.left(g.registry(), s)).distinct()
+                    .collect(java.util.stream.Collectors.joining("; "));
         }
         frame = new Frame(TableSnapshot.of(g, human), prompt, notice, List.copyOf(shown), g.answers(), result(), ended, g.turnNumber(),
                 thinking, warning);
@@ -561,7 +607,11 @@ public final class LiveGame {
             }
         }
         if (turnLevel(q)) {
-            choices.addAll(later(q, shown, have));
+            try {
+                choices.addAll(later(q, shown, have));
+            } catch (GameStopped e) {
+                // a card's text stopped the copy, not this game: the later phases show when they come
+            }
         }
         String text = q.prompt() == null || q.prompt().isBlank() ? q.kind() : q.prompt();
         return new Prompt(++seq, mode, text, passId, passLabel, mode == Mode.WINDOW ? graceMs : 0, choices);

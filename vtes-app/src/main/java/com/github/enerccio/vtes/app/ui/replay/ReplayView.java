@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.app.ui.replay;
 
 import com.github.enerccio.vtes.bots.llm.Chat;
+import com.github.enerccio.vtes.app.cards.CardTries;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
@@ -16,6 +17,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -28,6 +30,9 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.shared.Registration;
+import com.github.enerccio.vtes.dsl.ir.Ir;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -43,6 +48,8 @@ import java.util.concurrent.ThreadLocalRandom;
 @Configurable(preConstruction = true)
 public class ReplayView extends VerticalLayout {
 
+    private static final Logger log = LoggerFactory.getLogger(ReplayView.class);
+
     static final int AUTOPLAY_MS = 600;
 
     @Autowired
@@ -53,6 +60,9 @@ public class ReplayView extends VerticalLayout {
 
     @Autowired
     private SavedGames saves;
+
+    @Autowired
+    private CardTries tries;
 
     static final int MAX_SEATS = 5;
 
@@ -82,6 +92,12 @@ public class ReplayView extends VerticalLayout {
     private final Button forward = new Button(VaadinIcon.STEP_FORWARD.create(), e -> go(this.step + 1));
     private final Button last = new Button(VaadinIcon.FAST_FORWARD.create(), e -> go(Integer.MAX_VALUE));
     private final Span position = new Span();
+
+    private VerticalLayout setup;
+    /** Instead of the setup while a card is tried: which card, and what is to know of the game. */
+    private final HorizontalLayout tryBar = new HorizontalLayout();
+    /** Counts the games of tried cards: only the last one asked for is shown. */
+    private volatile int trying;
 
     private Replay replay;
     private int step;
@@ -161,7 +177,7 @@ public class ReplayView extends VerticalLayout {
         refreshSaved();
         HorizontalLayout savedRow = new HorizontalLayout(saved, load, carryOn, reload);
         savedRow.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
-        VerticalLayout setup = new VerticalLayout(options2, seatRow, savedRow);
+        setup = new VerticalLayout(options2, seatRow, savedRow);
         setup.setPadding(false);
         setup.setSpacing(false);
         setup.setWidthFull();
@@ -189,13 +205,72 @@ public class ReplayView extends VerticalLayout {
         footer.expand(controls);
         footer.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
 
-        add(setup, split, footer);
+        tryBar.setVisible(false);
+        tryBar.setWrap(true);
+        tryBar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        add(tryBar, setup, split, footer);
         expand(split);
 
         Shortcuts.addShortcutListener(this, () -> go(step - 1), Key.ARROW_LEFT).listenOn(this);
         Shortcuts.addShortcutListener(this, () -> go(step + 1), Key.ARROW_RIGHT).listenOn(this);
         Shortcuts.addShortcutListener(this, this::toggleAutoplay, Key.SPACE).listenOn(this);
         update();
+    }
+
+    /** A game of bots with the draft of a card of the user's ({@code /replay?card=<uuid>}), open where the card is used. */
+    public void tryCard(String uuid) {
+        tryCard(uuid, 1);
+    }
+
+    private void tryCard(String uuid, long from) {
+        setup.setVisible(false);
+        tryBar.setVisible(true);
+        tryBar.removeAll();
+        Anchor back = new Anchor("cards/" + uuid, "Back to the card");
+        Ir.CardProgram card;
+        try {
+            card = tries.draft(uuid);
+        } catch (Exception e) {
+            tryBar.add(new Span("The card can't be tried: " + e.getMessage()), back);
+            return;
+        }
+        tryBar.add(new Span("The bots play games with " + card.name() + " in the first hand\u2026"), back);
+        int mine = ++trying;
+        UI ui = UI.getCurrent();
+        Thread.ofVirtual().name("card game").start(() -> {
+            CardTries.Shown[] shown = new CardTries.Shown[1];
+            String[] failed = new String[1];
+            try {
+                shown[0] = tries.watch(card, from, () -> trying != mine);
+            } catch (RuntimeException e) {
+                log.error("The game with {} failed", card.name(), e);
+                failed[0] = String.valueOf(e.getMessage());
+            }
+            ui.access(() -> {
+                if (trying != mine) {
+                    return;
+                }
+                tryBar.removeAll();
+                if (shown[0] == null) {
+                    tryBar.add(new Span("The game failed: " + failed[0]), back);
+                    return;
+                }
+                CardTries.Shown s = shown[0];
+                Button again = new Button("Another game", VaadinIcon.RANDOM.create(), e -> tryCard(uuid, s.table().seed() + 1));
+                Button play = new Button("Play it yourself", VaadinIcon.PLAY_CIRCLE.create(), e -> getUI().ifPresent(u -> u.navigate("play", com.vaadin.flow.router.QueryParameters.of("card", uuid))));
+                Span what = new Span(s.replay().result().startsWith(ReplayService.STOPPED) ? s.replay().result()
+                        : s.used() ? "This is where " + card.name() + " is used first." : s.note());
+                tryBar.add(what, again, play, back);
+                if (s.used() && s.note() != null) {
+                    tryBar.add(new Span(s.note()));
+                }
+                stopAutoplay();
+                replay = s.replay();
+                table.pictures(java.util.Map.of(card.id(), "card-image/draft/" + uuid + ".jpg?t=" + System.currentTimeMillis()));
+                show(s.table().decks().size(), List.of());
+                go(s.step());
+            });
+        });
     }
 
     /** The deck and bot selects of the chosen number of seats, in seat order. */
@@ -405,6 +480,7 @@ public class ReplayView extends VerticalLayout {
 
     @Override
     protected void onDetach(DetachEvent detachEvent) {
+        trying++; // a game being looked for is of no use any more
         stopAutoplay();
         super.onDetach(detachEvent);
     }

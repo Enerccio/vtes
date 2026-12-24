@@ -1,4 +1,4 @@
-# Custom cards (design; steps 1 to 4 are built)
+# Custom cards (design; steps 1 to 6 are built)
 
 A user designs a card in the web app, writes how it works in the card language, sees it drawn as a real card, and plays it. The engine
 needs no new rules for this: it only ever runs compiled scripts (`dsl.md`), and a custom card is one more script. What has to be built
@@ -355,23 +355,28 @@ To know when porting, since the numbers above come from there:
 
 ## The pages
 
-**`/cards`** (menu: Cards): own cards and shared ones, with picture, type, state (draft, published, has errors), and the number of decks that hold it. New
-card: *library*, *crypt*, or *start from a card* (a `CardFinder` over the official cards: the script is copied with a new id, "A copy of …" as name, the text kept). Trash, export
-and import (a `.vtes` file, with art and look in a zip).
+**`/cards`** (menu: *Card designer*; `CardsView`; the cards one owns are *Collection*, `/collection`): own cards and shared ones as pictures with name and state ("Not published yet", "Version 2, changed since", "shared"), and a search
+over names and designers. *New card* asks for a name and a **skeleton** (`Skeleton`): a small card of a type which works already, an action with +1 bleed, a strike, a reaction with intercept, a master that gives pool, a vampire with an ability, or an
+empty one. A test compiles each and has the check pass it. *Copy an official card* copies script, traits and text under "A copy of …"; not the art. *Trash* restores a card if its name is still free, or deletes it for good.
 
-**`/cards/<uuid>`**, three columns on a wide screen, tabs on a phone:
+**`/cards/<uuid>`** (`CardEditView`) for its designer, three parts: beside each other from 1280 px, form and script behind tabs beside the picture from 900 px, three tabs below that. Somebody else's shared card is shown with its script, to be copied.
 
-1. **Form.** Name; type (one or two for a library card); and what the type has: crypt: clan, capacity, group, disciplines (each off, basic, superior), sect, title, city,
-   path, advanced; library: disciplines needed (all or any of them), clan, pool, blood or conviction cost, burn option, life, strength and bleed for an ally or retainer. The text, with buttons for the icons. Then *Look*: frame, art and crop,
-   artist, copyright, flavour, sizes. Which fields a type has is asked of `TraitCompiler.SPECS`, not written down again.
-2. **Script.** The whole script, its `traits` block written by the form. The form writes only that block: the block is replaced as text (`Ast.Pos` holds where it begins; its end has to be added), so comments elsewhere stay. An edit of the block in the script goes back to the
-   form when it parses; while it doesn't, the form is locked with "fix the traits first". New modes: when the text has `[dom]` lines without a mode, a button writes the empty modes, as `ImportCards` does (its skeleton writer moves to `vtes-dsl`).
-   Errors stand under the editor with line and column, a click goes there, and warnings apart; compiled 400 ms after the last key, on the server.
-3. **Picture**, drawn 300 ms after the last change at 752×1050 and shown at 358, and below it *Check* and *Try*.
+1. **Form** (`TraitForm`). Only the fields the type has. Then the look (`LookPanel`): art with its crop, flavour, artist, sizes, alignment, frame, bottom line, border. The art is dragged and zoomed under a window of the card's shape
+   (`vtes-crop.js`; wheel, pinch, arrow keys). One user can store `vtes.card-art-mb` megabytes of art (200).
+2. **Script** (`ScriptField`, `vtes-script.js`): a text area with line numbers, marks at the lines with errors, and Tab for indents. Under it the compiler's messages; a click goes to the place.
+3. **Picture**, drawn after each change and shown about 90 ms after the last key on the owner's Mac; what doesn't fit on it is said under it. When the script can't be read the last picture stays. Below: *Test it*, *Watch a game*, *Play a game*, and notes.
 
-*Save* keeps the draft whatever state it is in. *Publish* needs a script without errors and a passed check, and makes the version that decks use.
+**Form and script are one text.** `ScriptTraits.read` (in `vtes-dsl`) gives the name and the traits of a script, or why they can't be read and in which line: then the form is locked with that reason. `ScriptTraits.write` changes only the values that
+changed, in their place: comments, order and everything outside stay. A test writes the traits of every official script back.
 
-**The editor component.** First a `TextArea` in a fixed-width font: it is enough for errors by line, and nothing depends on more. Then CodeMirror 6 as a web component like `vtes-table.js` (npm packages are declared with `@NpmPackage`, as the platform does for its
+**Everything is saved as one types**, whatever state it is in. Each save names the draft it began from (`Own.state()`); when another window has changed the card since, nothing is overwritten (`Stale`): the page says so and asks which of the two stays.
+
+**Publish** says what is in the way (errors, a name that is taken), or runs the check, shows what it found and asks for a label. A card the check finds fault with can be published all the same ("Publish anyway"): the test table can't bring about every situation.
+*Versions* shows the scripts and labels, and brings a version back as the draft.
+
+Not built: the number of decks that hold a card, and export and import as a zip (both with step 7); buttons for the icons in the text; empty modes written from `[dom]` lines.
+
+**The editor component.** The text area is enough for errors by line, and nothing depends on more. Later CodeMirror 6 as a web component like `vtes-table.js` (npm packages are declared with `@NpmPackage`, as the platform does for its
 Markdown editor), with highlighting, marks at the errors, and completion from the catalog.
 
 **Help** beside the editor: a page of the language for people who design cards (written for them, shorter than `dsl.md`), the vocabulary with search from `Catalog` (what `CatalogExport` writes: primitives, properties, timings, tags, each with its doc
@@ -379,7 +384,7 @@ sentence), and **examples**: every official script is one. "Cards that use `prev
 
 **Pictures.** Built: `CardImageServlet` gives `card-image/<id>.jpg` for ids from 1,000,000 from `CustomCardImages`: the last published version, for the owner or when shared, else 404 (the table then draws the card's name, as for any missing image).
 Official images are cached for a day. A custom one has a key, a hash of its script, look, art, the assets and the way of drawing: `CustomCardImages.url` gives the address with it (`?v=<key>`), which a browser keeps; under the plain address it is sent with
-that `ETag` and `no-cache`. A draft's picture is at `card-image/draft/<uuid>.jpg`, for its owner only. Files in the data folder: `custom-cards/<number>/card-<key>.jpg`, drawn at 752×1050 when first asked for (the table scales), and `art-<hash>.jpg`; what
+that `ETag` and `no-cache`. A draft's picture is at `card-image/draft/<uuid>.jpg` and its whole art at `card-image/art/<uuid>.jpg`, for its owner only; the drafts drawn last are kept in memory. Files in the data folder: `custom-cards/<number>/card-<key>.jpg`, drawn at 752×1050 when first asked for (the table scales), and `art-<hash>.jpg`; what
 no draft and no version needs is deleted.
 
 ## Trying a card
@@ -387,12 +392,34 @@ no draft and no version needs is deleted.
 Four steps, each quicker than the next one:
 
 1. **It compiles** (at once): the compiler, `ScriptChecks`, `CustomChecks`. `ScriptChecks` compares the script with the text (modes and markers, tags for keywords, "Do not replace until", a limit for "During"), which is as useful for a new card as for an official one.
-2. **It does something** (under a second): the *check*. The card is put in a prepared table of four and the engine is asked what it offers: is it ever playable, by whom, which modes; then each offered play is carried out once with the rule bot answering, and the log lines and the change of the table (pool, blood, cards,
-   zones) are listed. "[DOM]: played by Ayelech, the action succeeded: 3 blood added to …". A mode never offered, or one that changes nothing, is a warning with what the engine missed. The table is made to fit: a vampire with the disciplines, clan and capacity the card needs; for a combat card a combat; for a reaction a bleed against its player; for a vampire himself as ready.
-   This needs a public way to prepare a table: `Scenario` is a test class of the engine using package-private state. Its table building moves to a small public `TableSetup` in the engine, which `Scenario` then uses.
-3. **A bot game** (seconds, in the replay): *Try in a game* deals five rule bots; one has a precon that fits the card's discipline or clan, with 6 of its library cards replaced by this one, and the opening hand holds it. `Game.start(..., orders)` already lays decks in a given order, so this needs no change of the kernel. For a
-   vampire: he is one of the four in the opening uncontrolled region. The result is the replay page at the first time the card is played, or "never played in 12 rounds", with how often it could have been. *Play it myself* opens `/play` with the same deal.
+2. **It does something** (a second or two, 20 at most): *Test it*, `CardCheck` in `vtes-bots`. `TableSetup` in the engine lays a table by hand (`Scenario`, the engine's test class, uses it too): four players, a minion of the user's that fits the card's disciplines, clan and
+   title, and something of most things to aim at. The card is looked for in every situation the check knows: the phases, one's own action and somebody else's, a combat, a referendum. Each use offered is carried out in a copy of the game, and compared with a copy in
+   which it was not used (`TableFacts`: pool, blood, places, stealth, bleed …): "Prey: pool 20 → 18". What a card does as long as it is in play is found by comparing the table with and without it. The result says what was not seen, and why the card was not offered:
+   "nobody at the test table can play it: it needs a prince".
+3. **A game** (`CardTries`): four seats, one with the bundled precon that fits the card best, 6 of its library cards (4 of its crypt) replaced by this one, and a deal with the card in the opening hand or the uncontrolled region, found by trying seeds. *Watch a game* opens
+   `/replay?card=<uuid>` at the step where the card is used first, in the first of 8 bot games in which it is; when it never is, the page says so. *Play a game* opens `/play?card=<uuid>` with such a deal. That game is not saved. Both use the draft, with its picture on the table.
 4. **What it is worth** (minutes): the deck tests take a deck that holds the card, against the version without it. Nothing new.
+
+A game that a custom card stops (`GameStopped`) ends there, with the card and the reason as its result, watched or played; parts of a card that were left out (`Game.skipped()`, ENGINE-CONV-044) are named under the result.
+
+**The check over all official cards** (`CardCheckTest`; every eighth by default, all with `-Dcheck.all=true`, the report with `-Dcheck.out=<file>`) is its own test. Of the 2385
+library cards 2165 (91 %) are offered and carried out, and of 1671 (70 %) every part is seen at work; of the 1802 vampires 1583 (88 %) do something and of 1467 (81 %) everything is seen; 10 of the 20 imbued. No game stops. It takes three minutes.
+
+| Type | Cards | Offered | Every part seen |
+|---|---|---|---|
+| Action | 469 | 428 | 344 |
+| Action modifier | 270 | 225 | 186 |
+| Ally | 125 | 123 | 81 |
+| Combat | 379 | 329 | 287 |
+| Equipment | 165 | 165 | 112 |
+| Event | 40 | 39 | 29 |
+| Master | 534 | 488 | 326 |
+| Political action | 176 | 170 | 160 |
+| Reaction | 156 | 130 | 99 |
+| Retainer | 54 | 54 | 46 |
+| Conviction, Power | 17 | 14 | 1 |
+
+What is not offered waits for something rare (a vampire who would burn, a second copy, a werewolf to aim at) or for a requirement the table does not fulfil, and the check says which. So a fault it finds is a hint and no verdict, and does not forbid publishing.
 
 A user can write **examples** later: a few lines in the scenario language kept with the card and run at publishing. Not in the first version.
 
@@ -414,8 +441,8 @@ Each is one session, ends with a green build and is useful alone. Tests are agai
 | 2 (built) | **Limits.** `CustomChecks`; a diagnostic for too large numbers; `Eval` arithmetic, division by zero, `draw`; the work limit, measured by the fuzzer; a custom card's failing statement | Every script of the table under Trust gives a diagnostic or ends its game within 2 s with the card named; the official scripts compile and every engine test passes unchanged; the fuzzer's numbers are in this document |
 | 3 (built) | **Cards in the database.** V10, entities, `CustomCardService` (create, draft, publish, share, trash, remove, copy), ids, names, `CustomCards` with its three registries | Service tests with two users: rights, versions, a number never given twice, the trash and a real purge, refused names |
 | 4 (built) | **Drawing.** The assets folder and its import, the name tables, `CardPainter` with the plain fallback, `CustomCardImages`, the servlet | Tests of line breaking and fitting with a font of the JDK, no graphics needed; the plain card in a test; by hand: one card of each type and clan beside its official image; under 50 ms from change to JPEG |
-| 5 | **The pages.** `/cards`, the card's page with form, script in a text area, errors, art and crop, live picture, publishing | A library card and a vampire are made from nothing in the running app, and a card copied from an official one; form and script stay in step (tests of the traits block's rewriting on all official scripts: written back unchanged, they compile to the same program) |
-| 6 | **Trying.** `TableSetup`, the check, *Try in a game* | The check run over all official cards as a test of itself: the share offered and carried out is written down and explained; a card that does nothing is told so |
+| 5 (built) | **The pages.** `/cards`, the card's page with form, script in a text area, errors, art and crop, live picture, publishing | A library card and a vampire are made from nothing in the running app, and a card copied from an official one; form and script stay in step (tests of the traits block's rewriting on all official scripts: written back unchanged, they compile to the same program) |
+| 6 (built) | **Trying.** `TableSetup`, the check, *Try in a game* | The check run over all official cards as a test of itself: the share offered and carried out is written down and explained; a card that does nothing is told so |
 | 7 | **In decks and games.** Every caller of `library.registry()`, search, import and export, saved games with scripts, deck and trial fingerprints, notes in the deck's page, sharing rules | A deck with a custom vampire and a custom action is built, analysed, tested, played by a person and by bots, saved, the card changed, and the save replays as it was; the same deck seen by a second user |
 | 8 | **Help and editor.** Vocabulary and examples, the designers' page of the language, CodeMirror | Someone who knows the game and not the language makes a "+1 bleed action" from the help alone |
 | 9 | **A model's draft** (optional) | Measured on 30 official cards taken out of the examples |

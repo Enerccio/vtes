@@ -2124,8 +2124,9 @@ vtes/
   since the engine only ever reads compiled programs. Custom card ids come from their own range so they never collide
   with VEKN ids, and the game log records each custom card's script hash like an official one, so replays still work
   after the card is edited. The registry, the checks and the limits, the cards in the database (`app.cards`: `CustomCardService`,
-  `CustomCards` for the registries) and their pictures (`app.cards.draw`, frames and fonts from the folder `card-assets`) are built,
-  the pages and the use in decks and games are planned: `docs/custom-cards.md`, ENGINE-CONV-043 and 044.
+  `CustomCards` for the registries), their pictures (`app.cards.draw`, frames and fonts from the folder `card-assets`), the pages
+  (`ui.cards`, `/cards`) and the ways to try a card (`TableSetup` and `TableFacts` in the engine, `CardCheck` in the bots, `CardTries`)
+  are built, the use in decks and saved games is planned: `docs/custom-cards.md`, ENGINE-CONV-043 and 044.
 - **Idea, not built (2026-11-27): a legacy script set, the cards exactly as printed.** A second set of scripts beside
   `vtes-scripts` (say `vtes-scripts-legacy`, the same one-file-per-card layout), for playing a card as it was originally
   written: the Jyhad printing and other pre-errata wordings, **with no rulings and no errata applied**: the script follows

@@ -19,17 +19,12 @@ public class PlayPage extends VtesPage implements BeforeEnterObserver {
     private PlayView view;
     private String resume;
     private String deck;
+    private String card;
 
     @Override
     protected Component content() {
         view = new PlayView();
-        if (resume != null) {
-            view.resume(resume);
-            resume = null;
-        } else if (deck != null) {
-            view.choose(deck);
-            deck = null;
-        }
+        begin();
         return view;
     }
 
@@ -38,12 +33,21 @@ public class PlayPage extends VtesPage implements BeforeEnterObserver {
         var asked = event.getLocation().getQueryParameters();
         resume = asked.getSingleParameter("resume").orElse(null);
         deck = asked.getSingleParameter("deck").orElse(null);
-        if (view != null && resume != null) {
-            view.resume(resume);
-            resume = null;
-        } else if (view != null && deck != null) {
-            view.choose(deck);
-            deck = null;
+        card = asked.getSingleParameter("card").orElse(null);
+        if (view != null) {
+            begin();
         }
+    }
+
+    /** What the address asks for, once. */
+    private void begin() {
+        if (card != null) {
+            view.tryCard(card);
+        } else if (resume != null) {
+            view.resume(resume);
+        } else if (deck != null) {
+            view.choose(deck);
+        }
+        card = resume = deck = null;
     }
 }

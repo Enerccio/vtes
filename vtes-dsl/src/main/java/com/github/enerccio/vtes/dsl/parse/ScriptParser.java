@@ -7,11 +7,14 @@ import com.github.enerccio.vtes.dsl.grammar.VtesParser;
 import org.antlr.v4.runtime.BaseErrorListener;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.LexerNoViableAltException;
 import org.antlr.v4.runtime.RecognitionException;
 import org.antlr.v4.runtime.Recognizer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Source text → AST, with syntax errors as diagnostics (never exceptions). */
 public final class ScriptParser {
@@ -55,6 +58,26 @@ public final class ScriptParser {
         return parse(file, source, 0);
     }
 
+    private static final Pattern EXPECTING = Pattern.compile("(?:extraneous|mismatched) input ('.*') expecting (.*)", Pattern.DOTALL);
+    private static final Pattern MISSING = Pattern.compile("missing (.*) at ('.*')", Pattern.DOTALL);
+
+    /** What ANTLR says, in the words of somebody who writes a card. */
+    private static String plain(String msg, RecognitionException e) {
+        String s = msg;
+        Matcher m;
+        if (e instanceof LexerNoViableAltException) {
+            s = "something begins here that has no end, or it is a character that means nothing";
+        } else if ((m = EXPECTING.matcher(msg)).matches()) {
+            String expected = m.group(2);
+            // one or a few things can be named; a list of every word of the language helps nobody
+            s = (m.group(1).equals("'<EOF>'") ? "the script ends too early" : m.group(1) + " does not belong here")
+                    + (expected.split("', ").length <= 4 ? ", expected " + expected.replaceAll("^\\{|}$", "").replace("<EOF>", "the end") : "");
+        } else if ((m = MISSING.matcher(msg)).matches()) {
+            s = m.group(1) + " is missing before " + (m.group(2).equals("'<EOF>'") ? "the end" : m.group(2));
+        }
+        return s.length() > MESSAGE ? s.substring(0, MESSAGE) + "..." : s;
+    }
+
     /** @param deadline by {@link System#nanoTime} when to give up, with a diagnostic; 0 for never */
     public static Result parse(String file, String source, long deadline) {
         List<Diagnostic> diagnostics = new ArrayList<>();
@@ -63,8 +86,7 @@ public final class ScriptParser {
             public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line, int column, String msg,
                                     RecognitionException e) {
                 if (diagnostics.size() < MOST) {
-                    diagnostics.add(Diagnostic.error(new Ast.Pos(file, line, column + 1), "syntax: "
-                            + (msg.length() > MESSAGE ? msg.substring(0, MESSAGE) + "..." : msg)));
+                    diagnostics.add(Diagnostic.error(new Ast.Pos(file, line, column + 1), "syntax: " + plain(msg, e)));
                 }
             }
         };
