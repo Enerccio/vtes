@@ -8,12 +8,11 @@ card 102058 "Uncontrollable Rage" {
 [PRO] As above, but the hand strikes inflict +2 damage, aggravated."""
   }
   when action_announced
-  // "hand strikes inflict +N damage, aggravated": every strike of the vampire's gets the +N
   mode [pro] {
     effect {
       lasting action {
         aggravated_hand_strikes(this)
-        strike_damage(this, 1)
+        strike_damage(this, 1, hand_only: true)
       }
     }
   }
@@ -21,7 +20,7 @@ card 102058 "Uncontrollable Rage" {
     effect {
       lasting action {
         aggravated_hand_strikes(this)
-        strike_damage(this, 2)
+        strike_damage(this, 2, hand_only: true)
       }
     }
   }

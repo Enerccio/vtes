@@ -611,6 +611,10 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Gate, Aid from Bats), only when the strike could be used this round, the range aside (G00024). It is played then (its
     "as played" window, cost, replacement), set aside with the round's strike cards, and the minion is committed to it: in
     the strike step it is the only strike (pp. 29-30). Cancelled as played, the minion chooses any strike.
+  - **What a combat card asks for** (its `requires`, the condition of its window and its `limit`s) is checked in one place,
+    `CombatTask.allows`: for the cards of each step, for a strike card as a strike and for its maneuver, and for a strike played
+    through Blood of the Cobra. "A given number each action" counts per combat in a combat outside an action. A mode that gives a
+    strike for later (`strikes_from`: Mythic Form [PRO]) is no strike card itself. An X in the cost of a strike card is 0 (Fractura [cel]).
   - **"Do not replace until after combat"** (Dodge, Fake Out, Boxed In, Lucky Blow) is released as the combat ends, and
     **"after the action"** (Arson) as the action ends, blocked, ended or cancelled alike. A strike card chosen as the strike
     had been replaced at once whatever its text said; it follows its "do not replace" now.

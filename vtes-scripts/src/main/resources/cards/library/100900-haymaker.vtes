@@ -5,11 +5,10 @@ card 100900 "Haymaker" {
 This minion's initial strike this round will be strike: hand strike at +1 damage, and the opposing minion's initial strike this round gets first strike. If either minion inflicts more damage than the other this round, that minion gets an optional press this round."""
   }
   // played as the strike is chosen, after range is determined: "this minion's initial strike this round will be strike:
-  // hand strike at +1 damage" is the card's strike
-  limit 1 per round per name
+  // hand strike at +1 damage" is the card's strike, and no additional one
   strike "hand strike at +1 damage" {
     range close
-    requires this.counters_of("haymaker") == 0 or this.counters_of("haymaker") != combat.round - 1
+    requires not combat.additional and (this.counters_of("haymaker") == 0 or this.counters_of("haymaker") != combat.round - 1)
     effect {
       let o = opponent
       let me = this

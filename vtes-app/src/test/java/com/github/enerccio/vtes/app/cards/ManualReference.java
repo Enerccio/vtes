@@ -99,7 +99,8 @@ final class ManualReference {
     private static final Map<String, String> LIMITS = words("action", "each action", "combat", "each combat", "round", "each round of combat", "turn", "each turn, whoever's it is", "game", "once in the game",
             "unlock_cycle", "between two unlock phases of the player", "referendum", "each referendum");
     private static final Map<String, String> SUBJECTS = words("card", "counts for this one card (so it is without a word here)", "minion", "counts for the minion that uses it: \"a vampire can play only one ... each action\"",
-            "player", "counts for the player who uses it", "name", "counts every copy of the card, whoever plays it: \"only one ... can be played each turn\"");
+            "player", "counts for the player who uses it", "name", "counts every copy of the card, whoever plays it: \"only one ... can be played each turn\"",
+            "mode", "counts every mode of the card by itself: \"only one ... can be played at a given Discipline each combat\"");
     private static final Map<String, String> RANGES = words("close", "usable at close range only", "ranged", "usable at close and at long range, a ranged strike", "long", "usable at long range only",
             "any", "usable at both ranges, and no ranged strike");
     private static final Map<String, String> DIRECTIONS = words("directed", "the text has (D)", "undirected", "the text has no (D)");

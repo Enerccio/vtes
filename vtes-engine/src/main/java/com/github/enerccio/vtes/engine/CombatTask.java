@@ -1827,8 +1827,9 @@ final class CombatTask extends Task {
         int k = Integer.parseInt(f[4]);
         int m = minion(side);
         int seat = g.controller(m);
-        int blood = CardPlays.bloodCost(g, g.program(card), mode, m);
+        int blood = CardPlays.bloodCost(g, g.program(card), mode, m, strikeX(g.program(card)));
         Ir.TimingUse until = g.program(card).modes().get(mode).play().replaceUntil();
+        strikeCardPlayed(g, seat, m, card, mode);
         Game.AsPlayed played = g.lastAsPlayed;
         if (played != null && played.card() == card && played.cancelled()) {
             if (played.costPaid()) {
@@ -1843,9 +1844,6 @@ final class CombatTask extends Task {
         Imbued.pay(g, g.program(card), m, -1);
         g.replacePlayed(seat, card, m, until, Map.of());
         c.strikeCards.add(card);
-        if (g.action != null) {
-            g.action.strike(new ActionState.Played(card, seat, m, "combat"));
-        }
         c.committed[side] = "card:" + card + ":" + mode + ":" + j;
         c.committedLasting[side] = g.nextLastingId;
         Ir.Ability a = g.program(card).modes().get(mode).strikes().get(j).abilities().get(k);
@@ -1947,9 +1945,6 @@ final class CombatTask extends Task {
             return false;
         }
         Map<String, Object> env = CardPlays.env(g, seat, p);
-        if (!play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), p.mode(), seat)) {
-            return false; // "a vampire can play only one Taste of Vitae each round"
-        }
         if (g.combat != null && (Prims.contains(play.effect(), "queue_combat") || Prims.contains(play.effect(), "new_round"))
                 && Statics.cannotFight(g, g.combat.minions[0], g.combat.minions[1])) {
             return false; // no new combat or round with a minion that cannot be in combat (Heaven's Gate, ANK 20220429)
@@ -1989,9 +1984,43 @@ final class CombatTask extends Task {
         if (("combat".equals(when) || "blood_gained".equals(when)) && !List.of("maneuver", "press", "additional").contains(step)) {
             timing = true;
         }
-        return timing && (play.condition() == null || Eval.bool(g, play.condition(), env))
-                && (play.requires() == null || Eval.bool(g, play.requires(), env))
+        return timing && allows(g, seat, program, p.mode(), env)
                 && Choices.targetsExist(g, play.targets(), 0, env);
+    }
+
+    /**
+     * What the card asks for in that mode beside its Disciplines and its cost, for a strike card and any other combat card:
+     * the condition of its window, its requirements ("Requires an Anarch", "Only usable at long range") and its limits ("a
+     * vampire can play only one Taste of Vitae each round").
+     */
+    static boolean allows(Game g, int seat, Ir.CardProgram program, int mode, Map<String, Object> env) {
+        Ir.Play play = program.modes().get(mode).play();
+        return (play.condition() == null || Eval.bool(g, play.condition(), env))
+                && (play.requires() == null || Eval.bool(g, play.requires(), env))
+                && Abilities.limitsOk(g, play.limits(), env, -program.id(), mode, seat);
+    }
+
+    /** The X of a strike card whose cost is X: 0 ("X is 0. Strike: dodge", Fractura [cel]); -1 for one with a fixed cost. */
+    private static int strikeX(Ir.CardProgram program) {
+        return CardPlays.xCost(program) ? 0 : -1;
+    }
+
+    /** The names a strike card's own conditions read: its strike's, and its X. */
+    static Map<String, Object> strikeCardEnv(Game g, int m, int card) {
+        Map<String, Object> env = strikeEnv(g, m, card);
+        if (strikeX(g.program(card)) >= 0) {
+            env.put("X", strikeX(g.program(card)));
+        }
+        return env;
+    }
+
+    /** A strike card is played: it counts for the limits of its mode and among the action's cards, cancelled or not (p. 16, G00058). */
+    private static void strikeCardPlayed(Game g, int seat, int m, int card, int mode) {
+        Ir.CardProgram program = g.program(card);
+        Abilities.recordUse(g, program.modes().get(mode).play().limits(), strikeCardEnv(g, m, card), -program.id(), mode, seat);
+        if (g.action != null) {
+            g.action.strike(new ActionState.Played(card, seat, m, "combat"));
+        }
     }
 
     private static boolean untimed(Ir.Effect e) {
@@ -2154,6 +2183,9 @@ final class CombatTask extends Task {
             }
             for (int i = 0; i < program.modes().size(); i++) {
                 Ir.ModeProgram mode = program.modes().get(i);
+                if (givesStrike(mode)) {
+                    continue;
+                }
                 for (int j = 0; j < mode.strikes().size(); j++) {
                     String desc = "card:" + card + ":" + i + ":" + j;
                     if (seen.add(program.id() + ":" + i + ":" + j) && strikeUsable(g, c, m, desc)) {
@@ -2363,14 +2395,16 @@ final class CombatTask extends Task {
                 }
             }
             if (desc.startsWith("card:") && !c.strikeCards.contains(src)) {
-                Ir.CardProgram program = g.program(src).as(Integer.parseInt(desc.split(":")[2]));
-                Ir.ModeProgram mode = program.modes().get(Integer.parseInt(desc.split(":")[2]));
+                int index = Integer.parseInt(desc.split(":")[2]);
+                Ir.CardProgram program = g.program(src).as(index);
+                Ir.ModeProgram mode = program.modes().get(index);
                 if (mode.selector().type() != null && mode.selector().type() != CardType.COMBAT
                         || !CardPlays.meetsRequirements(g, seat, program, mode, m)
-                        || CardPlays.bloodCost(g, program, Integer.parseInt(desc.split(":")[2]), m, -1, strikeCardCost(g, m))
+                        || CardPlays.bloodCost(g, program, index, m, strikeX(program), strikeCardCost(g, m))
                         > g.card(m).counters
                         || !Imbued.canPay(g, program, m, -1)
-                        || program.traits().requirement() != null) {
+                        || program.traits().requirement() != null && mode.play().requires() == null
+                        || !allows(g, seat, program, index, strikeCardEnv(g, m, src))) {
                     return false;
                 }
             }
@@ -2790,7 +2824,7 @@ final class CombatTask extends Task {
         return new EffectTask(effect, env, g.controller(m), src);
     }
 
-    private static Map<String, Object> strikeEnv(Game g, int m, int src) {
+    static Map<String, Object> strikeEnv(Game g, int m, int src) {
         Map<String, Object> env = new HashMap<>(g.card(src).bindings);
         env.put("this", new Eval.CardRef(m));
         env.put("you", new Eval.Meth(g.controller(m)));
@@ -3014,10 +3048,11 @@ final class CombatTask extends Task {
         int card = sourceCard(desc);
         // the strike's extra blood is part of the card's cost as it is chosen as the strike, its reductions applying to it
         // (Jann Berger against Lucian, LSJ 20090529); played for its maneuver, the card's own cost was reduced alone
-        int blood = CardPlays.bloodCost(g, g.program(card), Integer.parseInt(desc.split(":")[2]), m, -1, strikeCardCost(g, m));
+        int blood = CardPlays.bloodCost(g, g.program(card), Integer.parseInt(desc.split(":")[2]), m, strikeX(g.program(card)), strikeCardCost(g, m));
         if (g.action != null) {
             g.action.useDisciplines(m, g.program(card), Integer.parseInt(desc.split(":")[2])); // cancelled or not
         }
+        strikeCardPlayed(g, seat, m, card, Integer.parseInt(desc.split(":")[2]));
         g.combat.playedNames.add(g.program(card).name());
         if (!g.isVampire(m) && desc.startsWith("card:")) {
             g.card(m).asVampireCombat = c.id; // an ally's card played as a vampire, once each combat (Ghouled)
@@ -3050,9 +3085,6 @@ final class CombatTask extends Task {
         g.replacePlayed(seat, card, m, g.program(card).modes().get(Integer.parseInt(desc.split(":")[2])).play().replaceUntil(),
                 Map.of());
         c.strikeCards.add(card);
-        if (g.action != null) {
-            g.action.strike(new ActionState.Played(card, seat, m, "combat"));
-        }
         strikeChosen(c, desc);
     }
 

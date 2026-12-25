@@ -14,11 +14,10 @@ card 200235 "Calebros, The Martyr" {
   // Calebros cannot block": an ability action of that vampire, directed at Calebros's controller; the stealer is
   // marked on Calebros, whose card gives it the title while he is in play (an approximation: the title leaves with him)
   ability "steal the title" {
-    act other directed
+    act other directed { cannot_block(self) }
     requires this.is_vampire and this.sect == Camarilla and self.younger_than(this) and this.controller != self.controller
       and self.title == prince
     effect {
-      cannot_block(self)
       lose_title(self)
       mark(self, this)
     }

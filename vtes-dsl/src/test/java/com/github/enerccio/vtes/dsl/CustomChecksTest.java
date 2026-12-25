@@ -48,6 +48,25 @@ class CustomChecksTest {
                 "static { bleed(self, +1) }")));
     }
 
+    /** What an effect does too late is told: a modifier of the action, a question for its hunt, the maneuver of a strike. */
+    @Test
+    void effectsThatComeTooLate() {
+        String action = "type: [ACTION] text: \"Odd.\"";
+        String combat = "type: [COMBAT] text: \"Odd.\"";
+        for (String[] c : new String[][] {
+                {action, "act bleed directed effect { cannot_be_blocked(this, by: allies) }", "cannot_be_blocked in an action's effect"},
+                {action, "act other undirected effect { lasting action { stealth(+1) } }", "stealth in an action's effect"},
+                {action, "act hunt undirected effect { gain_blood(this, 1) if action.hunt_successful { unlock(this) } }", "action.hunt_successful is not known yet"},
+                {combat, "strike { effect { dodge() grant_optional_maneuver(this, 1) } }", "in a strike's effect comes after range"},
+                {action, "act bleed directed { bleed(+1) cannot_be_blocked(this, by: allies) on action_resolved if action.hunt_successful { unlock(this) } }", null},
+                {action, "act other directed at m: methuselah where m != you { cannot_block(t) } target t: minion where t.controller == m effect { lasting turn { stealth(+1) } }", null},
+                {combat, "strike { effect { dodge() } ability { when maneuver effect { maneuver() } } }", null}}) {
+            CardScripts.Result r = CardScripts.compileCustom(ID, script(c[0], c[1]), null);
+            assertTrue(r.ok(), c[1] + r.errors());
+            assertEquals(c[2] != null, r.diagnostics().stream().anyMatch(d -> c[2] == null || d.message().contains(c[2])), c[1] + r.diagnostics());
+        }
+    }
+
     /** The engine lets X be chosen for cards that are played and for allies. */
     @Test
     void costsOfX() {

@@ -666,12 +666,9 @@ As in [Red List](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/m
 
 ```kotlin
 requires this.ready and this.titled and not this.red_list
-act other directed at m: methuselah where m != you
+act other directed at m: methuselah where m != you { cannot_block(t) }
 target t: minion where t.ready and t.controller == m and (t.is_ally or t.is_vampire and t.younger_than(this))
-effect {
-  cannot_block(t)
-  lasting game { becomes_red_list(t) }
-}
+effect { lasting game { becomes_red_list(t) } }
 ```
 
 ### cannot_diablerise

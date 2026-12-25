@@ -941,6 +941,7 @@ final class Prims {
             if (mode.strikes().isEmpty() || mode.strikes().stream().anyMatch(st -> CombatTask.ranged(st.range()))
                     || mode.selector().disciplines().stream().noneMatch(x -> x.discipline() == d.discipline())
                     || !CardPlays.meetsRequirements(g, g.controller(minion), p, mode, minion)
+                    || !CombatTask.allows(g, g.controller(minion), p, i, CombatTask.strikeCardEnv(g, minion, card))
                     || CardPlays.bloodCost(g, p, i, minion) > g.card(minion).counters) {
                 continue;
             }

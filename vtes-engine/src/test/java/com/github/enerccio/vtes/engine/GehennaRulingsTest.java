@@ -659,14 +659,14 @@ class GehennaRulingsTest {
     void martheCancelledCard() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Marthe Dizier", 5);
-        s.ready("Bob", "Anvil", 8);
-        s.hand("Anna", "Psyche!");
+        s.c(s.ready("Bob", "Anvil", 8)).sect = "Anarch";
+        s.hand("Anna", "Scourge of Alecto");
         s.hand("Bob", "Bollix");
-        s.turn("Anna", Phase.MINION).run("Anna: Marthe Dizier bleeds Bob", "Bob: Anvil blocks", "Anna: pass", "Anna: play Psyche! [CEL] with",
-                "Bob: Bollix", "Anna: yes", "Anna: Psyche!");
-        assertEquals("Psyche!", s.g.name(s.g.player(0).zone(Zone.HAND).getFirst()), log(s));
+        s.turn("Anna", Phase.MINION).run("Anna: Marthe Dizier bleeds Bob", "Bob: Anvil blocks", "Anna: strike with Scourge of Alecto [CEL][PRE]",
+                "Bob: Bollix [pre]", "Anna: yes", "Anna: Scourge of Alecto");
+        assertEquals("Scourge of Alecto", s.g.name(s.g.player(0).zone(Zone.HAND).getFirst()), log(s));
         // once each combat (LSJ 20040617)
-        assertEquals(1, s.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().equals("Psyche!"))).count(), log(s));
+        assertEquals(1, s.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().equals("Scourge of Alecto"))).count(), log(s));
     }
 
     /** Only a card she played in that combat: one that went to the ash heap another way is not offered (LSJ 20041119). */

@@ -10,7 +10,7 @@ card 100910 "Hell-for-Leather" {
   tags limited
   requires this.sect == Anarch
   mode [ani] {
-    limit 1 per combat per name
+    limit 1 per combat per mode
     strike {
       effect {
         dodge()
@@ -19,11 +19,11 @@ card 100910 "Hell-for-Leather" {
     }
   }
   mode [cel] {
-    limit 1 per combat per name
+    limit 1 per combat per mode
     effect { additional_strike(this, 1) }
   }
   mode [obt] {
-    limit 1 per combat per name
+    limit 1 per combat per mode
     requires this.ready and not opponent.ready
     effect { burn_pool(opponent.controller, 2) }
   }

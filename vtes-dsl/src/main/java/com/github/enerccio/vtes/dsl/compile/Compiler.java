@@ -601,8 +601,7 @@ public final class Compiler {
                     error(act.pos(), "an action is directed at a methuselah, not a " + at.type());
                 }
             }
-            Ir.Effect mods = act.modifiers() == null ? Ir.Seq.EMPTY : block(act.modifiers(), play, Ctx.ACT);
-            irAct = new Ir.Act(act.kind(), "directed".equals(act.direction()), at, mods);
+            irAct = new Ir.Act(act.kind(), "directed".equals(act.direction()), at, Ir.Seq.EMPTY);
         } else if (where == Where.ABILITY && when == null) {
             error(pos, "an ability needs a 'when' window or an 'act'");
         }
@@ -613,6 +612,10 @@ public final class Compiler {
             if (m instanceof Ast.Target t) {
                 targets.add(target(t, play));
             }
+        }
+        // the action's modifiers hold from its announcement, when its targets are chosen: they can name them
+        if (act != null && act.modifiers() != null) {
+            irAct = new Ir.Act(irAct.kind(), irAct.directed(), irAct.at(), block(act.modifiers(), play, Ctx.ACT));
         }
 
         Ir.Expr requires = null;

@@ -1489,7 +1489,7 @@ class LegaciesOfBloodRulingsTest {
         s.ready("Anna", "Ayelech", 3);
         int t = s.ready("Bob", "Tupdog", 2);
         s.hand("Bob", "Stone Quills");
-        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds", "Bob: Tupdog blocks", "Bob: Stone Quills [vis]");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds", "Bob: Tupdog blocks", "Bob: strike with Stone Quills [vis]");
         assertTrue(logged(s, "Stone Quills"), log(s));
         assertEquals(1, s.c(t).counters, "1 blood for the hand strike's damage, none for the card: " + log(s));
     }

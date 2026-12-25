@@ -7,8 +7,10 @@ card 101801 "Slaughtering the Herd" {
 [DOM] (D) Put this card on a vampire controlled by your predator. Each time the attached vampire announces an action, they move 1 blood from themselves to this acting vampire. The attached vampire can burn 4 blood during their minion phase to burn this card. Burn this card after this acting vampire leaves the ready region."""
   }
   mode [dom] {
-    act bleed directed { bleed(+2) }
-    effect { cannot_be_blocked(this, by: allies) }
+    act bleed directed {
+      bleed(+2)
+      cannot_be_blocked(this, by: allies)
+    }
   }
   mode [DOM] {
     act other directed at m: methuselah where m == you.predator

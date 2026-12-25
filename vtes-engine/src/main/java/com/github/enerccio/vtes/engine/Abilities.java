@@ -688,6 +688,9 @@ final class Abilities {
         String scope = switch (l.scope()) {
             case "turn" -> "turn:" + g.turnNumber;
             case "action" -> {
+                if (g.action == null && g.combat != null) {
+                    yield "combat:" + g.combat.id; // a combat outside an action
+                }
                 if (g.action == null) {
                     throw new Unsupported("limit per action outside an action");
                 }
@@ -727,7 +730,8 @@ final class Abilities {
         // "per name" counts every copy and every mode of the card ("only one Immortal Grapple each round"); a card played
         // from hand (card < 0: its id) counts every mode too, so "a vampire can play only one Quickness each round"
         // (per minion) holds for [cel] and [CEL] together
-        String what = l.sharedTag() != null ? "tag:" + l.sharedTag()
+        // "per mode": each mode by itself ("only one Hell-for-Leather can be played at a given Discipline each combat")
+        String what = l.sharedTag() != null ? "tag:" + l.sharedTag() : "mode".equals(l.subject()) ? "mode:" + card + ":" + index
                 : "name".equals(l.subject()) || card < 0 ? "name:" + card : "ability:" + card + ":" + index;
         return scope + ":" + subject + ":" + what;
     }

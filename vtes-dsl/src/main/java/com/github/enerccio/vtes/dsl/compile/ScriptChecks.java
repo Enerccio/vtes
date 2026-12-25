@@ -196,6 +196,7 @@ public final class ScriptChecks {
                 }
             }
         }
+        checkTimes(decl, program, rulings != null, out);
         if (rulings != null) {
             Set<String> known = rulings.referencesForCard(decl.id());
             for (Ast.Ruling r : cited) {
@@ -206,6 +207,75 @@ public final class ScriptChecks {
                 }
             }
         }
+    }
+
+    /** What decides who blocks an action and what it bleeds for: settled before the action's effect runs. */
+    private static final Set<String> BEFORE_RESOLUTION = Set.of("stealth", "intercept", "bleed", "bleed_cap", "cannot_block", "cannot_be_blocked");
+    /** Moves before range, which is long determined as a strike resolves. */
+    private static final Set<String> BEFORE_STRIKES = Set.of("maneuver", "grant_optional_maneuver");
+
+    /**
+     * An effect that comes too late: an action's effect runs as the action resolves, after the block attempts and the bleed
+     * (Rulebook p. 26), and a strike's as the strike resolves, after range. A custom card is told, not refused.
+     */
+    private static void checkTimes(Ast.CardDecl decl, Ir.CardProgram program, boolean official, List<Diagnostic> out) {
+        List<Ir.ModeProgram> modes = new ArrayList<>(program.modes());
+        if (program.draft() != null) {
+            modes.addAll(program.draft().modes());
+        }
+        List<Ir.Play> actions = new ArrayList<>();
+        List<Ir.Play> strikes = new ArrayList<>();
+        for (Ir.ModeProgram mode : modes) {
+            actions.add(mode.play());
+            mode.abilities().forEach(a -> actions.add(a.play()));
+            mode.strikes().forEach(st -> strikes.add(st.play()));
+        }
+        Set<String> late = new java.util.TreeSet<>();
+        actions.stream().filter(p -> p != null && p.act() != null).forEach(p -> late(p.effect(), BEFORE_RESOLUTION, "action", late));
+        for (String l : late) {
+            String message = l.equals("hunt_successful")
+                    ? "action.hunt_successful is not known yet in the action's effect: ask it in the act block, on action_resolved if action.hunt_successful { … }"
+                    : l + " in an action's effect holds only as the action resolves, too late for blocks and the bleed: write it in the act block, act … { " + l + "(…) }";
+            out.add(official ? Diagnostic.error(decl.pos(), message) : Diagnostic.warning(decl.pos(), message));
+        }
+        late.clear();
+        strikes.stream().filter(java.util.Objects::nonNull).forEach(p -> late(p.effect(), BEFORE_STRIKES, "round", late));
+        for (String l : late) {
+            String message = l + " in a strike's effect comes after range is determined: write it as an ability of the strike, ability { when maneuver effect { maneuver() } }";
+            out.add(official ? Diagnostic.error(decl.pos(), message) : Diagnostic.warning(decl.pos(), message));
+        }
+    }
+
+    /** The primitives among {@code names} that the effect runs at once or for no longer than {@code scope}, and a question for a hunt's success. */
+    private static void late(Ir.Effect e, Set<String> names, String scope, Set<String> found) {
+        switch (e) {
+            case Ir.Invoke i when names.contains(i.primitive().name()) -> found.add(i.primitive().name());
+            case Ir.Seq q -> q.steps().forEach(x -> late(x, names, scope, found));
+            case Ir.Together t -> t.parts().forEach(x -> late(x, names, scope, found));
+            case Ir.Either o -> o.options().forEach(x -> late(x, names, scope, found));
+            case Ir.May m -> late(m.body(), names, scope, found);
+            case Ir.Choose c -> late(c.body(), names, scope, found);
+            case Ir.ForEach f -> late(f.body(), names, scope, found);
+            case Ir.Lasting l when l.scope().equals(scope) -> late(l.body(), names, scope, found);
+            case Ir.If i -> {
+                if (scope.equals("action") && asksHunt(i.condition())) {
+                    found.add("hunt_successful");
+                }
+                late(i.then(), names, scope, found);
+                late(i.otherwise(), names, scope, found);
+            }
+            case null, default -> {
+            }
+        }
+    }
+
+    private static boolean asksHunt(Ir.Expr e) {
+        return switch (e) {
+            case Ir.Prop p -> p.property().name().equals("hunt_successful");
+            case Ir.Unary u -> asksHunt(u.operand());
+            case Ir.Binary b -> asksHunt(b.left()) || asksHunt(b.right());
+            case null, default -> false;
+        };
     }
 
     /** The draft modes require what the markers at the beginning of the draft text's lines say: "[cel] As [aus] above." */

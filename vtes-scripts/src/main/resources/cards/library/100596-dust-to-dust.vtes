@@ -20,8 +20,8 @@ card 100596 "Dust to Dust" {
       effect {
         dodge()
         grant_optional_press(this, 1)
-        grant_optional_maneuver(this, 1)
       }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
     }
   }
 }

@@ -306,6 +306,7 @@ by bearer.controller
 | `minion` | counts for the minion that uses it: "a vampire can play only one ... each action" |
 | `player` | counts for the player who uses it |
 | `name` | counts every copy of the card, whoever plays it: "only one ... can be played each turn" |
+| `mode` | counts every mode of the card by itself: "only one ... can be played at a given Discipline each combat" |
 
 ### After `range`, in a `strike`
 

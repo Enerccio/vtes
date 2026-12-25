@@ -1147,7 +1147,7 @@ CONST	untitled	minion_kind
 CONST	vampires	minion_kind
 WORDS	lasting_scopes	action,combat,first_round,game,next_unlock,referendum,round,torpor,turn
 WORDS	limit_scopes	action,combat,game,referendum,round,turn,unlock_cycle
-WORDS	limit_subjects	card,minion,name,player
+WORDS	limit_subjects	card,minion,mode,name,player
 WORDS	ranges	any,close,long,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,leave_torpor,other,political,recruit
 WORDS	directions	directed,undirected

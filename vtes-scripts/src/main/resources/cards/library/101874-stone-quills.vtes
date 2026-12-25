@@ -11,19 +11,15 @@ card 101874 "Stone Quills" {
   mode [vis] {
     strike {
       range ranged
-      effect {
-        damage(opponent, 2)
-        grant_optional_maneuver(this, 1)
-      }
+      effect { damage(opponent, 2) }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
     }
   }
   mode [VIS] {
     strike {
       range ranged
-      effect {
-        damage(opponent, 3)
-        grant_optional_maneuver(this, 1)
-      }
+      effect { damage(opponent, 3) }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
     }
   }
 }

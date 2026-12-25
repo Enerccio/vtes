@@ -35,20 +35,14 @@ The strikes being chosen are additional strikes (Stutter-Step \[CEL\]: "not usab
 combat.additional -> true or false
 ```
 
-As in [Stutter-Step](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/library/101889-stutter-step.vtes) and [Shadow of the Wolf](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/library/101741-shadow-of-the-wolf.vtes):
+As in [Swoop](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/library/101918-swoop.vtes) and [Stutter-Step](https://github.com/Enerccio/vtes/blob/master/vtes-scripts/src/main/resources/cards/library/101889-stutter-step.vtes):
 
 ```kotlin
-mode [cel] { strike { effect { dodge() } } }
-mode [CEL] {
-  strike {
-    range close
-    requires not combat.additional
-    effect {
-      dodge()
-      hand_strike()
-      lasting round { no_additional_strikes(this) }
-    }
-  }
+requires this.has([fli])
+limit 1 per round per minion
+effect {
+  maneuver(close_only: true)
+  lasting round { if not combat.additional { strength(this, +1) } }
 }
 ```
 

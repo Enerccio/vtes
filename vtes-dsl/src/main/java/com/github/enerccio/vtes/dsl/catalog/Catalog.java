@@ -37,7 +37,7 @@ public final class Catalog {
      * every copy of the card, whoever plays it ("Only one Ashur Tablets can be played each turn"); inside a mode, uses
      * of that mode ("Only one Hell-for-Leather can be played at a given Discipline each combat").
      */
-    public static final Set<String> LIMIT_SUBJECTS = Set.of("card", "minion", "player", "name");
+    public static final Set<String> LIMIT_SUBJECTS = Set.of("card", "minion", "player", "name", "mode");
     /** The windows a {@code static during} can name. */
     public static final Set<String> DURING = Set.of("combat", "during_action", "polling");
     /** The events an {@code on} inside an effect can wait for. */

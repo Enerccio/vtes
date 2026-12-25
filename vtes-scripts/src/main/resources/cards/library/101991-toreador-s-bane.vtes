@@ -7,7 +7,8 @@ card 101991 "Toreador's Bane" {
 [mel] Strike: combat ends. After combat ends, if this vampire was blocked while performing a non-bleed non-political action, the action continues as if unblocked.
 [MEL] As [mel] above, but usable to continue a bleed or political action."""
   }
-  requires combat.opponent_of(this).clan == Toreador or combat.opponent_of(this).clan == Toreador_antitribu
+  requires combat.opponent_of(this).is_ally or combat.opponent_of(this).younger_than(this)
+      or combat.opponent_of(this).clan == Toreador or combat.opponent_of(this).clan == Toreador_antitribu
     or combat.opponent_of(this).is_ally or combat.opponent_of(this).is_vampire and combat.opponent_of(this).younger_than(this)
   mode [pre] { strike { effect { end_combat() } } }
   mode [mel] {

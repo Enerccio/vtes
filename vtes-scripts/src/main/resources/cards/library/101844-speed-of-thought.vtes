@@ -7,11 +7,15 @@ card 101844 "Speed of Thought" {
 [CEL] As above, but minions without superior Celerity [CEL] cannot block this action."""
   }
   mode [cel] {
-    act bleed directed { bleed_cap(1) }
-    effect { lasting action { for each m: minion where not m.has([cel]) { cannot_block(m) } } }
+    act bleed directed {
+      bleed_cap(1)
+      for each m: minion where not m.has([cel]) { cannot_block(m) }
+    }
   }
   mode [CEL] {
-    act bleed directed { bleed_cap(1) }
-    effect { lasting action { for each m: minion where not m.has([CEL]) { cannot_block(m) } } }
+    act bleed directed {
+      bleed_cap(1)
+      for each m: minion where not m.has([CEL]) { cannot_block(m) }
+    }
   }
 }

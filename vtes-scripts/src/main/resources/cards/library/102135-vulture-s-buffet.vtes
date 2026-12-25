@@ -7,27 +7,27 @@ card 102135 "Vulture's Buffet" {
 [spi] As [obf] above, but {at +1 hunt}.
 [SPI] As [spi] above, and you gain 1 pool."""
   }
-  act hunt undirected { stealth(+1) }
+  act hunt undirected {
+    stealth(+1)
+    on action_resolved if action.hunt_successful { unlock(this) }
+  }
   target m: card in ash_heaps() where m.card_type == Vampire or m.card_type == Ally or m.card_type == Retainer
   mode [obf] {
     effect {
       remove_from_game(m)
       gain_blood(this, 1)
-      if action.hunt_successful { unlock(this) }
     }
   }
   mode [spi] {
     effect {
       remove_from_game(m)
       gain_blood(this, 2)
-      if action.hunt_successful { unlock(this) }
     }
   }
   mode [SPI] {
     effect {
       remove_from_game(m)
       gain_blood(this, 2)
-      if action.hunt_successful { unlock(this) }
       gain_pool(you, 1)
     }
   }

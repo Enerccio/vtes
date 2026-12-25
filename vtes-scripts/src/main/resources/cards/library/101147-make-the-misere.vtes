@@ -9,16 +9,20 @@ card 101147 "Make the Misere" {
   }
   tags combine_modes
   requires this.sect == Anarch
-  act other directed at m: methuselah where m != you
   target t: minion where t.ready and t.locked and t.controller == m
   mode [cel] {
+    act other directed at m: methuselah where m != you
     effect {
       grant_optional_maneuver(this, 1)
       enter_combat(this, t)
     }
   }
-  mode [obf] { effect { stealth(+1); enter_combat(this, t) } }
+  mode [obf] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    effect { enter_combat(this, t) }
+  }
   mode [pot] {
+    act other directed at m: methuselah where m != you
     effect {
       lasting combat { strength(this, +1) }
       enter_combat(this, t)

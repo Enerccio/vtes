@@ -8,6 +8,6 @@ card 101918 "Swoop" {
   limit 1 per round per minion
   effect {
     maneuver(close_only: true)
-    lasting round { strike_damage(this, +1) }
+    lasting round { if not combat.additional { strength(this, +1) } }
   }
 }

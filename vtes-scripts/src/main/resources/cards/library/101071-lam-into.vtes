@@ -11,10 +11,8 @@ card 101071 "Lam Into" {
   replace until combat_ends
   mode [for] {
     strike {
-      effect {
-        either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) }
-        grant_optional_maneuver(this, 1)
-      }
+      effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) } }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
     }
   }
   mode [pot] {
