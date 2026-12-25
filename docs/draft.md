@@ -1,7 +1,7 @@
 # Draft
 
 A plan, of which the sets of custom cards, the rarities, the draft effects, the products (cubes and boosters), the tournaments of existing decks
-the test of a product, which bots draft and play, and the draft of one or several people with computer players are built. Left is a game with several people at one table.
+the test of a product, which bots draft and play, and the draft of one or several people with computer players are built. Left is a table for several people: the game itself can have them.
 It needs **sets with an order and rarities**, which official and custom cards have.
 
 ## Sets of custom cards
@@ -110,21 +110,27 @@ was. Every method asks the current user's seat there. A page follows with `ui.Pa
 
 ### Several people at one table
 
-Not built. A game in the app has one person. What it needs:
+Built in three parts. **The game and its saves** (part 1) are there; a table on a page (part 2) and tournaments and drafts with one (part 3) are not, so nobody can start such a game in the app yet.
 
-- **`play.LiveGame`** has one `human`, and one `prompt`, `question`, `intent` and `frame`: these become one for each seat with a person. The engine needs nothing: `Game.next()` asks one seat at a time, in the order of the impulse. `SavedGame.human` becomes a list (old
-  files have one), and `resume` leaves several seats without a bot. Truces and bargains are between a person and bots now: an offer to a person needs a question for them.
-- **Who holds the game.** `PlayView` holds it and its `GameRunner` now, and it ends with the page. A game of several is held on the server like a draft (one lock, pages that follow it, kept after every answer, who sits where), `GameRunner` tells several pages, and `PlayView`
-  shows a seat of it. Pace and pause belong to the table, not to a page. Joining is that of the drafts.
-- **Hidden information.** `TableSnapshot.of(game, seat)` and the options are made for each seat; the log's lines, notices ("thinking about ..."), warnings and the timing of automatic passes must be looked through for what they tell of a hand, and the replay of a game that goes
-  on refused to those who play it.
-- **Time.** A time for a decision with a reserve for the game, by the server's clock; when it is up *pass*, or for a mandatory decision what a rule bot would do. Passing by itself when there is nothing to play must take as long as thinking, or it tells that one can't. The time
-  limit of a game stays the number of rounds.
-- **A person who leaves.** A bot takes the seat as in a draft: an agent is led through the answers so far, as `resume` does. A page that is closed is not leaving; the time runs on.
-- **Tournaments.** `Sheet.person()`, `Job.out`, `Shown.yours` and `seat` are for one person, and a tournament belongs to one user: a table for its people as `draft_people` is one, a round that waits for several games, places in the final chosen by several.
+**The game** (`play.LiveGame`, `docs/design.md`, Several people in one game): any number of its seats are people's, each with a frame of their own that holds only what the seat may know. One seat is asked at a time, and only it can answer, once. When one
+is ousted the others play on and the ousted one watches from their seat; when all are, the game ends as it does for one person. A person who leaves is replaced by a bot for good; the last one can't leave, the table is then closed and the save stays
+unfinished. A save names the people's seats and who left, and is not replayed by anybody while the game goes on.
 
-It is larger than the draft of several people: `LiveGame`, `GameRunner` and `PlayView` (about 2,100 lines) are rebuilt, with about 2,000 to 3,000 lines of new code and tests. It can go in three parts, each of use by itself: several people in `LiveGame` with its saves,
-without a page; a table held on the server with its page, for ordinary games; tournaments and the games of a draft.
+**What a seat learns from the waiting.** That a Methuselah thinks can be seen at a table, that they could play a card can't. So a frame names whom the game waits for only where the question is there for everybody to see: their own phase, a decision that has to
+be made, a block, a vote or a strike that their cards on the table allow. In a window for optional plays, and where only a card in the hand makes the question, it says that somebody is waited for and not who (`LiveGame.Waiting`, seat -1). It still tells that there is
+somebody who could play, and with two people at the table who that is. That is for the clock below to hide.
+
+Left for part 2, a table held on the server:
+
+- **Who holds the game.** `PlayView` holds it and its `GameRunner` now, and it ends with the page. A game of several is held on the server like a draft (pages that follow it, kept after every answer, who sits where); a page sends what its person does to the runner
+  (`answer`, `leave`, `graceMs`, each with the seat) and shows `LiveGame.frame(seat)`, nothing else of the game. Pace and pause belong to the table, not to a page. Joining is that of the drafts. `/play` refuses to carry on a save of several.
+- **Time.** A time for a decision with a reserve for the game, by the server's clock; when it is up *pass*, or for a mandatory decision what a rule bot would do. A window that nobody can use must take as long as one that somebody thinks about, or its length tells which it is: a wait with
+  seat -1 of a random time in windows with no question at all. The time limit of a game stays the number of rounds.
+- **A person who leaves**: a page that is closed is not leaving; the time runs on. A game all have left for good stays withheld from replays, as an unfinished one.
+- **Truces and bargains** are offered between any two seats, a person's to a person too, by the options of the engine. Nothing is agreed in free words.
+
+Left for part 3: `Sheet.person()`, `Job.out`, `Shown.yours` and `seat` are for one person, and a tournament belongs to one user: a table for its people as `draft_people` is one, a round that waits for several games, places in the final chosen by several.
+`LiveGame.timed` takes several people already.
 
 ## Cubes and boosters of one's own
 
@@ -289,7 +295,7 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 6 (built) | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |
 | 7 (built) | The draft for a person with computer players, saved after each pick; the deck from it; the games |
 | 8 (built) | Several people in one draft, each with games of their own |
-| 9 | Several people at one table |
+| 9 (its first part built) | Several people at one table: the game and its saves (built), a table with an invitation and clocks, tournaments and drafts |
 
 ## Open
 

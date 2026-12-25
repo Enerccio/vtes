@@ -445,7 +445,7 @@ public class ReplayView extends VerticalLayout {
     }
 
     private void refreshSaved() {
-        saved.setItems(saves.list());
+        saved.setItems(saves.list().stream().filter(g -> !g.withheld()).toList());
     }
 
     /** Replays the saved game with that id ({@code /replay?game=<id>}). */
@@ -464,7 +464,8 @@ public class ReplayView extends VerticalLayout {
         saved.getListDataView().getItems().filter(g -> g.id().equals(id)).findFirst().ifPresentOrElse(g -> {
             saved.setValue(g);
             loadSaved();
-        }, () -> error("There is no saved game " + id + "."));
+        }, () -> error(saves.list().stream().anyMatch(g -> g.id().equals(id) && g.withheld())
+                ? "Several people are still playing this game. It can be replayed when it is over." : "There is no saved game " + id + "."));
     }
 
     /** A game saved in the play page, replayed from its answers. */

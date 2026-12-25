@@ -289,7 +289,7 @@ class DraftsTest {
         SavedGame saved = tournaments.game(Tournaments.id(game, 1, 1));
         assertTrue(saved.draft());
         assertEquals(3, saved.recursions());
-        assertEquals(library, sorted(saved.decks().get(saved.human()).library()));
+        assertEquals(library, sorted(saved.decks().get(saved.humans().getFirst()).library()));
 
         assertTrue(drafts.look(id).open(), "the game is over");
         List<Player> table = drafts.everybody(id).pods().getFirst();

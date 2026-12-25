@@ -23,7 +23,7 @@ Put this card into play. During your unlock phase, put 1 counter on this card fr
     effect {
       let t = turn_player
       either by you {
-        choose k: card in hand(you) where k.card_type == Master { discard(k) }
+        choose k: card in hand(you) where k.card_type == Master by you { discard(k) }
       } or {
         take_control(self, t)
       }

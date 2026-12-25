@@ -442,7 +442,7 @@ public class PlayView extends VerticalLayout {
     }
 
     private void refreshResumable() {
-        List<SavedGame> list = saves.list().stream().filter(SavedGame::resumable).toList();
+        List<SavedGame> list = saves.list().stream().filter(g -> g.resumable() && g.humans().size() < 2).toList();
         resumable.setItems(list);
         resumable.setEnabled(!list.isEmpty());
     }
@@ -451,6 +451,10 @@ public class PlayView extends VerticalLayout {
     private void resume(SavedGame save) {
         if (!save.resumable()) {
             error("That game is over: it can only be replayed.");
+            return;
+        }
+        if (save.humans().size() > 1) {
+            error("Several people play that game: it can't be carried on by one of them.");
             return;
         }
         if (live != null && !savedAtEnd) {
@@ -466,7 +470,7 @@ public class PlayView extends VerticalLayout {
                 sitting.add(p == null ? null : players.visible(p.id()));
             }
             resumed = LiveGame.restore(replays.library(), cards, save, saves.chat(save.id()), models(save.bots(), sitting), again, user.getLogin());
-            if (!background(save.human(), save.bots())) {
+            if (!background(save.humans().isEmpty(), save.bots())) {
                 resumed.playOn();
             }
         } catch (SecurityException e) {
@@ -552,7 +556,7 @@ public class PlayView extends VerticalLayout {
                 seated.add(p == null ? null : players.seat(p.getUuid()));
             }
             started = LiveGame.prepare(replays.library(), cards, chosen, bots, human, s, models, traitors.getValue(), seated, user.getLogin());
-            if (!background(human, bots)) {
+            if (!background(human < 0, bots)) {
                 started.playOn();
             }
         } catch (SecurityException e) {
@@ -577,8 +581,8 @@ public class PlayView extends VerticalLayout {
     }
 
     /** A game nobody plays, or with a model at the table, runs in the background. */
-    private static boolean background(int human, List<Bot> bots) {
-        return human < 0 || bots.stream().anyMatch(b -> b != null && b.model());
+    private static boolean background(boolean automatic, List<Bot> bots) {
+        return automatic || bots.stream().anyMatch(b -> b != null && b.model());
     }
 
     /** What plays the seats of models; made here for the user of the page, who may not be allowed to use Claude. */

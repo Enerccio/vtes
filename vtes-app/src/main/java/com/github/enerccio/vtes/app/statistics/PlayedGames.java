@@ -168,6 +168,9 @@ public class PlayedGames implements DisposableBean {
         Map<String, List<Cards>> others = null;
         Set<String> doubt = new HashSet<>();
         for (SavedGame g : all) {
+            if (g.withheld()) {
+                continue; // its numbers would tell its people what the others hold
+            }
             for (int i = 0; i < g.decks().size(); i++) {
                 if (others == null && w.stored != null && g.origin(i) == null) {
                     others = decks.others(w.stored);
@@ -197,7 +200,7 @@ public class PlayedGames implements DisposableBean {
             List<String> names = g.decks().stream().map(d -> name(w, d.name())).toList();
             for (Seat s : seats) {
                 if (s.save == g) {
-                    found.add(new Sitting(g.id(), g.saved(), s.seat, s.version, s.renamed, names, g.human(), g.bots(), g.players(), Cards.of(g.decks().get(s.seat), List.of()), facts));
+                    found.add(new Sitting(g.id(), g.saved(), s.seat, s.version, s.renamed, names, g.people(), g.left(), g.bots(), g.players(), Cards.of(g.decks().get(s.seat), List.of()), facts));
                 }
             }
         }
@@ -315,7 +318,7 @@ public class PlayedGames implements DisposableBean {
 
     /** The same as long as playing the save through gives the same: its decks and answers, the cards and the engine. */
     private String key(SavedGame g) {
-        return hash(String.join("\n", FORMAT, engine(), library.registry().version(), g.version(), String.valueOf(g.seed()), String.valueOf(g.human()), g.bargains() + "," + g.pleas() + (g.draft() ? ",draft" : "") + (g.turns() > 0 ? "," + g.turns() : "") + (g.recursions() > 0 ? ",recursions " + g.recursions() : ""),
+        return hash(String.join("\n", FORMAT, engine(), library.registry().version(), g.version(), String.valueOf(g.seed()), g.seats(), g.bargains() + "," + g.pleas() + (g.draft() ? ",draft" : "") + (g.turns() > 0 ? "," + g.turns() : "") + (g.recursions() > 0 ? ",recursions " + g.recursions() : "") + (g.left().isEmpty() ? "" : "," + g.left()),
                 String.valueOf(g.result()), g.cards().toString(), g.decks().toString(), g.answers().toString()).getBytes(StandardCharsets.UTF_8));
     }
 

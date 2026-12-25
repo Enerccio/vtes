@@ -2440,6 +2440,16 @@ vtes/
     stopped (`LiveGameTest`: the resumed game and the original stay the same, answer for answer). It then stops at the
     question the person was looking at, and saves to the same file. A save from before the bots were written down gets
     rule bots.
+  - **Several people in one game** (`LiveGame`, `SeveralPeopleTest`; no page has it yet, `docs/draft.md`, Several people at one table). `LiveGame.prepare`, `timed` and `restore` take the people as seat → login. The engine asks one seat at a time, so there is one open question;
+    what is each person's own is their waiting play of a later phase, notice, wait of the windows (`graceMs(seat, ms)`) and the numbers of their questions (a common count would tell how often the others were asked). `answer(seat, seq, option)` changes nothing unless that seat
+    is asked that question. `frame(seat)` is all that may be sent to a person; `log()`, `answers()`, `warning()`, `game()` and `toSave` are the server's. `GameRunner` takes `answer`, `leave` and `graceMs` with the seat from any thread and does one after the other.
+    **What a seat may know**: the table is drawn for it (`TableSnapshot.of`); the log is the engine's *as that seat reads it* (`Game.log(seat, from)`: a line about a card that only some saw, one looked at, one that goes from hiding to a crypt or an uncontrolled region or is drawn from
+    another library, names it to those only; `Game.log()` has it all, for a replay); an option about a card the person can't see has its place for its id, not the card's number; a play of a later phase with a card that is not drawn yet is not offered; a part of a custom card that could
+    not be run is named only to those who have the card in sight; a frame names whom the game waits for only when all can see that it is theirs to decide. For one person with bots the log and the options are made the same way, but they are told which model thinks.
+    **Leaving** (`leave(seat, bot)`): a scripted bot takes the seat, led through the game so far on a second copy so that it remembers what it would, plays to the deck's plan and answers the open question if it was that seat's. The save has a line `left` with the seat, the
+    number of answers by then and the bot; carried on, the bot follows from the start and takes over at that answer. In a game that is no tournament's the last person still in it can't leave.
+    **Saves**: `SavedGame.humans` are the seats of the people (the line `human`: `2`, `0,3`, `-1` for none, so a game of one person is written as ever), `people()` those who didn't leave. A game of several that is not over is *withheld* (`SavedGame.withheld`): its replay is refused to
+    everybody (`ReplayService`), it is not in the list of `/replay` and not in the numbers of a deck's games.
   - **Resources by index, not by scanning.** Each set of files has a list, one file per line, and the loaders read each
     file by name, the same in a folder, a jar or a WAR in any container: `cards/index.txt`, written by the vtes-scripts
     build (`CardScriptSources` walks the folder only when the index is missing, an IDE build), and

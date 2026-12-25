@@ -750,6 +750,22 @@ class DarkSovereignsTest {
         s.card("Anna", "Nosferatu Hosting", Zone.IN_PLAY);
         s.turn("Anna", Phase.MASTER).run("Anna: use Nosferatu Hosting", "Anna: Bob", "Anna: card 1 of Bob's uncontrolled region");
         assertTrue(s.g.log().contains("Anna looks at a card (Dorian Strack)"), log(s));
+        // only Anna saw which it is
+        assertTrue(s.g.view(0).log(0).contains("Anna looks at a card (Dorian Strack)"));
+        assertTrue(s.g.view(1).log(0).contains("Anna looks at a card"));
+        assertTrue(s.g.copy().view(1).log(0).stream().noneMatch(l -> l.contains("Dorian Strack")));
+    }
+
+    /** Brothers Grimm: whoever holds it chooses the master card of their own hand that keeps it, not the one who tries to take it. */
+    @Test
+    void theHolderKeepsBrothersGrimm() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int grimm = s.card("Anna", "Brothers Grimm", Zone.IN_PLAY);
+        s.hand("Anna", "Nosferatu Hosting", "Fame");
+        s.hand("Bob", "Blood Doll");
+        s.turn("Bob", Phase.MASTER).run("Bob: use Brothers Grimm", "Bob: Blood Doll", "Anna: discard", "Anna: Fame");
+        assertEquals(s.seat("Anna"), s.g.controller(grimm), log(s));
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Anna discards Fame")), log(s));
     }
 
     /** Nosferatu Performance Art: a Toreador to torpor, or a Toreador location burned; +1 stealth above capacity 5. */

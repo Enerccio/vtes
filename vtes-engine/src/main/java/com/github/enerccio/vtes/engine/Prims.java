@@ -1006,8 +1006,9 @@ final class Prims {
                 int amount = Math.min(c.counters, amount(g, a.get(1), env));
                 if (amount > 0) {
                     String cause = cause(g, source);
-                    g.log(g.name(m) + " burns " + amount + (g.isVampire(m) ? " blood" : g.isMinion(m) ? " life" : " counters")
-                            + (cause == null ? "" : " (" + cause + ")") + ", " + (c.counters - amount) + " left");
+                    String what = " burns " + amount + (g.isVampire(m) ? " blood" : g.isMinion(m) ? " life" : " counters")
+                            + (cause == null ? "" : " (" + cause + ")") + ", " + (c.counters - amount) + " left";
+                    g.log(g.seeing(m), g.name(m) + what, "a card of " + g.seatName(g.areaSeat(c)) + "'s uncontrolled region" + what); // also one in there (Brainwash)
                 }
                 c.counters -= amount;
                 if (amount > 0 && g.isMinion(m) && !g.isVampire(m) && c.counters <= 0
@@ -1851,8 +1852,11 @@ final class Prims {
                 // it would go back to
                 int to = c.zone == Zone.ASH_HEAP ? c.owner : c.controlReturnsTo >= 0 ? c.controlReturnsTo : g.controller(v);
                 c.controlReturnsTo = -1;
+                java.util.Set<Integer> saw = g.seeing(v);
                 g.move(v, Zone.UNCONTROLLED, to);
-                g.log(g.name(v) + " goes to " + g.seatName(to) + "'s uncontrolled region");
+                saw.addAll(g.seeing(v));
+                String where = " goes to " + g.seatName(to) + "'s uncontrolled region";
+                g.log(saw, g.name(v) + where, "a card" + where);
             }
             case "continue_as_unblocked" -> {
                 if (g.action != null && g.action.blocked) {
@@ -1913,7 +1917,7 @@ final class Prims {
                 int c = cardArg(g, a.get(1), env);
                 int seat = seatArg(g, a.get(0), env);
                 g.look(seat, c);
-                g.log(g.seatName(seat) + " looks at a card (" + g.name(c) + ")");
+                g.log(java.util.Set.of(seat), g.seatName(seat) + " looks at a card (" + g.name(c) + ")", g.seatName(seat) + " looks at a card");
             }
             case "imprint" -> {
                 // the clan and sect as they are now, copied once (LSJ 20070707; ENGINE-CONV-013)
@@ -2257,6 +2261,7 @@ final class Prims {
                 }
                 // a merged vampire: both cards go, separate vampire cards again, the advanced one nearer the bottom
                 // (LSJ 20030422)
+                java.util.Set<Integer> saw = g.seeing(c);
                 List<Integer> cards = new java.util.ArrayList<>(List.of(c));
                 if (other >= 0) {
                     cards.add(other);
@@ -2273,7 +2278,8 @@ final class Prims {
                     } else {
                         crypt.addFirst(x);
                     }
-                    g.log(g.name(x) + " goes to the " + (bottom ? "bottom" : "top") + " of " + g.seatName(o) + "'s crypt");
+                    String where = " goes to the " + (bottom ? "bottom" : "top") + " of " + g.seatName(o) + "'s crypt";
+                    g.log(saw, g.name(x) + where, "a card" + where);
                 }
             }
             case "move_to_ash_heap" -> {

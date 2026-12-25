@@ -331,9 +331,9 @@ public final class PlayerView {
         return game.players.get(seat).zone(Zone.UNCONTROLLED).stream().map(i -> game.card(i).counters).toList();
     }
 
-    /** The log from line {@code from} on, as the table saw it. */
+    /** The log from line {@code from} on, as this Methuselah reads it: without the names of cards only others saw. */
     public List<String> log(int from) {
-        return List.copyOf(game.log.subList(Math.min(Math.max(0, from), game.log.size()), game.log.size()));
+        return game.log(seat, from);
     }
 
     /** The number of the action in progress, different for each action of a game, or -1. */

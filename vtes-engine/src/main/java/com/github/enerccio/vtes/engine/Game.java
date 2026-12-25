@@ -69,6 +69,12 @@ public final class Game {
     ArrayList<Modifier> modifiers = new ArrayList<>();
     Rng rng;
     ArrayList<String> log = new ArrayList<>();
+    /** The lines that not every Methuselah reads alike, by their place in the log. */
+    java.util.Map<Integer, Secret> secrets = java.util.Map.of();
+
+    /** A line that names a card some can't see: {@code seats} read it as it is, the others {@code instead}. */
+    record Secret(java.util.Set<Integer> seats, String instead) {
+    }
     ArrayList<String> answers = new ArrayList<>();
     ArrayDeque<Task> stack = new ArrayDeque<>();
     /** The direction of play is reversed (Reversal of Fortunes): the next turn is the predator's. Prey and predator stay. */
@@ -767,6 +773,7 @@ public final class Game {
         g.rng = rng.copy();
         if (history) {
             g.log = new ArrayList<>(log);
+            g.secrets = secrets;
             g.answers = new ArrayList<>(answers);
         }
         for (Iterator<Task> it = stack.descendingIterator(); it.hasNext(); ) {
@@ -1339,6 +1346,27 @@ public final class Game {
         }
     }
 
+    /** A line about a card that only these seats see. */
+    void log(java.util.Set<Integer> seats, String line, String instead) {
+        if (seats.size() < players.size()) {
+            java.util.Map<Integer, Secret> s = new java.util.HashMap<>(secrets);
+            s.put(log.size(), new Secret(java.util.Set.copyOf(seats), instead));
+            secrets = java.util.Map.copyOf(s);
+        }
+        log(line);
+    }
+
+    /** The seats that see a card where it is now. */
+    java.util.Set<Integer> seeing(int iid) {
+        java.util.Set<Integer> out = new java.util.HashSet<>();
+        for (PlayerState p : players) {
+            if (new PlayerView(this, p.seat).sees(iid)) {
+                out.add(p.seat);
+            }
+        }
+        return out;
+    }
+
     // ---- reading ------------------------------------------------------------------------------------------------
 
     /** Every card of the game, wherever it is. */
@@ -1378,8 +1406,23 @@ public final class Game {
         return over;
     }
 
+    /** Every line as it is, the names of cards that some of the Methuselahs didn't see among them: for a replay, never for a player ({@link #log(int, int)}). */
     public List<String> log() {
         return List.copyOf(log);
+    }
+
+    /** The lines from {@code from} on as the Methuselah at {@code seat} reads them; as they are for seat -1. */
+    public List<String> log(int seat, int from) {
+        List<String> out = new ArrayList<>(log.subList(Math.min(Math.max(0, from), log.size()), log.size()));
+        int first = log.size() - out.size();
+        if (seat >= 0) {
+            secrets.forEach((line, s) -> {
+                if (line >= first && !s.seats().contains(seat)) {
+                    out.set(line - first, s.instead());
+                }
+            });
+        }
+        return out;
     }
 
     public List<String> answers() {

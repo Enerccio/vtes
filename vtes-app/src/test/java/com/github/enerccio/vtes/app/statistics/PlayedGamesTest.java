@@ -135,8 +135,8 @@ class PlayedGamesTest {
     }
 
     private static SavedGame with(SavedGame s, String id, List<String> answers, String result) {
-        return new SavedGame(id, s.title(), s.saved(), s.version(), s.seed(), s.human(), s.decks(), s.bots(), answers, result, s.bargains(), s.pleas(), s.traitors(),
-                s.plans(), s.cards(), s.origins(), s.players(), s.draft(), s.turns(), s.recursions());
+        return new SavedGame(id, s.title(), s.saved(), s.version(), s.seed(), s.humans(), s.decks(), s.bots(), answers, result, s.bargains(), s.pleas(), s.traitors(),
+                s.plans(), s.cards(), s.origins(), s.players(), s.draft(), s.turns(), s.recursions(), s.left());
     }
 
     private static PlayedGames.Found look(String deck) throws Exception {
@@ -203,8 +203,8 @@ class PlayedGamesTest {
         String[][] who = {{"id-1", "Old"}, {"id-2", "New"}, {"id-1", "New"}, null};
         for (int i = 0; i < who.length; i++) {
             SavedGame s = automatic(table, 40 + i).toSave("p" + i, "a game", library.registry().version());
-            saves.save(new SavedGame(s.id(), s.title(), java.time.Instant.ofEpochSecond(1_000_000 + i), s.version(), s.seed(), s.human(), s.decks(), s.bots(), s.answers(), s.result(), s.bargains(),
-                    s.pleas(), s.traitors(), s.plans(), s.cards(), List.of(), who[i] == null ? List.of() : List.of(new SavedGame.Player(who[i][0], who[i][1], null, 0)), s.draft(), s.turns(), s.recursions()));
+            saves.save(new SavedGame(s.id(), s.title(), java.time.Instant.ofEpochSecond(1_000_000 + i), s.version(), s.seed(), s.humans(), s.decks(), s.bots(), s.answers(), s.result(), s.bargains(),
+                    s.pleas(), s.traitors(), s.plans(), s.cards(), List.of(), who[i] == null ? List.of() : List.of(new SavedGame.Player(who[i][0], who[i][1], null, 0)), s.draft(), s.turns(), s.recursions(), s.left()));
         }
         DeckRecord r = DeckRecord.of(look("bundled:v5-toreador").sittings());
         assertEquals(List.of("New 2", "New 1", "Rule bot 1"), r.players().stream().map(g -> g.name() + " " + g.results()).sorted(java.util.Comparator.reverseOrder()).sorted(
@@ -213,6 +213,25 @@ class PlayedGamesTest {
 
     private static DeckRecord.Opponent opponent(DeckRecord r, String name) {
         return r.opponents().stream().filter(o -> o.name().equals(name)).findFirst().orElseThrow();
+    }
+
+    /** The numbers of a game that several people still play would tell them what the others hold: it is counted when it is over. */
+    @Test
+    void aGameOfSeveralPeopleIsCountedWhenItIsOver() throws Exception {
+        List<Deck> table = table("v5-toreador", "v5-tremere", "v5-ventrue");
+        LiveGame live = LiveGame.prepare(library, com.github.enerccio.vtes.app.replay.GameCards.official(library.registry()), table, Arrays.asList(null, Bot.RULES, null),
+                java.util.Map.of(0, "anna", 2, "bob"), 3, java.util.Map.of(), false, List.of()).playOn();
+        save(live, "several", List.of());
+        assertEquals(List.of(), look("bundled:v5-toreador").sittings());
+        assertTrue(live.leave(2, Bot.RULES));
+        while (live.asked() >= 0) {
+            var p = live.prompt();
+            live.answer(live.asked(), p.seq(), p.passId() != null ? p.passId() : p.choices().getFirst().id());
+        }
+        save(live, "several", List.of());
+        assertEquals("A person", look("bundled:v5-toreador").sittings().getFirst().player());
+        assertTrue(look("bundled:v5-toreador").sittings().getFirst().counts());
+        assertEquals("A person, then Rule bot", look("bundled:v5-ventrue").sittings().getFirst().player());
     }
 
     /** A save says which deck and version it was; one that doesn't is matched by name and cards, and what is in doubt is not counted. */

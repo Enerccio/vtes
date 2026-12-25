@@ -719,8 +719,8 @@ public class Tournaments implements InitializingBean, DisposableBean {
             if (j.gone || !over && !model) {
                 return null; // it is played again from the start, the same way
             }
-            if (g.frame().warning() != null) {
-                j.problem = "Round " + t.round() + ", table " + t.table() + ": " + g.frame().warning();
+            if (g.warning() != null) {
+                j.problem = "Round " + t.round() + ", table " + t.table() + ": " + g.warning();
             }
             save(j, t, g);
             if (!over) {

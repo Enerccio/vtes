@@ -157,6 +157,8 @@ Tests of products (`docs/draft.md`, "Testing a product"): the draft is `engine.d
 (`DraftBotsTest`, `ProductReportTest`: the numbers worked out by hand), the background and the pages in `app.producttests` and `ui.decks.ProductTestView` (`ProductTestsTest`).
 Drafts with a person (`docs/draft.md`, "The draft"): the computer players' side is `bots.draft.DraftBots`, the rest `app.drafts` and `ui.decks.Draft*`; their games are tournaments whose sheet names the draft (`DraftsTest`).
 Several people in one draft (`docs/draft.md`, there): `SharedDraftsTest`. A page that follows what other users change does it through `ui.PageTask`: a task of `ui.access` can run on another user's request, and the platform's `VaadinSessionScope` keeps the page's own user there.
+Several people in one game (`docs/design.md`, there; the page for it is not built, `docs/draft.md`, Several people at one table): `play.LiveGame` with a frame for each seat; a person is sent nothing else of the game. `SeveralPeopleTest` plays whole games and looks through all that is sent
+for hidden cards (more by hand: `-Dtest='SeveralPeopleTest#nobodyIsSentWhatIsHiddenFromThem' -Dpeople.games=300`). A new line of the engine's log that names a card some can't see goes through `Game.log(seats, line, instead)`.
 Card scripts are one file per card in `vtes-scripts/src/main/resources/cards/`: `library/<id>-<slug>.vtes` or `crypt/<id>-<slug>.vtes`; deck
 membership lives only in `data/decks/`. A card script that is misplaced, does not compile, disagrees with its own `text` (modes, keyword tags, delayed
 replacement, no rules for a card with rules, an action card that does nothing), cites a ruling that is not the card's, or drifts from the CSV fails the build.

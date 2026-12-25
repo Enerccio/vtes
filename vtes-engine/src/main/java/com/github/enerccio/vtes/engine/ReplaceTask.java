@@ -175,7 +175,12 @@ final class ReplaceTask extends Task {
             int top = lib.getFirst();
             g.move(top, Zone.HAND, seat);
             g.card(top).faceUp = p[2].equals("1");
-            g.log(g.seatName(seat) + " replaces from " + g.seatName(from) + "'s library: " + g.name(top));
+            String what = g.seatName(seat) + " replaces from " + g.seatName(from) + "'s library";
+            java.util.Set<Integer> see = new java.util.HashSet<>(java.util.Set.of(seat));
+            if (g.card(top).faceUp) {
+                g.players().forEach(x -> see.add(x.seat()));
+            }
+            g.log(see, what + ": " + g.name(top), what);
         } else {
             g.draw(seat);
             if (delayedCard >= 0) {

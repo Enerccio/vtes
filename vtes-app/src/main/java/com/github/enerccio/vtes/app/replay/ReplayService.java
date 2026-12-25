@@ -59,9 +59,13 @@ public final class ReplayService {
      * was, and one that a card's text stopped there.
      *
      * @param registry the official cards with those of the save ({@link SavedGame#cards})
+     * @throws IllegalStateException when the game is {@linkplain SavedGame#withheld() withheld}
      * @throws NoLongerReplays when an answer is no longer one of the options, or the game ends in another way
      */
     public Replay replay(SavedGame save, CardRegistry registry) {
+        if (save.withheld()) {
+            throw new IllegalStateException("Several people are still playing this game. It can be replayed when it is over.");
+        }
         Game g = Game.start(save.registry(registry), save.decks(), save.seed());
         g.bargains(save.bargains()).pleas(save.pleas()).recursions(save.recursions());
         g.turnLimit(save.turnLimit());
@@ -113,9 +117,9 @@ public final class ReplayService {
             return id;
         }
 
-        /** Whether the game was left here: the person is ousted, and what the others did afterwards was not played. */
+        /** Whether the game was left here: its people are ousted, and what the others did afterwards was not played. */
         public boolean left() {
-            return given == save.answers().size() && save.only() >= 0 && g.player(save.only()).ousted();
+            return given == save.answers().size() && save.leftBy(g);
         }
 
         /**
@@ -132,7 +136,7 @@ public final class ReplayService {
             }
             if (save.result() != null && !save.result().startsWith(STOPPED)) {
                 boolean limit = g.turnLimit() > 0 && g.turnNumber() >= g.turnLimit();
-                String now = ending(g, save.only(), limit);
+                String now = ending(g, save.leftBy(g), save.humans().size() > 1, limit);
                 if (now == null || !alike(now, save.result())) {
                     throw misfit("the game ends in another way", new IllegalStateException("then: " + save.result() + ", now: " + now));
                 }
@@ -153,12 +157,13 @@ public final class ReplayService {
     /**
      * How a game played in the play page ended, null while it goes on.
      *
-     * @param human the seat of the person, whose game is over when they are ousted, or -1
+     * @param left    its people are ousted, and it ends with that
+     * @param several it had more than one person
      * @param limit it has come to its last turn
      */
-    public static String ending(Game g, int human, boolean limit) {
-        if (human >= 0 && g.player(human).ousted()) {
-            return "You were ousted on turn " + g.turnNumber();
+    public static String ending(Game g, boolean left, boolean several, boolean limit) {
+        if (left) {
+            return (several ? "The last person was" : "You were") + " ousted on turn " + g.turnNumber();
         }
         if (!g.over()) {
             return limit ? "No winner by turn " + g.turnNumber() + " (the limit)" : null;

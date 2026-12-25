@@ -211,11 +211,11 @@ class TournamentsTest {
         assertEquals(48, g.turns());
         play(g, 12);
         seat.save();
-        List<String> answers = g.frame().answers();
+        List<String> answers = g.answers();
         seat.leave();
         assertEquals(Stage.PERSON, tournaments.look(id).stage());
         seat = tournaments.seat(id);
-        assertEquals(answers, seat.game().frame().answers());
+        assertEquals(answers, seat.game().answers());
         assertFalse(seat.again());
         // on to the person's end; the rest is left to the bots
         g = seat.game().playOn();
@@ -272,8 +272,8 @@ class TournamentsTest {
             assertEquals(1, s.event().results().size(), "the next game is the person's again");
             SavedGame game = tournaments.game(Tournaments.id(id, 1, 1));
             assertNotNull(game.result());
-            assertTrue(game.answers().size() > mine.frame().answers().size());
-            assertEquals(mine.frame().answers(), game.answers().subList(0, mine.frame().answers().size()));
+            assertTrue(game.answers().size() > mine.answers().size());
+            assertEquals(mine.answers(), game.answers().subList(0, mine.answers().size()));
             return;
         }
         throw new AssertionError("never out");

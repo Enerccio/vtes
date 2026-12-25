@@ -26,8 +26,8 @@ import java.util.zip.GZIPOutputStream;
 
 /**
  * The saved games, one text file each in {@code games} of the app's data folder (or the folder named by the setting
- * {@code vtes.games}): a header (title, time, script version, seed, the seat played by a person, the bot of each other
- * seat, the result), the decks
+ * {@code vtes.games}): a header (title, time, script version, seed, the seats played by people, the bot of each other
+ * seat, who left for a bot, the result), the decks
  * as card ids, which decks of the app they are, the computer players with a name, the scripts of their custom cards, the plans the bots play them to, and the answers one per line. Plain text, so a save can be read and kept.
  * <p>
  * The games of a tournament lie in a folder of their own, named by its uuid, compressed; their ids are {@code <uuid>/<name>}. They are not in the {@link #list}.
@@ -70,7 +70,7 @@ public class SavedGames {
         b.append("saved\t").append(game.saved()).append('\n');
         b.append("version\t").append(game.version()).append('\n');
         b.append("seed\t").append(game.seed()).append('\n');
-        b.append("human\t").append(game.human()).append('\n');
+        b.append("human\t").append(game.seats()).append('\n');
         if (!game.bots().isEmpty()) {
             b.append("bots\t").append(String.join(",", game.bots().stream().map(x -> x == null ? "-" : x.name()).toList()))
                     .append('\n');
@@ -92,6 +92,9 @@ public class SavedGames {
         }
         if (game.recursions() > 0) {
             b.append("recursions\t").append(game.recursions()).append('\n');
+        }
+        for (SavedGame.Left l : game.left()) {
+            b.append("left\t").append(l.seat()).append('\t').append(l.answer()).append('\t').append(l.bot().name()).append('\n');
         }
         b.append("result\t").append(game.result() == null ? "" : one(game.result())).append('\n');
         for (Deck d : game.decks()) {
@@ -245,7 +248,8 @@ public class SavedGames {
         String title = "", version = "", result = null;
         Instant saved = Instant.EPOCH;
         long seed = 0;
-        int human = -1;
+        List<Integer> humans = List.of();
+        List<SavedGame.Left> left = new ArrayList<>();
         boolean bargains = false;
         boolean pleas = false;
         boolean traitors = false;
@@ -271,7 +275,8 @@ public class SavedGames {
                 case "saved" -> saved = Instant.parse(f[1]);
                 case "version" -> version = f[1];
                 case "seed" -> seed = Long.parseLong(f[1]);
-                case "human" -> human = Integer.parseInt(f[1]);
+                case "human" -> humans = f[1].equals("-1") ? List.of() : ids(f[1]);
+                case "left" -> left.add(new SavedGame.Left(Integer.parseInt(f[1]), Integer.parseInt(f[2]), Bot.valueOf(f[3])));
                 case "bots" -> {
                     for (String b : f[1].split(",")) {
                         bots.add(b.equals("-") ? null : Bot.valueOf(b));
@@ -317,8 +322,8 @@ public class SavedGames {
                 default -> throw new IOException("unknown line " + f[0]);
             }
         }
-        return new SavedGame(id, title, saved, version, seed, human, decks, bots,
-                answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions);
+        return new SavedGame(id, title, saved, version, seed, humans, decks, bots,
+                answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions, left);
     }
 
     private static String one(String s) {

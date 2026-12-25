@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.app.play;
 
 import com.github.enerccio.vtes.app.players.Learning;
 import com.github.enerccio.vtes.app.players.Seated;
+import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,11 +10,12 @@ import org.slf4j.LoggerFactory;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 
 /**
  * Plays a {@link LiveGame} in the background, for a game with models at the table (a decision takes seconds) and for an
  * automatic one (watched as it goes): one thread plays it, step by step, and tells the page after each. It rests while the
- * person is asked, {@link #answer} sets it going again. Pausing holds the game before its next step.
+ * person is asked, {@link #answer} sets it going again. With several people at the table everything they do comes here, one after the other. Pausing holds the game before its next step.
  */
 public final class GameRunner implements AutoCloseable {
 
@@ -36,7 +38,7 @@ public final class GameRunner implements AutoCloseable {
         void of(LiveGame game);
     }
 
-    /** @param changed called on the game's thread whenever there is a new {@link LiveGame#frame} to show */
+    /** @param changed called on the game's thread whenever there are new frames ({@link LiveGame#frame(int)}) to show */
     public GameRunner(LiveGame game, CardLibrary library, Runnable changed) {
         this.game = game;
         this.library = library;
@@ -59,14 +61,51 @@ public final class GameRunner implements AutoCloseable {
         thread.submit(this::run);
     }
 
+    /** The answer of the only person. */
     public void answer(int seq, String optionId) {
+        answer(game.human(), seq, optionId);
+    }
+
+    /** The answer of the person at a seat ({@link LiveGame#answer(int, int, String)}). */
+    public void answer(int seat, int seq, String optionId) {
+        thread.submit(() -> after(() -> game.accept(seat, seq, optionId)));
+    }
+
+    /** The person at a seat leaves, and a bot plays on ({@link LiveGame#leave}): when the game next waits for somebody, if it is running. */
+    public void leave(int seat, Bot bot) {
+        thread.submit(() -> after(() -> game.leave(seat, bot)));
+    }
+
+    /** How long the windows of a seat wait ({@link LiveGame#graceMs(int, int)}). */
+    public void graceMs(int seat, int ms) {
         thread.submit(() -> {
-            if (game.accept(seq, optionId)) {
-                run();
-            } else {
-                changed.run();
-            }
+            game.graceMs(seat, ms);
+            changed.run();
         });
+    }
+
+    /** Plays on if that changed the game. */
+    private void after(BooleanSupplier act) {
+        boolean on;
+        try {
+            on = act.getAsBoolean();
+        } catch (RuntimeException e) {
+            failed(e);
+            return;
+        }
+        if (on) {
+            run();
+        } else {
+            changed.run();
+        }
+    }
+
+    private void failed(RuntimeException e) {
+        if (!closed) {
+            log.error("The game failed", e);
+            failure = String.valueOf(e.getMessage());
+            changed.run();
+        }
     }
 
     /** How long each step that writes to the log stays on the table, so it can be watched; 0: as fast as it goes. */
@@ -109,7 +148,7 @@ public final class GameRunner implements AutoCloseable {
                     return;
                 }
                 int now = game.log().size();
-                if (now > lines || !more || game.frame().thinking() != null) {
+                if (now > lines || !more || game.thinking()) {
                     changed.run();
                 }
                 if (now > lines && more) {
@@ -128,11 +167,7 @@ public final class GameRunner implements AutoCloseable {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt(); // closed
         } catch (RuntimeException e) {
-            if (!closed) {
-                log.error("The game failed", e);
-                failure = String.valueOf(e.getMessage());
-                changed.run();
-            }
+            failed(e);
         }
     }
 

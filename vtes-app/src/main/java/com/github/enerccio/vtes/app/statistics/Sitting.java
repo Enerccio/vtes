@@ -14,17 +14,18 @@ import java.util.List;
  * @param version the version of the deck, 0 when its cards are those of none that is kept (of a bundled deck: another list than today's)
  * @param renamed the save has another name for the deck, and it is known by its cards alone
  * @param decks   the names of the decks at the table, by seat, as the user may know them
- * @param human   the seat of the person, -1 for none
+ * @param people  the seats of the people who did not leave it
+ * @param left    the people who left the game for a bot
  * @param bots    the bots of the seats, empty when the save doesn't say
  * @param players the computer players with a name, as in {@link SavedGame#players}
  * @param cards   the cards it was played with
  */
-public record Sitting(String game, Instant saved, int seat, int version, boolean renamed, List<String> decks, int human, List<Bot> bots, List<SavedGame.Player> players, Cards cards,
+public record Sitting(String game, Instant saved, int seat, int version, boolean renamed, List<String> decks, List<Integer> people, List<SavedGame.Left> left, List<Bot> bots, List<SavedGame.Player> players, Cards cards,
                       GameFacts facts) {
 
-    /** Whether the deck's own result is known: the game was played to its end, or until its player, the person, was out of it. */
+    /** Whether the deck's own result is known: the game was played to its end, or until its people were out of it and its player is one of them. */
     public boolean counts() {
-        return facts.state().whole() || facts.state() == GameFacts.State.LEFT && seat == human;
+        return facts.state().whole() || facts.state() == GameFacts.State.LEFT && people.contains(seat);
     }
 
     public GameFacts.Seat own() {
@@ -49,7 +50,8 @@ public record Sitting(String game, Instant saved, int seat, int version, boolean
 
     /** Who played it, for people. */
     public String player() {
-        return named() != null ? named().name() : seat == human ? "A person" : seat < bots.size() && bots.get(seat) != null ? bots.get(seat).label() : "A bot, the save doesn't say which";
+        SavedGame.Left gone = left.stream().filter(l -> l.seat() == seat).findFirst().orElse(null);
+        return named() != null ? named().name() : gone != null ? "A person, then " + gone.bot().label() : people.contains(seat) ? "A person" : seat < bots.size() && bots.get(seat) != null ? bots.get(seat).label() : "A bot, the save doesn't say which";
     }
 
     /** By what its player is told from others: a computer player with a name may be renamed, and two may have one name. */
