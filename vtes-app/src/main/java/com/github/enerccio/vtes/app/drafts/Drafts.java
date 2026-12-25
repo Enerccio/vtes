@@ -1,7 +1,9 @@
 package com.github.enerccio.vtes.app.drafts;
 
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.vtes.app.cards.CustomCardImages;
 import com.github.enerccio.vtes.app.cards.CustomCards;
+import com.github.enerccio.vtes.app.decks.Tokens;
 import com.github.enerccio.vtes.app.drafts.DraftSheet.Seat;
 import com.github.enerccio.vtes.app.drafts.StoredDraft.State;
 import com.github.enerccio.vtes.app.players.ComputerPlayer;
@@ -24,14 +26,18 @@ import com.vaadin.flow.shared.Registration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
@@ -39,23 +45,39 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * The drafts of the users with computer players ({@link Draft}): the user picks, the computer players answer at once, and every pick is kept before it is seen, so a draft goes on where it
- * was after the browser or the server was closed. When all cards are taken the computer players have their decks, the user builds theirs of the cards they took, and the decks play a single
- * game or a tournament ({@link Tournaments}), as often as the user likes.
+ * The drafts of the users ({@link Draft}): people and computer players pick, the computer players answer at once, and every pick is kept before it is seen, so a draft goes on where it
+ * was after the browser or the server was closed. When all cards are taken the computer players have their decks, the people build theirs of the cards they took, and each person has the
+ * decks play single games or tournaments ({@link Tournaments}) of their own, as often as they like, with bots on the seats of the others.
  * <p>
- * <b>What a page is told</b> ({@link Seen}) is what the user at their seat knows: their cards, the pack in front of them, how many packs lie with whom. What the others took is told
- * only when the first games are over, or when the user asks for it once the draft is ({@link #everybody}).
+ * <b>Several people</b>: the host leaves seats open and gives others the link to them ({@link #gather}, {@link #join}); the boosters are opened when the host begins ({@link #begin}). All that
+ * happens in a draft happens with its lock held, and is kept before any page is told. Every method asks whether the current user sits in the draft, and for the host's part whether they are
+ * the host. A seat can go to a bot for good: its person gives it up, was deleted, or did not answer the host's {@linkplain #warn warning} in time. When it was the host's the next person is it.
  * <p>
- * <b>The time for a pick</b> runs while the draft is open on a page, and stands still when it isn't. When it is up the card that was chosen is taken, or the one a computer player would take.
+ * <b>What a page is told</b> ({@link Seen}) is what the user at their seat knows: their cards, the pack in front of them, how many packs lie with whom, who is waited for. What the others took is
+ * told only when the first games are over, or when the host asks for it once all decks are there ({@link #everybody}).
+ * <p>
+ * <b>The decks of several people</b> are declared {@linkplain #ready ready}. Games can be begun when all are, and from the first game until everybody's picks are shown no deck can be changed: who
+ * plays sees the others' decks at the table, and could else build against them.
+ * <p>
+ * <b>The time for a pick</b> runs while the draft is open on anybody's page, also for those who are not there, and stands still when nobody is. When it is up the card that was chosen is taken,
+ * or the one a computer player would take.
  */
-public class Drafts implements DisposableBean {
+public class Drafts implements InitializingBean, DisposableBean {
 
     private static final Logger log = LoggerFactory.getLogger(Drafts.class);
 
-    static final String GONE = "The draft is not there any more, or it is not yours.";
+    static final String GONE = "The draft is not there any more, or you don\u2019t sit in it.";
+    static final String NO_LINK = "The link is not good any more: it was withdrawn, or the draft has begun.";
+    static final String FIXED = "The games have begun: the decks stay as they are until everybody\u2019s picks are shown.";
+    static final String HOSTS = "Only the host of the draft can do that.";
+    /** How long somebody the host has warned has for a pick, and for their deck, before a bot takes their seat. */
+    static final long WARNED_PICK = TimeUnit.MINUTES.toMillis(2);
+    static final long WARNED_DECK = TimeUnit.MINUTES.toMillis(10);
     /** The most drafts of a user in which cards are still being picked. */
     static final int MOST_OPEN = 10;
     public static final int MOST_BOOSTERS = 30;
@@ -63,6 +85,10 @@ public class Drafts implements DisposableBean {
     private static final int MOST_SECONDS = 600;
     /** A draft no page has open is forgotten here after a while; it is read again when it is asked for. */
     private static final long IDLE_NANOS = TimeUnit.MINUTES.toNanos(10);
+
+    /** Can be shorter in tests. */
+    long warnedPick = WARNED_PICK;
+    long warnedDeck = WARNED_DECK;
 
     /**
      * What a new draft is; the current user takes part.
@@ -94,6 +120,36 @@ public class Drafts implements DisposableBean {
     public record Taken(int card, int booster, List<Integer> pack) {
     }
 
+    /**
+     * A person in a draft of several.
+     *
+     * @param seat   as {@link #warn} takes it
+     * @param waited the others wait for them: to pick, or to be ready with their deck
+     * @param ready  their deck is ready
+     * @param warned the milliseconds until a bot takes their seat, -1 when they were not warned
+     */
+    public record Person(int seat, String name, boolean you, boolean host, boolean waited, boolean ready, long warned) {
+    }
+
+    /** Somebody who has sat down in a draft that has not begun. */
+    public record Sitter(Long user, String name, boolean you, boolean host) {
+    }
+
+    /**
+     * A draft of several people before it begins.
+     *
+     * @param opened the name of the product
+     * @param host   who has made it
+     * @param yours  the current user is the host
+     * @param sits   the current user has a seat
+     * @param places the seats for people, the host's among them
+     * @param others the computer players that take part
+     * @param token  of the link to it, for the host alone; null when there is none
+     */
+    public record Table(String uuid, String name, String opened, String host, boolean yours, boolean sits, int players, int each, int seconds, boolean effects, int places, List<Sitter> people,
+                        List<String> others, String token) {
+    }
+
     /** Another player of the user's pod. {@code packs}: how many lie in front of them. */
     public record Neighbour(String name, boolean you, int packs) {
     }
@@ -117,13 +173,24 @@ public class Drafts implements DisposableBean {
      * @param problems why the deck can't be played, for people
      * @param open     everybody's picks may be looked at
      * @param played   some games were begun
+     * @param people   those who draft together, in the order of their seats; empty in a draft of one person
+     * @param host     the user may change and delete the draft
+     * @param ready    the user's deck, as it is, was declared ready, or there is nobody to declare it to
+     * @param fixed    the decks can't be changed now
+     * @param pictures the addresses of the pictures of the custom cards the user has seen, by number
      * @param registry the cards, with their draft effects when these are used
      */
     public record Seen(String uuid, String name, String product, String opened, int players, List<Neighbour> pod, int booster, int boosters, boolean left, List<Integer> pack, int waiting,
-                       List<Taken> picks, int cards, int chosen, long millis, int seconds, boolean effects, LimitedRules rules, Deck deck, List<String> problems, boolean open, boolean played, CardRegistry registry) {
+                       List<Taken> picks, int cards, int chosen, long millis, int seconds, boolean effects, LimitedRules rules, Deck deck, List<String> problems, boolean open, boolean played, List<Person> people,
+                       boolean host, boolean ready, boolean fixed, Map<Integer, String> pictures, CardRegistry registry) {
 
         public boolean over() {
             return deck != null;
+        }
+
+        /** The others who are waited for. */
+        public List<String> waited() {
+            return people.stream().filter(p -> p.waited && !p.you).map(Person::name).toList();
         }
 
         /** The ids of the cards taken. */
@@ -136,53 +203,134 @@ public class Drafts implements DisposableBean {
     public record Player(String name, boolean you, List<Taken> picks, Deck deck) {
     }
 
-    /** A draft in the list of them. */
-    public record Listed(StoredDraft stored, String opened, int players, int picked, int cards) {
+    /**
+     * What all players drafted and built, by the pods they sat in.
+     *
+     * @param pictures the addresses of the pictures of the custom cards, by number
+     */
+    public record Everybody(List<List<Player>> pods, Map<Integer, String> pictures) {
+    }
+
+    /**
+     * A draft in the list of them.
+     *
+     * @param people how many of the players are people
+     * @param host   the host's login, null when it is the current user
+     */
+    public record Listed(StoredDraft stored, String opened, int players, int people, String host, int picked, int cards) {
     }
 
     /** The time of a person's pick. */
     private static final class Clock {
-        private int pages;
         private long ends;
         private long left;
         private ScheduledFuture<?> alarm;
         private int chosen;
     }
 
+    /** The host has asked somebody to go on. */
+    private record Warning(long ends, ScheduledFuture<?> alarm) {
+    }
+
     /** A draft that is being looked at. All of it is used with its own lock held. */
     private final class Live {
         private final String uuid;
-        private final String name;
-        private final DraftSheet sheet;
-        private final CardRegistry registry;
-        private final Draft draft;
-        private final DraftBots bots;
-        private final List<Deck> decks;
-        private final List<String> games;
+        private String name;
+        private Long host;
+        private String token;
+        /** Null once it has begun. */
+        private DraftPlan plan;
+        private DraftSheet sheet;
+        private CardRegistry registry;
+        private Draft draft;
+        private DraftBots bots;
+        private List<Deck> decks;
+        private List<Deck> ready;
+        private List<String> games;
         private boolean open;
+        /** The sheet is to be kept too: it began, or somebody else has a seat. */
+        private boolean changed;
+        private boolean gone;
         private final Map<Integer, Clock> clocks = new HashMap<>();
+        private final Map<Integer, Warning> warnings = new HashMap<>();
+        /** Of those who sit in it. */
         private final List<Runnable> pages = new CopyOnWriteArrayList<>();
+        /** Of those who look at the link to it. */
+        private final List<Runnable> callers = new CopyOnWriteArrayList<>();
         private volatile long used = System.nanoTime();
 
         private Live(StoredDraft d) {
             uuid = d.getUuid();
+            load(d);
+        }
+
+        /** As it was kept. */
+        private void load(StoredDraft d) {
             name = d.getName();
-            sheet = d.sheet();
-            registry = customs.game(sheet.cards()).withDraft(sheet.effects()).registry();
-            DraftProgress p = d.progress();
-            draft = new Draft(sheet.boosters(), sheet.pods(), p.picks());
-            bots = new DraftBots(registry, sheet.expected(), sheet.each(), sheet.seed());
+            host = d.getOwner().getId();
+            token = d.getToken();
+            changed = false;
+            if (d.getState() == State.GATHERING) {
+                plan = d.plan();
+            } else {
+                begin(d.sheet(), d.progress());
+            }
+        }
+
+        private void begin(DraftSheet of, DraftProgress p) {
+            plan = null;
+            sheet = of;
+            registry = customs.game(of.cards()).withDraft(of.effects()).registry();
+            draft = new Draft(of.boosters(), of.pods(), p.picks());
+            bots = new DraftBots(registry, of.expected(), of.each(), of.seed());
             decks = new ArrayList<>(p.decks());
+            ready = new ArrayList<>(p.ready());
             games = new ArrayList<>(p.games());
             open = p.open();
+        }
+
+        private void store(StoredDraft d) {
+            d.setToken(token);
+            d.people(people());
+            if (plan != null) {
+                d.plan(plan);
+                return;
+            }
+            if (changed) {
+                d.sheet(sheet);
+            }
+            d.setState(draft.over() ? State.DRAFTED : State.PICKING);
+            if (draft.over() && d.getEnded() == null) {
+                d.setEnded(new Date());
+            }
+            d.progress(new DraftProgress(draft.picks(), decks, ready, open, games));
+        }
+
+        private Set<Long> people() {
+            return (plan != null ? plan.people() : sheet.seats()).stream().map(Seat::user).filter(Objects::nonNull).collect(Collectors.toSet());
+        }
+
+        /** The seats with people. */
+        private List<Integer> persons() {
+            return IntStream.range(0, sheet.seats().size()).filter(s -> !bot(s)).boxed().toList();
         }
 
         private boolean bot(int seat) {
             return sheet.seats().get(seat).user() == null;
         }
 
-        private DraftProgress progress() {
-            return new DraftProgress(draft.picks(), decks, open, games);
+        /** The others wait for this person. */
+        private boolean waited(int seat) {
+            return !bot(seat) && (draft.over() ? sheet.shared() && ready.get(seat) == null : !draft.pack(seat).isEmpty());
+        }
+
+        private boolean ready() {
+            return !sheet.shared() || persons().stream().noneMatch(s -> ready.get(s) == null);
+        }
+
+        /** Somebody may have seen the others' decks, and not everybody has. */
+        private boolean fixed() {
+            return sheet.shared() && !games.isEmpty() && !open;
         }
 
         private Clock clock(int seat) {
@@ -203,7 +351,20 @@ public class Drafts implements DisposableBean {
                         decks.set(s, bot(s) ? bots.deck(deck, draft.picks(s)) : new Deck(deck, List.of(), List.of()));
                     }
                 }
+                warnings.keySet().stream().toList().forEach(this::calm); // they were for a pick
             }
+        }
+
+        private void calm(int seat) {
+            Warning w = warnings.remove(seat);
+            if (w != null) {
+                w.alarm.cancel(false);
+            }
+        }
+
+        private void quiet() {
+            clocks.values().forEach(Drafts.this::still);
+            warnings.keySet().stream().toList().forEach(this::calm);
         }
 
         private List<List<Taken>> history() {
@@ -231,15 +392,49 @@ public class Drafts implements DisposableBean {
     private TournamentService tournamentService;
 
     @Autowired
+    private CustomCardImages images;
+
+    @Autowired
     private User user;
 
     public Drafts(DraftService service) {
         this.service = service;
     }
 
+    /** Now and then: whose user was deleted has no seat any more. */
+    @Override
+    public void afterPropertiesSet() {
+        alarms.scheduleWithFixedDelay(this::sweep, 1, 60, TimeUnit.SECONDS);
+    }
+
+    void sweep() {
+        try {
+            Set<String> all = new HashSet<>(service.orphans());
+            synchronized (lives) {
+                lives.values().stream().filter(l -> !l.pages.isEmpty()).forEach(l -> all.add(l.uuid));
+            }
+            for (String uuid : all) {
+                StoredDraft d = service.any(uuid);
+                if (d != null) {
+                    Live l = live(d);
+                    synchronized (l) {
+                        settle(l);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("The people of the drafts could not be looked through", e);
+        }
+    }
+
     @Override
     public void destroy() {
         alarms.shutdownNow();
+        try {
+            alarms.awaitTermination(5, TimeUnit.SECONDS); // a pick that is being kept, before the database goes
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     /** The numbers of players a draft can have. */
@@ -249,12 +444,18 @@ public class Drafts implements DisposableBean {
 
     // ---- which there are --------------------------------------------------------------------------------------------
 
-    /** The current user's drafts, the last one first. */
+    /** The drafts the current user sits in, the last one first. */
     public List<Listed> own() throws Exception {
         List<Listed> out = new ArrayList<>();
-        for (StoredDraft d : service.own()) {
-            DraftSheet s = d.sheet();
-            out.add(new Listed(d, s.opened(), s.seats().size(), d.progress().picks().get(s.seat(user.getId())).size(), s.each()));
+        for (StoredDraft d : service.sitting()) {
+            String host = d.getOwner().getId().equals(user.getId()) ? null : d.getOwner().getLogin();
+            if (d.getState() == State.GATHERING) {
+                DraftPlan p = d.plan();
+                out.add(new Listed(d, p.opened(), p.players(), p.people().size(), host, 0, 0));
+            } else {
+                DraftSheet s = d.sheet();
+                out.add(new Listed(d, s.opened(), s.seats().size(), d.people().size(), host, d.progress().picks().get(s.seat(user.getId())).size(), s.each()));
+            }
         }
         return out;
     }
@@ -265,18 +466,30 @@ public class Drafts implements DisposableBean {
      * @throws IllegalArgumentException saying why it can't be drafted
      */
     public StoredDraft start(Request r) throws Exception {
-        int n = r.others.size() + 1;
-        if (!players().contains(n)) {
-            throw new IllegalArgumentException(n + " players can\u2019t be seated at tables of five and four.");
+        room();
+        DraftSheet sheet = sheet(r, List.of(new Seat(user.getLogin(), user.getId(), null, null)), false);
+        return service.create(r.name, d -> {
+            d.sheet(sheet);
+            d.progress(DraftProgress.none(sheet.seats().size()));
+        });
+    }
+
+    private void room() throws Exception {
+        if (service.sitting().stream().filter(d -> d.getState() != State.DRAFTED && d.getOwner().getId().equals(user.getId())).count() >= MOST_OPEN) {
+            throw new IllegalArgumentException("You have " + MOST_OPEN + " drafts that are not over: finish or delete one first.");
+        }
+    }
+
+    /** What is to be opened, when the current user may and there is enough of it. */
+    private Products.Shown opened(Request r, int players) throws Exception {
+        if (!players().contains(players)) {
+            throw new IllegalArgumentException(players + " players can\u2019t be seated at tables of five and four.");
         }
         if (r.each < 1 || r.each > MOST_BOOSTERS) {
             throw new IllegalArgumentException("Each player opens 1 to " + MOST_BOOSTERS + " boosters.");
         }
         if (r.seconds != 0 && (r.seconds < LEAST_SECONDS || r.seconds > MOST_SECONDS)) {
             throw new IllegalArgumentException("A pick has " + LEAST_SECONDS + " to " + MOST_SECONDS + " seconds.");
-        }
-        if (service.own().stream().filter(d -> d.getState() == State.PICKING).count() >= MOST_OPEN) {
-            throw new IllegalArgumentException("You have " + MOST_OPEN + " drafts that are not over: finish or delete one first.");
         }
         Products.Shown of = products.find(r.product);
         if (of == null) {
@@ -287,19 +500,23 @@ public class Drafts implements DisposableBean {
             throw new IllegalArgumentException(String.join(" ", problems));
         }
         Product product = products.product(r.product);
-        if ((long) n * r.each > product.most()) {
-            throw new IllegalArgumentException("There are cards for " + product.most() + " boosters; " + n + " players with " + r.each + " each need " + n * r.each + ".");
+        if ((long) players * r.each > product.most()) {
+            throw new IllegalArgumentException("There are cards for " + product.most() + " boosters; " + players + " players with " + r.each + " each need " + players * r.each + ".");
         }
-        Map<Integer, Double> expected = product.expected(n * r.each);
         CardRegistry stock = products.stock().registry();
-        long crypt = expected.keySet().stream().filter(c -> stock.get(c).traits().crypt()).count();
-        if (crypt == 0 || crypt == expected.size()) {
+        Set<Integer> cards = product.expected(players * r.each).keySet();
+        long crypt = cards.stream().filter(c -> stock.get(c).traits().crypt()).count();
+        if (crypt == 0 || crypt == cards.size()) {
             throw new IllegalArgumentException("Nobody could build a deck: the boosters need crypt cards and library cards.");
         }
-        List<Seat> seats = new ArrayList<>();
-        seats.add(new Seat(user.getLogin(), user.getId(), null, null));
+        return of;
+    }
+
+    /** The computer players, on the seats behind the people. */
+    private List<Seat> computers(List<Entry> others, int people) throws Exception {
+        List<Seat> out = new ArrayList<>();
         Set<String> sitting = new HashSet<>();
-        for (Entry e : r.others) {
+        for (Entry e : others) {
             ComputerPlayer p = e.named == null ? null : players.visible(e.named);
             if (e.named != null && p == null) {
                 throw new IllegalArgumentException("A computer player is not there any more, or not shared with you.");
@@ -310,67 +527,413 @@ public class Drafts implements DisposableBean {
             if (p == null && (e.bot == null || e.bot.model())) {
                 throw new IllegalArgumentException(e.bot == null ? "Only one player can be you." : "A model takes part as a computer player with a name.");
             }
-            seats.add(new Seat(p == null ? e.bot.label() + " " + (seats.size() + 1) : p.getName(), null, p == null ? e.bot : p.getBot(), p == null ? null : p.getUuid()));
+            out.add(new Seat(p == null ? e.bot.label() + " " + (people + out.size() + 1) : p.getName(), null, p == null ? e.bot : p.getBot(), p == null ? null : p.getUuid()));
         }
-        Map<Integer, String> scripts = customs.game(user, List.of(new Deck("", List.copyOf(expected.keySet()), List.of()))).scripts();
-        DraftSheet sheet = new DraftSheet(of.id(), of.name(), expected, product.table(n, r.each, r.seed), DraftBots.pods(n, r.seed), seats, r.seconds, r.effects, r.seed, scripts);
-        return service.create(r.name, sheet, DraftProgress.none(n));
+        return out;
     }
 
-    /** Removes a draft of the current user with its games. */
+    /** Opens the boosters. */
+    private DraftSheet sheet(Request r, List<Seat> people, boolean shared) throws Exception {
+        int n = people.size() + r.others.size();
+        Products.Shown of = opened(r, n);
+        Product product = products.product(r.product);
+        Map<Integer, Double> expected = product.expected(n * r.each);
+        List<Seat> seats = new ArrayList<>(people);
+        seats.addAll(computers(r.others, people.size()));
+        Map<Integer, String> scripts = customs.game(user, List.of(new Deck("", List.copyOf(expected.keySet()), List.of()))).scripts();
+        return new DraftSheet(of.id(), of.name(), expected, product.table(n, r.each, r.seed), DraftBots.pods(n, r.seed), seats, r.seconds, r.effects, r.seed, scripts, shared);
+    }
+
+    // ---- people sit down --------------------------------------------------------------------------------------------
+
+    /**
+     * Makes a draft of several people, whose host is the current user, with a link for the others. Its boosters are opened when it begins, from a number nobody chooses, so {@code r.seed} is
+     * not looked at.
+     *
+     * @param r      its others are the computer players
+     * @param places the seats for people, the host's among them
+     * @param rest   who gets those that are still free when it begins
+     * @throws IllegalArgumentException saying why it can't be drafted
+     */
+    public StoredDraft gather(Request r, int places, Bot rest) throws Exception {
+        room();
+        if (places < 2) {
+            throw new IllegalArgumentException("There is no seat for another person.");
+        }
+        if (rest == null || rest.model()) {
+            throw new IllegalArgumentException("A bot gets the seats that stay free.");
+        }
+        Products.Shown of = opened(r, places + r.others.size());
+        DraftPlan plan = new DraftPlan(of.id(), of.name(), r.each, r.seconds, r.effects, places, List.of(new Seat(user.getLogin(), user.getId(), null, null)), computers(r.others, places), rest, Set.of());
+        return service.create(r.name, d -> {
+            d.setState(State.GATHERING);
+            d.plan(plan);
+            d.progress(DraftProgress.none(0));
+            d.setToken(Tokens.make());
+        });
+    }
+
+    private Table table(Live l) {
+        DraftPlan p = l.plan;
+        boolean yours = l.host.equals(user.getId());
+        return new Table(l.uuid, l.name, p.opened(), p.people().stream().filter(s -> s.user().equals(l.host)).map(Seat::name).findFirst().orElse(""), yours, p.sits(user.getId()), p.players(),
+                p.each(), p.seconds(), p.effects(), p.places(), p.people().stream().map(s -> new Sitter(s.user(), s.name(), s.user().equals(user.getId()), s.user().equals(l.host))).toList(),
+                p.others().stream().map(Seat::name).toList(), yours ? l.token : null);
+    }
+
+    /** A draft the current user sits in, before it begins; null when it has, or is not there. */
+    public Table table(String uuid) throws Exception {
+        StoredDraft d = service.sitting(uuid);
+        if (d == null) {
+            return null;
+        }
+        Live l = live(d);
+        synchronized (l) {
+            settle(l);
+            return l.gone || l.plan == null || !l.plan.sits(user.getId()) ? null : table(l);
+        }
+    }
+
+    /** The draft a link leads to, for the current user, who need not sit in it; null when the link is no good, or the draft has begun without them. */
+    private Live linked(String token) throws Exception {
+        StoredDraft d = service.linked(token);
+        return d == null ? null : live(d);
+    }
+
+    private static boolean linked(Live l, String token) {
+        return !l.gone && l.plan != null && token.equals(l.token);
+    }
+
+    /** What a link leads to; null when it is no good, or the draft has begun. */
+    public Table invited(String token) throws Exception {
+        Live l = linked(token);
+        if (l == null) {
+            return null;
+        }
+        synchronized (l) {
+            settle(l);
+            return linked(l, token) ? table(l) : null;
+        }
+    }
+
+    /**
+     * The current user takes a seat; with one already they keep it.
+     *
+     * @return the uuid of the draft
+     * @throws IllegalArgumentException saying why they can't
+     */
+    public String join(String token) throws Exception {
+        Live l = linked(token);
+        if (l == null) {
+            throw new IllegalArgumentException(NO_LINK);
+        }
+        synchronized (l) {
+            if (l.gone || !token.equals(l.token)) {
+                throw new IllegalArgumentException(NO_LINK);
+            }
+            if (l.people().contains(user.getId())) {
+                return l.uuid;
+            }
+            if (l.plan == null) {
+                throw new IllegalArgumentException(NO_LINK);
+            }
+            settle(l);
+            if (l.plan.away().contains(user.getId())) {
+                throw new IllegalArgumentException("The host has given your seat away. Ask them for a new link.");
+            }
+            if (l.plan.people().size() >= l.plan.places()) {
+                throw new IllegalArgumentException("All seats are taken.");
+            }
+            l.plan = l.plan.with(user.getLogin(), user.getId());
+            keep(l);
+            tell(l);
+            return l.uuid;
+        }
+    }
+
+    /** The current user sits in it; the host, when they must be. Called with its lock held. */
+    private void sits(Live l, boolean host) {
+        if (l.gone || !l.people().contains(user.getId())) {
+            throw new IllegalArgumentException(GONE);
+        }
+        if (host && !l.host.equals(user.getId())) {
+            throw new IllegalArgumentException(HOSTS);
+        }
+    }
+
+    private void waiting(Live l) {
+        if (l.plan == null) {
+            throw new IllegalArgumentException("The draft has begun.");
+        }
+    }
+
+    /** The current user leaves their seat before the draft begins; not the host, who can delete it. */
+    public void leave(String uuid) throws Exception {
+        Live l = live(uuid);
+        synchronized (l) {
+            sits(l, false);
+            waiting(l);
+            if (l.host.equals(user.getId())) {
+                throw new IllegalArgumentException("It is your draft: delete it instead.");
+            }
+            l.plan = l.plan.without(user.getId(), false);
+            keep(l);
+            tell(l);
+        }
+    }
+
+    /** The host takes somebody off their seat before the draft begins. */
+    public void takeOff(String uuid, Long who) throws Exception {
+        Live l = live(uuid);
+        synchronized (l) {
+            sits(l, true);
+            waiting(l);
+            if (l.host.equals(who)) {
+                throw new IllegalArgumentException("It is your draft: delete it instead.");
+            }
+            l.plan = l.plan.without(who, true);
+            keep(l);
+            tell(l);
+        }
+    }
+
+    /** The host withdraws the link, or makes a new one in its place; who sits stays. */
+    public void link(String uuid, boolean fresh) throws Exception {
+        Live l = live(uuid);
+        synchronized (l) {
+            sits(l, true);
+            waiting(l);
+            l.token = fresh ? Tokens.make() : null;
+            if (fresh) {
+                l.plan = l.plan.forgiven();
+            }
+            keep(l);
+            tell(l);
+        }
+    }
+
+    /**
+     * The host begins: bots get the seats that are free, and the boosters are opened.
+     *
+     * @throws IllegalArgumentException saying why it can't be drafted
+     */
+    public void begin(String uuid) throws Exception {
+        Live l = live(uuid);
+        synchronized (l) {
+            sits(l, true);
+            waiting(l);
+            settle(l);
+            DraftPlan p = l.plan;
+            List<Entry> others = new ArrayList<>();
+            p.others().forEach(s -> others.add(s.named() == null ? new Entry(s.bot(), null) : new Entry(null, s.named())));
+            for (int i = p.people().size(); i < p.places(); i++) {
+                others.add(new Entry(p.rest(), null));
+            }
+            DraftSheet sheet = sheet(new Request(l.name, p.product(), others, p.each(), p.seconds(), p.effects(), ThreadLocalRandom.current().nextLong(1, 1_000_000_000)), p.people(), p.people().size() > 1);
+            l.begin(sheet, DraftProgress.none(sheet.seats().size()));
+            l.changed = true;
+            l.bots();
+            keep(l);
+            run(l);
+            tell(l);
+        }
+    }
+
+    // ---- who has a seat -----------------------------------------------------------------------------------------------
+
+    /** The seats of users that were deleted are free again, or a bot's. Called with the lock held. */
+    private void settle(Live l) throws Exception {
+        if (l.gone || l.plan == null && !l.sheet.shared()) {
+            return;
+        }
+        Set<Long> away = new HashSet<>(l.people());
+        away.removeAll(service.present(away));
+        if (away.isEmpty() || away.size() == l.people().size()) {
+            return;
+        }
+        for (Long id : away) {
+            if (l.plan != null) {
+                l.plan = l.plan.without(id, false);
+            } else {
+                give(l, l.sheet.seat(id));
+            }
+        }
+        moved(l);
+    }
+
+    /** A bot takes a seat for good: it picks from now on, and plays the deck that was ready, or one it builds of the cards. */
+    private void give(Live l, int seat) {
+        Clock c = l.clocks.remove(seat);
+        if (c != null) {
+            still(c);
+        }
+        l.calm(seat);
+        String name = l.sheet.seats().get(seat).name() + " (bot)";
+        l.sheet = l.sheet.with(seat, new Seat(name, null, Bot.RULES, null));
+        l.changed = true;
+        if (l.draft.over()) {
+            Deck of = l.ready.get(seat);
+            l.decks.set(seat, of == null ? l.bots.deck(name, l.draft.picks(seat)) : new Deck(name, of.crypt(), of.library()));
+            l.ready.set(seat, null);
+        } else {
+            l.bots();
+        }
+    }
+
+    /** Keeps who sits in it now, with somebody else as the host when theirs is not among them any more. */
+    private void moved(Live l) throws Exception {
+        List<Long> people = (l.plan != null ? l.plan.people() : l.sheet.seats()).stream().map(Seat::user).filter(Objects::nonNull).toList();
+        if (!people.contains(l.host)) {
+            User next = service.user(people.getFirst());
+            l.host = next.getId();
+            keep(l, d -> d.setOwner(next));
+        } else {
+            keep(l);
+        }
+        if (l.plan == null) {
+            run(l);
+        }
+        tell(l);
+    }
+
+    /** The current user gives their seat to a bot, for good. They don't see the draft any more; the games they have begun stay theirs. */
+    public void giveUp(String uuid) throws Exception {
+        Live l = live(uuid);
+        synchronized (l) {
+            int seat = seat(l);
+            if (l.persons().size() < 2) {
+                throw new IllegalArgumentException("There is nobody else in the draft: delete it instead.");
+            }
+            give(l, seat);
+            moved(l);
+        }
+    }
+
+    /** The host asks somebody who is waited for to go on. When they don't within the time a bot takes their seat for good. */
+    public void warn(String uuid, int seat) throws Exception {
+        Live l = live(uuid);
+        synchronized (l) {
+            if (seat(l) == seat || !l.host.equals(user.getId())) {
+                throw new IllegalArgumentException(HOSTS);
+            }
+            if (seat < 0 || seat >= l.sheet.seats().size() || !l.waited(seat)) {
+                throw new IllegalArgumentException("Nobody is waiting for them now.");
+            }
+            if (l.warnings.containsKey(seat)) {
+                return;
+            }
+            long in = l.draft.over() ? warnedDeck : warnedPick;
+            l.warnings.put(seat, new Warning(now() + in, alarms.schedule(() -> late(l, seat), in, TimeUnit.MILLISECONDS)));
+            tell(l);
+        }
+    }
+
+    private void late(Live l, int seat) {
+        try {
+            synchronized (l) {
+                Warning w = l.warnings.get(seat);
+                if (l.gone || w == null || w.ends > now() + 50) { // answered, perhaps warned anew
+                    return;
+                }
+                l.calm(seat);
+                if (l.waited(seat)) {
+                    give(l, seat);
+                    moved(l);
+                } else {
+                    tell(l);
+                }
+            }
+        } catch (Exception e) {
+            log.error("A bot could not take a seat of the draft {}", l.uuid, e);
+        }
+    }
+
+    /** The current user is there: the host's warning is over. */
+    public void here(String uuid) throws Exception {
+        Live l = live(uuid);
+        synchronized (l) {
+            l.calm(seat(l));
+            tell(l);
+        }
+    }
+
+    /** The host removes a draft with their games of it. The games that others have begun stay theirs. */
     public void remove(String uuid) throws Exception {
         Live l = live(uuid);
         synchronized (l) {
-            for (String game : l.games) {
-                if (tournamentService.own(game) != null) {
-                    tournaments.remove(game);
+            sits(l, true);
+            if (l.plan == null) {
+                for (String game : l.games) {
+                    if (tournamentService.own(game) != null) {
+                        tournaments.remove(game);
+                    }
                 }
             }
             service.remove(uuid);
-            l.clocks.values().forEach(this::still);
-            forget(uuid);
+            lost(l);
+            tell(l);
+        }
+    }
+
+    /** It is not there any more. */
+    private void lost(Live l) {
+        l.gone = true;
+        l.quiet();
+        synchronized (lives) {
+            lives.remove(l.uuid, l);
         }
     }
 
     // ---- a draft that goes on ---------------------------------------------------------------------------------------
 
-    /** The current user's draft. */
+    /** A draft the current user sits in. */
     private Live live(String uuid) throws Exception {
-        StoredDraft d = service.own(uuid);
+        StoredDraft d = service.sitting(uuid);
         if (d == null) {
             throw new IllegalArgumentException(GONE);
         }
+        return live(d);
+    }
+
+    private Live live(StoredDraft d) throws Exception {
         synchronized (lives) {
             long now = System.nanoTime();
-            lives.values().removeIf(l -> l.pages.isEmpty() && now - l.used > IDLE_NANOS);
-            Live l = lives.get(uuid);
+            lives.values().removeIf(l -> l.pages.isEmpty() && l.callers.isEmpty() && l.warnings.isEmpty() && now - l.used > IDLE_NANOS);
+            Live l = lives.get(d.getUuid());
             if (l == null) {
-                l = new Live(service.own(uuid));
-                lives.put(uuid, l);
+                StoredDraft is = service.any(d.getUuid()); // as it is now that nobody else can read it here
+                if (is == null) {
+                    throw new IllegalArgumentException(GONE);
+                }
+                l = new Live(is);
+                lives.put(l.uuid, l);
             }
             l.used = now;
             return l;
         }
     }
 
-    private void forget(String uuid) {
-        synchronized (lives) {
-            lives.remove(uuid);
-        }
-    }
-
+    /** Where the current user sits in a draft that has begun. Called with its lock held, as everything that asks who may. */
     private int seat(Live l) {
+        sits(l, false);
+        if (l.plan != null) {
+            throw new IllegalArgumentException("The draft has not begun yet.");
+        }
         return l.sheet.seat(user.getId());
     }
 
-    /** What the current user knows of a draft of theirs, null when it is not theirs or not there. */
+    /** What the current user knows of a draft they sit in; null when they don't, when it is not there, or has not begun. */
     public Seen look(String uuid) throws Exception {
-        if (service.own(uuid) == null) {
+        StoredDraft d = service.sitting(uuid);
+        if (d == null) {
             return null;
         }
-        Live l = live(uuid);
+        Live l = live(d);
         synchronized (l) {
-            int seat = seat(l);
+            settle(l);
+            if (l.gone || l.plan != null || !l.people().contains(user.getId())) {
+                return null;
+            }
             if (IntStream.range(0, l.draft.seats()).anyMatch(s -> l.bot(s) && !l.draft.pack(s).isEmpty())) { // the draft has just begun
                 l.bots();
                 keep(l);
@@ -378,31 +941,39 @@ public class Drafts implements DisposableBean {
             if (!l.open && over(l)) {
                 l.open = true;
                 keep(l);
+                tell(l);
             }
-            return seen(l, seat);
+            return seen(l, seat(l));
         }
     }
 
     private boolean over(Live l) throws Exception {
-        for (String game : l.games) {
-            StoredTournament t = tournamentService.own(game);
-            if (t != null && t.getState() == StoredTournament.State.FINISHED) {
-                return true;
-            }
-        }
-        return false;
+        return tournamentService.finished(l.games);
     }
 
-    private Seen seen(Live l, int seat) {
+    private Seen seen(Live l, int seat) throws Exception {
         Draft d = l.draft;
         Clock c = l.clock(seat);
         List<Integer> pod = l.sheet.pods().stream().filter(p -> p.contains(seat)).findFirst().orElseThrow();
         Deck deck = d.over() ? l.decks.get(seat) : null;
-        long millis = l.sheet.seconds() == 0 || d.over() ? -1 : c.alarm == null ? c.left : Math.max(0, c.ends - now());
+        long millis = l.sheet.seconds() == 0 || d.pack(seat).isEmpty() ? -1 : c.alarm == null ? c.left : Math.max(0, c.ends - now());
+        List<Taken> picks = l.history().get(seat);
+        List<Person> people = !l.sheet.shared() ? List.of() : l.persons().stream().map(s -> new Person(s, l.sheet.seats().get(s).name(), s == seat, l.sheet.seats().get(s).user().equals(l.host),
+                l.waited(s), l.ready.get(s) != null, l.warnings.containsKey(s) ? Math.max(0, l.warnings.get(s).ends - now()) : -1)).toList();
+        Set<Integer> cards = new HashSet<>(d.pack(seat));
+        picks.forEach(t -> cards.addAll(t.pack()));
         return new Seen(l.uuid, l.name, l.sheet.product(), l.sheet.opened(), l.sheet.seats().size(),
                 pod.stream().map(s -> new Neighbour(l.sheet.seats().get(s).name(), s == seat, d.waiting(s))).toList(), d.round(seat), d.rounds(), d.round(seat) % 2 == 1,
-                List.copyOf(d.pack(seat)), Math.max(0, d.waiting(seat) - 1), l.history().get(seat), d.cards(seat), d.pack(seat).contains(c.chosen) ? c.chosen : 0, millis, l.sheet.seconds(),
-                l.sheet.effects(), l.bots.rules(), deck, deck == null ? List.of() : problems(l, deck, d.picks(seat)), l.open, !l.games.isEmpty(), l.registry);
+                List.copyOf(d.pack(seat)), Math.max(0, d.waiting(seat) - 1), picks, d.cards(seat), d.pack(seat).contains(c.chosen) ? c.chosen : 0, millis, l.sheet.seconds(),
+                l.sheet.effects(), l.bots.rules(), deck, deck == null ? List.of() : problems(l, deck, d.picks(seat)), l.open, !l.games.isEmpty(), people,
+                l.host.equals(user.getId()), !l.sheet.shared() || l.ready.get(seat) != null && l.ready.get(seat).equals(l.decks.get(seat)), l.fixed(), pictures(l, cards), l.registry);
+    }
+
+    /** The addresses of the pictures of the custom cards among these, as the user may see them. */
+    private Map<Integer, String> pictures(Live l, Set<Integer> cards) throws Exception {
+        Map<Integer, String> scripts = new LinkedHashMap<>(l.sheet.cards());
+        scripts.keySet().retainAll(cards);
+        return images.played(user, scripts);
     }
 
     /** What each seat took, and from what. */
@@ -427,16 +998,39 @@ public class Drafts implements DisposableBean {
     }
 
     private void keep(Live l) {
+        keep(l, d -> { });
+    }
+
+    /** Before anybody is told of it. When that fails the draft stands as it was kept last. */
+    private void keep(Live l, Consumer<StoredDraft> more) {
         try {
-            if (service.keep(l.uuid, l.draft.over() ? State.DRAFTED : State.PICKING, l.progress())) {
+            if (service.keep(l.uuid, d -> {
+                l.store(d);
+                more.accept(d);
+            })) {
+                l.changed = false;
                 return;
             }
         } catch (Exception e) {
-            forget(l.uuid); // it is read again as it was kept last
+            again(l);
             throw new IllegalStateException("how far the draft is could not be kept", e);
         }
-        forget(l.uuid);
+        lost(l);
         throw new IllegalArgumentException(GONE);
+    }
+
+    private void again(Live l) {
+        l.quiet();
+        l.clocks.clear();
+        try {
+            l.load(service.any(l.uuid));
+            if (l.plan == null) {
+                run(l);
+            }
+        } catch (Exception e) {
+            log.error("The draft {} could not be read again", l.uuid, e);
+            lost(l);
+        }
     }
 
     /** The current user has their eye on a card of their pack: it is taken when their time is up. 0 for none. */
@@ -457,6 +1051,7 @@ public class Drafts implements DisposableBean {
         synchronized (l) {
             int seat = seat(l);
             if (l.draft.picks(seat).size() == number && l.draft.pack(seat).contains(card)) {
+                l.calm(seat);
                 pick(l, seat, card);
                 tell(l);
             }
@@ -472,7 +1067,7 @@ public class Drafts implements DisposableBean {
         l.draft.pick(seat, card);
         l.bots();
         keep(l);
-        run(l, seat);
+        run(l);
     }
 
     // ---- the time for a pick ----------------------------------------------------------------------------------------
@@ -481,39 +1076,56 @@ public class Drafts implements DisposableBean {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime());
     }
 
-    /** Has a page follow a draft of the current user, whose time runs while there is one. {@code told} is called on any thread when a card was taken. */
+    /** Has a page follow a draft the current user sits in; the times run while there is one. {@code told} is called on any thread when something has changed. */
     public Registration follow(String uuid, Runnable told) throws Exception {
         Live l = live(uuid);
-        int seat = seat(l);
         synchronized (l) {
+            sits(l, false);
             l.pages.add(told);
-            l.clock(seat).pages++;
-            run(l, seat);
+            if (l.plan == null) {
+                run(l);
+            }
         }
         return Registration.once(() -> {
             synchronized (l) {
                 l.pages.remove(told);
-                Clock c = l.clock(seat);
-                if (--c.pages == 0) {
-                    still(c);
+                if (l.pages.isEmpty()) {
+                    l.clocks.values().forEach(this::still);
                 }
             }
         });
     }
 
+    /** Has a page follow the draft a link leads to, before it begins; does nothing when the link is no good. */
+    public Registration call(String token, Runnable told) throws Exception {
+        Live l = linked(token);
+        if (l == null) {
+            return () -> { };
+        }
+        l.callers.add(told);
+        return Registration.once(() -> l.callers.remove(told));
+    }
+
     private void tell(Live l) {
-        for (Runnable page : l.pages) {
-            try {
-                page.run();
-            } catch (RuntimeException e) {
-                log.debug("A page was not told of a draft: {}", e.toString());
+        for (List<Runnable> all : List.of(l.pages, l.callers)) {
+            for (Runnable page : all) {
+                try {
+                    page.run();
+                } catch (RuntimeException e) {
+                    log.debug("A page was not told of a draft: {}", e.toString());
+                }
             }
         }
     }
 
+    /** The time runs for all people with a pack in front of them. */
+    private void run(Live l) {
+        l.persons().forEach(s -> run(l, s));
+    }
+
     private void run(Live l, int seat) {
         Clock c = l.clock(seat);
-        if (l.sheet.seconds() == 0 || c.pages == 0 || c.alarm != null || l.draft.pack(seat).isEmpty() || alarms.isShutdown()) {
+        if (l.sheet.seconds() == 0 || l.pages.isEmpty() || c.alarm != null || l.draft.pack(seat).isEmpty() || alarms.isShutdown()) {
             return;
         }
         c.ends = now() + c.left;
@@ -531,10 +1143,13 @@ public class Drafts implements DisposableBean {
 
     /** The time is up. */
     private void up(Live l, int seat, int number) {
+        if (alarms.isShutdown()) {
+            return;
+        }
         try {
             synchronized (l) {
                 Clock c = l.clock(seat);
-                if (c.pages > 0 && l.draft.picks(seat).size() == number && !l.draft.pack(seat).isEmpty()) {
+                if (!l.gone && l.plan == null && !l.bot(seat) && !l.pages.isEmpty() && l.draft.picks(seat).size() == number && !l.draft.pack(seat).isEmpty()) {
                     pick(l, seat, l.draft.pack(seat).contains(c.chosen) ? c.chosen : l.bots.pick(l.draft, seat));
                     tell(l);
                 }
@@ -560,6 +1175,7 @@ public class Drafts implements DisposableBean {
     private Live drafted(String uuid) throws Exception {
         Live l = live(uuid);
         synchronized (l) {
+            seat(l);
             if (!l.draft.over()) {
                 throw new IllegalArgumentException("Not all cards are taken yet.");
             }
@@ -570,12 +1186,15 @@ public class Drafts implements DisposableBean {
     /**
      * Keeps the deck of the current user as it is now, legal or not.
      *
-     * @throws IllegalArgumentException when it has a card they didn't draft
+     * @throws IllegalArgumentException when it has a card they didn't draft, or the decks can't be changed now
      */
     public Seen deck(String uuid, List<Integer> crypt, List<Integer> library) throws Exception {
         Live l = drafted(uuid);
         synchronized (l) {
             int seat = seat(l);
+            if (l.fixed()) {
+                throw new IllegalArgumentException(FIXED);
+            }
             List<Integer> left = new ArrayList<>(l.draft.picks(seat));
             for (List<Integer> of : List.of(crypt, library)) {
                 for (int card : of) {
@@ -585,8 +1204,47 @@ public class Drafts implements DisposableBean {
                 }
             }
             l.decks.set(seat, new Deck(l.decks.get(seat).name(), crypt, library));
+            boolean was = !l.open && l.ready.set(seat, null) != null; // once all is known the others play against the last one that was ready
             keep(l);
+            if (was) {
+                tell(l);
+            }
             return seen(l, seat);
+        }
+    }
+
+    /**
+     * The current user's deck is ready to be played, or is not after all.
+     *
+     * @throws IllegalArgumentException saying why it can't be
+     */
+    public Seen ready(String uuid, boolean yes) throws Exception {
+        Live l = drafted(uuid);
+        synchronized (l) {
+            int seat = seat(l);
+            if (l.sheet.shared()) {
+                if (l.fixed()) {
+                    throw new IllegalArgumentException(FIXED);
+                }
+                if (yes) {
+                    ready(l, seat);
+                } else if (l.open) {
+                    throw new IllegalArgumentException("The others play against your deck now. Change it, and say that it is ready again.");
+                }
+                l.ready.set(seat, yes ? l.decks.get(seat) : null);
+                l.calm(seat);
+                keep(l);
+                tell(l);
+            }
+            return seen(l, seat);
+        }
+    }
+
+    /** @throws IllegalArgumentException when the deck of that seat can't be played */
+    private static void ready(Live l, int seat) {
+        List<String> problems = problems(l, l.decks.get(seat), l.draft.picks(seat));
+        if (!problems.isEmpty()) {
+            throw new IllegalArgumentException("Your deck is not ready. " + String.join(" ", problems));
         }
     }
 
@@ -601,10 +1259,16 @@ public class Drafts implements DisposableBean {
 
     // ---- the games --------------------------------------------------------------------------------------------------
 
-    /** The computer players with a name in it that are played by a model now, whose games count against its user's allowance. */
+    /** The computer players with a name in it that are played by a model when the current user begins a game, whose games count against its user's allowance. */
     public List<String> models(String uuid) throws Exception {
         List<String> out = new ArrayList<>();
-        for (Seat s : live(uuid).sheet.seats()) {
+        Live l = live(uuid);
+        List<Seat> seats;
+        synchronized (l) {
+            seat(l);
+            seats = l.host.equals(user.getId()) ? l.sheet.seats() : List.of();
+        }
+        for (Seat s : seats) {
             ComputerPlayer p = s.named() == null ? null : players.visible(s.named());
             if (p != null && p.getBot().model()) {
                 out.add(p.getName());
@@ -614,7 +1278,10 @@ public class Drafts implements DisposableBean {
     }
 
     /**
-     * Has the drafters play: one round at a single table is a game by itself, anything else a tournament. At the first time the tables of the first round are those they drafted at (7.5.1).
+     * Has the drafters play for the current user, with rule bots on the seats of the other people. The computer players of the host with a name play only in the host's games as they are, while they
+     * are there; in the others' a bot plays for them, a rule bot for a model. The games belong to who begins them.
+     * <p>
+     * One round at a single table is a game by itself, anything else a tournament. At the first time the tables of the first round are those they drafted at (7.5.1).
      *
      * @param limit the time limit of a game, in rounds of its table
      * @throws IllegalArgumentException saying why it can't be played
@@ -623,62 +1290,82 @@ public class Drafts implements DisposableBean {
         Live l = drafted(uuid);
         synchronized (l) {
             int seat = seat(l);
-            List<String> problems = problems(l, l.decks.get(seat), l.draft.picks(seat));
-            if (!problems.isEmpty()) {
-                throw new IllegalArgumentException("Your deck is not ready. " + String.join(" ", problems));
+            if (!l.sheet.shared()) {
+                ready(l, seat);
+            } else if (!l.ready()) {
+                throw new IllegalArgumentException("The games can begin when everybody\u2019s deck is ready. Not ready yet: "
+                        + l.persons().stream().filter(s -> l.ready.get(s) == null).map(s -> l.sheet.seats().get(s).name()).collect(Collectors.joining(", ")) + ".");
             }
+            boolean host = l.host.equals(user.getId());
             List<Sheet.Player> all = new ArrayList<>();
             for (int s = 0; s < l.sheet.seats().size(); s++) {
                 Seat of = l.sheet.seats().get(s);
-                ComputerPlayer p = of.named() == null ? null : players.visible(of.named());
-                all.add(new Sheet.Player(of.name(), l.decks.get(s), null, null, p == null ? of.bot() : p.getBot(), of.named()));
+                Deck deck = l.ready.get(s) == null ? l.decks.get(s) : l.ready.get(s);
+                ComputerPlayer p = of.named() == null || !host ? null : players.visible(of.named());
+                Bot bot = p != null ? p.getBot() : of.user() != null ? s == seat ? null : Bot.RULES : l.sheet.shared() && of.bot().model() ? Bot.RULES : of.bot();
+                all.add(new Sheet.Player(of.name(), deck, null, null, bot, p != null || !l.sheet.shared() ? of.named() : null));
             }
             int n = l.sheet.seats().size();
             if (rounds < 1 || rounds > Event.MOST_ROUNDS || rounds == 1 && n > Event.FINALISTS || rounds > 1 && n < Seatings.LEAST) {
                 throw new IllegalArgumentException(n < Seatings.LEAST ? "Four players play a single game." : "A tournament has " + Event.LEAST_ROUNDS + " to " + Event.MOST_ROUNDS + " rounds.");
             }
-            long seed = l.games.isEmpty() ? l.sheet.seed() : ThreadLocalRandom.current().nextLong(1, 1_000_000_000);
+            List<String> mine = new ArrayList<>();
+            for (String game : l.games) {
+                if (!l.sheet.shared() || tournamentService.own(game) != null) {
+                    mine.add(game);
+                }
+            }
+            long seed = mine.isEmpty() ? l.sheet.seed() : ThreadLocalRandom.current().nextLong(1, 1_000_000_000);
             Sheet sheet = new Sheet(new Event.Plan(n, rounds, limit, seed), l.sheet.effects(), all, l.sheet.cards(), l.bots.rules().recursions(), uuid);
-            StoredTournament t = tournaments.start(l.name + (sheet.single() ? ", game " : ", tournament ") + (l.games.size() + 1), sheet);
+            StoredTournament t = tournaments.start(l.name + (sheet.single() ? ", game " : ", tournament ") + (mine.size() + 1), sheet);
             l.games.add(t.getUuid());
             keep(l);
+            if (l.sheet.shared()) {
+                tell(l);
+            }
             return t;
         }
     }
 
-    /** What its decks have played, the last one first; what was deleted is left out. */
+    /** What its decks have played for the current user, the last one first; what was deleted is left out. */
     public List<Tournaments.Shown> games(String uuid) throws Exception {
         List<String> all;
         Live l = live(uuid);
         synchronized (l) {
+            seat(l);
             all = new ArrayList<>(l.games);
         }
         Collections.reverse(all);
         List<Tournaments.Shown> out = new ArrayList<>();
         for (String game : all) {
             Tournaments.Shown s = tournaments.look(game);
-            if (s != null) {
+            if (s != null && s.mine()) {
                 out.add(s);
             }
         }
         return out;
     }
 
-    /** The user wants to see everybody's picks before the games are over. */
+    /** The host shows everybody's picks to all before the games are over, once all decks are ready. */
     public void open(String uuid) throws Exception {
         Live l = drafted(uuid);
         synchronized (l) {
+            sits(l, true);
+            if (!l.ready()) {
+                throw new IllegalArgumentException("Everybody\u2019s picks can be shown when all decks are ready.");
+            }
             l.open = true;
             keep(l);
+            tell(l);
         }
     }
 
     /**
-     * What every player took and built, by the pods they sat in.
+     * What every player took and built.
      *
      * @throws IllegalArgumentException while that is not to be known
      */
-    public List<List<Player>> everybody(String uuid) throws Exception {
+    public Everybody everybody(String uuid) throws Exception {
         Live l = drafted(uuid);
         synchronized (l) {
             if (!l.open) {
@@ -686,7 +1373,9 @@ public class Drafts implements DisposableBean {
             }
             int seat = seat(l);
             List<List<Taken>> picks = l.history();
-            return l.sheet.pods().stream().map(p -> p.stream().map(s -> new Player(l.sheet.seats().get(s).name(), s == seat, picks.get(s), l.decks.get(s))).toList()).toList();
+            Set<Integer> cards = picks.stream().flatMap(List::stream).flatMap(t -> t.pack().stream()).collect(Collectors.toSet());
+            return new Everybody(l.sheet.pods().stream().map(p -> p.stream().map(s -> new Player(l.sheet.seats().get(s).name(), s == seat, picks.get(s), l.ready.get(s) == null ? l.decks.get(s) : l.ready.get(s))).toList()).toList(),
+                    pictures(l, cards));
         }
     }
 }

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.enerccio.vtes.app.replay.Bot;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,9 +23,10 @@ import java.util.stream.IntStream;
  * @param seconds  for a pick, 0 for as long as one likes
  * @param effects  draft effects can be used
  * @param cards    the scripts of the custom cards in the product, by number
+ * @param shared   several people began it together, however many of them are left
  */
 public record DraftSheet(String product, String opened, Map<Integer, Double> expected, List<List<List<Integer>>> boosters, List<List<Integer>> pods, List<Seat> seats, int seconds, boolean effects,
-                         long seed, Map<Integer, String> cards) {
+                         long seed, Map<Integer, String> cards, boolean shared) {
 
     static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
@@ -44,6 +46,13 @@ public record DraftSheet(String product, String opened, Map<Integer, Double> exp
         pods = List.copyOf(pods);
         seats = List.copyOf(seats);
         cards = Map.copyOf(cards);
+    }
+
+    /** The same draft with somebody else on a seat. */
+    DraftSheet with(int seat, Seat of) {
+        List<Seat> all = new ArrayList<>(seats);
+        all.set(seat, of);
+        return new DraftSheet(product, opened, expected, boosters, pods, all, seconds, effects, seed, cards, shared);
     }
 
     /** Where a user sits, -1 for nowhere. */

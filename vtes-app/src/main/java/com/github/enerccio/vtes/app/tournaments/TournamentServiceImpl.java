@@ -3,13 +3,20 @@ package com.github.enerccio.vtes.app.tournaments;
 import com.github.enerccio.llm.commons.domain.service.impl.OwnedServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.vtes.app.cards.CustomCardService;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class TournamentServiceImpl extends OwnedServiceImpl<StoredTournament, TournamentRepository> implements TournamentService {
+
+    @Autowired
+    private CustomCardService customs;
 
     @Override
     @CommonTxReadOnly
@@ -61,6 +68,12 @@ public class TournamentServiceImpl extends OwnedServiceImpl<StoredTournament, To
     @CommonTx
     public StoredTournament share(String uuid, boolean shared) throws Exception {
         StoredTournament t = mine(uuid);
+        if (shared && t.sheet().drafted() != null) {
+            Set<Integer> cards = t.sheet().cards().keySet();
+            if (cards.size() > customs.usable(currentUser, cards).size()) {
+                throw new IllegalArgumentException("There are custom cards of another user in its decks that you may not show to others.");
+            }
+        }
         t.setShared(shared);
         return save(t);
     }
@@ -98,6 +111,18 @@ public class TournamentServiceImpl extends OwnedServiceImpl<StoredTournament, To
     @CommonTxReadOnly
     public List<StoredTournament> old(Long user, int kept) throws Exception {
         return getRepository().findFinished(user).stream().skip(kept).filter(t -> !t.progress().cleared()).toList();
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public boolean finished(Collection<String> uuids) throws Exception {
+        for (String uuid : uuids) {
+            StoredTournament t = find(find(uuid));
+            if (t != null && !t.isDeleted() && t.getState() == StoredTournament.State.FINISHED) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

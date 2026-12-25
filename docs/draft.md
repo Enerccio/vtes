@@ -1,7 +1,7 @@
 # Draft
 
 A plan, of which the sets of custom cards, the rarities, the draft effects, the products (cubes and boosters), the tournaments of existing decks
-the test of a product, which bots draft and play, and the draft of a person with computer players are built. Left is a draft of several people.
+the test of a product, which bots draft and play, and the draft of one or several people with computer players are built. Left is a game with several people at one table.
 It needs **sets with an order and rarities**, which official and custom cards have.
 
 ## Sets of custom cards
@@ -73,7 +73,7 @@ Texts written for older rules (tapping, "damage" without a kind, cards replaced 
   pick and build by the same judgement (`Drafter`, `DeckMaker`); the choice is who plays their decks.
 - **Picking**: the pack as large images, the card pointed at beside it with its text and its draft text, what the user has by type, clan, Discipline, cost or booster, to whom the pack goes and how many wait. A click chooses a card,
   *Take* or a double click takes it. On a phone the pack, one's cards and the card are tabs, and *Look* shows the chosen card large.
-- **The time for a pick**, when there is one, runs while the draft is open on a page. When it is up the chosen card is taken, else the one a bot would take.
+- **The time for a pick**, when there is one, runs while the draft is open on a page (with several people: on anybody's, and then for all of them). When it is up the chosen card is taken, else the one a bot would take.
 - **What is not shown**: how many packs lie with whom is known to all, what others took and what is in other packs is not. *Everybody's picks* are there when the first game or tournament of the decks is over, or as soon as the user asks for them
   after the last pick: each player's deck and picks, and for every pick the pack it was taken from.
 - **The deck** is built in the parts of the deck editor over the drafted cards, with the checks of limited play; *Suggest a deck* puts in what a bot would build, to be changed. Who drafted fewer cards of a kind than the least number plays all of them.
@@ -82,12 +82,49 @@ Texts written for older rules (tapping, "damage" without a kind, cards replaced 
 
 How it is made:
 
-- `app.drafts`, table `drafts` (V17), as JSON: a `DraftSheet` (the opened boosters, the pods, the seats, the custom cards as they were) and a `DraftProgress` (picks, decks and games). The boosters are kept and not opened again, so neither the product nor how it is
+- `app.drafts`, table `drafts` (V17, V18), as JSON: a `DraftSheet` (the opened boosters, the pods, the seats, the custom cards as they were) and a `DraftProgress` (picks, decks and games). The boosters are kept and not opened again, so neither the product nor how it is
   opened can change a draft that goes on. A seat has the id of its user, null for a computer player, and picks, decks and clocks go by seat: people at other seats need no change of what is stored.
 - `Drafts` holds what is being looked at. A pick is kept with the computer players' answers to it before the page sees it; one comes with the number of cards the user had, so a click that comes twice takes one card. A page is given `Seen`, which has only what the
   user knows; `DraftsTest` holds the pictures on the page against the packs they saw.
 - Its games are tournaments (`app.tournaments`, `Sheet.drafted` and `Sheet.recursions`); one round at a single table is one game (`Event.Plan`). They are in the list of tournaments too, and only the games of a user's last 20 are kept; the picks and decks stay until the
   draft is deleted, which removes its games. A user can have ten drafts in which cards are still being picked.
+
+### Several people in one draft
+
+- **Sitting down.** With more than one under *People*, `/drafts/new` makes a draft that has not begun: its host gets a link, `/drafts/join/<token>` (192 random bits, `decks.Tokens`), to send to the others; the app sends nothing. Whoever is logged in and has it sees
+  the settings and who sits there, and takes a seat or leaves it. The host can take somebody off (who can't come back with that link), withdraw the link or make a new one, and begins. Bots get the seats that are free. Until then a `DraftPlan` is kept; the boosters are
+  opened when it begins, from a number that nobody chose or sees. The host needs the right to the product, the others see of its private custom cards what the draft shows, drawn plainly.
+- **Picking.** Everybody picks when a pack lies in front of them, and sees who is waited for. A limited time runs for all as long as anybody has the page open, so one who left holds up nobody; when nobody is there it stands still. After a restart of the server the
+  times begin anew.
+- **A bot takes a seat for good** when its person gives it up, is deleted, or was warned by the host and did not go on within 2 minutes (10 for the deck). It picks on, and plays the deck that was ready or builds one. If it was the host's seat the next person is the host. Who
+  lost a seat does not see the draft any more; games they have begun stay theirs.
+- **Decks.** Each builds their own and says when it is ready; the others see only that. A change takes the word back.
+- **Games.** Each person begins their own games and tournaments, with rule bots on the other people's seats, when all decks are ready. In the games of somebody who isn't the host a bot plays for the host's computer players with a name, for a model a rule bot.
+  Who plays sees the others' decks, so from the first game of anybody on no deck can be changed, until everybody's picks are shown to all: when the first game or tournament of anybody is over, or when the host shows them after all decks are ready. After
+  that a deck can be changed again; the others play against the last one that was said to be ready.
+- **Rights.** Only who sits in a draft sees it; its host alone deletes it, for all, and the games that others have begun stay. A tournament of drafted decks with another user's private cards can't be shared with every user.
+
+How it is made: `draft_people` (V18) has who sits in a draft, its owner is the host. All that happens in a draft happens in `Drafts` with the lock of its `Live`, is kept in one transaction and only then told to the pages; when it can't be kept the draft is read again as it
+was. Every method asks the current user's seat there. A page follows with `ui.PageTask`: Vaadin runs the tasks of a page on whatever thread has its session at hand, also on another user's request; the platform's `VaadinSessionScope` has the page's own user there
+(`SharedDraftsTest`).
+
+### Several people at one table
+
+Not built. A game in the app has one person. What it needs:
+
+- **`play.LiveGame`** has one `human`, and one `prompt`, `question`, `intent` and `frame`: these become one for each seat with a person. The engine needs nothing: `Game.next()` asks one seat at a time, in the order of the impulse. `SavedGame.human` becomes a list (old
+  files have one), and `resume` leaves several seats without a bot. Truces and bargains are between a person and bots now: an offer to a person needs a question for them.
+- **Who holds the game.** `PlayView` holds it and its `GameRunner` now, and it ends with the page. A game of several is held on the server like a draft (one lock, pages that follow it, kept after every answer, who sits where), `GameRunner` tells several pages, and `PlayView`
+  shows a seat of it. Pace and pause belong to the table, not to a page. Joining is that of the drafts.
+- **Hidden information.** `TableSnapshot.of(game, seat)` and the options are made for each seat; the log's lines, notices ("thinking about ..."), warnings and the timing of automatic passes must be looked through for what they tell of a hand, and the replay of a game that goes
+  on refused to those who play it.
+- **Time.** A time for a decision with a reserve for the game, by the server's clock; when it is up *pass*, or for a mandatory decision what a rule bot would do. Passing by itself when there is nothing to play must take as long as thinking, or it tells that one can't. The time
+  limit of a game stays the number of rounds.
+- **A person who leaves.** A bot takes the seat as in a draft: an agent is led through the answers so far, as `resume` does. A page that is closed is not leaving; the time runs on.
+- **Tournaments.** `Sheet.person()`, `Job.out`, `Shown.yours` and `seat` are for one person, and a tournament belongs to one user: a table for its people as `draft_people` is one, a round that waits for several games, places in the final chosen by several.
+
+It is larger than the draft of several people: `LiveGame`, `GameRunner` and `PlayView` (about 2,100 lines) are rebuilt, with about 2,000 to 3,000 lines of new code and tests. It can go in three parts, each of use by itself: several people in `LiveGame` with its saves,
+without a page; a table held on the server with its page, for ordinary games; tournaments and the games of a draft.
 
 ## Cubes and boosters of one's own
 
@@ -251,10 +288,10 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 5 (built) | Tournaments: seating, rounds, final, standings; for decks that exist already |
 | 6 (built) | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |
 | 7 (built) | The draft for a person with computer players, saved after each pick; the deck from it; the games |
-| 8 | Several people in one draft |
+| 8 (built) | Several people in one draft, each with games of their own |
+| 9 | Several people at one table |
 
 ## Open
 
 - Whether an empty draft effect is found only on master cards. Until a card shows otherwise it is allowed on masters only, where no inferior or superior mode has to be chosen.
 - The current draft product: its cards and any draft effects of it are not in the list.
-- Several people in one draft need tables shared by users, which the app does not have.

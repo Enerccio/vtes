@@ -38,6 +38,8 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
     private final Span at = new Span();
     private final Span clock = new Span();
     private final Div pod = new Div();
+    private final DraftPeople people;
+    private final Span wait = new Span();
     private final Div tiles = new Div();
     private final Span chosenName = new Span();
     private final Button look = new Button("Look", VaadinIcon.EYE.create(), e -> large());
@@ -56,6 +58,7 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
     DraftPicking(Drafts drafts, Seen first, Consumer<Seen> next, Runnable delete) {
         this.drafts = drafts;
         this.next = next;
+        this.people = new DraftPeople(drafts);
         setSizeFull();
         setPadding(false);
         setSpacing(false);
@@ -72,6 +75,7 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
         away.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
         away.setAriaLabel("Delete the draft");
         away.setTooltipText("Delete the draft");
+        away.setVisible(first.host());
         HorizontalLayout head = new HorizontalLayout(title, at, clock, all, away);
         head.setWrap(true);
         head.setSpacing("var(--lumo-space-m)");
@@ -82,7 +86,8 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
         chosenName.addClassName("draft-chosen");
         Div bar = new Div(chosenName, look, take);
         bar.addClassName("draft-bar");
-        Div pack = new Div(tiles, bar);
+        wait.addClassName("draft-wait");
+        Div pack = new Div(wait, tiles, bar);
         pack.addClassName("draft-pack");
         parts.part(Parts.Part.FIND, "Pack", pack);
         SplitLayout right = new SplitLayout(parts.part(Parts.Part.DECK, "Your cards", pool), parts.part(Parts.Part.BESIDE, "Card", card));
@@ -92,7 +97,7 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
         split.setSizeFull();
         split.setSplitterPosition(54);
         parts.show(Parts.Part.FIND);
-        add(head, pod, parts, split);
+        add(head, people, pod, parts, split);
         expand(split);
         show(first);
     }
@@ -102,8 +107,11 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
     }
 
     void show(Seen s) {
+        boolean same = seen != null && seen.picks().size() == s.picks().size() && seen.pack().equals(s.pack());
         seen = s;
-        at.setText("Booster " + s.booster() + " of " + s.boosters() + " \u00b7 card " + (s.picks().size() + 1) + " of " + s.cards());
+        people.show(s);
+        card.pictures(s.pictures());
+        at.setText("Booster " + s.booster() + " of " + s.boosters() + " \u00b7 card " + Math.min(s.picks().size() + 1, s.cards()) + " of " + s.cards());
         clock.setVisible(s.millis() >= 0);
         if (s.millis() >= 0) {
             clock.getElement().executeJs("clearInterval(this.ticks); const end = Date.now() + $0;"
@@ -111,6 +119,12 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
                     + "tick(); this.ticks = setInterval(() => this.isConnected ? tick() : clearInterval(this.ticks), 250);", (double) s.millis());
         }
         pod(s);
+        wait.setVisible(s.pack().isEmpty());
+        String whom = s.waited().isEmpty() ? "" : " Now " + String.join(", ", s.waited()) + (s.waited().size() == 1 ? " picks." : " pick.");
+        wait.setText(s.picks().size() == s.cards() ? "You have all your cards. You build your deck of them when everybody is done." + whom : "The next pack has not come yet." + whom);
+        if (same) {
+            return; // what is chosen stays chosen
+        }
         tiles.removeAll();
         chosen = null;
         chosenTile = null;
@@ -155,11 +169,12 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
         pod.add(self);
         Span waiting = new Span(s.waiting() == 0 ? "No pack waits behind this one" : s.waiting() == 1 ? "1 pack waits behind this one" : s.waiting() + " packs wait behind this one");
         waiting.addClassName("draft-waiting");
+        waiting.setVisible(!s.pack().isEmpty());
         pod.add(waiting);
     }
 
     private Div tile(Ir.CardProgram p) {
-        Image image = CardPanel.image(p);
+        Image image = CardPanel.image(p, seen.pictures());
         image.getElement().executeJs("this.addEventListener('error', () => { this.style.visibility = 'hidden'; })");
         Div frame = new Div(image);
         frame.addClassName("tile-picture");
@@ -192,7 +207,7 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
         }
         chosen = p;
         chosenTile = tile;
-        chosenName.setText(p == null ? "Choose a card" : CardPanel.name(p));
+        chosenName.setText(p == null ? seen.pack().isEmpty() ? "" : "Choose a card" : CardPanel.name(p));
         take.setEnabled(p != null);
         look.setEnabled(p != null);
         if (p != null) {
@@ -212,6 +227,7 @@ class DraftPicking extends VerticalLayout implements CardFinder.Host {
     /** The chosen card over the whole page, for a small window. */
     private void large() {
         CardPanel panel = new CardPanel();
+        panel.pictures(seen.pictures());
         panel.show(chosen);
         Dialog d = new Dialog();
         d.setHeaderTitle(CardPanel.name(chosen));

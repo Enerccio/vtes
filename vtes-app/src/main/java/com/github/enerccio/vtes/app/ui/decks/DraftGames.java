@@ -37,6 +37,7 @@ class DraftGames extends Div {
     private final Button play = new Button("Play", VaadinIcon.PLAY_CIRCLE.create(), e -> play());
     private final Div problem = new Div();
     private final Div list = new Div();
+    private final Div yours = new Div("These games are yours alone: you play your deck, and bots play everybody else\u2019s. The others begin their own.");
     private Seen seen;
 
     DraftGames(Drafts drafts, Tournaments tournaments, int players) {
@@ -63,15 +64,20 @@ class DraftGames extends Div {
         Span about = new Span(players <= Event.FINALISTS ? "The first time you sit as you drafted; after that the seats are drawn."
                 : "The first time the tables of the first round are those you drafted at.");
         about.addClassName("deck-facts");
-        add(top, about, problem, list);
+        yours.addClassName("deck-facts");
+        add(top, about, yours, problem, list);
         agreed.setVisible(false);
     }
 
     void show(Seen s) {
         seen = s;
-        problem.setText(s.problems().isEmpty() ? "" : "Your deck is not ready. " + String.join(" ", s.problems()));
-        problem.setVisible(!s.problems().isEmpty());
-        play.setEnabled(s.problems().isEmpty());
+        List<String> not = s.people().stream().filter(Drafts.Person::waited).map(p -> p.you() ? "you" : p.name()).toList();
+        String why = !s.people().isEmpty() ? not.isEmpty() ? "" : "The games can begin when everybody\u2019s deck is ready. Not ready yet: " + String.join(", ", not) + "."
+                : s.problems().isEmpty() ? "" : "Your deck is not ready. " + String.join(" ", s.problems());
+        problem.setText(why);
+        problem.setVisible(!why.isEmpty());
+        play.setEnabled(why.isEmpty());
+        yours.setVisible(!s.people().isEmpty());
         list.removeAll();
         DraftsView.run("read", () -> {
             List<String> models = drafts.models(s.uuid());

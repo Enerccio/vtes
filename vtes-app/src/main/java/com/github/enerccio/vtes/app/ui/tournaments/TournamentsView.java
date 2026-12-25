@@ -5,10 +5,10 @@ import com.github.enerccio.vtes.app.tournaments.TournamentService;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
 import com.github.enerccio.vtes.app.tournaments.Tournaments.Shown;
 import com.github.enerccio.vtes.app.tournaments.Tournaments.Stage;
+import com.github.enerccio.vtes.app.ui.PageTask;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Anchor;
@@ -126,13 +126,7 @@ public class TournamentsView extends VerticalLayout {
 
     /** Has a page follow the tournaments as they go on. */
     static Registration follow(Tournaments tournaments, UI ui, Runnable again) {
-        return tournaments.listen(() -> {
-            try {
-                ui.access(again::run);
-            } catch (UIDetachedException e) {
-                // the page is gone
-            }
-        });
+        return tournaments.listen(() -> PageTask.access(ui, again));
     }
 
     @Override

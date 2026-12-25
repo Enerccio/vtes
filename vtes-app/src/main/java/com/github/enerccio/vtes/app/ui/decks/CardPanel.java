@@ -12,13 +12,21 @@ import com.vaadin.flow.component.html.Span;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** One card: its image, what its frame says, its text, and its rulings. */
 class CardPanel extends Div {
 
+    private Map<Integer, String> pictures = Map.of();
+
     CardPanel() {
         addClassName("card-panel");
         show((Ir.CardProgram) null);
+    }
+
+    /** @param of the addresses of pictures that are not at the usual one, by the cards' numbers */
+    void pictures(Map<Integer, String> of) {
+        pictures = of;
     }
 
     void show(Ir.CardProgram p) {
@@ -30,7 +38,7 @@ class CardPanel extends Div {
         H3 name = new H3(name(p));
         Div facts = new Div(facts(p));
         facts.addClassName("card-facts");
-        Div picture = new Div(image(p));
+        Div picture = new Div(image(p, pictures));
         picture.addClassName("card-picture");
         add(picture, name, facts);
         if (DeckRules.banned(p.id())) {
@@ -95,6 +103,14 @@ class CardPanel extends Div {
 
     static Image image(Ir.CardProgram p) {
         return image(p.id(), name(p));
+    }
+
+    static Image image(Ir.CardProgram p, Map<Integer, String> pictures) {
+        Image image = image(p);
+        if (pictures.containsKey(p.id())) {
+            image.setSrc(pictures.get(p.id()));
+        }
+        return image;
     }
 
     static Image image(int id, String name) {

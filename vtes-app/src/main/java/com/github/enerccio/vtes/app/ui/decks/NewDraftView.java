@@ -39,9 +39,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-/** Begins a draft: what is opened, how many players, and who the others are. */
+/** Begins a draft, or makes one for several people: what is opened, how many players, and who the others are. */
 @Configurable(preConstruction = true)
 public class NewDraftView extends VerticalLayout {
 
@@ -60,6 +61,9 @@ public class NewDraftView extends VerticalLayout {
     private final TextField name = new TextField("Name");
     private final ComboBox<Shown> product = new ComboBox<>("Cube or boosters");
     private final Select<Integer> players = new Select<>();
+    private final Select<Integer> people = new Select<>();
+    private final Details more = new Details("More settings");
+    private final Button start = new Button("", e -> start());
     private final IntegerField each = new IntegerField("Boosters each");
     private final Select<Integer> seconds = new Select<>();
     private final Select<Bot> bots = new Select<>();
@@ -89,6 +93,12 @@ public class NewDraftView extends VerticalLayout {
         players.setItems(Drafts.players());
         players.setValue(5);
         players.setWidth("7em");
+        people.setLabel("People");
+        people.setItemLabelGenerator(n -> n == 1 ? "You alone" : "You and " + (n - 1) + (n == 2 ? " other" : " others"));
+        people.setWidth("11em");
+        people.setTooltipText("The others need a login here: you get a link to send them. The boosters are opened when you begin.");
+        people();
+        people.addValueChangeListener(e -> show());
         each.setMin(1);
         each.setMax(Drafts.MOST_BOOSTERS);
         each.setValue(7);
@@ -99,7 +109,7 @@ public class NewDraftView extends VerticalLayout {
         seconds.setItemLabelGenerator(s -> s == 0 ? "No limit" : s + " seconds");
         seconds.setValue(0);
         seconds.setWidth("9em");
-        seconds.setTooltipText("When it is up the card you have chosen is taken, or one a bot would take. It stands still while the page is closed.");
+        seconds.setTooltipText("When it is up the card you have chosen is taken, or one a bot would take. It stands still while nobody has the page open; with several people it runs for all of them while one has.");
         bots.setLabel("The others are");
         bots.setItems(Bot.RULES, Bot.SEARCH, Bot.LOOKAHEAD);
         bots.setItemLabelGenerator(Bot::label);
@@ -116,21 +126,31 @@ public class NewDraftView extends VerticalLayout {
         seed.setWidth("12em");
         seed.setTooltipText("The same number opens the same boosters of the same product again");
         product.addValueChangeListener(e -> show());
-        players.addValueChangeListener(e -> show());
+        players.addValueChangeListener(e -> {
+            people();
+            show();
+        });
         each.addValueChangeListener(e -> show());
-        Details more = new Details("More settings", row(seed));
+        more.add(row(seed));
         facts.addClassName("draft-facts");
-        Button start = new Button("Open the boosters", VaadinIcon.PLAY_CIRCLE.create(), e -> start());
         start.addThemeVariants(ButtonVariant.PRIMARY);
         Anchor back = new Anchor("drafts", "All drafts");
         back.getElement().setAttribute("router-link", true);
-        add(title, row(product, players, each, seconds), row(bots, named), row(name, effects), facts, more, row(start, back));
+        add(title, row(product, players, people, each, seconds), row(bots, named), row(name, effects), facts, more, row(start, back));
         show();
     }
 
     /** @param id of the product to open, or null */
     public void choose(String id) {
         product.getListDataView().getItems().filter(s -> s.id().equals(id)).findFirst().ifPresent(product::setValue);
+    }
+
+    /** As many as there are players, and as many as there were before if that can be. */
+    private void people() {
+        int n = players.getValue();
+        int was = people.getValue() == null ? 1 : people.getValue();
+        people.setItems(IntStream.rangeClosed(1, n).boxed().toList());
+        people.setValue(Math.min(was, n));
     }
 
     private static HorizontalLayout row(Component... of) {
@@ -141,6 +161,11 @@ public class NewDraftView extends VerticalLayout {
     }
 
     private void show() {
+        boolean several = people.getValue() != null && people.getValue() > 1;
+        start.setText(several ? "Make the draft and its link" : "Open the boosters");
+        start.setIcon((several ? VaadinIcon.USERS : VaadinIcon.PLAY_CIRCLE).create());
+        more.setVisible(!several); // nobody may know the boosters before
+        bots.setLabel(several ? "Bots on the other seats" : "The others are");
         facts.setText("");
         if (product.getValue() == null || each.getValue() == null || each.isInvalid()) {
             return;
@@ -164,18 +189,20 @@ public class NewDraftView extends VerticalLayout {
             Notification.show("Choose what is opened, and how many boosters each opens.", 5000, Notification.Position.MIDDLE);
             return;
         }
-        if (named.getValue().size() >= players.getValue()) {
-            Notification.show("There are places for " + (players.getValue() - 1) + " others.", 5000, Notification.Position.MIDDLE);
+        int persons = people.getValue();
+        if (named.getValue().size() > players.getValue() - persons) {
+            Notification.show("There are places for " + (players.getValue() - persons) + " computer players.", 5000, Notification.Position.MIDDLE);
             return;
         }
         DraftsView.run("begun", () -> {
             List<Entry> others = new ArrayList<>();
             named.getValue().forEach(p -> others.add(new Entry(null, p.getUuid())));
-            while (others.size() < players.getValue() - 1) {
+            while (others.size() < players.getValue() - persons) {
                 others.add(new Entry(bots.getValue(), null));
             }
             long number = seed.getValue() == null ? ThreadLocalRandom.current().nextLong(1, 1_000_000_000) : seed.getValue();
-            String id = drafts.start(new Request(name.getValue(), product.getValue().id(), others, each.getValue(), seconds.getValue(), effects.getValue(), number)).getUuid();
+            Request r = new Request(name.getValue(), product.getValue().id(), others, each.getValue(), seconds.getValue(), effects.getValue(), number);
+            String id = (persons > 1 ? drafts.gather(r, persons, bots.getValue()) : drafts.start(r)).getUuid();
             UI.getCurrent().navigate("drafts/" + id);
         });
     }

@@ -2431,6 +2431,8 @@ vtes/
     without anything of the app; a run is a line in a compressed file, its games are played again when one is opened (`replay?game=<test>/d<draft>-r<round>-t<table>`) and must come to the kept result.
   - **Drafts** (`drafts.Drafts`, `ui.decks.DraftView`; `docs/draft.md`, The draft): a person picks, the computer players (`bots.draft.DraftBots`) answer in the same call, and what was picked is kept before the page is told. The page gets a `Seen`, never the
     others' cards. The clock of a pick runs on a thread of its own while a page follows the draft. The games are `Tournaments` with a sheet that names the draft and its recursions; one round at one table is a single game (`DraftsTest`).
+    Several users can draft together (`draft_people`, V18; `docs/draft.md`, Several people in one draft): one lock for each draft, kept before anybody is told, each page told only of its user's seat (`SharedDraftsTest`). What a page does when another user changed
+    something goes through `ui.PageTask`; the platform's `VaadinSessionScope` has it done as the page's own user whatever thread Vaadin runs it on.
   - **Resuming a saved game** (`LiveGame.resume`): an unfinished game, a person's or an automatic one, is carried on in `/play` (Resume,
     or "Carry on playing" in `/replay`, which opens `/play?resume=<id>`). The game is played again from its answers;
     each bot is asked its old questions again and its answer thrown away, the saved one given, so that what it

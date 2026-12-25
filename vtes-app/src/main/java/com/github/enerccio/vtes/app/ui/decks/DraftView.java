@@ -3,11 +3,12 @@ package com.github.enerccio.vtes.app.ui.decks;
 import com.github.enerccio.vtes.app.decks.DeckService;
 import com.github.enerccio.vtes.app.drafts.Drafts;
 import com.github.enerccio.vtes.app.drafts.Drafts.Seen;
+import com.github.enerccio.vtes.app.drafts.Drafts.Table;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
+import com.github.enerccio.vtes.app.ui.PageTask;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
@@ -25,7 +26,7 @@ import com.vaadin.flow.shared.Registration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
-/** A draft of the user: the packs while cards are picked, then the deck, its games, and what everybody took. */
+/** A draft the user sits in: the table while people sit down, the packs while cards are picked, then the deck, its games, and what everybody took. */
 @Configurable(preConstruction = true)
 public class DraftView extends VerticalLayout {
 
@@ -39,7 +40,10 @@ public class DraftView extends VerticalLayout {
     private DeckService decks;
 
     private String id;
+    private DraftTable table;
     private DraftPicking picking;
+    private DraftPeople people;
+    private DraftDeck deck;
     private DraftGames games;
     private DraftOthers others;
     private Registration following;
@@ -53,9 +57,19 @@ public class DraftView extends VerticalLayout {
     public void show(String id) {
         unfollow();
         this.id = id;
-        picking = null;
-        DraftsView.run("read", () -> show(drafts.look(id)));
+        clear();
+        again();
         follow();
+    }
+
+    private void clear() {
+        removeAll();
+        table = null;
+        picking = null;
+        people = null;
+        deck = null;
+        games = null;
+        others = null;
     }
 
     private void show(Seen s) {
@@ -63,11 +77,17 @@ public class DraftView extends VerticalLayout {
             picking.show(s);
             return;
         }
-        removeAll();
-        picking = null;
-        games = null;
+        if (s != null && s.over() && games != null) {
+            people.show(s);
+            deck.show(s);
+            games.show(s);
+            others.show(s);
+            return;
+        }
+        clear();
         if (s == null) {
-            add(new H2("There is no such draft"), new Span("It was deleted, or it isn\u2019t yours."), link("drafts", "All drafts"));
+            unfollow();
+            add(new H2("There is no such draft"), new Span("It was deleted, or you don\u2019t sit in it."), link("drafts", "All drafts"));
         } else if (s.over()) {
             built(s);
         } else {
@@ -92,6 +112,9 @@ public class DraftView extends VerticalLayout {
         HorizontalLayout head = new HorizontalLayout(title, facts, link("drafts", "All drafts"), delete);
         head.setWrap(true);
         head.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+        delete.setVisible(s.host());
+        people = new DraftPeople(drafts);
+        people.show(s);
         TabSheet tabs = new TabSheet();
         tabs.addClassName("draft-tabs");
         tabs.addThemeVariants(TabSheetVariant.NO_PADDING);
@@ -99,15 +122,16 @@ public class DraftView extends VerticalLayout {
         games = new DraftGames(drafts, tournaments, s.players());
         others = new DraftOthers(drafts);
         Tab[] play = new Tab[1];
-        Tab deck = tabs.add("Your deck", new DraftDeck(drafts, decks, s, () -> tabs.setSelectedTab(play[0])));
+        deck = new DraftDeck(drafts, decks, s, () -> tabs.setSelectedTab(play[0]));
+        Tab building = tabs.add("Your deck", deck);
         play[0] = tabs.add("Games", games);
         tabs.add("Everybody\u2019s picks", others);
         tabs.addSelectedChangeListener(e -> {
-            if (e.getSelectedTab() != deck) {
+            if (e.getSelectedTab() != building) {
                 again();
             }
         });
-        add(head, tabs);
+        add(head, people, tabs);
         expand(tabs);
         games.show(s);
         others.show(s);
@@ -116,23 +140,29 @@ public class DraftView extends VerticalLayout {
         }
     }
 
-    /** What may have changed since: a card taken when the time was up, a game that is over. */
+    /** The draft as it is now: somebody sat down, a pack came, a card was taken when the time was up, a deck is ready, a game is over. */
     private void again() {
+        if (id == null) {
+            return;
+        }
         DraftsView.run("read", () -> {
-            Seen s = id == null ? null : drafts.look(id);
-            if (picking != null) {
-                if (s == null || s.over() || s.picks().size() != picking.picked()) {
-                    show(s);
-                }
-            } else if (s != null && games != null) {
-                games.show(s);
-                others.show(s);
+            Table t = drafts.table(id);
+            if (t == null) {
+                show(drafts.look(id));
+                return;
             }
+            if (table == null) {
+                clear();
+                table = new DraftTable(drafts);
+                add(table);
+            }
+            table.show(t, null, this::delete);
         });
     }
 
     private void delete() {
-        ConfirmDialog d = new ConfirmDialog("Delete the draft?", "Its picks, its decks and its games are removed for good. A deck you saved to your decks stays.", "Delete",
+        ConfirmDialog d = new ConfirmDialog("Delete the draft?", (table != null || people != null && people.isVisible() ? "It is gone for everybody in it. Games that others have begun stay theirs. " : "")
+                + "Its picks, its decks and your games of it are removed for good. A deck you saved to your decks stays.", "Delete",
                 e -> DraftsView.run("deleted", () -> {
                     unfollow();
                     drafts.remove(id);
@@ -145,16 +175,10 @@ public class DraftView extends VerticalLayout {
 
     private void follow() {
         UI ui = getUI().orElse(null);
-        if (ui == null || id == null || following != null || getComponentCount() == 0 || picking == null && games == null) {
+        if (ui == null || id == null || following != null || table == null && picking == null && games == null) {
             return;
         }
-        Runnable told = () -> {
-            try {
-                ui.access(this::again);
-            } catch (UIDetachedException e) {
-                // the page is gone
-            }
-        };
+        Runnable told = () -> PageTask.access(ui, this::again);
         DraftsView.run("followed", () -> following = drafts.follow(id, told));
         listening = tournaments.listen(told);
     }

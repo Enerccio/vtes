@@ -26,6 +26,7 @@ class DraftOthers extends Div {
 
     private final Drafts drafts;
     private String shown;
+    private Map<Integer, String> pictures = Map.of();
 
     DraftOthers(Drafts drafts) {
         this.drafts = drafts;
@@ -33,24 +34,29 @@ class DraftOthers extends Div {
     }
 
     void show(Seen s) {
-        String now = s.uuid() + s.open() + s.deck();
+        boolean may = s.host() && s.people().stream().noneMatch(Drafts.Person::waited);
+        String now = s.uuid() + s.open() + s.deck() + may + s.people().stream().map(Drafts.Person::name).toList();
         if (now.equals(shown)) {
             return;
         }
         shown = now;
         removeAll();
         if (!s.open()) {
-            add(new Div("What the others took and built is shown when the first game or tournament of these decks is over."));
+            add(new Div("What the others took and built is shown when the first game or tournament of these decks is over"
+                    + (s.people().isEmpty() ? "." : ", whoever plays it, or when the host shows it once all decks are ready.")));
             Button open = new Button("Show it now", VaadinIcon.EYE.create(), e -> DraftsView.run("opened", () -> {
                 drafts.open(s.uuid());
                 show(drafts.look(s.uuid()));
             }));
-            open.setTooltipText("You will know the decks you play against");
+            open.setTooltipText(s.people().isEmpty() ? "You will know the decks you play against" : "To everybody in the draft");
+            open.setVisible(may);
             add(open);
             return;
         }
         DraftsView.run("read", () -> {
-            List<List<Player>> pods = drafts.everybody(s.uuid());
+            Drafts.Everybody all = drafts.everybody(s.uuid());
+            List<List<Player>> pods = all.pods();
+            pictures = all.pictures();
             Span about = new Span("Each passed to the next one below at first. Open a player; a card among their picks shows the pack it was taken from.");
             about.addClassName("deck-facts");
             add(about);
@@ -79,7 +85,7 @@ class DraftOthers extends Div {
         return d;
     }
 
-    private static Div cards(Player p, CardRegistry registry) {
+    private Div cards(Player p, CardRegistry registry) {
         Div crypt = list("Crypt", Map.of("", DeckList.crypt(p.deck(), registry)));
         Div library = list("Library", DeckList.library(p.deck(), registry));
         Div picks = new Div(new H3("Picks"));
@@ -123,12 +129,12 @@ class DraftOthers extends Div {
     }
 
     /** The pack a card was taken from. */
-    private static void pack(Taken t, CardRegistry registry) {
+    private void pack(Taken t, CardRegistry registry) {
         Div tiles = new Div();
         tiles.addClassNames("card-tiles", "booster-tiles");
         for (int id : t.pack()) {
             Ir.CardProgram p = registry.get(id);
-            Div frame = new Div(CardPanel.image(p));
+            Div frame = new Div(CardPanel.image(p, pictures));
             frame.addClassName("tile-picture");
             Span name = new Span(CardPanel.name(p));
             name.addClassName("tile-name");

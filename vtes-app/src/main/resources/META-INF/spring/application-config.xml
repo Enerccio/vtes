@@ -440,7 +440,7 @@
         <constructor-arg index="2" ref="tournamentService" />
         <constructor-arg index="3" ref="trials" />
     </bean>
-    <!-- the drafts of the users with computer players: what is kept of them, and what goes on in them; their games are tournaments -->
+    <!-- the drafts of the users, together and with computer players: what is kept of them, and what goes on in them; their games are tournaments -->
     <bean id="draftRepository" class="com.github.enerccio.vtes.app.drafts.JpaDraftRepository">
         <property name="entityManager" ref="em"/>
     </bean>

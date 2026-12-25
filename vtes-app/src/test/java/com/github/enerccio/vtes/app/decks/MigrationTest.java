@@ -292,6 +292,45 @@ class MigrationTest {
         }
     }
 
+    /** A database of version 17 with a draft that goes on and one that is over: they are as they were, go on, and a draft of several people can be made. */
+    @Test
+    void theDraftsOfVersion17ComeAlong() throws Exception {
+        String url = "jdbc:sqlite:" + data.resolve("vtes.sqlite");
+        Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target("17").load().migrate();
+        String sheet = "{\"product\":\"official:KoT\",\"opened\":\"Keepers of Tradition\",\"expected\":{\"100199\":4.0,\"200001\":4.0},\"boosters\":[[[100199,200001]],[[100199,200001]],[[100199,200001]],[[100199,200001]]],"
+                + "\"pods\":[[0,1,2,3]],\"seats\":[{\"name\":\"anna\",\"user\":1,\"bot\":null,\"named\":null}" + ",{\"name\":\"Rule bot\",\"user\":null,\"bot\":\"RULES\",\"named\":null}".repeat(3)
+                + "],\"seconds\":0,\"effects\":true,\"seed\":5,\"cards\":{}}";
+        try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement()) {
+            s.execute("INSERT INTO users (id, is_deleted, uuid, isAdmin, login) VALUES (1, 0, 'u-1', 1, 'anna')");
+            s.execute("INSERT INTO drafts (id, creation, is_deleted, modification, uuid, userId, name, state, ended, sheet, progress) VALUES (1, 1000, 0, 2000, 'd-1', 1, 'Old one', 'PICKING', NULL, '" + sheet
+                    + "', '{\"picks\":[[],[],[],[]],\"decks\":[null,null,null,null],\"open\":false,\"games\":[]}')");
+            String deck = "{\"name\":\"anna\",\"crypt\":[200001],\"library\":[100199]}";
+            s.execute("INSERT INTO drafts (id, creation, is_deleted, modification, uuid, userId, name, state, ended, sheet, progress) VALUES (2, 1000, 0, 2000, 'd-2', 1, 'Over', 'DRAFTED', 3000, '" + sheet
+                    + "', '{\"picks\":[[200001,100199],[200001,100199],[200001,100199],[200001,100199]],\"decks\":[" + deck + "," + deck + "," + deck + "," + deck + "],\"open\":false,\"games\":[\"gone\"]}')");
+            s.execute("UPDATE drafts_SEQ SET next_val = 101");
+        }
+        try (AppContext app = new AppContext(data)) {
+            app.as(app.bean(UserService.class).findByName("anna"));
+            var drafts = app.bean(com.github.enerccio.vtes.app.drafts.Drafts.class);
+            assertEquals(List.of("Over", "Old one"), drafts.own().stream().map(d -> d.stored().getName()).toList());
+            var seen = drafts.look("d-1");
+            assertEquals(List.of(100199, 200001), seen.pack());
+            assertEquals(List.of(), seen.people());
+            seen = drafts.pick("d-1", 0, 200001);
+            seen = drafts.pick("d-1", 1, seen.pack().getFirst());
+            assertEquals(2, seen.deck() == null ? 0 : seen.picks().size());
+            var over = drafts.look("d-2");
+            assertEquals(List.of(200001), over.deck().crypt());
+            assertEquals(false, over.fixed());
+            drafts.open("d-2");
+            assertEquals(4, drafts.everybody("d-2").pods().getFirst().size());
+            var bot = new com.github.enerccio.vtes.app.drafts.Drafts.Entry(com.github.enerccio.vtes.app.replay.Bot.RULES, null);
+            String made = drafts.gather(new com.github.enerccio.vtes.app.drafts.Drafts.Request("First", "official:LotN", java.util.Collections.nCopies(3, bot), 2, 0, true, 1), 2,
+                    com.github.enerccio.vtes.app.replay.Bot.RULES).getUuid();
+            assertEquals(1, drafts.table(made).people().size());
+        }
+    }
+
     private static List<String> rows(Statement s) throws SQLException {
         List<String> out = new ArrayList<>();
         try (ResultSet r = s.executeQuery("SELECT * FROM deck_versions ORDER BY id")) {

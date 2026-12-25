@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.app.tournaments;
 
 import com.github.enerccio.llm.commons.domain.service.OwnedService;
 
+import java.util.Collection;
 import java.util.List;
 
 /** What is kept of the tournaments. A user changes their own only and sees those that others share. {@link Tournaments} plays them. */
@@ -39,6 +40,9 @@ public interface TournamentService extends OwnedService<StoredTournament, Tourna
 
     /** The finished ones of a user that still have games, but for the last {@code kept} of them. */
     List<StoredTournament> old(Long user, int kept) throws Exception;
+
+    /** One of these is finished, whoever's it is. */
+    boolean finished(Collection<String> uuids) throws Exception;
 
     /** The uuids of all there are. */
     List<String> uuids() throws Exception;

@@ -2641,6 +2641,65 @@ circle.trial-others, rect.trial-lost {
     color: var(--lumo-secondary-text-color);
 }
 
+.draft-people {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-xs) var(--lumo-space-m);
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-secondary-text-color);
+}
+
+.draft-person {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--lumo-space-xs);
+}
+
+.draft-waited {
+    color: var(--lumo-body-text-color);
+}
+
+.draft-warning {
+    box-sizing: border-box;
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs) var(--lumo-space-s);
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-m);
+    font-size: var(--lumo-font-size-m);
+    color: var(--lumo-body-text-color);
+    background: var(--lumo-error-color-10pct);
+}
+
+.draft-wait {
+    padding: var(--lumo-space-m) var(--lumo-space-s);
+}
+
+.draft-table {
+    max-width: 50em;
+}
+
+.draft-seats > div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--lumo-space-m);
+    padding: var(--lumo-space-xs) 0;
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.draft-link {
+    margin-bottom: var(--lumo-space-m);
+}
+
+.draft-address {
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
 .draft-next {
     font-weight: 600;
     color: var(--lumo-body-text-color);

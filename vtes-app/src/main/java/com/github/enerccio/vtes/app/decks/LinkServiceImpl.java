@@ -7,22 +7,14 @@ import com.github.enerccio.vtes.app.cards.CustomCardService;
 import com.github.enerccio.vtes.app.cards.CustomCards;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.security.SecureRandom;
-import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.regex.Pattern;
 
 public class LinkServiceImpl implements LinkService {
 
-    /** 192 bits, as 32 characters that need no escaping in an address. */
-    private static final int BYTES = 24;
-    private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_-]{32}");
-
-    private final SecureRandom random = new SecureRandom();
     private final DeckRepository repository;
 
     @Autowired
@@ -63,11 +55,9 @@ public class LinkServiceImpl implements LinkService {
         if (expires != null && !expires.after(new Date())) {
             throw new IllegalArgumentException("that time is over already");
         }
-        byte[] bytes = new byte[BYTES];
-        random.nextBytes(bytes);
         StoredLink l = new StoredLink();
         l.setDeck(d);
-        l.setToken(Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
+        l.setToken(Tokens.make());
         l.setExpires(expires);
         l.setWithLogin(tells.login());
         l.setWithAbout(tells.about());
@@ -89,7 +79,7 @@ public class LinkServiceImpl implements LinkService {
     @Override
     @CommonTxReadOnly
     public Linked open(String token) throws Exception {
-        StoredLink l = token == null || !TOKEN.matcher(token).matches() ? null : repository.link(token);
+        StoredLink l = !Tokens.is(token) ? null : repository.link(token);
         if (l == null || l.expired()) {
             return null;
         }

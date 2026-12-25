@@ -46,6 +46,8 @@ class DraftDeck extends VerticalLayout implements CardFinder.Host {
     private final Button undo = new Button("Undo", VaadinIcon.ARROW_BACKWARD.create(), e -> undo());
     private final Button suggest = new Button("Suggest a deck", VaadinIcon.LIGHTBULB.create(), e -> suggest());
     private final Button play = new Button("Play", VaadinIcon.PLAY_CIRCLE.create());
+    private final Button ready = new Button("My deck is ready", VaadinIcon.CHECK.create(), e -> ready());
+    private final Button empty = new Button("Take all out", e -> keep(List.of(), List.of()));
     private Seen seen;
 
     /** @param games shows where its games are begun */
@@ -54,6 +56,7 @@ class DraftDeck extends VerticalLayout implements CardFinder.Host {
         this.decks = decks;
         this.seen = seen;
         this.pool = counts(seen.pool());
+        card.pictures(seen.pictures());
         setSizeFull();
         setPadding(false);
         addClassNames("page-fill", "draft-deck");
@@ -67,14 +70,15 @@ class DraftDeck extends VerticalLayout implements CardFinder.Host {
         finder.column("Taken", p -> String.valueOf(pool.get(p.id())));
         finder.condition("Not in the deck yet", p -> count(p.id()) < pool.get(p.id()));
 
+        ready.addThemeVariants(ButtonVariant.PRIMARY);
+        ready.setTooltipText("The games begin when everybody\u2019s is; until the first one you can still change it");
         play.addThemeVariants(ButtonVariant.PRIMARY);
         play.addClickListener(e -> games.run());
         suggest.setTooltipText("The deck a bot would build of your cards; you can change it afterwards");
-        Button empty = new Button("Take all out", e -> keep(List.of(), List.of()));
         empty.addThemeVariants(ButtonVariant.TERTIARY);
         Button save = new Button("Save to my decks", VaadinIcon.PLUS.create(), e -> save());
         save.setTooltipText("A copy of it as one of your ordinary decks");
-        HorizontalLayout buttons = new HorizontalLayout(play, suggest, undo, empty, save);
+        HorizontalLayout buttons = new HorizontalLayout(ready, play, suggest, undo, empty, save);
         buttons.addClassNames("deck-buttons", "deck-actions");
         buttons.setWrap(true);
         buttons.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
@@ -89,6 +93,23 @@ class DraftDeck extends VerticalLayout implements CardFinder.Host {
         parts.show(seen.deck().crypt().isEmpty() ? Parts.Part.FIND : Parts.Part.DECK);
         add(parts, buttons, problems, split);
         expand(split);
+        fill();
+    }
+
+    /** What was changed elsewhere: another tab, somebody else who is ready, a game that began. */
+    void show(Seen s) {
+        boolean same = s.deck().equals(seen.deck()) && s.people().equals(seen.people()) && s.ready() == seen.ready() && s.fixed() == seen.fixed();
+        if (!s.deck().equals(seen.deck())) {
+            past.clear();
+        }
+        seen = s;
+        if (!same) {
+            fill();
+        }
+    }
+
+    private void ready() {
+        DraftsView.run("changed", () -> seen = drafts.ready(seen.uuid(), true));
         fill();
     }
 
@@ -112,7 +133,9 @@ class DraftDeck extends VerticalLayout implements CardFinder.Host {
             problems.add(d);
         });
         if (seen.problems().isEmpty()) {
-            Span legal = new Span("Ready to be played");
+            Span legal = new Span(seen.people().isEmpty() ? "Ready to be played" : seen.fixed() ? "The games have begun: the decks stay as they are until everybody\u2019s picks are shown"
+                    : !seen.ready() ? seen.open() ? "The others play against your deck as it was until you say that it is ready again" : "It can be played: say when it is ready"
+                    : seen.waited().isEmpty() ? "Everybody\u2019s deck is ready" : "Your deck is ready. Not yet: " + String.join(", ", seen.waited()));
             legal.addClassName("deck-legal");
             problems.add(legal);
         }
@@ -128,8 +151,14 @@ class DraftDeck extends VerticalLayout implements CardFinder.Host {
         }
         section("Crypt", DeckList.crypt(deck, seen.registry()));
         DeckList.library(deck, seen.registry()).forEach(this::section);
-        play.setEnabled(seen.problems().isEmpty());
-        undo.setEnabled(!past.isEmpty());
+        boolean several = !seen.people().isEmpty();
+        ready.setVisible(several && !seen.ready());
+        ready.setEnabled(seen.problems().isEmpty());
+        play.setVisible(!several || seen.ready());
+        play.setEnabled(several ? seen.people().stream().noneMatch(Drafts.Person::waited) : seen.problems().isEmpty());
+        undo.setEnabled(!past.isEmpty() && !seen.fixed());
+        suggest.setEnabled(!seen.fixed());
+        empty.setEnabled(!seen.fixed());
         tabs.show(deck, seen.registry());
         finder.refresh();
     }

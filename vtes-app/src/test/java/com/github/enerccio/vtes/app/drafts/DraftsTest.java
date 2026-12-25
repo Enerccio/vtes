@@ -135,7 +135,7 @@ class DraftsTest {
         assertTrue(whole.over());
         assertEquals(33, whole.picks().size());
         drafts.open(straight);
-        List<Player> table = drafts.everybody(straight).getFirst();
+        List<Player> table = drafts.everybody(straight).pods().getFirst();
 
         String id = begin(5, 3, 0, 7);
         for (int i = 0; i < 33; i++) {
@@ -159,7 +159,7 @@ class DraftsTest {
         assertEquals(StoredDraft.State.DRAFTED, context.bean(DraftService.class).own(id).getState());
         assertNotNull(context.bean(DraftService.class).own(id).getEnded());
         drafts.open(id);
-        assertEquals(table, drafts.everybody(id).getFirst(), "the others took and built the same");
+        assertEquals(table, drafts.everybody(id).pods().getFirst(), "the others took and built the same");
         // every booster is gone, each card once
         assertEquals(5 * 33, table.stream().mapToInt(p -> p.picks().size()).sum());
         assertEquals(1, table.stream().flatMap(p -> p.picks().stream()).filter(t -> t.booster() == 1 && t.pack().size() == 11).map(t -> sorted(t.pack())).distinct().count() / 5);
@@ -292,7 +292,7 @@ class DraftsTest {
         assertEquals(library, sorted(saved.decks().get(saved.human()).library()));
 
         assertTrue(drafts.look(id).open(), "the game is over");
-        List<Player> table = drafts.everybody(id).getFirst();
+        List<Player> table = drafts.everybody(id).pods().getFirst();
         assertTrue(table.stream().anyMatch(p -> p.name().equals("Grim")));
         table.stream().filter(p -> !p.you()).forEach(p -> assertEquals(List.of(), s.rules().check(p.deck(), p.picks().stream().map(Drafts.Taken::card).toList()), p.name()));
         DraftView view = new DraftView();
