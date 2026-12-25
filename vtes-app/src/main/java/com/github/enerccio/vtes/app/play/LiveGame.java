@@ -185,7 +185,7 @@ public final class LiveGame {
         for (int i = 0; i < decks.size(); i++) {
             plans.add(i == human || bots.get(i) == null || bots.get(i).model() ? null : library.botPlan(decks.get(i), cards.registry()));
         }
-        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, traitors, models, plans, players, login, 0); // new games strike bargains
+        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, traitors, models, plans, players, login, 0, 0); // new games strike bargains
         live.publish(null);
         return live;
     }
@@ -195,17 +195,18 @@ public final class LiveGame {
      *
      * @param plans what each seat's bot plays its deck to, null for none
      * @param turns the last turn of the game
+     * @param recursions of limited play, 0 for a game with decks of any other kind
      */
     public static LiveGame timed(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed, Map<Bot, Models> models, List<BotPlan> plans,
-                                 List<Seated> players, String login, int turns) {
-        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, false, models, plans, players, login, turns);
+                                 List<Seated> players, String login, int turns, int recursions) {
+        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, false, models, plans, players, login, turns, recursions);
         live.publish(null);
         return live;
     }
 
     private static LiveGame create(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed,
                                    boolean bargains, boolean pleas, boolean traitors, Map<Bot, Models> models,
-                                   List<BotPlan> plans, List<Seated> players, String login, int turns) {
+                                   List<BotPlan> plans, List<Seated> players, String login, int turns, int recursions) {
         if (bots.contains(Bot.LOCAL) && !models.containsKey(Bot.LOCAL)) {
             throw new IllegalArgumentException("Choose the AI the local model's seats are played by.");
         }
@@ -215,7 +216,7 @@ public final class LiveGame {
         CardRegistry registry = cards.registry();
         String game = hash(seed + decks.stream().map(LiveGame::hash).toList().toString());
         Game g = Game.start(registry, decks, seed);
-        g.bargains(bargains).pleas(pleas);
+        g.bargains(bargains).pleas(pleas).recursions(recursions);
         if (turns > 0 || human < 0) {
             g.turnLimit(turns > 0 ? turns : ReplayService.TURN_LIMIT); // bots alone may never finish
         }
@@ -369,7 +370,7 @@ public final class LiveGame {
             bots.add(i == save.human() ? null : save.bot(i));
         }
         LiveGame live = create(library, cards.withDraft(save.draft()), save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
-                save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList(), players, login, save.turns());
+                save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList(), players, login, save.turns(), save.recursions());
         live.chat.addAll(chat);
         java.util.Map<Integer, String> reasons = new java.util.HashMap<>();
         java.util.Map<List<Integer>, String> summaries = new java.util.HashMap<>();
@@ -431,7 +432,7 @@ public final class LiveGame {
      */
     public SavedGame toSave(String id, String title, String scripts) {
         return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
-                bargains, pleas, traitors, plans, scripts()).draft(cards.registry().draftEffects()).turns(turns).with(players.stream().map(p -> p == null ? null : p.saved()).toList());
+                bargains, pleas, traitors, plans, scripts()).draft(cards.registry().draftEffects()).turns(turns).recursions(g.recursions()).with(players.stream().map(p -> p == null ? null : p.saved()).toList());
     }
 
     /** The scripts of the custom cards that a replay needs: those in the decks, and those a plan may name. */

@@ -2427,6 +2427,8 @@ vtes/
     (`DeckStudy`, `docs/llm-player-prompt.md` → Working out a strategy), on a thread of its own, with every tool call shown as it is made. The
     result is a draft in the editor until it is kept (`DeckNotes.keep`); the lessons of the deck's games are on a tab beside it. Claude's
     and the local models' strategies are apart. Leaving the page or *Stop* closes the model's client.
+  - **Tests of products** (`producttests.ProductTests`, `ui.decks.ProductTestView`; `docs/draft.md`, Testing a product): bots draft, build and play in the background, one test at a time on the same threads. The play is `bots.draft.ProductRuns`
+    without anything of the app; a run is a line in a compressed file, its games are played again when one is opened (`replay?game=<test>/d<draft>-r<round>-t<table>`) and must come to the kept result.
   - **Resuming a saved game** (`LiveGame.resume`): an unfinished game, a person's or an automatic one, is carried on in `/play` (Resume,
     or "Carry on playing" in `/replay`, which opens `/play?resume=<id>`). The game is played again from its answers;
     each bot is asked its old questions again and its answer thrown away, the saved one given, so that what it
@@ -4792,3 +4794,12 @@ counts as one of that name (419 Operation and Despiral, "counts as an Aye or an 
 - **Quick Jab**: a hand strike or a strike with a melee weapon.
 - **Community Justice** ("since your last turn"): since the beginning of it.
 - **Cards found or returned to the hand**: with more than the hand size, discard down to it.
+
+### ENGINE-CONV-048: recursions (Convention)
+Limited play gives each player a number of recursions: a discard phase action that shuffles all library cards of the ash heap into the library, "whether or not there are any cards left" in library or hand (VEKN tournament rules 7.2.2).
+Left open there:
+- A recursion is offered only with a library card in the ash heap: one for nothing would only be a way to become able to withdraw.
+- It is a discard phase action but no discard: what is paid for discarding (Camarilla Threat) isn't paid for it.
+- A hand that was short because the library was empty is drawn up at once, "the number of cards in your hand should always match your hand size" (Rulebook p. 9), not at the next card played.
+- Crypt cards in the ash heap stay there.
+- A player with a recursion left can't announce the intent to withdraw. Announced with none left, it goes on by the usual rules.

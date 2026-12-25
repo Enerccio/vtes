@@ -2259,6 +2259,226 @@ circle.trial-others, rect.trial-lost {
     }
 }
 
+/* The tests of products (ui.decks.ProductTestView) */
+.product-tests-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    margin-top: var(--lumo-space-xs);
+}
+
+.product-tests .deck-facts, .test-page .deck-facts {
+    margin-inline-start: 0;
+}
+
+.product-tests-list .deck-facts {
+    margin-inline-start: var(--lumo-space-s);
+}
+
+.test-summary h3, .test-changes h3, .test-drafts h3 {
+    margin: var(--lumo-space-m) 0 var(--lumo-space-xs);
+}
+
+.test-note {
+    max-width: 60em;
+    margin-top: var(--lumo-space-m);
+    color: var(--lumo-secondary-text-color);
+}
+
+.test-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-xs) var(--lumo-space-m);
+    max-width: 70em;
+}
+
+.test-card {
+    text-align: start;
+    white-space: normal;
+}
+
+.test-card::part(label) {
+    white-space: normal;
+}
+
+.test-drafts vaadin-details-summary, .test-drafts vaadin-details-summary::part(content) {
+    white-space: normal;
+}
+
+.test-card.test-out {
+    opacity: 0.55;
+}
+
+.test-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    height: 100%;
+    min-height: 24em;
+}
+
+.test-cards > vaadin-grid {
+    flex: 1 1 0;
+    min-height: 16em;
+}
+
+.test-score {
+    display: grid;
+    grid-template-columns: 2.8em 4.5em 2.8em;
+    gap: var(--lumo-space-s);
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.test-unknown {
+    display: block;
+    color: var(--lumo-tertiary-text-color);
+}
+
+.test-unclear > span:first-child {
+    color: var(--lumo-secondary-text-color);
+}
+
+.test-better > span {
+    color: var(--lumo-success-text-color);
+    font-weight: 600;
+}
+
+.test-worse > span {
+    color: var(--lumo-error-text-color);
+    font-weight: 600;
+}
+
+.test-line {
+    position: relative;
+    height: 1em;
+    background: linear-gradient(var(--lumo-contrast-30pct), var(--lumo-contrast-30pct)) center / 1px 100% no-repeat;
+}
+
+.test-range {
+    position: absolute;
+    top: calc(50% - 1px);
+    height: 2px;
+    background: var(--lumo-contrast-50pct);
+}
+
+.test-dot {
+    position: absolute;
+    top: calc(50% - 4px);
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: var(--lumo-contrast-60pct);
+}
+
+.test-better .test-range, .test-better .test-dot {
+    background: var(--lumo-success-color);
+}
+
+.test-worse .test-range, .test-worse .test-dot {
+    background: var(--lumo-error-color);
+}
+
+.test-groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lumo-space-m) var(--lumo-space-xl);
+}
+
+.test-groups > div:first-child {
+    flex-basis: 100%;
+}
+
+.test-table {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto auto auto;
+    gap: var(--lumo-space-xs) var(--lumo-space-m);
+    align-items: center;
+    max-width: 100%;
+    font-variant-numeric: tabular-nums;
+}
+
+.test-table > :nth-child(4n + 2), .test-table > :nth-child(4n + 3) {
+    text-align: end;
+}
+
+.test-compare {
+    display: inline-grid;
+}
+
+.test-compare > :nth-child(4n) {
+    text-align: end;
+}
+
+.test-head {
+    font-weight: 600;
+}
+
+.test-player {
+    font-weight: 600;
+    margin-inline-end: var(--lumo-space-s);
+}
+
+.test-deck {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16em, 100%), 1fr));
+    gap: 0 var(--lumo-space-l);
+}
+
+.test-deck > div:nth-child(2) {
+    grid-column: span 2;
+}
+
+.test-list {
+    columns: 15em;
+}
+
+.test-list > .test-head {
+    break-after: avoid;
+}
+
+.test-picks {
+    grid-column: 1 / -1;
+}
+
+.test-picks > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-m);
+    margin-bottom: var(--lumo-space-xs);
+}
+
+.test-game {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-m);
+    padding: var(--lumo-space-xs) 0;
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+@media (max-width: 700px) {
+    .test-deck > div:nth-child(2) {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 500px) {
+    .test-table {
+        gap: var(--lumo-space-xs) var(--lumo-space-s);
+        font-size: var(--lumo-font-size-s);
+    }
+
+    .test-groups .test-score {
+        grid-template-columns: 2.8em 4em;
+    }
+
+    .test-groups .test-score > span:last-child:not(:first-child) {
+        display: none;
+    }
+}
+
 /* Tournaments (ui.tournaments) */
 .tournament-page {
     overflow-y: auto;

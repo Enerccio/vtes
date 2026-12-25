@@ -63,7 +63,7 @@ public final class ReplayService {
      */
     public Replay replay(SavedGame save, CardRegistry registry) {
         Game g = Game.start(save.registry(registry), save.decks(), save.seed());
-        g.bargains(save.bargains()).pleas(save.pleas());
+        g.bargains(save.bargains()).pleas(save.pleas()).recursions(save.recursions());
         g.turnLimit(save.turnLimit());
         String note = library.registry().version().equals(save.version()) ? null
                 : "the card scripts changed since this game was played";

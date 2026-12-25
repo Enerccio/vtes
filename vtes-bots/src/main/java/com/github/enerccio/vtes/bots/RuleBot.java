@@ -105,6 +105,9 @@ public final class RuleBot implements Agent {
     /** A step of the plan's combos played now: above every other option. */
     static final double STEP = 200;
 
+    /** About what is drawn between two discard phases: with no more left in the library a recursion is due. */
+    private static final int LAST_DRAWS = 6;
+
     /** The bot's own numbers; once its deck is known, with its plan's applied ({@link #params}). */
     private final Params base;
     private Params params;
@@ -1152,10 +1155,20 @@ public final class RuleBot implements Agent {
         if (o.pass()) {
             return 1;
         }
+        if (o.id().equals("recursion")) {
+            return recursion(v);
+        }
         if (o.id().startsWith("discard:")) {
             return keep(v, num(o.id().split(":")[1])) == 0 ? params.discardDead() : 0;
         }
         return o.id().startsWith("play:") ? 30 : o.id().startsWith("use:") ? 20 : 0;
+    }
+
+    /** Shuffling the ash heap into the library: as late as can be, but before the hand runs short, and only for cards that are worth a new draw. */
+    private double recursion(PlayerView v) {
+        long useful = v.publicZone(v.seat(), Zone.ASH_HEAP).stream().map(v::program).filter(c -> !c.traits().crypt() && playable(v, c)).count();
+        int left = v.count(v.seat(), Zone.LIBRARY);
+        return left <= LAST_DRAWS && useful > left ? 25 : 0;
     }
 
     /**

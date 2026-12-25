@@ -95,6 +95,45 @@ class LlmAgentTest {
         return new LlmAgent(config, (system, tools) -> new Scripted(tools, play), n -> null, new RuleBot(1));
     }
 
+    /** What a model is told of recursions, and what the table says of them: only in a game that has them. */
+    @Test
+    void recursionsOnlyInLimitedPlay() {
+        for (int recursions : new int[]{0, 2}) {
+            Game g = game(2, 5);
+            g.recursions(recursions);
+            g.turnLimit(1);
+            List<String> told = new ArrayList<>();
+            LlmAgent a = new LlmAgent(LlmAgent.Config.DEFAULT, (system, tools) -> new Scripted(tools, s -> told.add(system + tools.call("get_table", json("{}")))), n -> null, new RuleBot(1));
+            g.play(s -> s == 0 ? a : new RuleBot(2), 100_000);
+            assertFalse(told.isEmpty());
+            assertEquals(recursions > 0, told.getFirst().contains("RECURSIONS"));
+            assertEquals(recursions > 0, told.getFirst().contains("recursions left: 2"), told.getFirst());
+        }
+    }
+
+    /** The bot shuffles its ash heap back when its library runs low, not before, and a game of small decks goes on by it. */
+    @Test
+    void theRuleBotUsesRecursions() {
+        List<Deck> small = TournamentTest.decks(TournamentTest.DECKS).subList(0, 4).stream().map(d -> new Deck(d.name(), d.crypt(), d.library().subList(0, 15))).toList();
+        int[] used = {0};
+        for (int seed = 1; seed <= 6; seed++) {
+            Game g = Game.start(BotGamesTest.REGISTRY, small, seed);
+            g.recursions(2);
+            g.turnLimit(48);
+            List<RuleBot> bots = List.of(new RuleBot(1), new RuleBot(2), new RuleBot(3), new RuleBot(4));
+            g.play(s -> (v, q) -> {
+                String o = bots.get(s).choose(v, q);
+                if (o.equals("recursion")) {
+                    used[0]++;
+                    assertTrue(v.count(s, Zone.LIBRARY) <= 6, "too early: " + v.count(s, Zone.LIBRARY));
+                    assertTrue(v.recursions(s) > 0);
+                }
+                return o;
+            }, 100_000);
+        }
+        assertTrue(used[0] >= 6, used[0] + " in 6 games");
+    }
+
     // ---- counting -----------------------------------------------------------------------------------------------
 
     @Test

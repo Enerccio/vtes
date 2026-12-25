@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * A cube, or boosters: its cards, what a booster is made of, whether it is enough for a table, and boosters opened to look at. Its maker changes it, and
+ * A cube, or boosters: its cards, what a booster is made of, whether it is enough for a table, boosters opened to look at, and tests by bots. Its maker changes it, and
  * every change is kept at once.
  */
 @Configurable(preConstruction = true)
@@ -67,6 +67,7 @@ public class ProductView extends VerticalLayout {
     private SlotsPanel slots;
     private ProductChecks checks;
     private BoosterPanel boosters;
+    private TestsPanel tests;
     private TabSheet tabs;
 
     public ProductView() {
@@ -106,6 +107,7 @@ public class ProductView extends VerticalLayout {
         } : null);
         checks = new ProductChecks();
         boosters = new BoosterPanel();
+        tests = new TestsPanel();
         tabs = new TabSheet();
         tabs.addClassName("product-tabs");
         tabs.addThemeVariants(TabSheetVariant.NO_PADDING);
@@ -114,6 +116,7 @@ public class ProductView extends VerticalLayout {
         Tab booster = tabs.add("Booster", slots);
         tabs.add("Checks", checks);
         tabs.add("Open boosters", boosters);
+        tabs.add("Test it", tests);
         tabs.addSelectedChangeListener(e -> refreshShown());
         add(head, buttons(), about, news, tabs);
         expand(tabs);
@@ -270,6 +273,8 @@ public class ProductView extends VerticalLayout {
             slots.show(contents.plan(), stock);
         } else if (shown == checks) {
             checks.show(contents.plan(), stock, product.name());
+        } else if (shown == tests) {
+            tests.show(product.id(), contents.plan(), stock);
         } else {
             boosters.show(contents.plan(), stock, product.name());
         }

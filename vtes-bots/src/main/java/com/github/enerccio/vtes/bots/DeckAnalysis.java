@@ -165,6 +165,33 @@ public record DeckAnalysis(Crypt crypt, Library library, List<DisciplineUse> dis
         return roles.getOrDefault(role, Map.of()).values().stream().mapToInt(x -> x).sum();
     }
 
+    /** Which part of a library card a crypt card can use as printed. */
+    public enum Use {
+        NOTHING,
+        /** Nothing as printed, but something once the vampire has become Anarch. */
+        LATER,
+        /** Its inferior level, where it has a superior one too. */
+        LESSER,
+        /** All of it. */
+        ALL,
+        /** It asks for nobody in particular. */
+        ANYONE
+    }
+
+    /** What that crypt card alone could do with a library card. */
+    public static Use use(Ir.CardProgram minion, Ir.CardProgram card) {
+        CryptFit.Fit f = CryptFit.asPrinted(Map.of(minion, 1), List.of(card)).getFirst();
+        if (f.status() == CryptFit.Status.ANYONE) {
+            return Use.ANYONE;
+        }
+        List<String> modes = f.players().getOrDefault(minion, List.of());
+        if (modes.isEmpty() && CryptFit.of(Map.of(minion, 1), List.of(card)).getFirst().helpers().contains(CryptFit.BECOMING_ANARCH)) {
+            return Use.LATER;
+        }
+        boolean superior = card.modes().stream().anyMatch(m -> m.selector().disciplines().stream().anyMatch(DisciplineLevel::superior));
+        return modes.isEmpty() ? Use.NOTHING : superior && modes.stream().allMatch(m -> m.equals(m.toLowerCase(java.util.Locale.ROOT))) ? Use.LESSER : Use.ALL;
+    }
+
     static int capacity(Ir.CardProgram p) {
         return p.traits().capacity() != null ? p.traits().capacity() : p.traits().life() != null ? p.traits().life() : 0;
     }

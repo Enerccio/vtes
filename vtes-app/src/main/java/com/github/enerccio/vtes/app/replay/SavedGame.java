@@ -26,11 +26,12 @@ import java.util.Map;
  * @param players  the computer player with a name at each seat, null for none; empty when there was none
  * @param draft    draft effects could be used (docs/draft.md); off for games saved before them
  * @param turns    the last turn of a game of a tournament, its time limit: such a game is played to its end, also when the person is out of it; 0 for any other game
+ * @param recursions limited play: how often each could shuffle their ash heap into their library ({@link com.github.enerccio.vtes.engine.Game#recursions}); 0 for any other game
  * @param cards    the scripts of its custom cards as it was played with them, by number: it is replayed with these, whatever the cards are now
  */
 public record SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks,
                         List<Bot> bots, List<String> answers, String result, boolean bargains, boolean pleas,
-                        boolean traitors, List<BotPlan> plans, Map<Integer, String> cards, List<Origin> origins, List<Player> players, boolean draft, int turns) {
+                        boolean traitors, List<BotPlan> plans, Map<Integer, String> cards, List<Origin> origins, List<Player> players, boolean draft, int turns, int recursions) {
 
     /**
      * A computer player with a name, as it was called then. What it remembered is not here: everybody can read a save.
@@ -63,17 +64,22 @@ public record SavedGame(String id, String title, Instant saved, String version, 
 
     public SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks, List<Bot> bots, List<String> answers, String result,
                      boolean bargains, boolean pleas, boolean traitors, List<BotPlan> plans, Map<Integer, String> cards) {
-        this(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, List.of(), List.of(), false, 0);
+        this(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, List.of(), List.of(), false, 0, 0);
     }
 
     /** The same with draft effects, or without. */
     public SavedGame draft(boolean draft) {
-        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions);
     }
 
     /** The same as a game of a tournament that ends with that turn. */
     public SavedGame turns(int turns) {
-        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions);
+    }
+
+    /** The same as a game of limited play with so many recursions. */
+    public SavedGame recursions(int recursions) {
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions);
     }
 
     /** The turn the game ends with at the latest, 0 for none. */
@@ -93,12 +99,12 @@ public record SavedGame(String id, String title, Instant saved, String version, 
 
     /** The same with what is known of its decks. */
     public SavedGame of(List<Origin> origins) {
-        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions);
     }
 
     /** The same with the computer players at its table. */
     public SavedGame with(List<Player> players) {
-        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions);
     }
 
     /** The computer player with a name at a seat, or null. */

@@ -1,6 +1,7 @@
 # Draft
 
-A plan, of which the sets of custom cards, the rarities, the draft effects, the products (cubes and boosters) and the tournaments of existing decks are built. Left is the **draft** itself in the web app.
+A plan, of which the sets of custom cards, the rarities, the draft effects, the products (cubes and boosters), the tournaments of existing decks
+and the test of a product, which bots draft and play, are built. Left is the **draft** for a person in the web app.
 It needs **sets with an order and rarities**, which official and custom cards have.
 
 ## Sets of custom cards
@@ -60,10 +61,10 @@ Texts written for older rules (tapping, "damage" without a kind, cards replaced 
 
 1. **A product** (built): what is opened. For official sets, boosters by the rarities of the set; the others are made by users, see below. A new product needs only its list and, where
    it has them, its draft effects.
-2. **The table**: seats for people and computer players, boosters opened from a seed, one pick at a time, the rest passed on, the direction turning with each booster. A pick has an
+2. **The table** (its core is built, `Draft` in `engine.draft`): seats for people and computer players, boosters opened from a seed, one pick at a time, the rest passed on, the direction turning with each booster. A pick has an
    optional time limit. The draft is saved after each pick and can be carried on.
-3. **Computer players' picks**: early on the strength of a card; later how it fits what they hold (clans and Disciplines of the crypt, roles, costs). A model can pick too.
-4. **The deck**: the deck editor over the drafted cards only, with the rules of limited play (below) and a suggestion for a deck. Computer players build theirs by the same one.
+3. **Computer players' picks** (built): early on the strength of a card; later how it fits what they hold (clans and Disciplines of the crypt, roles, costs). A model can pick too.
+4. **The deck**: the deck editor over the drafted cards only, with the rules of limited play (below) and a suggestion for a deck. Computer players build theirs by the same one, which is built.
 5. **The games**: the drafters' decks at one table with draft effects on, the decks kept under "Drafts" and playable again.
 
 ## Cubes and boosters of one's own
@@ -106,15 +107,54 @@ What it reports:
 | Clans and Disciplines | how often drafted, how they score, which find too few cards |
 | The product | decks that come out short of playable cards, length of the games, ousts, games that end by time |
 
-- Differences are shown with their uncertainty, and cards with too few games as unknown.
-- The numbers say how the **bots** fare. They are good for cards nobody can use, clans without support and cards far too strong, less so for cards that need a plan or a deal at the table.
-- The same picks can be repeated after a change of the product, so that two versions are compared on the same seeds.
-- A draft with a model at some seats is possible by hand, for few games: it uses the allowance.
-- A bot must pick by more than the results themselves show, or a card it never picks is never measured: part of the seats pick with some randomness.
+*Test it* on the page of a cube or of boosters (`/products/<id>`) asks for the players (5 to 20, only numbers that can be seated), the boosters of each, the number of drafts (100 to begin with, 500 at most), and under
+*More settings* the rounds, the time limit, the bot, draft effects and the number of the first boosters. The report has a page, `/product-tests/<uuid>`:
+
+- **In short**: what is wrong with the product, in sentences, and the cards that stand out. **Cards**: every card with its numbers, the score as a line from the least to the most it is likely to be. **Clans and Disciplines**.
+  **Drafts**: any run with its standings, decks, picks booster by booster, and its games in the replay. **Compare**: beside another test of the user's.
+- **The score of a card** is the victory points a game of the decks with it, less those of players who saw it in a booster and don't have it in their deck. Both are first taken as differences from the average of their kind: players who
+  pick by judgement are compared with their like, those who pick by fancy with theirs.
+- **Uncertainty**: the players of one draft are not independent of each other, so the error is worked out from the drafts and not from the players (clustered by run), and the range holds the true value in 19 of 20 cases. With fewer than 12 players
+  on either side, or fewer than 8 drafts, a card is "too few games".
+- **Many comparisons**: of 300 cards about 15 would lie beyond their range by luck alone. So a card is called better or worse only when it passes the Benjamini-Hochberg procedure at 5 % over all cards that were judged: of the cards named so, about one
+  in twenty is luck. Clans and Disciplines are judged the same way among themselves, and so are the changes between two tests. The page says so in plain words.
+- **Two versions** of a product with the same settings open their boosters from the same numbers, and are compared draft by draft (paired); otherwise as two samples. Cards only in one are listed.
+- The numbers say how the **bots** fare. They are good for cards nobody can use, clans without support and cards far too strong, less so for cards that need a plan or a deal at the table. The rule bots bleed rather than equip or call a
+  referendum, never become Anarch by themselves, and play few combat cards: such cards look worse, or no better than nothing. "Played" shows it: a card that is in decks and hardly played says more of the bots than of itself.
+- Decks of good cards lift all of their cards: the score is of the deck with the card, not of the card alone.
+
+How it is made:
+
+- **The draft** (`engine.draft.Draft`, plain Java): boosters for each seat, pods that are the tables of the first round (7.5.1), a pick at a time, passed to the left and turning with each booster (7.6). Its state is the picks: with them it carries on where it was.
+  Seats don't wait for each other more than the cards make them, and the order in which they pick changes nothing.
+- **What bots know of a card** (`bots.draft`): `CardWorth` gives it a number from its type, cost, roles, capacity; its weights come from a regression over 25,000 decks of cards picked at random from all official sets, played by the bots
+  (`DraftBotsTest`, `-Ddraft.fit`). `CardFit` says which vampires can use which cards (`DeckAnalysis.use`), with the draft effects when these count.
+- **Picks** (`Drafter`): a card counts by its worth and by the part of the vampires who can use it: at first those of the whole product, later more and more those held, and of these most the ones that fit the rest. It sees to it that there are vampires enough.
+- **Decks** (`DeckMaker`): the smallest allowed, because then the best cards come more often. It begins with each Discipline and clan held, chooses library and crypt for each other in turns, and takes the best result; no more master cards than about one in five.
+  Cards nobody can use come last.
+- **Fancy**: one player in five picks and builds with a strong random factor on each card's worth, so that every card is in decks and measured, also one the bots think little of. The others have a small one.
+- **What it is worth**: half of ten players picking by judgement, half at random, all decks built by the same builder, 200 drafts of 7 boosters each (`-Ddraft.measure`), victory points a game:
+
+  | Set | By judgement | At random | Difference |
+  |---|---|---|---|
+  | Jyhad | 1.33 | 0.60 | +0.73 ± 0.07 |
+  | Third Edition | 1.17 | 0.75 | +0.42 ± 0.09 |
+  | Sabbat War | 1.17 | 0.83 | +0.34 ± 0.09 |
+  | Lords of the Night | 1.21 | 0.79 | +0.43 ± 0.09 |
+  | Keepers of Tradition | 1.05 | 0.85 | +0.21 ± 0.08 |
+  | Ancient Hearts | 1.09 | 0.91 | +0.18 ± 0.09 |
+
+  The weights were fitted on the same sets, with other boosters and picks. A set whose cards are for particular clans and Disciplines leaves less to choose.
+- **A run** (`ProductRuns`) is a draft, its decks and a tournament (`Event`), all from one seed; `ProductReport` makes the report of any number of runs. Threads change nothing.
+- **In the app** (`app.producttests`, table `product_tests`, V16): the sheet of a test has the product as it was with its custom cards, so that later changes don't touch it. `ProductTests` plays one test at a time on the
+  server, on the threads of the trials of decks (half of the processors); the others wait, three at most for each user. A run is written as soon as it is over (`product-tests/<uuid>.runs.gz` in the data folder, 3.5 KB each: picks, decks,
+  results), so stopping, or the server going down, loses only what is being played. Games are not kept: they are played again from the run when one is opened.
+  The runs of a user's last 20 tests are kept, of older ones only the report.
+- 100 drafts of 10 players (700 games) take about 40 seconds with rule bots on 5 threads.
 
 ## Tournaments
 
-Built for decks that exist already: `/tournaments` (from the play page and the home page). Drafted decks come with step 6.
+For decks that exist already: `/tournaments` (from the play page and the home page). A test of a product plays its own.
 
 A tournament of 5 to 20 players: bots, named computer players and at most one person. It follows the VEKN tournament rules in a simple form, without late arrivals, drop-outs, judges, byes or several decks.
 
@@ -173,8 +213,8 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 1 | 1 | 5 | 11 |
 
 - At most 90 library cards. The crypt may mix all groups. Only drafted cards, and those the organizer gives to all.
-- **A recursion** is a discard phase action: shuffle the library cards of one's ash heap into the library. Who has one left has not exhausted their library and can't withdraw. The
-  engine needs it, as a setting of the game beside draft effects.
+- **A recursion** is a discard phase action: shuffle the library cards of one's ash heap into the library, whether or not cards are left in it (7.2.2). Who has one left has not exhausted their library and can't withdraw.
+  In the engine it is a setting of the game beside draft effects (`Game.recursions`, saved with the game, 0 for others; ENGINE-CONV-048). `LimitedRules` has this table and checks a deck.
 - Packs go to the left, and the direction turns with each pack (7.6). Players draft in pods, which can be the tables of the first round (7.5.1).
 
 ## Order
@@ -187,7 +227,7 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 3 (built) | The other draft effects: the 96 of their own |
 | 4 (built) | Products: official boosters, cubes and boosters of one's own |
 | 5 (built) | Tournaments: seating, rounds, final, standings; for decks that exist already |
-| 6 | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |
+| 6 (built) | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |
 | 7 | The draft for a person with computer players, saved after each pick; the deck from it; the games |
 | 8 | Several people in one draft |
 

@@ -44,7 +44,8 @@ final class UnlockPhase extends Task {
             }
             PlayerState me = g.player(seat);
             // a short hand counts only where hands follow the hand size (a scenario table's hand is as written)
-            mayWithdraw = g.handRule && me.zone(Zone.LIBRARY).isEmpty() && me.zone(Zone.HAND).size() < g.handSize(seat);
+            // who has a recursion left has not exhausted their library (VEKN tournament rules 7.2.2)
+            mayWithdraw = g.handRule && me.zone(Zone.LIBRARY).isEmpty() && me.recursions == 0 && me.zone(Zone.HAND).size() < g.handSize(seat);
             // "any Methuselah who has exhausted his or her library and begins his or her unlock phase with less than a
             // full hand must attempt to withdraw" (Brinksmanship)
             if (mayWithdraw && !Statics.of(g, "forces_withdrawal").isEmpty()) {

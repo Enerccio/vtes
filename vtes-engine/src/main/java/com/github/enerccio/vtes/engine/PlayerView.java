@@ -33,6 +33,16 @@ public final class PlayerView {
         return game.players.get(seat).pool;
     }
 
+    /** How often that Methuselah may still shuffle their ash heap into their library (limited play); 0 in any other game. */
+    public int recursions(int seat) {
+        return game.players.get(seat).recursions;
+    }
+
+    /** Whether the Methuselahs began with recursions. */
+    public boolean limited() {
+        return game.recursions > 0;
+    }
+
     public Vp vp(int seat) {
         return game.players.get(seat).vp;
     }

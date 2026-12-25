@@ -440,6 +440,22 @@
         <constructor-arg index="2" ref="tournamentService" />
         <constructor-arg index="3" ref="trials" />
     </bean>
+    <!-- the tests of products for drafts: what is kept of them, their runs, and the drafts and games, one test at a time on the threads of the trials -->
+    <bean id="productTestRepository" class="com.github.enerccio.vtes.app.producttests.JpaProductTestRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="productTestService" class="com.github.enerccio.vtes.app.producttests.ProductTestServiceImpl">
+        <property name="repository" ref="productTestRepository" />
+    </bean>
+    <bean id="runFiles" class="com.github.enerccio.vtes.app.producttests.RunFiles">
+        <constructor-arg ref="configuration" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.producttests.ProductTests">
+        <constructor-arg index="0" ref="cardLibrary" />
+        <constructor-arg index="1" ref="productTestService" />
+        <constructor-arg index="2" ref="runFiles" />
+        <constructor-arg index="3" ref="trials" />
+    </bean>
     <!-- the assistant of the deck pages: what is kept of its conversations and reviews, and its work; ended before the trials it waits for -->
     <bean id="talkRepository" class="com.github.enerccio.vtes.app.assistant.JpaTalkRepository">
         <property name="entityManager" ref="em"/>

@@ -141,8 +141,10 @@ catalog; how it is kept right is in `docs/dsl.md` → The manual. `/card-guide` 
 
 Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, whose parts each user arranges, their use in decks, games and saves, the help and `/card-guide`, a model that drafts a script, sets with an order, rarities and printed numbers, the import of the card maker's files); what is left of them are the later choices under its open decisions.
 
-The draft is planned in `docs/draft.md`. Built of it are the draft effects and `/products`: cubes and boosters, one's own and those of the official sets, with checks and boosters opened to look at, and `/tournaments`: rounds and a final by the VEKN's rules
-for 5 to 20 players with decks that exist already. Next, bots draft and play a tournament with what they drafted. Left for later of the tournaments:
+The draft is planned in `docs/draft.md`. Built of it are the draft effects and `/products`: cubes and boosters, one's own and those of the official sets, with checks and boosters opened to look at, `/tournaments`: rounds and a final by the VEKN's rules
+for 5 to 20 players with decks that exist already, and the test of a product, `/product-tests/<uuid>`: bots draft it, build decks and play tournaments with them, many times over, with a report. Next, a person drafts with computer players.
+
+Left for later of the tests: a model at some seats of a draft, and bots that equip and become Anarch when a drafted deck lives by it. Left for later of the tournaments:
 
 - The *Games* tab of a deck doesn't count the games of tournaments.
 - Bots take a random place in the final; they could look at who sits where.

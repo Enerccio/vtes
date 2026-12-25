@@ -18,15 +18,24 @@ public final class EventGame {
     private EventGame() {
     }
 
+    /** A game that is over, with all that can be read from it. */
+    public record Played(Event.Result result, Game game) {
+    }
+
     /**
      * @param registry the cards, with draft effects or without
      * @param players  the decks of all players of the tournament, by their numbers, with the bots' plans for them
      */
     public static Event.Result play(CardRegistry registry, Event.Plan plan, List<DeckTrial.Entrant> players, DeckTrial.Bot bot, Event.Table table) {
+        return play(registry, plan, players, bot, table, 0).result();
+    }
+
+    /** @param recursions of limited play ({@link Game#recursions}), 0 for any other */
+    public static Played play(CardRegistry registry, Event.Plan plan, List<DeckTrial.Entrant> players, DeckTrial.Bot bot, Event.Table table, int recursions) {
         List<DeckTrial.Entrant> at = table.seats().stream().map(players::get).toList();
         Game g = Game.start(registry, at.stream().map(DeckTrial.Entrant::deck).toList(), table.seed());
         g.turnLimit(plan.turns(at.size()));
-        g.bargains(true).pleas(true);
+        g.bargains(true).pleas(true).recursions(recursions);
         Agent[] agents = new Agent[at.size()];
         for (int s = 0; s < agents.length; s++) {
             DeckTrial.Entrant e = at.get(s);
@@ -38,6 +47,6 @@ public final class EventGame {
         } catch (RuntimeException e) {
             done = false;
         }
-        return new Event.Result(table.round(), table.table(), Scores.points(g), !done ? Event.End.BROKEN : g.over() ? Event.End.OVER : Event.End.TIME, g.turnNumber());
+        return new Played(new Event.Result(table.round(), table.table(), Scores.points(g), !done ? Event.End.BROKEN : g.over() ? Event.End.OVER : Event.End.TIME, g.turnNumber()), g);
     }
 }

@@ -220,6 +220,11 @@ public class Trials implements InitializingBean, DisposableBean {
         speed.put(DeckTrial.Bot.LOOKAHEAD, 0.4 * this.threads);
     }
 
+    /** How many threads {@link #games} has. */
+    public int threads() {
+        return threads;
+    }
+
     /** The threads of the bots' games in the background, for others that play some: together they leave the rest of the machine to the pages. */
     public Executor games() {
         return pool;

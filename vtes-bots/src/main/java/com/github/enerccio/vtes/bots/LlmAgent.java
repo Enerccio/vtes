@@ -349,7 +349,7 @@ public final class LlmAgent implements Agent, AutoCloseable {
                 String plan = plans.apply(v.name(v.seat()));
                 tools = new PlayerTools(plan);
                 deck = v.deck().keySet();
-                String system = system(v, plan).replace(MEMORY, config.story() ? BY_STORY : BY_NOTES)
+                String system = (system(v, plan) + (v.limited() ? LIMITED : "")).replace(MEMORY, config.story() ? BY_STORY : BY_NOTES)
                         .replace(WORD, config.traitor() ? TRAITOR : HONEST);
                 client = clients.apply(self == null ? system : system + self.prompt(), tools);
                 record(Chat.Kind.SYSTEM, v, "", self == null ? system : system + self.shown(), List.of(), "", "", System.nanoTime());
@@ -545,6 +545,15 @@ public final class LlmAgent implements Agent, AutoCloseable {
     private static final String BY_NOTES = "The conversation starts afresh each turn, so what you don't note is forgotten.";
     private static final String BY_STORY = "Every question is a conversation of its own. It begins with your summaries of earlier rounds and the story"
             + " since your\nlast turn began, with your decisions and reasons in it, so write reasons that will tell you later what you were after.";
+
+    /** Told only in a game with recursions. */
+    private static final String LIMITED = """
+
+            LIMITED PLAY
+            This game is played with small decks of drafted cards. Each Methuselah has a few RECURSIONS: as a discard phase action, instead of discarding a card or playing
+            an event, you may shuffle all the library cards of your ash heap into your library. The table says how many each has left. Use one before your library and hand
+            run out, once your ash heap has cards worth drawing again. Who has a recursion left has not exhausted their library, so they can't withdraw.
+            """;
 
     private static final String PROMPT = prompt("player-prompt.md");
     private static final String SUMMARY = prompt("summary-prompt.md");

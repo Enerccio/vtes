@@ -73,6 +73,8 @@ public final class PlayerState {
     boolean withdrawFailed;
     /** Made to attempt it (Brinksmanship): a failed withdrawal ousts. */
     boolean withdrawForced;
+    /** How often this Methuselah may still shuffle their ash heap into their library ({@link Game#recursions}). */
+    int recursions;
     /** Has withdrawn from the game (also {@link #ousted}: out of the game, but not ousted for victory points). */
     boolean withdrawn;
     /** Ousted at the next check, whatever the pool (Brinksmanship). */
@@ -122,6 +124,7 @@ public final class PlayerState {
         p.withdrawFailed = withdrawFailed;
         p.withdrawForced = withdrawForced;
         p.withdrawn = withdrawn;
+        p.recursions = recursions;
         p.mustOust = mustOust;
         p.withdrawPool = withdrawPool;
         p.withdrawBlood = withdrawBlood;

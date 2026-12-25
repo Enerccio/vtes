@@ -13,6 +13,7 @@ import com.github.enerccio.vtes.app.replay.Replay;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
+import com.github.enerccio.vtes.app.producttests.ProductTests;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
 import com.github.enerccio.vtes.app.ui.Panels;
 import com.vaadin.flow.component.AttachEvent;
@@ -90,6 +91,9 @@ public class ReplayView extends VerticalLayout {
 
     @Autowired
     private Tournaments tournaments;
+
+    @Autowired
+    private ProductTests tests;
 
     @Autowired
     private CustomCards customs;
@@ -448,7 +452,7 @@ public class ReplayView extends VerticalLayout {
     public void open(String id) {
         if (SavedGames.packed(id)) {
             try {
-                replay(tournaments.game(id));
+                replay(ProductTests.isGame(id) ? tests.game(id) : tournaments.game(id));
             } catch (IllegalArgumentException e) {
                 error(e.getMessage());
             } catch (Exception e) {

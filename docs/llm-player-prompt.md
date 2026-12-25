@@ -59,6 +59,8 @@ The system prompt is `vtes-bots/src/main/resources/llm/player-prompt.md`: the ru
 the deck's plan. That stays the same for a whole game, so the model's client can cache it, and the model needs no tool to know
 its own cards.
 
+In a game with recursions (limited play, `docs/draft.md`) a paragraph says what they are, and `get_table` shows how many each Methuselah has left; in any other game neither is there.
+
 ## The agent
 
 `LlmAgent` (`vtes-bots`) is an `Agent` like the other bots.

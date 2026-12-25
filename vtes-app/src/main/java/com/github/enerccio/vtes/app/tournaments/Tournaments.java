@@ -634,7 +634,7 @@ public class Tournaments implements InitializingBean, DisposableBean {
     private LiveGame begun(Job j, Event.Table t) {
         List<Sheet.Player> at = t.seats().stream().map(j.sheet.players()::get).toList();
         return LiveGame.timed(library, j.cards.withDraft(j.sheet.draft()), at.stream().map(Sheet.Player::deck).toList(), at.stream().map(Sheet.Player::bot).toList(), human(j, t), t.seed(),
-                j.models, at.stream().map(Sheet.Player::plan).toList(), seated(j, t), j.login, j.sheet.plan().turns(at.size()));
+                j.models, at.stream().map(Sheet.Player::plan).toList(), seated(j, t), j.login, j.sheet.plan().turns(at.size()), 0);
     }
 
     /** The game as it was saved, null when it wasn't or can't be carried on. */

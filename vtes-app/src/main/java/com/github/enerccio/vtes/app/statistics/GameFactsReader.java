@@ -59,7 +59,7 @@ final class GameFactsReader {
         GameFactsReader r = null;
         try {
             Game g = Game.start(save.registry(registry), save.decks(), save.seed());
-            g.bargains(save.bargains()).pleas(save.pleas());
+            g.bargains(save.bargains()).pleas(save.pleas()).recursions(save.recursions());
             g.turnLimit(save.turnLimit());
             r = new GameFactsReader(g);
             ReplayService.Answers answers = new ReplayService.Answers(save, g, scripts);

@@ -21,9 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Milestone 1's goal (docs/design.md): full games between scripted bots with the two V5 precons run to the end. Each
  * game is deterministic: the same seed gives the same game.
  */
-class BotGamesTest {
+public class BotGamesTest {
 
-    static final CardRegistry REGISTRY = load();
+    public static final CardRegistry REGISTRY = load();
     static final int TURNS = 80;
 
     private static CardRegistry load() {

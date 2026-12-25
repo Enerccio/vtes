@@ -99,6 +99,8 @@ public final class Game {
     boolean bargains;
     /** Rescues are asked for across the table (a game option of its own, off by default for the same reason). */
     boolean pleas;
+    /** The recursions each Methuselah began with (limited play), 0 for none. */
+    int recursions;
     /** The promises made at the table, kept and broken alike (public: they are made aloud). Records, so a copy is shallow. */
     List<Bargains.Promise> promises = List.of();
     /**
@@ -778,6 +780,7 @@ public final class Game {
         g.referendum = referendum == null ? null : referendum.copy();
         g.bargains = bargains;
         g.pleas = pleas;
+        g.recursions = recursions;
         g.promises = promises;
         g.known = known;
         g.titleGrants = titleGrants;
@@ -1337,6 +1340,11 @@ public final class Game {
     }
 
     // ---- reading ------------------------------------------------------------------------------------------------
+
+    /** Every card of the game, wherever it is. */
+    public List<CardInstance> cards() {
+        return java.util.Collections.unmodifiableList(cards);
+    }
 
     public CardInstance card(int iid) {
         return cards.get(iid);
@@ -4190,6 +4198,21 @@ public final class Game {
     public Game bargains(boolean on) {
         bargains = on;
         return this;
+    }
+
+    /**
+     * Limited play: how often each Methuselah may use a discard phase action to shuffle the library cards of their ash heap into their library (VEKN tournament rules
+     * 7.2.2); 0, the default, for a game without. Who has one left has not exhausted their library and can't withdraw. Said before the game begins.
+     */
+    public Game recursions(int each) {
+        recursions = each;
+        players.forEach(p -> p.recursions = each);
+        return this;
+    }
+
+    /** What each began with. */
+    public int recursions() {
+        return recursions;
     }
 
     /** Turns pleas for rescues across the table on (off by default; docs/design.md, Bots → Bargains). */

@@ -315,7 +315,7 @@ public class PlayedGames implements DisposableBean {
 
     /** The same as long as playing the save through gives the same: its decks and answers, the cards and the engine. */
     private String key(SavedGame g) {
-        return hash(String.join("\n", FORMAT, engine(), library.registry().version(), g.version(), String.valueOf(g.seed()), String.valueOf(g.human()), g.bargains() + "," + g.pleas() + (g.draft() ? ",draft" : "") + (g.turns() > 0 ? "," + g.turns() : ""),
+        return hash(String.join("\n", FORMAT, engine(), library.registry().version(), g.version(), String.valueOf(g.seed()), String.valueOf(g.human()), g.bargains() + "," + g.pleas() + (g.draft() ? ",draft" : "") + (g.turns() > 0 ? "," + g.turns() : "") + (g.recursions() > 0 ? ",recursions " + g.recursions() : ""),
                 String.valueOf(g.result()), g.cards().toString(), g.decks().toString(), g.answers().toString()).getBytes(StandardCharsets.UTF_8));
     }
 

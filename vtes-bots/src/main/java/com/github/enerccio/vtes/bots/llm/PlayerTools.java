@@ -314,7 +314,7 @@ public final class PlayerTools implements Toolbox {
             }
             b.append("\n\nSeat ").append(s).append(", ").append(view.name(s)).append(", ").append(role(s)).append(": pool ")
                     .append(view.pool(s)).append(", VP ").append(view.vp(s)).append(", hand ").append(view.count(s, Zone.HAND))
-                    .append(", library ").append(view.count(s, Zone.LIBRARY)).append(", crypt ").append(view.count(s, Zone.CRYPT))
+                    .append(", library ").append(view.count(s, Zone.LIBRARY)).append(view.limited() ? " (recursions left: " + view.recursions(s) + ")" : "").append(", crypt ").append(view.count(s, Zone.CRYPT))
                     .append(", votes ").append(view.visibleVotes(s));
             minions(b, "ready", view.publicZone(s, Zone.READY));
             minions(b, "torpor", view.publicZone(s, Zone.TORPOR));

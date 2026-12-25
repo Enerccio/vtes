@@ -245,6 +245,29 @@ class MigrationTest {
         }
     }
 
+    /** A database of version 15 with a tournament: it is as it was, and a product can be tested. */
+    @Test
+    void theTournamentsOfVersion15ComeAlong() throws Exception {
+        String url = "jdbc:sqlite:" + data.resolve("vtes.sqlite");
+        Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target("15").load().migrate();
+        try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement()) {
+            s.execute("INSERT INTO users (id, is_deleted, uuid, isAdmin, login) VALUES (1, 0, 'u-1', 1, 'anna')");
+            s.execute("INSERT INTO tournaments (id, creation, is_deleted, modification, uuid, userId, name, shared, state, sheet, progress) VALUES (1, 1000, 0, 2000, 't-1', 1, 'Old one', 0, 'STOPPED',"
+                    + " '{\"plan\":{\"players\":5,\"rounds\":2,\"limit\":3,\"seed\":1},\"draft\":false,\"players\":[],\"cards\":{}}', '{\"results\":[],\"after\":-1,\"out\":0,\"problem\":null,\"cleared\":false}')");
+        }
+        try (AppContext app = new AppContext(data)) {
+            app.as(app.bean(UserService.class).findByName("anna"));
+            assertEquals("Old one", app.bean(com.github.enerccio.vtes.app.tournaments.TournamentService.class).own("t-1").getName());
+            var tests = app.bean(com.github.enerccio.vtes.app.producttests.ProductTests.class);
+            String made = tests.start(new com.github.enerccio.vtes.app.producttests.ProductTests.Request("official:Jyhad", 1,
+                    new com.github.enerccio.vtes.bots.draft.ProductRuns.Setup(5, 2, 2, 3, false, com.github.enerccio.vtes.bots.DeckTrial.Bot.RULES, 1))).getUuid();
+            for (int i = 0; i < 600 && tests.look(made).stored().getState() != com.github.enerccio.vtes.app.producttests.StoredProductTest.State.FINISHED; i++) {
+                Thread.sleep(50);
+            }
+            assertEquals(1, tests.look(made).report().runs());
+        }
+    }
+
     private static List<String> rows(Statement s) throws SQLException {
         List<String> out = new ArrayList<>();
         try (ResultSet r = s.executeQuery("SELECT * FROM deck_versions ORDER BY id")) {

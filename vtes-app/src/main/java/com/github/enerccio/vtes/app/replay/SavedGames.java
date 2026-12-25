@@ -90,6 +90,9 @@ public class SavedGames {
         if (game.turns() > 0) {
             b.append("turns\t").append(game.turns()).append('\n');
         }
+        if (game.recursions() > 0) {
+            b.append("recursions\t").append(game.recursions()).append('\n');
+        }
         b.append("result\t").append(game.result() == null ? "" : one(game.result())).append('\n');
         for (Deck d : game.decks()) {
             b.append("deck\t").append(one(d.name())).append('\t').append(csv(d.crypt())).append('\t')
@@ -248,6 +251,7 @@ public class SavedGames {
         boolean traitors = false;
         boolean draft = false;
         int turns = 0;
+        int recursions = 0;
         List<Deck> decks = new ArrayList<>();
         List<Bot> bots = new ArrayList<>();
         List<String> answers = new ArrayList<>();
@@ -279,6 +283,7 @@ public class SavedGames {
                 case "traitors" -> traitors = Boolean.parseBoolean(f[1]);
                 case "draft" -> draft = Boolean.parseBoolean(f[1]);
                 case "turns" -> turns = Integer.parseInt(f[1]);
+                case "recursions" -> recursions = Integer.parseInt(f[1]);
                 case "deck" -> decks.add(new Deck(f[1], ids(f[2]), ids(f[3])));
                 case "origin" -> {
                     int seat = Integer.parseInt(f[1]);
@@ -313,7 +318,7 @@ public class SavedGames {
             }
         }
         return new SavedGame(id, title, saved, version, seed, human, decks, bots,
-                answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
+                answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions);
     }
 
     private static String one(String s) {
