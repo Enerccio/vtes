@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.app.ui.decks;
 import com.github.enerccio.vtes.app.decks.Cards;
 import com.github.enerccio.vtes.app.decks.DeckImport;
 import com.github.enerccio.vtes.app.decks.DeckLink;
+import com.github.enerccio.vtes.app.products.CardLines;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.CardNames;
 import com.github.enerccio.vtes.engine.CardRegistry;
@@ -46,7 +47,9 @@ class ImportDialog extends Dialog {
         /** One list: the cards of a deck there is. */
         VERSION("New version from a list"),
         /** Every list's cards together: what the user owns. */
-        COLLECTION("Import into my collection");
+        COLLECTION("Import into my collection"),
+        /** Every list's cards together, in a cube or beside a booster's sets; a name on a line is a card too. */
+        PRODUCT("Add cards from a list");
 
         final String title;
 
@@ -67,8 +70,8 @@ class ImportDialog extends Dialog {
     private final TextArea text = new TextArea("Deck list");
     private final Div problem = new Div();
     private final VerticalLayout preview = new VerticalLayout();
-    private final Button read = new Button("Read", e -> readText());
-    private final Button save = new Button("Import", e -> save());
+    final Button read = new Button("Read", e -> readText());
+    final Button save = new Button("Import", e -> save());
     private final Button back = new Button("Back", e -> begin());
     private final VerticalLayout input;
 
@@ -89,7 +92,7 @@ class ImportDialog extends Dialog {
             name.setValue(list.name());
             name.setWidth("min(24em, 100%)");
             chosen.setVisible(!one);
-            name.setVisible(!one);
+            name.setVisible(!one && what != For.PRODUCT);
             HorizontalLayout head = new HorizontalLayout(chosen, name, counts);
             head.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
             head.setWrap(true);
@@ -117,7 +120,8 @@ class ImportDialog extends Dialog {
             byName.stream().filter(p -> !l.near().contains(p.id())).forEach(items::add);
             cards.setItems(items);
             cards.setItemLabelGenerator(ImportDialog::label);
-            cards.setPlaceholder("keep as an unknown card");
+            boolean several = items.size() > 1 && l.near().size() > 1 && items.get(0).name().equals(items.get(1).name());
+            cards.setPlaceholder(several ? "there are several: which one?" : "keep as an unknown card");
             cards.setClearButtonVisible(true);
             cards.setWidth("min(24em, 100%)");
             cards.addValueChangeListener(e -> {
@@ -134,7 +138,7 @@ class ImportDialog extends Dialog {
         private void count() {
             long unknown = list.lines().stream().filter(DeckList.Line::unknown).count();
             Deck whole = Cards.of(list).whole(list.name());
-            List<DeckRules.Problem> rules = what == For.COLLECTION ? List.of() : DeckRules.check(whole, registry);
+            List<DeckRules.Problem> rules = what == For.COLLECTION || what == For.PRODUCT ? List.of() : DeckRules.check(whole, registry);
             counts.setText(whole.crypt().size() + " crypt, " + whole.library().size() + " library"
                     + (unknown > 0 ? ", " + unknown + (unknown == 1 ? " line names" : " lines name") + " no card" : "")
                     + (rules.isEmpty() || unknown > 0 ? "" : ", not legal: " + rules.getFirst().text()));
@@ -151,17 +155,21 @@ class ImportDialog extends Dialog {
         setHeaderTitle(what.title);
         how.setItems(REPLACE, ADD);
         how.setValue(ADD);
-        how.setVisible(what == For.COLLECTION);
+        how.setVisible(what == For.COLLECTION || what == For.PRODUCT);
         setWidth("min(56em, 95vw)");
         text.setWidthFull();
         text.setHeight("18em");
         text.setPlaceholder("2x Name\n...");
-        text.setHelperText(what == For.COLLECTION
+        if (what == For.PRODUCT) {
+            text.setLabel("Cards");
+            text.setPlaceholder("Name\n2x Another name\n...");
+        }
+        text.setHelperText(what == For.PRODUCT ? "A card on each line, with a number in front when there are several; or any deck list" : what == For.COLLECTION
                 ? "The text export of VDB's inventory, or any deck list" : "The text export of VDB, Amaranth, Lackey or JOL, or a deck of the tournament winning deck archive; or a link of VDB's \"Deck-in-URL\"");
         Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> readFile(metadata.fileName(), bytes)));
         upload.setMaxFiles(one ? 1 : 200);
         upload.setMaxFileSize(20_000_000);
-        upload.setAcceptedFileTypes(one ? new String[]{".txt"} : new String[]{".txt", ".zip"});
+        upload.setAcceptedFileTypes(one || what == For.PRODUCT ? new String[]{".txt"} : new String[]{".txt", ".zip"});
         upload.setDropAllowed(true);
         upload.setWidthFull();
         upload.addFileRejectedListener(e -> problem(e.getErrorMessage()));
@@ -206,7 +214,7 @@ class ImportDialog extends Dialog {
         }
         try {
             DeckList linked = DeckLink.read(text.getValue(), registry);
-            show(linked != null ? List.of(linked) : DeckImport.read("Unnamed deck", text.getValue(), registry), "the text");
+            show(linked != null ? List.of(linked) : DeckImport.read("Unnamed deck", what == For.PRODUCT ? CardLines.list(text.getValue(), registry) : text.getValue(), registry), "the text");
         } catch (IOException e) {
             problem(e.getMessage());
         }
@@ -214,7 +222,7 @@ class ImportDialog extends Dialog {
 
     private void readFile(String name, byte[] bytes) {
         try {
-            show(DeckImport.read(name, bytes, registry), name);
+            show(what == For.PRODUCT ? DeckImport.read(name, CardLines.list(DeckImport.text(bytes), registry), registry) : DeckImport.read(name, bytes, registry), name);
         } catch (IOException e) {
             problem(e.getMessage());
         } catch (RuntimeException e) {
@@ -252,7 +260,7 @@ class ImportDialog extends Dialog {
         back.setVisible(read);
         save.setVisible(read);
         save.setEnabled(chosen > 0);
-        save.setText(one ? "Save as a new version" : what == For.COLLECTION ? "Import the cards" : chosen == 1 ? "Import the deck" : "Import " + chosen + " decks");
+        save.setText(one ? "Save as a new version" : what == For.PRODUCT ? "Put them in" : what == For.COLLECTION ? "Import the cards" : chosen == 1 ? "Import the deck" : "Import " + chosen + " decks");
     }
 
     private void save() {

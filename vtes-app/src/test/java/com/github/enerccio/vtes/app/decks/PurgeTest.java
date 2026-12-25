@@ -8,9 +8,12 @@ import com.github.enerccio.vtes.app.cards.CustomCard;
 import com.github.enerccio.vtes.app.cards.CustomCardService;
 import com.github.enerccio.vtes.app.cards.Skeleton;
 import com.github.enerccio.vtes.app.players.PlayerService;
+import com.github.enerccio.vtes.app.products.Contents;
+import com.github.enerccio.vtes.app.products.ProductService;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.trials.Trials;
 import com.github.enerccio.vtes.bots.DeckTrial;
+import com.github.enerccio.vtes.engine.draft.ProductPlan;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -62,6 +65,7 @@ class PurgeTest {
         app.bean(LinkService.class).create(deck, null, new LinkService.Tells(true, true, List.of(card.getNumber())));
         app.bean(CollectionService.class).set(c);
         String player = app.bean(PlayerService.class).create(new PlayerService.Sheet("Player of " + who, Bot.CLAUDE, null, null, true)).getUuid();
+        app.bean(ProductService.class).create("Cube of " + who, null, Contents.of(ProductPlan.cube(Map.of(card.getNumber(), 2), 11)));
         return new Made(deck, player);
     }
 
@@ -77,14 +81,14 @@ class PurgeTest {
         Map<String, Integer> out = new LinkedHashMap<>();
         try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + data.resolve("vtes.sqlite")); Statement s = c.createStatement()) {
             for (String t : List.of("users", "decks", "deck_versions", "collections", "deck_trials", "deck_talks", "deck_links", "custom_cards", "custom_card_versions", "computer_players",
-                    "player_memories")) {
+                    "player_memories", "draft_products")) {
                 try (ResultSet r = s.executeQuery("SELECT count(*) FROM " + t)) {
                     out.put(t, r.getInt(1));
                 }
             }
             for (String[] ref : new String[][]{{"decks", "userId", "users"}, {"deck_versions", "deckId", "decks"}, {"collections", "userId", "users"}, {"deck_trials", "userId", "users"},
                     {"deck_trials", "deckId", "decks"}, {"deck_talks", "userId", "users"}, {"deck_talks", "deckId", "decks"}, {"deck_links", "deckId", "decks"}, {"custom_cards", "userId", "users"},
-                    {"custom_card_versions", "cardId", "custom_cards"}, {"computer_players", "userId", "users"}, {"player_memories", "userId", "users"},
+                    {"custom_card_versions", "cardId", "custom_cards"}, {"computer_players", "userId", "users"}, {"player_memories", "userId", "users"}, {"draft_products", "userId", "users"},
                     {"player_memories", "playerId", "computer_players"}}) {
                 try (ResultSet r = s.executeQuery("SELECT count(*) FROM " + ref[0] + " WHERE " + ref[1] + " IS NULL OR " + ref[1] + " NOT IN (SELECT id FROM " + ref[2] + ")")) {
                     assertEquals(0, r.getInt(1), ref[0] + "." + ref[1]);

@@ -32,6 +32,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.Predicate;
@@ -93,6 +94,9 @@ class CardFinder extends VerticalLayout {
     private final Select<Custom> custom = new Select<>();
     private final Div filters = new Div();
     private List<Ir.CardProgram> shown = List.of();
+    /** Told how many cards are found. */
+    private IntConsumer everything = n -> {
+    };
 
     /** @param count how many there are, for the column with the buttons, called {@code title} */
     CardFinder(CardSearch search, String title, ToIntFunction<Ir.CardProgram> count, Host host) {
@@ -185,6 +189,20 @@ class CardFinder extends VerticalLayout {
         }
     }
 
+    /** A button that takes every card found. */
+    void all(Function<Integer, String> label, Consumer<List<Ir.CardProgram>> todo) {
+        Button b = new Button("", e -> todo.accept(shown));
+        b.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
+        everything = n -> {
+            b.setText(label.apply(n));
+            b.setEnabled(n > 0);
+        };
+        everything.accept(shown.size());
+        Div line = new Div(found, b);
+        line.addClassName("found-line");
+        addComponentAtIndex(indexOf(grid), line);
+    }
+
     void focusName() {
         name.focus();
     }
@@ -247,6 +265,7 @@ class CardFinder extends VerticalLayout {
         List<Predicate<Ir.CardProgram>> also = conditions.entrySet().stream().filter(e -> e.getKey().getValue()).map(Map.Entry::getValue).toList();
         shown = search.find(q).stream().filter(p -> also.stream().allMatch(a -> a.test(p))).toList();
         grid.setItems(new ArrayList<>(shown));
+        everything.accept(shown.size());
         found.setText(shown.size() == 1 ? "1 card" : shown.size() + " cards");
     }
 

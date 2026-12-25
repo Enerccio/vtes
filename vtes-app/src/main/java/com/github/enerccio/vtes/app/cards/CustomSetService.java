@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.engine.Rarity;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The users' sets of their own cards. A card is in one set at most. The number of a card and the size of its set are counted from the order, never
@@ -27,6 +28,15 @@ public interface CustomSetService extends OwnedService<CustomSet, CustomSetRepos
     record Shown(String uuid, String name, String abbreviation, String symbol, String owner, boolean mine, List<Published> cards) {
     }
 
+    /**
+     * A set whose cards can be opened from boosters.
+     *
+     * @param owner null for the user's own
+     * @param cards the numbers of its cards in their order, each with its rarity or null; of a set of others only the cards the user may use
+     */
+    record Rated(String uuid, String name, String owner, Map<Integer, Rarity> cards) {
+    }
+
     // ---- reading ------------------------------------------------------------------------------------------------
 
     /** The sets of the current user, by name. */
@@ -43,6 +53,9 @@ public interface CustomSetService extends OwnedService<CustomSet, CustomSetRepos
 
     /** The set behind a link: the current user's own, or a shared one; null for any other. */
     Shown visible(String uuid) throws Exception;
+
+    /** The user's own sets, by name, then those {@link #shared}, with the rarities of their cards. */
+    List<Rated> rated() throws Exception;
 
     // ---- changing -----------------------------------------------------------------------------------------------
 

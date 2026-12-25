@@ -12,13 +12,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 import java.util.stream.Collectors;
 
 public class CustomSetServiceImpl extends OwnedServiceImpl<CustomSet, CustomSetRepository> implements CustomSetService {
@@ -86,6 +89,27 @@ public class CustomSetServiceImpl extends OwnedServiceImpl<CustomSet, CustomSetR
     public Shown visible(String uuid) throws Exception {
         CustomSet s = uuid == null ? null : find(find(uuid));
         return s == null || s.isDeleted() || s.getOwner() == null || s.getOwner().isDeleted() || !isMine(s) && !s.isShared() ? null : shown(s, usable());
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Rated> rated() throws Exception {
+        List<Rated> out = new ArrayList<>();
+        for (Counted c : own()) {
+            out.add(rated(c.set(), null, n -> true));
+        }
+        List<Shown> shared = shared();
+        for (Shown s : shared) {
+            Set<Integer> usable = s.cards().stream().map(Published::number).collect(Collectors.toSet());
+            out.add(rated(find(find(s.uuid())), s.owner(), usable::contains));
+        }
+        return List.copyOf(out);
+    }
+
+    private Rated rated(CustomSet s, String owner, IntPredicate which) throws Exception {
+        Map<Integer, Rarity> cards = new LinkedHashMap<>();
+        getRepository().cards(s).stream().filter(c -> which.test(c.getNumber())).forEach(c -> cards.put(c.getNumber(), c.getRarity()));
+        return new Rated(s.getUuid(), s.getName(), owner, Collections.unmodifiableMap(cards));
     }
 
     private Map<Integer, Published> usable() throws Exception {

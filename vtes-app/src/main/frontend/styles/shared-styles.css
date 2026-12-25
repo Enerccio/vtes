@@ -2094,3 +2094,167 @@ circle.trial-others, rect.trial-lost {
         white-space: nowrap;
     }
 }
+
+/* Cubes and boosters (ui.decks.ProductsView, ProductView) */
+.product-list .set-link {
+    max-width: min(30em, 100%);
+    box-sizing: border-box;
+}
+
+.product-page {
+    overflow-y: auto;
+}
+
+.product-page > * {
+    flex-shrink: 0;
+    max-width: 100%;
+}
+
+.product-page > .product-tabs {
+    flex: 1 0 30em !important;
+    min-height: 0;
+}
+
+.product-tabs > [tab] {
+    padding-top: var(--lumo-space-s);
+    box-sizing: border-box;
+}
+
+.product-cards > vaadin-split-layout {
+    min-height: 0;
+}
+
+.product-list-part {
+    padding-inline: var(--lumo-space-s) !important;
+    box-sizing: border-box;
+}
+
+.product-list-part > .set-chosen {
+    flex-shrink: 0;
+}
+
+.found-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.unknown-lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-l);
+    max-height: 9em;
+    overflow-y: auto;
+}
+
+.rarity-changed {
+    border-radius: var(--lumo-border-radius-m);
+    box-shadow: inset 0 0 0 1px var(--lumo-primary-color-50pct);
+}
+
+.slots {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+}
+
+.slot {
+    padding: var(--lumo-space-xs) var(--lumo-space-m) var(--lumo-space-s);
+    border: 1px solid var(--lumo-contrast-20pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.slot-line, .slots-foot, .slots > .slot:has(> vaadin-integer-field) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--lumo-space-m);
+}
+
+.slots-foot {
+    align-items: center;
+}
+
+.slot-count {
+    width: 5em;
+}
+
+.slot-from {
+    width: min(16em, 100%);
+}
+
+.slot-rarity {
+    width: 12em;
+}
+
+.slot-kind {
+    width: 10em;
+}
+
+.booster-panel h3 {
+    margin: var(--lumo-space-m) 0 var(--lumo-space-s);
+}
+
+.booster-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(min(9em, 29vw), 1fr));
+    gap: var(--lumo-space-s);
+}
+
+.booster-tiles .card-tile {
+    cursor: pointer;
+    font-size: var(--lumo-font-size-s);
+}
+
+.booster-tiles .deck-facts {
+    margin-inline-start: 0;
+}
+
+.product-checks > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    margin-top: var(--lumo-space-m);
+}
+
+.check-tables {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 var(--lumo-space-xl);
+}
+
+.product-checks h3 {
+    margin: var(--lumo-space-s) 0 0;
+}
+
+.check-table table {
+    border-collapse: collapse;
+}
+
+.check-table th, .check-table td {
+    padding: 1px var(--lumo-space-s);
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.check-table th:first-child, .check-table td:first-child {
+    padding-inline-start: 0;
+    text-align: start;
+}
+
+.check-lacking {
+    color: var(--lumo-error-text-color);
+}
+
+/* the tab's content gets the whole window once the page is scrolled to it */
+@media (max-width: 900px) {
+    .product-page > .product-tabs {
+        flex-basis: calc(100dvh - 9em) !important;
+    }
+
+    .unknown-lines {
+        max-height: 6em;
+    }
+}

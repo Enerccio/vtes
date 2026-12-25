@@ -8,10 +8,10 @@ import com.vaadin.flow.component.html.Div;
 import java.util.function.Consumer;
 
 /** The rarities as one button each, of which one is pressed. */
-class Rarities extends Div {
+public class Rarities extends Div {
 
     /** @param now the one that is pressed; {@code chosen} is told null for none */
-    Rarities(Rarity now, boolean pressed, Consumer<Rarity> chosen) {
+    public Rarities(Rarity now, boolean pressed, Consumer<Rarity> chosen) {
         addClassName("rarities");
         for (Rarity r : Rarity.values()) {
             add(button(String.valueOf(r.code()), r.word(), pressed && r == now, () -> chosen.accept(r)));
@@ -29,7 +29,7 @@ class Rarities extends Div {
     }
 
     /** The rarity of a key, for the keys C, U, R, V and N. */
-    static Rarity of(String key) {
+    public static Rarity of(String key) {
         for (Rarity r : Rarity.values()) {
             if (key.equalsIgnoreCase(String.valueOf(r.code()))) {
                 return r;

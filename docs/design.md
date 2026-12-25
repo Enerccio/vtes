@@ -4740,6 +4740,10 @@ For a card with a custom id (`CardRegistry.custom`):
 
 An official card's failure is a fault of the engine or of the script and is thrown, so that the tests find it.
 
+### Opening products for a draft (Design)
+`engine.draft` is beside the kernel: it knows card ids, sets and rarities and no game. A `ProductPlan` (a cube, or boosters by slots) with a `CardStock` (the cards and sets there are for a user) becomes a `Product`, which
+opens boosters from a seed with the engine's `Rng`, so a table can be dealt again on any machine. What a booster of an official set had in it is data (`boosters.txt`, with its sources). `docs/draft.md` has the rest.
+
 ### ENGINE-CONV-045: draft effects (Convention)
 The rulebook has no draft text (`docs/draft.md`). In a game with draft effects (`Game.draftEffects`):
 - **It is one more way to play the card**, chosen as it is played, like a mode. A minion that can use the card's own modes can use it too when it meets its requirement.

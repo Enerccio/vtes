@@ -70,7 +70,7 @@ class MigrationTest {
 
     /** A database that has been used for long, upgraded in one go or after an upgrade that ended half way: every row is as it was, and new ones find free ids. */
     @ParameterizedTest
-    @ValueSource(ints = {4, 5, 6, 7, 8, 9, 10, 11, 12})
+    @ValueSource(ints = {4, 5, 6, 7, 8, 9, 10, 11, 12, 13})
     void manyRowsComeAlong(int already) throws Exception {
         String url = "jdbc:sqlite:" + data.resolve("vtes.sqlite");
         Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target("4").load().migrate();
@@ -193,6 +193,30 @@ class MigrationTest {
             sets.add(set, List.of("c-2"));
             assertEquals(List.of("Old Card", "Thrown"), sets.cards(set).stream().map(o -> o.card().getName()).toList());
             assertEquals(1, cards.publish("c-1", null).getNumber(), "nothing on its picture is another");
+        }
+    }
+
+    /** A database of version 13 with a set of cards: the set is as it was, and products can be made of it. */
+    @Test
+    void theSetsOfVersion13ComeAlong() throws Exception {
+        String url = "jdbc:sqlite:" + data.resolve("vtes.sqlite");
+        Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target("13").load().migrate();
+        String script = "card 1000000 \"Old Card\" { traits { type: [MASTER] text: \"Gain 1 pool.\" } effect { gain_pool(you, 1) } }";
+        try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement()) {
+            s.execute("INSERT INTO users (id, is_deleted, uuid, isAdmin, login) VALUES (1, 0, 'u-1', 1, 'anna')");
+            s.execute("INSERT INTO custom_card_sets (id, creation, is_deleted, modification, uuid, userId, name, shared) VALUES (1, 1000, 0, 2000, 's-1', 1, 'Old set', 0)");
+            s.execute("INSERT INTO custom_cards (id, creation, is_deleted, modification, uuid, userId, number, name, crypt, shared, draft, setId, position, rarity) VALUES"
+                    + " (1, 1000, 0, 2000, 'c-1', 1, 1000000, 'Old Card', 0, 0, '" + script + "', 1, 1, 'RARE')");
+            s.execute("INSERT INTO custom_card_versions (id, creation, is_deleted, modification, uuid, cardId, number, name, script, hash) VALUES"
+                    + " (1, 1000, 0, 1000, 'cv-1', 1, 1, 'Old Card', '" + script + "', 'h')");
+        }
+        try (AppContext app = new AppContext(data)) {
+            app.as(app.bean(UserService.class).findByName("anna"));
+            var products = app.bean(com.github.enerccio.vtes.app.products.ProductService.class);
+            var plan = com.github.enerccio.vtes.engine.draft.ProductPlan.boosters(List.of(new com.github.enerccio.vtes.engine.draft.ProductPlan.Slot(1,
+                    com.github.enerccio.vtes.engine.draft.ProductPlan.Pool.set("s-1", com.github.enerccio.vtes.engine.Rarity.RARE))));
+            String made = products.create("Of the old set", null, com.github.enerccio.vtes.app.products.Contents.of(plan)).getUuid();
+            assertEquals(List.of(List.of(1_000_000)), app.bean(com.github.enerccio.vtes.app.products.Products.class).product(made).open(1, 1));
         }
     }
 

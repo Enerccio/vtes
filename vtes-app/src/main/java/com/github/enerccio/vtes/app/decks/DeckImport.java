@@ -85,7 +85,7 @@ public final class DeckImport {
     }
 
     /** UTF-8, else the Windows encoding older programs write. */
-    private static String text(byte[] b) {
+    public static String text(byte[] b) {
         try {
             return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(b)).toString();
         } catch (CharacterCodingException e) {

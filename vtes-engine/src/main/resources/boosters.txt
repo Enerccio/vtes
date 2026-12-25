@@ -1,0 +1,27 @@
+# The boosters of the official sets: set, what is in one, where that is from (W the table of en.wikipedia.org/wiki/Vampire:_The_Eternal_Struggle, V the set's page of www.vekn.net/card-lists, read 2026-12-25), and what is not from there.
+# A slot: a number of cards, rarities (C U R V; U+R is one sheet with both), "crypt" or "library" when only these; +BL cards that are in the set BL too, -BL those that are not; "1 in 4: a else b" a chance.
+Jyhad	11 C, 4 V, 3 U, 1 R	W	
+VTES	11 C, 4 V, 3 U, 1 R	W	
+DS	8 C, 4 V, 3 U	W	
+AH	6 C, 4 V, 2 U+R	W	
+Sabbat	16 C, 5 V, 5 U, 2 R	W	
+SW	5 C library, 1 C crypt, 2 U crypt, 2 U library, 1 R	W, V	The first printing: later ones had 4 common and 3 uncommon cards. How many of the 3 vampires were common ones is a guess.
+FN	7 C, 3 U, 1 R	W, V	
+BL	7 C, 3 U, 1 R	W, V	
+CE	5 C, 3 V, 2 U, 1 R	W, V	
+Anarchs	7 C, 3 U, 1 R	W, V	
+BH	7 C, 3 U, 1 R	W, V	
+Gehenna	7 C, 3 U, 1 R	W, V	
+KMW	7 C, 3 U, 1 R	W, V	
+LoB	7 C, 3 U, 1 in 4: 1 R +BL else R -BL	W, V	A rare card that was in Bloodlines comes once in four boosters.
+NoR	6 C, 3 U, 1 R	W, V	The rules card that was in each booster is left out.
+Third	5 C, 3 V, 2 U, 1 R	W, V	
+SoC	7 C, 3 V, 1 R	W, V	
+LotN	7 C, 3 U, 1 R	W, V	
+TR	7 C, 3 U, 1 R	W, V	
+KoT	5 C, 3 V, 2 U, 1 R	W, V	
+EK	7 C, 3 U, 1 R	W, V	
+HttB	7 C, 3 U, 1 R	W, V	
+DM	8 C library, 3 C crypt		There were no boosters of this set. These are a guess, after those of the small sets before it.
+TU	8 C library, 3 C crypt		There were no boosters of this set. These are a guess, after those of the small sets before it.
+AU	8 C library, 3 C crypt		There were no boosters of this set. These are a guess, after those of the small sets before it.

@@ -4,6 +4,8 @@ import com.github.enerccio.vtes.dsl.CardScripts;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import org.junit.jupiter.api.Test;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTimeout;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -257,9 +259,14 @@ class CustomCardsTest {
 
     // ---- too much work (ENGINE-CONV-043) ------------------------------------------------------------------------------------
 
-    /** Plays it, and expects its game to end soon with the card named; its answers lead to the same place again. */
+    /**
+     * Plays it, and expects its game to end soon with the card named; its answers lead to the same place again. "Soon" is the time this thread
+     * computes, two games within 2 s each: how long it waits for a busy machine says nothing about the game.
+     */
     private static void stops(Ir.CardProgram p, String why) {
-        assertTimeout(Duration.ofSeconds(4), () -> { // two games, each within 2 s
+        assertTimeoutPreemptively(Duration.ofMinutes(1), () -> {
+            ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+            long begun = threads.getCurrentThreadCpuTime();
             Scenario s = play(p);
             GameStopped e = assertThrows(GameStopped.class, () -> s.run("Anna: " + p.name()));
             assertEquals(ID, e.card());
@@ -277,6 +284,8 @@ class CustomCardsTest {
             assertEquals(e.getMessage(), other.getMessage());
             assertEquals(s.g.log(), again.log());
             assertEquals(s.g.workDone(), again.workDone());
+            long took = (threads.getCurrentThreadCpuTime() - begun) / 1_000_000;
+            assertTrue(took < 4_000, took + " ms");
         });
     }
 

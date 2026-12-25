@@ -43,6 +43,7 @@
         <class>com.github.enerccio.vtes.app.cards.CustomCardNumber</class>
         <class>com.github.enerccio.vtes.app.players.ComputerPlayer</class>
         <class>com.github.enerccio.vtes.app.players.PlayerMemory</class>
+        <class>com.github.enerccio.vtes.app.products.StoredProduct</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

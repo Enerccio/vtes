@@ -1,6 +1,6 @@
 # Draft
 
-A plan, of which the sets of custom cards, the rarities and the draft effects are built. Left is the **draft** itself in the web app.
+A plan, of which the sets of custom cards, the rarities, the draft effects and the products (cubes and boosters) are built. Left is the **draft** itself in the web app.
 It needs **sets with an order and rarities**, which official and custom cards have.
 
 ## Sets of custom cards
@@ -58,7 +58,7 @@ Texts written for older rules (tapping, "damage" without a kind, cards replaced 
 
 ## The draft
 
-1. **A product**: what is opened. For official sets, boosters by the rarities of the set; the others are made by users, see below. A new product needs only its list and, where
+1. **A product** (built): what is opened. For official sets, boosters by the rarities of the set; the others are made by users, see below. A new product needs only its list and, where
    it has them, its draft effects.
 2. **The table**: seats for people and computer players, boosters opened from a seed, one pick at a time, the rest passed on, the direction turning with each booster. A pick has an
    optional time limit. The draft is saved after each pick and can be carried on.
@@ -68,12 +68,30 @@ Texts written for older rules (tapping, "damage" without a kind, cards replaced 
 
 ## Cubes and boosters of one's own
 
+Built: `/products` ("Draft" in the header) lists the user's own, those that others share and the ready ones of the official sets; `/products/<uuid>` (`/products/official:<set>`) is one of them.
+
 A page where a user makes products from official cards and custom ones, private or shared like decks:
 
 - **A cube**: a list of cards with their numbers of copies, filled by the card search, from a set, a deck or a pasted list. Boosters are dealt from it without replacement.
 - **Boosters**: slots (`7 common, 3 uncommon, 1 rare, 4 vampire`), each filled from a rarity, a set, a card type or a list of cards; a slot can have a chance (`1 in 8: a promo`).
   A card's rarity is the one of its set and can be changed for the product.
 - **Checks as it is written**: enough cards for the number of seats; how many crypt cards a player sees, and whether their clans and Disciplines meet library cards that can use them.
+
+How it is made:
+
+- **The model** is plain Java in the engine (`engine.draft`), for the app and the bots: `ProductPlan` is what its maker wrote (a cube's copies, size and least crypt of a booster; the slots of boosters, each a
+  `Pool` of a set, of the product's own cards or of a list, by rarity, crypt or library and type, with a chance and what stands there otherwise; rarities changed for the product). `CardStock` says which cards and sets
+  there are for a user, custom ones too. `plan.product(name, stock)` is the `Product`: `open(boosters, seed)` gives lists of card ids, the same ones for the same seed on every machine (`Rng`), `table(seats, each, seed)` the
+  boosters of each seat. A slot takes a card as often as the set's sheet has it, and a booster has no card twice while its pools have others.
+- **Official boosters**: `boosters.txt` in the engine's resources, a line for each of the 25 sets with rarities, with where its composition is from and what of it is a guess; `OfficialBoosters` reads it. Cards without
+  a script are never opened, and the page names them.
+- **Checks**: `ProductCheck` (bots) on the numbers to be expected at the table, `LimitedRules` for the least numbers below. A library card that no crypt card of the product can use as printed is named with what it needs and
+  with the cards that may give it; a switch says whether draft effects count.
+- **Kept** by the app (`app.products`, table `draft_products`, V14) as JSON, with the lines of a pasted list that name no card. Rights are those of decks: private or shared with everybody, a trash. Who opens a shared product
+  gets it without the custom cards they may not use, and is told how many; its maker is told which cards are not shared.
+- **A list** is read by `CardLines` and `DeckImport`: a name on each line, with a number before or after it, or any deck list. A name that is not known, or that several vampires have, is shown to choose from, and else stays with the
+  product as an unknown line.
+- **A file** (`Contents.file`) has a product whole, for another copy of the app; "As text" writes its cards as a deck list.
 
 ## Testing a product
 
@@ -152,7 +170,7 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 1 (built) | Sets of custom cards: name, order, rarity, symbol, the printed lines; import from the card maker |
 | 2 (built) | `draft` in the language, the switch in the engine, the texts that repeat a mode |
 | 3 (built) | The other draft effects: the 96 of their own |
-| 4 | Products: official boosters, cubes and boosters of one's own |
+| 4 (built) | Products: official boosters, cubes and boosters of one's own |
 | 5 | Tournaments: seating, rounds, final, standings; for decks that exist already |
 | 6 | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |
 | 7 | The draft for a person with computer players, saved after each pick; the deck from it; the games |

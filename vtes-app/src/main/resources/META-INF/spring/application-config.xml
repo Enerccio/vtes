@@ -370,6 +370,19 @@
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" ref="customCardService" />
     </bean>
+    <!-- the users' products for drafts, and all products a user can open -->
+    <bean id="productRepository" class="com.github.enerccio.vtes.app.products.JpaProductRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="productService" class="com.github.enerccio.vtes.app.products.ProductServiceImpl">
+        <property name="repository" ref="productRepository" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.products.Products">
+        <constructor-arg index="0" ref="productService" />
+        <constructor-arg index="1" ref="customCards" />
+        <constructor-arg index="2" ref="customSetService" />
+        <constructor-arg index="3" ref="user" />
+    </bean>
     <bean id="scriptHelp" class="com.github.enerccio.vtes.app.cards.ScriptHelp">
         <constructor-arg ref="cardLibrary" />
     </bean>

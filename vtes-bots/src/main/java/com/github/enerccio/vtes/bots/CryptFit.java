@@ -173,11 +173,11 @@ final class CryptFit {
 
     /** With the crypt as printed; what those who can't play it lack goes into {@code open}. */
     private Fit printed(Ir.CardProgram c, Map<Ir.CardProgram, List<Way>> open) {
-        boolean minionless = c.traits().types().stream().allMatch(t -> t == CardType.MASTER || t == CardType.EVENT);
         Map<Ir.CardProgram, List<String>> players = new LinkedHashMap<>();
         List<Way> ways = new ArrayList<>();
         boolean anyone = false;
         for (Ir.ModeProgram m : modes(c)) {
+            boolean minionless = traits(c, m).types().stream().allMatch(t -> t == CardType.MASTER || t == CardType.EVENT);
             anyone |= !verdict(c, m, Minion.PLAIN).unmet() && (minionless || minions.stream().anyMatch(Minion::vampire));
             for (Minion v : minions) {
                 Verdict r = verdict(c, m, v);
@@ -223,7 +223,7 @@ final class CryptFit {
                 List<Gift> just = giving.stream().filter(g -> !g.any().isEmpty()).toList();
                 List<String> givers = (just.isEmpty() ? giving : just).stream().map(g -> g.from().name()).distinct().toList();
                 if (n.kind() == Kind.SECT && n.any().contains("Anarch") && way.who().vampire() && way.who().titles().isEmpty()) {
-                    by.add("becoming Anarch");
+                    by.add(BECOMING_ANARCH);
                     givers = just.stream().map(g -> g.from().name()).distinct().toList();
                 } else if (givers.isEmpty()) {
                     all = false;
@@ -268,10 +268,17 @@ final class CryptFit {
 
     // ---- one mode, one minion -----------------------------------------------------------------------------------
 
+    /** What helps a vampire that has to be an Anarch. */
+    static final String BECOMING_ANARCH = "becoming Anarch";
     private static final String SUPERIOR = " at superior";
 
     private static List<Ir.ModeProgram> modes(Ir.CardProgram c) {
         return c.modes().isEmpty() ? List.of(new Ir.ModeProgram(Ir.Selector.BASIC, List.of(), null, List.of(), List.of(), List.of(), List.of(), null)) : c.modes();
+    }
+
+    /** The card as it is in this mode: a draft effect may ask for something else, or be of another type. */
+    private static Ir.Traits traits(Ir.CardProgram c, Ir.ModeProgram m) {
+        return m.traits() == null ? c.traits() : m.traits();
     }
 
     private static String name(Ir.ModeProgram m) {
@@ -280,7 +287,7 @@ final class CryptFit {
     }
 
     private Verdict verdict(Ir.CardProgram c, Ir.ModeProgram m, Minion v) {
-        Ir.Traits t = c.traits();
+        Ir.Traits t = traits(c, m);
         if (t.types().contains(CardType.ALLY)) {
             String first = t.text().split("\\.", 2)[0].toLowerCase(Locale.ROOT);
             if (v.recruits().stream().anyMatch(first::contains)) {
