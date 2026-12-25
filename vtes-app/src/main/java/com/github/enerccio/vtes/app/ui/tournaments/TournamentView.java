@@ -58,6 +58,8 @@ public class TournamentView extends VerticalLayout {
     private final Button carryOn = new Button("Carry on", VaadinIcon.FORWARD.create(), e -> carryOn());
     private final Button delete = new Button("Delete", VaadinIcon.TRASH.create(), e -> delete());
     private final Checkbox shared = new Checkbox("Share with every user");
+    /** To the draft its decks are from. */
+    private final Anchor draft = new Anchor("drafts", "The draft of these decks");
     private final Div standings = new Div();
     private final Div rounds = new Div();
     private String id;
@@ -86,9 +88,10 @@ public class TournamentView extends VerticalLayout {
         });
         Anchor back = new Anchor("tournaments", "All tournaments");
         back.getElement().setAttribute("router-link", true);
+        draft.getElement().setAttribute("router-link", true);
         todo.setWrap(true);
         todo.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
-        HorizontalLayout buttons = new HorizontalLayout(stop, carryOn, shared, delete, back);
+        HorizontalLayout buttons = new HorizontalLayout(stop, carryOn, shared, delete, draft, back);
         buttons.setWrap(true);
         buttons.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         standings.addClassName("tournament-standings");
@@ -128,8 +131,11 @@ public class TournamentView extends VerticalLayout {
         Shown s = shown;
         Event.Plan plan = s.sheet().plan();
         title.setText(s.stored().getName());
-        facts.setText(plan.players() + " players \u00b7 " + plan.rounds() + " rounds" + (plan.hasFinal() ? " and a final" : "") + " \u00b7 a game ends after " + plan.limit() + " rounds of its table"
+        boolean single = s.sheet().single();
+        facts.setText(plan.players() + " players \u00b7 " + (single ? "one game" : plan.rounds() + " rounds" + (plan.hasFinal() ? " and a final" : "")) + " \u00b7 a game ends after " + plan.limit() + " rounds of its table"
                 + (s.sheet().draft() ? " \u00b7 draft effects" : "") + (s.mine() ? "" : " \u00b7 by " + s.stored().getOwner().getLogin()));
+        draft.setVisible(s.mine() && s.sheet().drafted() != null);
+        draft.setHref("drafts/" + s.sheet().drafted());
         String stage = TournamentsView.stage(s);
         now.setText(Character.toUpperCase(stage.charAt(0)) + stage.substring(1) + ".");
         bar.setVisible(s.stage() != Stage.FINISHED);
@@ -167,7 +173,7 @@ public class TournamentView extends VerticalLayout {
             if (shown.progress().out() == shown.yours().round()) {
                 todo.add(new Span("You are out of your game: the bots finish it."));
             } else {
-                Button play = new Button(shown.event().last(shown.yours().round()) ? "Play the final" : "Play your game of round " + shown.yours().round(), VaadinIcon.PLAY_CIRCLE.create(),
+                Button play = new Button(shown.sheet().single() ? "Play the game" : shown.event().last(shown.yours().round()) ? "Play the final" : "Play your game of round " + shown.yours().round(), VaadinIcon.PLAY_CIRCLE.create(),
                         e -> UI.getCurrent().navigate("play", com.vaadin.flow.router.QueryParameters.of("tournament", id)));
                 play.addThemeVariants(ButtonVariant.PRIMARY);
                 todo.add(play);
@@ -178,7 +184,7 @@ public class TournamentView extends VerticalLayout {
 
     /** A player with their deck. */
     private String player(int p) {
-        return shown.sheet().name(p) + " with " + deck(p);
+        return shown.sheet().name(p) + (shown.sheet().drafted() == null ? " with " + deck(p) : "");
     }
 
     private String deck(int p) {
@@ -189,6 +195,7 @@ public class TournamentView extends VerticalLayout {
     private Component who(int p) {
         Span deck = new Span(deck(p));
         deck.addClassName("deck-facts");
+        deck.setVisible(shown.sheet().drafted() == null); // a drafted deck is called like its player
         Span name = new Span(shown.sheet().name(p));
         if (shown.sheet().players().get(p).bot() == null) {
             name.addClassName("tournament-you");
@@ -254,7 +261,7 @@ public class TournamentView extends VerticalLayout {
         if (all.isEmpty()) {
             tables.add(new Span("In the final: " + String.join(", ", e.finalists().stream().map(this::player).toList()) + "."));
         }
-        return new Div(new H3(e.last(r) ? "Final" : "Round " + r), tables);
+        return new Div(new H3(shown.sheet().single() ? "The game" : e.last(r) ? "Final" : "Round " + r), tables);
     }
 
     private Component table(Event.Table t) {

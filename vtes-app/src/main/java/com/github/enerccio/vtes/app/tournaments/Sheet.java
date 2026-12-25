@@ -18,8 +18,10 @@ import java.util.stream.IntStream;
  *
  * @param draft draft effects can be used
  * @param cards the scripts of the custom cards in its decks and plans, by number
+ * @param recursions of limited play ({@link com.github.enerccio.vtes.engine.Game#recursions}), 0 for decks of any other kind
+ * @param drafted the uuid of the draft its decks are from, or null
  */
-public record Sheet(Event.Plan plan, boolean draft, List<Player> players, Map<Integer, String> cards) {
+public record Sheet(Event.Plan plan, boolean draft, List<Player> players, Map<Integer, String> cards, int recursions, String drafted) {
 
     static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
@@ -40,6 +42,15 @@ public record Sheet(Event.Plan plan, boolean draft, List<Player> players, Map<In
     public Sheet {
         players = List.copyOf(players);
         cards = Map.copyOf(cards);
+    }
+
+    Sheet(Event.Plan plan, boolean draft, List<Player> players, Map<Integer, String> cards) {
+        this(plan, draft, players, cards, 0, null);
+    }
+
+    /** It is a single game, not a tournament. */
+    public boolean single() {
+        return plan.games() == 1;
     }
 
     /** The person's number, -1 for none. */

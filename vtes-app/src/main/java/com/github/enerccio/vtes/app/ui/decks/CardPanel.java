@@ -43,7 +43,7 @@ class CardPanel extends Div {
             custom.addClassName("deck-owned");
             add(custom);
         }
-        Div text = new Div(p.traits().text());
+        Div text = new Div(p.says());
         text.addClassName("card-text");
         add(text);
         printed(p.id());

@@ -100,7 +100,7 @@ class ProductViewTest {
     @Test
     void theListHasYoursAndTheOfficialOnes() throws Exception {
         service.create("My cube", null, Contents.of(ProductPlan.cube(Map.of(BLOOD_DOLL, 3), 11)));
-        List<String> links = all(new ProductsView(), Anchor.class).stream().map(a -> a.getElement().getTextRecursively()).toList();
+        List<String> links = all(new ProductsView(), Anchor.class).stream().filter(a -> a.getHref().startsWith("products/")).map(a -> a.getElement().getTextRecursively()).toList();
         assertEquals(26, links.size());
         assertEquals("My cubeCube, 3 cards, 1 different", links.getFirst());
         assertTrue(links.contains("Gehenna (2004)7 common, 3 uncommon, 1 rare"), links.toString());

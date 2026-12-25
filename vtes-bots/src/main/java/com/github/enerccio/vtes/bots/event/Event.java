@@ -31,16 +31,17 @@ public final class Event {
 
     /**
      * @param players how many, as {@link Seatings#players} allows
-     * @param rounds  before the final
+     * @param rounds  before the final; one is a game by itself, for a single table of five or four
      * @param limit   the rounds of the table after which a game ends
      */
     public record Plan(int players, int rounds, int limit, long seed) {
         public Plan {
             Seatings.tables(players);
-            if (players < Seatings.LEAST || players > Seatings.MOST) {
+            boolean game = rounds == 1 && players <= FINALISTS;
+            if (!game && players < Seatings.LEAST || players > Seatings.MOST) {
                 throw new IllegalArgumentException("a tournament has " + Seatings.LEAST + " to " + Seatings.MOST + " players");
             }
-            if (rounds < LEAST_ROUNDS || rounds > MOST_ROUNDS) {
+            if (!game && rounds < LEAST_ROUNDS || rounds > MOST_ROUNDS) {
                 throw new IllegalArgumentException("a tournament has " + LEAST_ROUNDS + " to " + MOST_ROUNDS + " rounds");
             }
             if (limit < 1) {

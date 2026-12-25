@@ -268,6 +268,30 @@ class MigrationTest {
         }
     }
 
+    /** A database of version 16 with a test of a product and a tournament: they are as they were, and a draft can be begun. */
+    @Test
+    void whatVersion16HasComesAlong() throws Exception {
+        String url = "jdbc:sqlite:" + data.resolve("vtes.sqlite");
+        Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target("16").load().migrate();
+        try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement()) {
+            s.execute("INSERT INTO users (id, is_deleted, uuid, isAdmin, login) VALUES (1, 0, 'u-1', 1, 'anna')");
+            s.execute("INSERT INTO tournaments (id, creation, is_deleted, modification, uuid, userId, name, shared, state, sheet, progress) VALUES (1, 1000, 0, 2000, 't-1', 1, 'Old one', 0, 'STOPPED',"
+                    + " '{\"plan\":{\"players\":5,\"rounds\":2,\"limit\":3,\"seed\":1},\"draft\":false,\"players\":[],\"cards\":{}}', '{\"results\":[],\"after\":-1,\"out\":0,\"problem\":null,\"cleared\":false}')");
+            s.execute("INSERT INTO product_tests (id, creation, is_deleted, modification, uuid, userId, product, name, state, runs, done, sheet) VALUES (1, 1000, 0, 2000, 'x-1', 1, 'official:Jyhad', 'Jyhad', 'STOPPED', 3, 0, '{}')");
+        }
+        try (AppContext app = new AppContext(data)) {
+            app.as(app.bean(UserService.class).findByName("anna"));
+            var sheet = app.bean(com.github.enerccio.vtes.app.tournaments.TournamentService.class).own("t-1").sheet();
+            assertEquals(0, sheet.recursions());
+            assertEquals(null, sheet.drafted());
+            assertEquals("Jyhad", app.bean(com.github.enerccio.vtes.app.producttests.ProductTestService.class).own("x-1").getName());
+            var drafts = app.bean(com.github.enerccio.vtes.app.drafts.Drafts.class);
+            var bot = new com.github.enerccio.vtes.app.drafts.Drafts.Entry(com.github.enerccio.vtes.app.replay.Bot.RULES, null);
+            String made = drafts.start(new com.github.enerccio.vtes.app.drafts.Drafts.Request("First", "official:LotN", java.util.Collections.nCopies(4, bot), 2, 0, true, 1)).getUuid();
+            assertEquals(11, drafts.look(made).pack().size());
+        }
+    }
+
     private static List<String> rows(Statement s) throws SQLException {
         List<String> out = new ArrayList<>();
         try (ResultSet r = s.executeQuery("SELECT * FROM deck_versions ORDER BY id")) {

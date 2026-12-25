@@ -63,6 +63,15 @@ class EventTest {
         assertThrows(IllegalArgumentException.class, () -> Seatings.tables(11));
         assertThrows(IllegalArgumentException.class, () -> new Event.Plan(4, 3, 12, 1));
         assertThrows(IllegalArgumentException.class, () -> new Event.Plan(10, 1, 12, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Event.Plan(3, 1, 12, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Event.Plan(8, 1, 12, 1));
+        for (int players : List.of(4, 5)) { // one round at a single table is a game by itself
+            Event one = new Event(new Event.Plan(players, 1, 12, 1), 0);
+            assertEquals(List.of(players), one.open().stream().map(t -> t.seats().size()).toList());
+            assertTrue(one.played(new Event.Result(1, 1, java.util.Collections.nCopies(players, 0.5), Event.End.TIME, 9)));
+            assertTrue(one.over());
+            assertEquals(players, one.standings().size());
+        }
         assertEquals(13, new Event.Plan(20, 3, 12, 1).games());
         assertEquals(3, new Event.Plan(5, 3, 12, 1).games());
     }

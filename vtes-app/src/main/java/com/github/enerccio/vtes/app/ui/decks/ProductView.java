@@ -7,6 +7,7 @@ import com.github.enerccio.vtes.app.products.Products.Shown;
 import com.github.enerccio.vtes.engine.draft.CardStock;
 import com.github.enerccio.vtes.engine.draft.ProductPlan;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -29,6 +30,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
+import com.vaadin.flow.router.QueryParameters;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -128,6 +130,11 @@ public class ProductView extends VerticalLayout {
 
     private HorizontalLayout buttons() {
         HorizontalLayout b = new HorizontalLayout();
+        Button draft = new Button("Draft it", VaadinIcon.PLAY_CIRCLE.create(),
+                e -> UI.getCurrent().navigate("drafts/new", QueryParameters.of("product", product.id())));
+        draft.addThemeVariants(ButtonVariant.PRIMARY);
+        draft.setTooltipText("Open it with computer players, build a deck of what you take, and play it");
+        b.add(draft);
         if (product.mine()) {
             undo = new Button("Undo", VaadinIcon.ARROW_BACKWARD.create(), e -> undo());
             Checkbox share = new Checkbox("Shared with everybody", product.shared());
@@ -145,7 +152,7 @@ public class ProductView extends VerticalLayout {
             ProductsView.open(service.create(product.mine() ? product.name() + " (copy)" : product.name(), product.description(), contents).getUuid());
             Notification.show("This is the copy: it is yours to change.");
         }));
-        copy.addThemeVariants(product.mine() ? ButtonVariant.TERTIARY : ButtonVariant.PRIMARY);
+        copy.addThemeVariants(ButtonVariant.TERTIARY);
         b.add(copy, download("Export", ".json", "The whole of it, as a file that \u201cImport\u201d reads in any copy of this app",
                 () -> contents.file(product.name(), product.description(), products.known(contents.named()))));
         if (!contents.plan().cards().isEmpty() || product.mine()) {

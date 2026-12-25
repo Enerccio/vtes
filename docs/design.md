@@ -2429,6 +2429,8 @@ vtes/
     and the local models' strategies are apart. Leaving the page or *Stop* closes the model's client.
   - **Tests of products** (`producttests.ProductTests`, `ui.decks.ProductTestView`; `docs/draft.md`, Testing a product): bots draft, build and play in the background, one test at a time on the same threads. The play is `bots.draft.ProductRuns`
     without anything of the app; a run is a line in a compressed file, its games are played again when one is opened (`replay?game=<test>/d<draft>-r<round>-t<table>`) and must come to the kept result.
+  - **Drafts** (`drafts.Drafts`, `ui.decks.DraftView`; `docs/draft.md`, The draft): a person picks, the computer players (`bots.draft.DraftBots`) answer in the same call, and what was picked is kept before the page is told. The page gets a `Seen`, never the
+    others' cards. The clock of a pick runs on a thread of its own while a page follows the draft. The games are `Tournaments` with a sheet that names the draft and its recursions; one round at one table is a single game (`DraftsTest`).
   - **Resuming a saved game** (`LiveGame.resume`): an unfinished game, a person's or an automatic one, is carried on in `/play` (Resume,
     or "Carry on playing" in `/replay`, which opens `/play?resume=<id>`). The game is played again from its answers;
     each bot is asked its old questions again and its answer thrown away, the saved one given, so that what it

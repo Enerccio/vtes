@@ -76,9 +76,9 @@ public final class Seatings {
         return n == 6 ? 5 : n == 7 ? 8 : n == 11 ? 12 : n;
     }
 
-    /** The sizes of the tables, as many of five as possible, those first (3.1.2). */
+    /** The sizes of the tables, as many of five as possible, those first (3.1.2); a single table can have four players. */
     public static List<Integer> tables(int players) {
-        if (players != players(players)) {
+        if (players != 4 && players != players(players)) {
             throw new IllegalArgumentException(players + " players don't divide into tables of five and four");
         }
         int fours = (5 - players % 5) % 5;

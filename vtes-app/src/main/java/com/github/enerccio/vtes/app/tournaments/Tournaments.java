@@ -350,9 +350,32 @@ public class Tournaments implements InitializingBean, DisposableBean {
             all.add(new Sheet.Player(p != null ? p.getName() : bot == null ? user.getLogin() : null, decks.get(i), shelf.origin(chosen.get(i)),
                     bot == null || bot.model() ? null : library.botPlan(decks.get(i), cards.registry()), bot, p == null ? null : p.getUuid()));
         }
-        Sheet sheet = new Sheet(plan, r.draft, all, cards.scripts());
+        return begin(r.name, new Sheet(plan, r.draft, all, cards.scripts()));
+    }
+
+    /**
+     * Starts the games of a draft for the current user, with the decks that were drafted: a tournament, or with one round at a single table one game.
+     *
+     * @param sheet its person is the current user
+     * @throws IllegalArgumentException saying why it can't be played
+     * @throws SecurityException        when the user may not use a model
+     */
+    public StoredTournament start(String name, Sheet sheet) throws Exception {
+        if (sheet.plan().limit() < LEAST_LIMIT || sheet.plan().limit() > MOST_LIMIT) {
+            throw new IllegalArgumentException("A game ends after " + LEAST_LIMIT + " to " + MOST_LIMIT + " rounds of its table.");
+        }
+        room();
+        for (Sheet.Player p : sheet.players()) {
+            if (p.named() != null && players.visible(p.named()) == null) {
+                throw new IllegalArgumentException("The computer player " + p.name() + " is not there any more, or not shared with you.");
+            }
+        }
+        return begin(name, sheet);
+    }
+
+    private StoredTournament begin(String name, Sheet sheet) throws Exception {
         Map<Bot, Models> models = models(sheet);
-        StoredTournament t = service.visible(service.create(r.name, sheet).getUuid());
+        StoredTournament t = service.visible(service.create(name, sheet).getUuid());
         Job j = new Job(t);
         sit(j, models);
         open(j);
@@ -532,8 +555,13 @@ public class Tournaments implements InitializingBean, DisposableBean {
             return job.uuid;
         }
 
+        /** The draft whose single game it is, or null. */
+        public String draft() {
+            return job.sheet.single() ? job.sheet.drafted() : null;
+        }
+
         public String name() {
-            return job.name + ", " + (job.event.last(table.round()) ? "the final" : "round " + table.round());
+            return job.sheet.single() ? job.name : job.name + ", " + (job.event.last(table.round()) ? "the final" : "round " + table.round());
         }
 
         public String id() {
@@ -634,7 +662,7 @@ public class Tournaments implements InitializingBean, DisposableBean {
     private LiveGame begun(Job j, Event.Table t) {
         List<Sheet.Player> at = t.seats().stream().map(j.sheet.players()::get).toList();
         return LiveGame.timed(library, j.cards.withDraft(j.sheet.draft()), at.stream().map(Sheet.Player::deck).toList(), at.stream().map(Sheet.Player::bot).toList(), human(j, t), t.seed(),
-                j.models, at.stream().map(Sheet.Player::plan).toList(), seated(j, t), j.login, j.sheet.plan().turns(at.size()), 0);
+                j.models, at.stream().map(Sheet.Player::plan).toList(), seated(j, t), j.login, j.sheet.plan().turns(at.size()), j.sheet.recursions());
     }
 
     /** The game as it was saved, null when it wasn't or can't be carried on. */
@@ -650,7 +678,7 @@ public class Tournaments implements InitializingBean, DisposableBean {
     }
 
     private void save(Job j, Event.Table t, LiveGame g) throws IOException {
-        String title = j.name + ", " + (j.event.last(t.round()) ? "final" : "round " + t.round() + ", table " + t.table());
+        String title = j.sheet.single() ? j.name : j.name + ", " + (j.event.last(t.round()) ? "final" : "round " + t.round() + ", table " + t.table());
         String id = id(j.uuid, t.round(), t.table());
         saves.save(g.toSave(id, title, library.registry().version()).of(t.seats().stream().map(p -> j.sheet.players().get(p).origin()).toList()));
         saves.saveChat(id, g.chat());

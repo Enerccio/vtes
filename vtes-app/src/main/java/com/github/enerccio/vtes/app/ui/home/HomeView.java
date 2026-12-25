@@ -3,10 +3,10 @@ package com.github.enerccio.vtes.app.ui.home;
 import com.github.enerccio.llm.commons.domain.security.AdminGuard;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.ui.main.DraftsPage;
 import com.github.enerccio.vtes.app.ui.main.CardsPage;
 import com.github.enerccio.vtes.app.ui.main.PlayPage;
 import com.github.enerccio.vtes.app.ui.main.PlayersPage;
-import com.github.enerccio.vtes.app.ui.main.ProductsPage;
 import com.github.enerccio.vtes.app.ui.main.ReplayPage;
 import com.github.enerccio.vtes.app.ui.main.StrategyPage;
 import com.github.enerccio.vtes.app.ui.main.TournamentsPage;
@@ -65,8 +65,8 @@ public class HomeView extends VerticalLayout {
                         new RouterLink("Open the strategies", StrategyPage.class)),
                 tile("Card designer", "Make a card of your own: its text, its script and its picture, tried at a test table and in a game.",
                         new RouterLink("Open the card designer", CardsPage.class)),
-                tile("Draft", "Make cubes and boosters of your own, or take those of the official sets: what is in them, whether it is enough for a table, and boosters opened to look at.",
-                        new RouterLink("See the cubes and boosters", ProductsPage.class)),
+                tile("Draft", "Open boosters with computer players, build a deck of the cards you take and play it against theirs. The boosters are those of the official sets, or cubes and boosters of your own.",
+                        new RouterLink("See your drafts", DraftsPage.class)),
                 tile("Cards", cards.size() + " cards scripted: " + crypt + " crypt, " + (cards.size() - crypt)
                         + " library. Only decks made of scripted cards can be played.", null),
                 tile("Decks", playable + " of " + decks.size() + " deck lists playable (" + replays.library().decksSource()

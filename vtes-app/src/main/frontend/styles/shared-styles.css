@@ -2612,3 +2612,179 @@ circle.trial-others, rect.trial-lost {
     gap: 0 var(--lumo-space-s);
     margin-top: var(--lumo-space-xs);
 }
+
+/* Drafts (ui.decks.Draft*) */
+.draft-page {
+    min-height: 0;
+}
+
+.draft-at {
+    font-weight: 600;
+}
+
+.draft-clock {
+    min-width: 4em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.draft-late {
+    color: var(--lumo-error-text-color);
+}
+
+.draft-pod {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-s);
+    padding: var(--lumo-space-xs) 0;
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-secondary-text-color);
+}
+
+.draft-next {
+    font-weight: 600;
+    color: var(--lumo-body-text-color);
+}
+
+.draft-waiting {
+    margin-inline-start: var(--lumo-space-m);
+}
+
+.draft-pack {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.draft-tiles {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    grid-template-columns: repeat(auto-fill, minmax(min(10em, 42vw), 1fr));
+    gap: var(--lumo-space-s);
+    padding: 4px;
+}
+
+.draft-tile {
+    cursor: pointer;
+    font-size: var(--lumo-font-size-s);
+    outline-offset: 2px;
+}
+
+.draft-marked .tile-picture {
+    outline: 4px solid var(--lumo-primary-color);
+    outline-offset: 0;
+}
+
+.draft-passed {
+    opacity: 0.75;
+}
+
+.draft-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    border-top: 1px solid var(--lumo-contrast-20pct);
+    background: var(--lumo-base-color);
+}
+
+.draft-chosen {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+}
+
+.draft-pool {
+    height: 100%;
+    overflow-y: auto;
+    padding: 0 var(--lumo-space-s);
+    box-sizing: border-box;
+}
+
+.draft-row {
+    cursor: pointer;
+    flex-wrap: wrap;
+}
+
+.draft-row .deck-facts {
+    margin-inline-start: var(--lumo-space-s);
+}
+
+.draft-row:hover {
+    background: var(--lumo-contrast-5pct);
+}
+
+.draft-tabs {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.draft-tabs > [tab] {
+    height: 100%;
+    padding-top: var(--lumo-space-s);
+    box-sizing: border-box;
+}
+
+.draft-games, .draft-others {
+    overflow-y: auto;
+}
+
+.draft-facts {
+    max-width: 50em;
+}
+
+.draft-game {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-xs) var(--lumo-space-m);
+    padding: var(--lumo-space-s) 0;
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.draft-standings {
+    flex: 1 0 100%;
+}
+
+.draft-standings > div {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-m);
+}
+
+@media (min-width: 901px) {
+    .draft-bar vaadin-button:first-of-type {
+        display: none; /* the card stands beside the pack */
+    }
+}
+
+@media (max-width: 900px) {
+    .draft-page {
+        padding: var(--lumo-space-s);
+    }
+
+    .draft-picking.parts[part-shown="find"] > vaadin-split-layout {
+        flex: 1 1 0 !important;
+        min-height: 24em;
+    }
+
+    .draft-picking .draft-pack {
+        height: 100%;
+    }
+
+    .draft-pool {
+        height: auto;
+        overflow: visible;
+    }
+}
+
+@media (max-width: 640px) {
+    .draft-picking .deck-name, .draft-other {
+        display: none;
+    }
+}

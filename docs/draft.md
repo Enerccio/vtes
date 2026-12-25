@@ -1,7 +1,7 @@
 # Draft
 
 A plan, of which the sets of custom cards, the rarities, the draft effects, the products (cubes and boosters), the tournaments of existing decks
-and the test of a product, which bots draft and play, are built. Left is the **draft** for a person in the web app.
+the test of a product, which bots draft and play, and the draft of a person with computer players are built. Left is a draft of several people.
 It needs **sets with an order and rarities**, which official and custom cards have.
 
 ## Sets of custom cards
@@ -61,11 +61,33 @@ Texts written for older rules (tapping, "damage" without a kind, cards replaced 
 
 1. **A product** (built): what is opened. For official sets, boosters by the rarities of the set; the others are made by users, see below. A new product needs only its list and, where
    it has them, its draft effects.
-2. **The table** (its core is built, `Draft` in `engine.draft`): seats for people and computer players, boosters opened from a seed, one pick at a time, the rest passed on, the direction turning with each booster. A pick has an
+2. **The table** (built, `Draft` in `engine.draft`): seats for people and computer players, boosters opened from a seed, one pick at a time, the rest passed on, the direction turning with each booster. A pick has an
    optional time limit. The draft is saved after each pick and can be carried on.
-3. **Computer players' picks** (built): early on the strength of a card; later how it fits what they hold (clans and Disciplines of the crypt, roles, costs). A model can pick too.
-4. **The deck**: the deck editor over the drafted cards only, with the rules of limited play (below) and a suggestion for a deck. Computer players build theirs by the same one, which is built.
-5. **The games**: the drafters' decks at one table with draft effects on, the decks kept under "Drafts" and playable again.
+3. **Computer players' picks** (built): early on the strength of a card; later how it fits what they hold (clans and Disciplines of the crypt, roles, costs). They pick and build for a player that a model plays, too.
+4. **The deck** (built): the deck editor over the drafted cards only, with the rules of limited play (below) and a suggestion for a deck. Computer players build theirs by the same one.
+5. **The games** (built): the drafters' decks at one table, or as a tournament, with draft effects on, the decks kept under "Drafts" and playable again.
+
+`/drafts` (from *Draft*, the play page and the home page) lists the user's drafts, `/drafts/new` begins one (*Draft it* on the page of a product has it chosen), `/drafts/<uuid>` is one of them.
+
+- **Who plays**: the user and 3 to 19 others, as many as can be seated at tables of five and four: rule, search or lookahead bots, and computer players with a name. The seats are drawn. All computer players
+  pick and build by the same judgement (`Drafter`, `DeckMaker`); the choice is who plays their decks.
+- **Picking**: the pack as large images, the card pointed at beside it with its text and its draft text, what the user has by type, clan, Discipline, cost or booster, to whom the pack goes and how many wait. A click chooses a card,
+  *Take* or a double click takes it. On a phone the pack, one's cards and the card are tabs, and *Look* shows the chosen card large.
+- **The time for a pick**, when there is one, runs while the draft is open on a page. When it is up the chosen card is taken, else the one a bot would take.
+- **What is not shown**: how many packs lie with whom is known to all, what others took and what is in other packs is not. *Everybody's picks* are there when the first game or tournament of the decks is over, or as soon as the user asks for them
+  after the last pick: each player's deck and picks, and for every pick the pack it was taken from.
+- **The deck** is built in the parts of the deck editor over the drafted cards, with the checks of limited play; *Suggest a deck* puts in what a bot would build, to be changed. Who drafted fewer cards of a kind than the least number plays all of them.
+  *Save to my decks* copies it as an ordinary deck.
+- **The games**: four or five play a single game, five to twenty a tournament of 2 to 8 rounds. The first time they sit as they drafted (7.5.1), after that the seats are drawn. The decks can play as often as the user likes, also after a change of theirs.
+
+How it is made:
+
+- `app.drafts`, table `drafts` (V17), as JSON: a `DraftSheet` (the opened boosters, the pods, the seats, the custom cards as they were) and a `DraftProgress` (picks, decks and games). The boosters are kept and not opened again, so neither the product nor how it is
+  opened can change a draft that goes on. A seat has the id of its user, null for a computer player, and picks, decks and clocks go by seat: people at other seats need no change of what is stored.
+- `Drafts` holds what is being looked at. A pick is kept with the computer players' answers to it before the page sees it; one comes with the number of cards the user had, so a click that comes twice takes one card. A page is given `Seen`, which has only what the
+  user knows; `DraftsTest` holds the pictures on the page against the packs they saw.
+- Its games are tournaments (`app.tournaments`, `Sheet.drafted` and `Sheet.recursions`); one round at a single table is one game (`Event.Plan`). They are in the list of tournaments too, and only the games of a user's last 20 are kept; the picks and decks stay until the
+  draft is deleted, which removes its games. A user can have ten drafts in which cards are still being picked.
 
 ## Cubes and boosters of one's own
 
@@ -228,7 +250,7 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 4 (built) | Products: official boosters, cubes and boosters of one's own |
 | 5 (built) | Tournaments: seating, rounds, final, standings; for decks that exist already |
 | 6 (built) | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |
-| 7 | The draft for a person with computer players, saved after each pick; the deck from it; the games |
+| 7 (built) | The draft for a person with computer players, saved after each pick; the deck from it; the games |
 | 8 | Several people in one draft |
 
 ## Open

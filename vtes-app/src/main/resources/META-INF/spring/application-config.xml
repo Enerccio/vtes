@@ -440,6 +440,16 @@
         <constructor-arg index="2" ref="tournamentService" />
         <constructor-arg index="3" ref="trials" />
     </bean>
+    <!-- the drafts of the users with computer players: what is kept of them, and what goes on in them; their games are tournaments -->
+    <bean id="draftRepository" class="com.github.enerccio.vtes.app.drafts.JpaDraftRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="draftService" class="com.github.enerccio.vtes.app.drafts.DraftServiceImpl">
+        <property name="repository" ref="draftRepository" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.drafts.Drafts">
+        <constructor-arg ref="draftService" />
+    </bean>
     <!-- the tests of products for drafts: what is kept of them, their runs, and the drafts and games, one test at a time on the threads of the trials -->
     <bean id="productTestRepository" class="com.github.enerccio.vtes.app.producttests.JpaProductTestRepository">
         <property name="entityManager" ref="em"/>

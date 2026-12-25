@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.ui.decks;
 
+import com.github.enerccio.vtes.app.drafts.Drafts;
 import com.github.enerccio.vtes.app.products.Contents;
 import com.github.enerccio.vtes.app.products.ProductService;
 import com.github.enerccio.vtes.app.products.Products;
@@ -48,10 +49,14 @@ public class ProductsView extends VerticalLayout {
     @Autowired
     private ProductService service;
 
+    @Autowired
+    private Drafts drafts;
+
     private final TextField search = new TextField();
     private final Div all = new Div();
     private List<Shown> own = List.of();
     private List<Shown> shared = List.of();
+    private List<Drafts.Listed> drafted = List.of();
     private CardStock stock;
 
     public ProductsView() {
@@ -67,13 +72,16 @@ public class ProductsView extends VerticalLayout {
         cube.setTooltipText("A list of cards, each with its number of copies, that is dealt into boosters");
         Button boosters = new Button("New boosters", VaadinIcon.PLUS.create(), e -> create(Kind.BOOSTERS));
         boosters.setTooltipText("Boosters by slots, such as 7 common, 3 uncommon and 1 rare card of a set");
-        cube.addThemeVariants(ButtonVariant.PRIMARY);
-        boosters.addThemeVariants(ButtonVariant.PRIMARY);
+        Button draft = new Button("New draft", VaadinIcon.PLAY_CIRCLE.create(), e -> UI.getCurrent().navigate("drafts/new"));
+        draft.addThemeVariants(ButtonVariant.PRIMARY);
+        draft.setTooltipText("Open boosters with computer players, build a deck of what you take, and play it");
+        Anchor yours = new Anchor("drafts", "Your drafts");
+        yours.getElement().setAttribute("router-link", true);
         Button read = new Button("Import", VaadinIcon.UPLOAD.create(), e -> read());
         read.setTooltipText("A file that \u201cExport\u201d wrote on a cube's or boosters' page");
         Button trash = new Button("Trash", VaadinIcon.TRASH.create(), e -> new ProductTrashDialog(service, this::load).open());
         trash.addThemeVariants(ButtonVariant.TERTIARY);
-        HorizontalLayout top = new HorizontalLayout(search, cube, boosters, read, trash);
+        HorizontalLayout top = new HorizontalLayout(draft, yours, search, cube, boosters, read, trash);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         all.addClassName("card-shelf");
@@ -111,6 +119,7 @@ public class ProductsView extends VerticalLayout {
             own = products.own();
             shared = products.shared();
             stock = products.stock();
+            drafted = drafts.own();
         });
         fill();
     }
@@ -119,6 +128,10 @@ public class ProductsView extends VerticalLayout {
         all.removeAll();
         if (stock == null) {
             return;
+        }
+        List<Drafts.Listed> open = drafted.stream().filter(DraftsView::picking).toList();
+        if (search.isEmpty()) {
+            DraftsView.shelf(all, "Your drafts to be carried on", open);
         }
         shelf("Yours", own, "You have made none yet. A cube is a list of cards that is dealt into boosters; boosters are filled by slots from sets or from cards of your own.");
         shelf("Shared by others", shared, null);

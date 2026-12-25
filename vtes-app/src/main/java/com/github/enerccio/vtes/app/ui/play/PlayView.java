@@ -333,7 +333,9 @@ public class PlayView extends VerticalLayout {
         resume.setTooltipText("Carry on a saved game from where it was saved");
         Anchor all = new Anchor("tournaments", "Tournaments");
         all.getElement().setAttribute("router-link", true);
-        HorizontalLayout top = new HorizontalLayout(seats, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume, all);
+        Anchor drafts = new Anchor("drafts", "Drafts");
+        drafts.getElement().setAttribute("router-link", true);
+        HorizontalLayout top = new HorizontalLayout(seats, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume, all, drafts);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         setup = new VerticalLayout(top, seatRow, traitors, draft);
@@ -417,6 +419,10 @@ public class PlayView extends VerticalLayout {
         Anchor back = new Anchor("tournaments/" + uuid, "Back to the tournament");
         try {
             Tournaments.Seat s = tournaments.seat(uuid);
+            if (s.draft() != null) {
+                back.setHref("drafts/" + s.draft());
+                back.setText("Back to the draft");
+            }
             pictures(s.cards());
             List<SavedGame.Origin> none = List.of();
             begin(s.game(), s.id(), s.name(), none, s);
