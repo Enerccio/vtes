@@ -236,20 +236,23 @@ public final class Tournament {
     }
 
     /** The victory points of the seats at the end of a game, the most of them, how many have that many, and whether anyone won. */
-    record Score(double[] vps, double best, long top, boolean decided) {
-        boolean won(int seat) {
+    public record Score(double[] vps, double best, long top, boolean decided) {
+        public boolean won(int seat) {
             return decided && top == 1 && vps[seat] == best;
         }
     }
 
     /** @param done the game came to its end or its turn limit, it didn't get stuck */
-    static Score score(Game g, boolean done, Scoring scoring) {
+    public static Score score(Game g, boolean done, Scoring scoring) {
         double[] vps = new double[g.players().size()];
         for (PlayerState p : g.players()) {
             Vp v = p.vp();
             vps[p.seat()] = (double) v.num() / v.den();
             if (scoring == Scoring.TOURNAMENT && done && !g.over() && !p.ousted()) {
                 vps[p.seat()] += 0.5; // 3.7.2: 1/2 victory point to each Methuselah still in the game at the time limit
+            }
+            if (scoring == Scoring.TOURNAMENT && p.withdrawn()) {
+                vps[p.seat()] -= 0.5; // 3.7.2: only half a victory point for withdrawing, where the rulebook gives a full one
             }
         }
         double best = Arrays.stream(vps).max().orElse(0);

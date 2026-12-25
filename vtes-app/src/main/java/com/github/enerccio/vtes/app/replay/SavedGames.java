@@ -7,6 +7,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,12 +21,16 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 /**
  * The saved games, one text file each in {@code games} of the app's data folder (or the folder named by the setting
  * {@code vtes.games}): a header (title, time, script version, seed, the seat played by a person, the bot of each other
  * seat, the result), the decks
  * as card ids, which decks of the app they are, the computer players with a name, the scripts of their custom cards, the plans the bots play them to, and the answers one per line. Plain text, so a save can be read and kept.
+ * <p>
+ * The games of a tournament lie in a folder of their own, named by its uuid, compressed; their ids are {@code <uuid>/<name>}. They are not in the {@link #list}.
  */
 public class SavedGames {
 
@@ -81,6 +87,9 @@ public class SavedGames {
         if (game.draft()) {
             b.append("draft\ttrue\n");
         }
+        if (game.turns() > 0) {
+            b.append("turns\t").append(game.turns()).append('\n');
+        }
         b.append("result\t").append(game.result() == null ? "" : one(game.result())).append('\n');
         for (Deck d : game.decks()) {
             b.append("deck\t").append(one(d.name())).append('\t').append(csv(d.crypt())).append('\t')
@@ -109,10 +118,62 @@ public class SavedGames {
         }
         b.append("answers\n");
         game.answers().forEach(a -> b.append(a).append('\n'));
-        Path tmp = folder().resolve(game.id() + EXT + ".tmp");
-        Files.writeString(tmp, b.toString(), StandardCharsets.UTF_8);
-        Files.move(tmp, folder().resolve(game.id() + EXT), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Path file = file(game.id());
+        Files.createDirectories(file.getParent());
+        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+        try (OutputStream out = packed(game.id()) ? new GZIPOutputStream(Files.newOutputStream(tmp)) : Files.newOutputStream(tmp)) {
+            out.write(b.toString().getBytes(StandardCharsets.UTF_8));
+        }
+        Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         return game.id();
+    }
+
+    /** Whether the id is that of a game of a tournament. */
+    public static boolean packed(String id) {
+        return id.indexOf('/') >= 0;
+    }
+
+    private Path file(String id) {
+        return folder().resolve(id + EXT + (packed(id) ? ".gz" : ""));
+    }
+
+    /** The game of a tournament with that id, null when there is none (any more) or it can't be read, which is logged. */
+    public SavedGame ofTournament(String id) {
+        if (!id.matches("[\\w-]+/[\\w-]+") || !Files.isRegularFile(file(id))) {
+            return null;
+        }
+        try (InputStream in = new GZIPInputStream(Files.newInputStream(file(id)))) {
+            return read(id, new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
+        } catch (IOException | RuntimeException e) {
+            log.warn("The saved game {} can't be read: {}", id, e.toString());
+            return null;
+        }
+    }
+
+    /** The tournaments that have games here. */
+    public List<String> tournaments() throws IOException {
+        if (!Files.isDirectory(folder())) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(folder())) {
+            return files.filter(Files::isDirectory).map(p -> p.getFileName().toString()).filter(n -> n.matches("\\p{XDigit}{8}(-\\p{XDigit}{4}){3}-\\p{XDigit}{12}")).toList();
+        }
+    }
+
+    /** Removes the games of a tournament. */
+    public synchronized void clear(String tournament) throws IOException {
+        Path of = folder().resolve(tournament);
+        if (!tournament.matches("[\\w-]+") || !Files.isDirectory(of)) {
+            return;
+        }
+        List<Path> all;
+        try (Stream<Path> files = Files.list(of)) {
+            all = files.toList();
+        }
+        for (Path f : all) {
+            Files.deleteIfExists(f);
+        }
+        Files.deleteIfExists(of);
     }
 
     /** Keeps the models' chat beside the save; nothing when there was none. */
@@ -170,7 +231,11 @@ public class SavedGames {
     }
 
     private static SavedGame read(Path file) throws IOException {
-        List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        String name = file.getFileName().toString();
+        return read(name.substring(0, name.length() - EXT.length()), Files.readAllLines(file, StandardCharsets.UTF_8));
+    }
+
+    private static SavedGame read(String id, List<String> lines) throws IOException {
         if (lines.isEmpty() || !lines.getFirst().equals(MAGIC)) {
             throw new IOException("not a saved game");
         }
@@ -182,6 +247,7 @@ public class SavedGames {
         boolean pleas = false;
         boolean traitors = false;
         boolean draft = false;
+        int turns = 0;
         List<Deck> decks = new ArrayList<>();
         List<Bot> bots = new ArrayList<>();
         List<String> answers = new ArrayList<>();
@@ -212,6 +278,7 @@ public class SavedGames {
                 case "pleas" -> pleas = Boolean.parseBoolean(f[1]);
                 case "traitors" -> traitors = Boolean.parseBoolean(f[1]);
                 case "draft" -> draft = Boolean.parseBoolean(f[1]);
+                case "turns" -> turns = Integer.parseInt(f[1]);
                 case "deck" -> decks.add(new Deck(f[1], ids(f[2]), ids(f[3])));
                 case "origin" -> {
                     int seat = Integer.parseInt(f[1]);
@@ -245,9 +312,8 @@ public class SavedGames {
                 default -> throw new IOException("unknown line " + f[0]);
             }
         }
-        String name = file.getFileName().toString();
-        return new SavedGame(name.substring(0, name.length() - EXT.length()), title, saved, version, seed, human, decks, bots,
-                answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft);
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots,
+                answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
     }
 
     private static String one(String s) {

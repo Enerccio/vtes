@@ -411,7 +411,7 @@
     <bean id="trialService" class="com.github.enerccio.vtes.app.trials.TrialServiceImpl">
         <property name="repository" ref="trialRepository" />
     </bean>
-    <bean class="com.github.enerccio.vtes.app.trials.Trials">
+    <bean id="trials" class="com.github.enerccio.vtes.app.trials.Trials">
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" value="${vtes.trial-threads:}" />
     </bean>
@@ -426,6 +426,19 @@
     </bean>
     <bean class="com.github.enerccio.vtes.app.players.Learning" destroy-method="stop">
         <constructor-arg index="0" ref="playerService" />
+    </bean>
+    <!-- the tournaments: what is kept of them, and their games, one tournament at a time on the threads of the trials -->
+    <bean id="tournamentRepository" class="com.github.enerccio.vtes.app.tournaments.JpaTournamentRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="tournamentService" class="com.github.enerccio.vtes.app.tournaments.TournamentServiceImpl">
+        <property name="repository" ref="tournamentRepository" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.tournaments.Tournaments">
+        <constructor-arg index="0" ref="cardLibrary" />
+        <constructor-arg index="1" ref="savedGames" />
+        <constructor-arg index="2" ref="tournamentService" />
+        <constructor-arg index="3" ref="trials" />
     </bean>
     <!-- the assistant of the deck pages: what is kept of its conversations and reviews, and its work; ended before the trials it waits for -->
     <bean id="talkRepository" class="com.github.enerccio.vtes.app.assistant.JpaTalkRepository">

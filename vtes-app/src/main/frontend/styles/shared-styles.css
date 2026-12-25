@@ -2258,3 +2258,137 @@ circle.trial-others, rect.trial-lost {
         max-height: 6em;
     }
 }
+
+/* Tournaments (ui.tournaments) */
+.tournament-page {
+    overflow-y: auto;
+}
+
+.tournament-page > * {
+    flex-shrink: 0;
+    max-width: 100%;
+}
+
+.tournament-page .deck-facts {
+    margin-inline-start: 0;
+}
+
+.tournament-page h3 {
+    margin: var(--lumo-space-m) 0 var(--lumo-space-s);
+}
+
+.tournament-players {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(30em, 100%), 1fr));
+    gap: var(--lumo-space-xs) var(--lumo-space-l);
+    width: 100%;
+}
+
+.tournament-player {
+    display: grid;
+    grid-template-columns: 1.6em minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--lumo-space-s);
+    align-items: center;
+}
+
+.tournament-player > vaadin-combo-box {
+    width: 100%;
+    min-width: 0;
+}
+
+.tournament-number {
+    color: var(--lumo-secondary-text-color);
+    text-align: right;
+}
+
+.tournament-cost {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border-left: 4px solid var(--lumo-error-color);
+    max-width: 60em;
+    box-sizing: border-box;
+}
+
+.tournament-problem {
+    color: var(--lumo-error-text-color);
+}
+
+.tournament-page table {
+    border-collapse: collapse;
+}
+
+.tournament-page td, .tournament-page th {
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    text-align: right;
+    vertical-align: top;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.tournament-page td:nth-child(2), .tournament-page th:nth-child(2) {
+    text-align: left;
+    white-space: normal;
+    width: 100%;
+}
+
+.tournament-page td[colspan] {
+    text-align: left;
+    border-bottom: none;
+}
+
+.tournament-who > span {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.tournament-you {
+    font-weight: 600;
+    color: var(--lumo-primary-text-color);
+}
+
+.tournament-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--lumo-space-xl);
+    width: 100%;
+}
+
+.tournament-standings > table {
+    width: min(40em, 100%);
+}
+
+@media (min-width: 900px) {
+    .tournament-main {
+        grid-template-columns: 22em minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+.tournament-tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(21em, 100%), 1fr));
+    gap: var(--lumo-space-m);
+}
+
+.tournament-table {
+    padding: var(--lumo-space-s);
+    border: 1px solid var(--lumo-contrast-20pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.tournament-table > table {
+    width: 100%;
+}
+
+.tournament-table-name {
+    font-weight: 600;
+}
+
+.tournament-table > .deck-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-s);
+    margin-top: var(--lumo-space-xs);
+}

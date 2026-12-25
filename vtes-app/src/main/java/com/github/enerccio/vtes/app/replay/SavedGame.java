@@ -25,11 +25,12 @@ import java.util.Map;
  *                 they had at the table)
  * @param players  the computer player with a name at each seat, null for none; empty when there was none
  * @param draft    draft effects could be used (docs/draft.md); off for games saved before them
+ * @param turns    the last turn of a game of a tournament, its time limit: such a game is played to its end, also when the person is out of it; 0 for any other game
  * @param cards    the scripts of its custom cards as it was played with them, by number: it is replayed with these, whatever the cards are now
  */
 public record SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks,
                         List<Bot> bots, List<String> answers, String result, boolean bargains, boolean pleas,
-                        boolean traitors, List<BotPlan> plans, Map<Integer, String> cards, List<Origin> origins, List<Player> players, boolean draft) {
+                        boolean traitors, List<BotPlan> plans, Map<Integer, String> cards, List<Origin> origins, List<Player> players, boolean draft, int turns) {
 
     /**
      * A computer player with a name, as it was called then. What it remembered is not here: everybody can read a save.
@@ -62,12 +63,27 @@ public record SavedGame(String id, String title, Instant saved, String version, 
 
     public SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks, List<Bot> bots, List<String> answers, String result,
                      boolean bargains, boolean pleas, boolean traitors, List<BotPlan> plans, Map<Integer, String> cards) {
-        this(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, List.of(), List.of(), false);
+        this(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, List.of(), List.of(), false, 0);
     }
 
     /** The same with draft effects, or without. */
     public SavedGame draft(boolean draft) {
-        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft);
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
+    }
+
+    /** The same as a game of a tournament that ends with that turn. */
+    public SavedGame turns(int turns) {
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
+    }
+
+    /** The turn the game ends with at the latest, 0 for none. */
+    public int turnLimit() {
+        return turns > 0 ? turns : human < 0 ? ReplayService.TURN_LIMIT : 0;
+    }
+
+    /** The seat whose player's end is the end of the game, -1 for none. */
+    public int only() {
+        return turns > 0 ? -1 : human;
     }
 
     /** The cards as this game was played with them: of these, with their draft effects or without. */
@@ -77,12 +93,12 @@ public record SavedGame(String id, String title, Instant saved, String version, 
 
     /** The same with what is known of its decks. */
     public SavedGame of(List<Origin> origins) {
-        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft);
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
     }
 
     /** The same with the computer players at its table. */
     public SavedGame with(List<Player> players) {
-        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft);
+        return new SavedGame(id, title, saved, version, seed, human, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns);
     }
 
     /** The computer player with a name at a seat, or null. */

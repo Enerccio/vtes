@@ -57,7 +57,7 @@ public final class DeckTrial {
         /** The rule bot that looks ahead to the end of each action. */
         LOOKAHEAD;
 
-        Agent make(long seed, DeckPlan.Library plans) {
+        public Agent make(long seed, DeckPlan.Library plans) {
             return this == RULES ? new RuleBot(seed, RuleBot.Params.DEFAULT, plans)
                     : new SearchBot(seed, SearchBot.Config.lookahead(2, SearchBot.ACTION).with(plans));
         }

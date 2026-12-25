@@ -1,0 +1,36 @@
+package com.github.enerccio.vtes.app.tournaments;
+
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaOwnedRepository;
+
+import java.util.List;
+
+public class JpaTournamentRepository extends JpaOwnedRepository<StoredTournament> implements TournamentRepository {
+
+    private static final String ALL = "SELECT t FROM StoredTournament t JOIN FETCH t.owner o WHERE t.deleted = false AND o.deleted = false AND ";
+
+    @Override
+    protected Class<StoredTournament> getEntityClass() {
+        return StoredTournament.class;
+    }
+
+    @Override
+    public List<StoredTournament> findShared() throws Exception {
+        return getEntityManager().createQuery(ALL + "t.shared = true ORDER BY t.id DESC", StoredTournament.class).getResultList();
+    }
+
+    @Override
+    public List<StoredTournament> findRunning() throws Exception {
+        return getEntityManager().createQuery(ALL + "t.state = :state ORDER BY t.id", StoredTournament.class).setParameter("state", StoredTournament.State.RUNNING).getResultList();
+    }
+
+    @Override
+    public List<StoredTournament> findFinished(Long user) throws Exception {
+        return getEntityManager().createQuery(ALL + "t.state = :state AND o.id = :user ORDER BY t.ended DESC, t.id DESC", StoredTournament.class)
+                .setParameter("state", StoredTournament.State.FINISHED).setParameter("user", user).getResultList();
+    }
+
+    @Override
+    public List<String> uuids() throws Exception {
+        return getEntityManager().createQuery("SELECT t.uuid FROM StoredTournament t", String.class).getResultList();
+    }
+}

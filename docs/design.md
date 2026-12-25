@@ -2370,6 +2370,9 @@ vtes/
     decks a game that ended when its person was ousted.
     *How*: `GameFactsReader` plays a save through once, without bots, in the background (two threads of the lowest priority) and `GameFacts` are kept as `game-facts/<save>.json` in the data folder, by a key
     of the save's content, the card scripts and the engine. The page shows the progress and what it has so far, and leaving it stops the work (`PlayedGamesTest`).
+  - **Tournaments** (`tournaments.Tournaments`, `ui.tournaments`; `docs/draft.md`, Tournaments): played in the background one at a time, on the threads of the tests of decks. A game of one is a `LiveGame.timed`: it ends with a turn
+    (`SavedGame.turns`, a line `turns` in the save), and goes on to its end when the person is out, so its result is that of the table. `Tournaments.Seat` is the person's place at it while their page is open
+    (`/play?tournament=<uuid>`); the game is kept with every turn. A bots' game that is given up begins again from its seed, one with a model or an ousted person goes on from its save (`TournamentsTest`).
   - **Decks shared by link** (`decks.LinkService`, table `deck_links`; "Links" on an own deck, `ui.decks.LinksDialog`): `/linked/<token>` shows one deck, as it is now, to whoever has the link. It is the
     only page without a login, so it is a servlet of its own (`ui.main.LinkedDeckServlet`, `LinkedDeckPage`), not a Vaadin page: plain HTML without a script, no session for a visitor, and no work but
     counting the deck. It has the cards, the main numbers of `DeckAnalysis`, and the list as text (`/deck.txt`); a signed-in user also gets the card images, from `/card-image/` by its own rules, and a copy of the deck
@@ -2814,6 +2817,10 @@ contest a star vampire while the field has others. A round is five turns, whoeve
   (`Statics`) is the engine's hot spot: `Statics.possible` passes over the cards whose script never gives the effect asked for.
   It looks at the cards in play, those on them, and those on these (Forger's Hammer or Blood Tempering on a minion's weapon), as `Abilities.inPlay` does for abilities and triggers.
 
+**Built: tournaments** (`bots.event`, → `docs/draft.md`, Tournaments): 5 to 20 players in rounds and a final by the VEKN's rules, with archon's seating. `EventTest` holds the seating's score against archon's own
+numbers and the scores against the examples of the rules; `EventGamesTest` plays one of ten rule bots, and measures by hand (`-Devent=20`). A game that the engine or a card's text breaks off counts as it stood, like one at
+the time limit: a decision of the app, the rules have a judge for it.
+
 **Built: the tournament harness** (`Tournament`, run by hand through `TournamentTest`, see its class comment). It
 measures a candidate bot against a baseline: each game seats the candidate in one seat and the baseline in the others,
 the candidate's seat and the decks' seats rotating so every deck meets every other from every seat. The winner is the
@@ -2889,7 +2896,7 @@ It is cheap: 1000 two-seat games take about 10 s. Measured against the rule bot 
   (`Params.HAND`) **22.8% at 5 seats and 29.8% at 4** on seeds the tuner never saw (1000 games each; equal 20% and 25%).
 - **Timed games, scored as a tournament round** (`Tournament.Scoring.TOURNAMENT`, `-Dtournament.rounds=N`,
   `-Dtune.rounds=N`). Tournament rounds have a time limit of at least two hours (VEKN Tournament Rules 3.1.1); at the
-  limit each Methuselah still in the game gets 1/2 victory point (3.7.2), and a game win needs at least 2 victory points
+  limit each Methuselah still in the game gets 1/2 victory point, and withdrawing gives 1/2 instead of the rulebook's 1 (3.7.2), and a game win needs at least 2 victory points
   and more than anyone else (3.7.1). The rulebook knows no time limit: its winner is the most victory points, even 1
   (p. 37). The harness has no clock, so the turn limit, in rounds, stands for the time limit, and the game stops at the
   end of a turn rather than after the current action or phase (3.1.1). With the tuned rule bots at 5 seats, a limit of

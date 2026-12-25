@@ -60,9 +60,7 @@ final class GameFactsReader {
         try {
             Game g = Game.start(save.registry(registry), save.decks(), save.seed());
             g.bargains(save.bargains()).pleas(save.pleas());
-            if (save.human() < 0) {
-                g.turnLimit(ReplayService.TURN_LIMIT);
-            }
+            g.turnLimit(save.turnLimit());
             r = new GameFactsReader(g);
             ReplayService.Answers answers = new ReplayService.Answers(save, g, scripts);
             boolean asked = false;

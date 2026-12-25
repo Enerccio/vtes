@@ -44,6 +44,7 @@
         <class>com.github.enerccio.vtes.app.players.ComputerPlayer</class>
         <class>com.github.enerccio.vtes.app.players.PlayerMemory</class>
         <class>com.github.enerccio.vtes.app.products.StoredProduct</class>
+        <class>com.github.enerccio.vtes.app.tournaments.StoredTournament</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

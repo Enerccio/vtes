@@ -19,6 +19,8 @@ public final class StubModel implements Models {
     public final List<String> systems = Collections.synchronizedList(new ArrayList<>());
     /** The messages about finished games. */
     public final List<String> games = Collections.synchronizedList(new ArrayList<>());
+    /** Run before every answer. */
+    public volatile Runnable before = () -> { };
     private final BinaryOperator<String> writer;
 
     /** @param writer from the system prompt and the message, the memory; other texts are "- " lines of no matter */
@@ -32,6 +34,7 @@ public final class StubModel implements Models {
         return new LlmClient() {
             @Override
             public void ask(String message) {
+                before.run();
                 String options = message.substring(message.lastIndexOf("QUESTION "));
                 String id = options.lines().filter(l -> l.startsWith("- ")).map(l -> l.substring(2).split(" = ")[0].strip()).findFirst().orElseThrow();
                 tools.call("answer", JSON.createObjectNode().put("option_id", id).put("reason", "the first will do"));

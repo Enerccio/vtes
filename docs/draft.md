@@ -1,6 +1,6 @@
 # Draft
 
-A plan, of which the sets of custom cards, the rarities, the draft effects and the products (cubes and boosters) are built. Left is the **draft** itself in the web app.
+A plan, of which the sets of custom cards, the rarities, the draft effects, the products (cubes and boosters) and the tournaments of existing decks are built. Left is the **draft** itself in the web app.
 It needs **sets with an order and rarities**, which official and custom cards have.
 
 ## Sets of custom cards
@@ -114,12 +114,13 @@ What it reports:
 
 ## Tournaments
 
-A tournament of 5 to 20 players, for drafted decks and for ordinary ones: bots, or named computer players. Its tables are played one after another (bots alone: several at once,
-as many as the machine has threads to spare). It follows the VEKN tournament rules in a simple form, without late arrivals, drop-outs, judges, byes or several decks.
+Built for decks that exist already: `/tournaments` (from the play page and the home page). Drafted decks come with step 6.
+
+A tournament of 5 to 20 players: bots, named computer players and at most one person. It follows the VEKN tournament rules in a simple form, without late arrivals, drop-outs, judges, byes or several decks.
 
 - **Number of players**: only what divides into tables of five and four, with as many fives as possible (3.1.2): 5, 8, 9, 10 and 12 to 20. A choice of 6, 7 or 11 is rounded to the
   nearest one that does, up when both are as near.
-- **Rounds**: three by default, two at least, then a final of the five best. With fewer than 8 players there is no final: the rounds decide (3.1.6).
+- **Rounds**: three by default, two to eight, then a final of the five best. With fewer than 8 players there is no final: the rounds decide (3.1.6).
 - **Seating**: as in `archon` (github.com/vtes-biased/archon, MIT, its notice kept with what is taken from it). The players are shuffled for the first round. The second and third are
   read from its table of optimal seatings for the number of players; further rounds are searched for by simulated annealing. A seating is judged by its nine rules, an earlier one
   weighing more than all later ones:
@@ -133,13 +134,27 @@ as many as the machine has threads to spare). It follows the VEKN tournament rul
   8. the transfers of the first turn are spread evenly;
   9. no two players are neighbours twice, or non-neighbours twice.
 - **Scores**: game wins, then victory points, then tournament points, then a draw (3.1). A game win needs 2 victory points and more than anyone else (3.7.1). Tournament points are 60, 48,
-  36, 24, 12 by the place at the table, without the 36 at a table of four; tied players share theirs (3.7.3).
-- **The final**: from the fifth to the first, each places themself in the row, and who plays first is drawn (3.1.3). Bots take a place at random at first. The most victory
-  points win; a tie goes to the better place before the final (3.7.5).
-- **Shown**: the round being played, the standings, the seating of each round, and every game in the replay. It is saved after each game and can be carried on.
-- **With a person**: their table is played in `/play`, the others are played by the bots.
+  36, 24, 12 by the place at the table, without the 36 at a table of four; tied players share theirs (3.7.3). Withdrawing gives half a victory point, and so does being in at the time limit (3.7.2).
+- **Time**: a game ends after 12 rounds of its table (3 to 30 can be chosen), as the bots are measured. The turns of ousted Methuselahs are not made up for: it is a number of turns, five or four a round.
+- **The final**: from the fifth to the first, each places themself in the row, and who plays first is drawn (3.1.3). Bots take a place at random; a person
+  in the final chooses theirs. The three crypt cards that 3.1.3 reveals are not shown. The most victory points win; a tie goes to the better place before the final, and the others share the second place (3.7.5).
+- **Shown**: the round being played, the standings (a lot that decided is marked), the seating of each round, and every game in the replay. It is saved after each game; it can be stopped and carried on, and goes
+  on by itself after a restart of the server. Its user can share it: others see it and its games, and change nothing.
+- **With a person**: their table is played in `/play`, the others are played by the bots; the round ends when both are done. Once the person is out, the others play on to the end, on their page or, when they leave it, on the server.
+- **With models**: only named computer players, and only after a box is ticked under the number of games it means. They play with what they remembered when the tournament began and learn after each game. After a restart of the server such
+  a tournament waits until its user carries it on.
 
-Twenty players are 12 games in three rounds and the final.
+Twenty players are 12 games in three rounds and the final: about 1 second with rule bots on 5 threads (2 on one), 10 with lookahead bots (20 on one).
+
+How it is made:
+
+- **The core** is plain Java in the bots (`bots.event`), for the app and for many runs of the test of a product. `Event` is a tournament: made of a `Plan` (players, rounds, time limit, seed) and the results so far, it says which games are open, who
+  sits where, who chooses a place in the final and who stands where; nothing else has to be kept. `Seatings` seats and judges (`optimal-seatings.txt`: archon's table), `Scores` counts a table. `EventRun` plays the open games on
+  given threads, round after round, until it is over, stopped, or only a game that is not its own is left; `EventGame` is a game of bots without the app. Every game has its own seed, made of the tournament's, so the threads change nothing.
+- **In the app** (`app.tournaments`, table `tournaments`, V15): a `Sheet` (the decks, plans and custom cards as they were at the start) and a `Progress` (the results), as JSON. `Tournaments` plays one tournament at a time on the
+  server, the others wait; its games run on the threads of the trials of decks (half of the processors, one at least, lowest priority), those with a model one after the other. One that waits for its person lets the others go first.
+- **Its games** are saved like others (`SavedGames`), compressed, in `games/<uuid of the tournament>/`: 2 to 3 KB each. They are not in the lists of the play and replay pages, and the *Games* tab of a deck doesn't count them. The games of a user's last 20
+  finished tournaments are kept; of older ones only the results are. Deleting a tournament removes its games.
 
 ## Rules of limited play
 
@@ -171,7 +186,7 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 2 (built) | `draft` in the language, the switch in the engine, the texts that repeat a mode |
 | 3 (built) | The other draft effects: the 96 of their own |
 | 4 (built) | Products: official boosters, cubes and boosters of one's own |
-| 5 | Tournaments: seating, rounds, final, standings; for decks that exist already |
+| 5 (built) | Tournaments: seating, rounds, final, standings; for decks that exist already |
 | 6 | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |
 | 7 | The draft for a person with computer players, saved after each pick; the deck from it; the games |
 | 8 | Several people in one draft |

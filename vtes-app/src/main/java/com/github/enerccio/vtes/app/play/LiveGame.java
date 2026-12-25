@@ -48,6 +48,8 @@ import java.util.Set;
  * (dropping a master card in the unlock phase skips the rest of it), and if the play is no longer there when its phase
  * arrives, the person gets the question as it is, with a notice.
  * <p>
+ * <b>Games of a tournament</b> ({@link #timed}) end with a turn, their time limit, and go on to it when the person is out: what the others make of the game counts.
+ * <p>
  * <b>Automatic games</b>: with no seat for a person ({@code human} -1) every seat is played by a bot, all cards are shown,
  * and the reasons a model gives for its decisions stand in the log.
  * <p>
@@ -92,6 +94,8 @@ public final class LiveGame {
     private boolean bargains;
     private boolean pleas;
     private boolean traitors;
+    /** The last turn of a game of a tournament, 0 for any other. */
+    private int turns;
 
     private Question question;
     private Prompt prompt;
@@ -181,14 +185,27 @@ public final class LiveGame {
         for (int i = 0; i < decks.size(); i++) {
             plans.add(i == human || bots.get(i) == null || bots.get(i).model() ? null : library.botPlan(decks.get(i), cards.registry()));
         }
-        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, traitors, models, plans, players, login); // new games strike bargains
+        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, traitors, models, plans, players, login, 0); // new games strike bargains
+        live.publish(null);
+        return live;
+    }
+
+    /**
+     * A game of a tournament, not begun.
+     *
+     * @param plans what each seat's bot plays its deck to, null for none
+     * @param turns the last turn of the game
+     */
+    public static LiveGame timed(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed, Map<Bot, Models> models, List<BotPlan> plans,
+                                 List<Seated> players, String login, int turns) {
+        LiveGame live = create(library, cards, decks, bots, human, seed, true, true, false, models, plans, players, login, turns);
         live.publish(null);
         return live;
     }
 
     private static LiveGame create(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, int human, long seed,
                                    boolean bargains, boolean pleas, boolean traitors, Map<Bot, Models> models,
-                                   List<BotPlan> plans, List<Seated> players, String login) {
+                                   List<BotPlan> plans, List<Seated> players, String login, int turns) {
         if (bots.contains(Bot.LOCAL) && !models.containsKey(Bot.LOCAL)) {
             throw new IllegalArgumentException("Choose the AI the local model's seats are played by.");
         }
@@ -199,8 +216,8 @@ public final class LiveGame {
         String game = hash(seed + decks.stream().map(LiveGame::hash).toList().toString());
         Game g = Game.start(registry, decks, seed);
         g.bargains(bargains).pleas(pleas);
-        if (human < 0) {
-            g.turnLimit(ReplayService.TURN_LIMIT); // bots alone may never finish
+        if (turns > 0 || human < 0) {
+            g.turnLimit(turns > 0 ? turns : ReplayService.TURN_LIMIT); // bots alone may never finish
         }
         Agent[] agents = new Agent[decks.size()];
         List<Bot> seats = new ArrayList<>();
@@ -247,6 +264,7 @@ public final class LiveGame {
         live.bargains = bargains;
         live.pleas = pleas;
         live.traitors = traitors;
+        live.turns = turns;
         return live;
     }
 
@@ -351,7 +369,7 @@ public final class LiveGame {
             bots.add(i == save.human() ? null : save.bot(i));
         }
         LiveGame live = create(library, cards.withDraft(save.draft()), save.decks(), bots, save.human(), save.seed(), save.bargains(), save.pleas(),
-                save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList(), players, login);
+                save.traitors(), models, java.util.stream.IntStream.range(0, save.decks().size()).mapToObj(save::plan).toList(), players, login, save.turns());
         live.chat.addAll(chat);
         java.util.Map<Integer, String> reasons = new java.util.HashMap<>();
         java.util.Map<List<Integer>, String> summaries = new java.util.HashMap<>();
@@ -413,7 +431,7 @@ public final class LiveGame {
      */
     public SavedGame toSave(String id, String title, String scripts) {
         return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, frame.answers(), frame.result(),
-                bargains, pleas, traitors, plans, scripts()).draft(cards.registry().draftEffects()).with(players.stream().map(p -> p == null ? null : p.saved()).toList());
+                bargains, pleas, traitors, plans, scripts()).draft(cards.registry().draftEffects()).turns(turns).with(players.stream().map(p -> p == null ? null : p.saved()).toList());
     }
 
     /** The scripts of the custom cards that a replay needs: those in the decks, and those a plan may name. */
@@ -498,7 +516,7 @@ public final class LiveGame {
         if (stopped != null) {
             return stopped;
         }
-        return ReplayService.ending(g, human, ended);
+        return ReplayService.ending(g, turns > 0 ? -1 : human, ended);
     }
 
     // ---- running ------------------------------------------------------------------------------------------------
@@ -545,6 +563,38 @@ public final class LiveGame {
         return true;
     }
 
+    /** Whether the person is out of the game. */
+    public boolean out() {
+        return human >= 0 && g.player(human).ousted();
+    }
+
+    /** The last turn of a game of a tournament, 0 for any other game. */
+    public int turns() {
+        return turns;
+    }
+
+    /** Whether an error of a card's text ended the game. */
+    public boolean broken() {
+        return stopped != null;
+    }
+
+    /**
+     * Plays the game to its end, or to the person's next question.
+     *
+     * @param on asked before and after every decision; false gives it up where it stands
+     */
+    public void playOn(java.util.function.BooleanSupplier on) {
+        try {
+            for (int n = 0; on.getAsBoolean() && step(on); n++) {
+                if (n == MAX_QUESTIONS) {
+                    throw new IllegalStateException("the game does not stop asking");
+                }
+            }
+        } finally {
+            publish(null);
+        }
+    }
+
     /** Plays on to the person's next question, or to the end: for a game that no {@link GameRunner} plays. */
     public LiveGame playOn() {
         if (!ended) {
@@ -587,12 +637,16 @@ public final class LiveGame {
     }
 
     private boolean stepped(java.util.function.BooleanSupplier wanted) {
-        // the rest of the game after the person is ousted is the bots' and of no use to them
-        Question q = human >= 0 && g.player(human).ousted() ? null : g.next();
+        // the rest of the game after the person is ousted is the bots' and of no use to them, but in a tournament
+        Question q = turns == 0 && out() ? null : g.next();
         if (q == null) {
             ended = true;
             publish(null);
             return false;
+        }
+        if (q.seat() == human && out()) { // whatever an ousted Methuselah may still be asked
+            g.answer(hasPass(q) ? passId(q) : q.options().getFirst().id());
+            return true;
         }
         if (q.seat() == human) {
             if (intent != null && applyIntent(q)) {
@@ -643,7 +697,7 @@ public final class LiveGame {
     }
 
     /** Has each model draw its lessons from the finished game for its next ones with the deck, one after the other. */
-    void learn(CardLibrary library) {
+    public void learn(CardLibrary library) {
         if (!ended || library.notes("") == null) {
             return;
         }
@@ -675,7 +729,7 @@ public final class LiveGame {
      * @param about the game, for people
      * @param done  told how it went for each of them
      */
-    void remember(Learning learning, String id, String about, java.util.function.BiConsumer<Seated, Learning.Outcome> done) {
+    public void remember(Learning learning, String id, String about, java.util.function.BiConsumer<Seated, Learning.Outcome> done) {
         if (!ended || stopped != null) {
             return;
         }
@@ -697,7 +751,7 @@ public final class LiveGame {
             b.append(p.name()).append(": ").append(p.seat() == seat ? "you" : others.get(p.seat() < seat ? p.seat() : p.seat() - 1).who())
                     .append(p.ousted() ? ", ousted" : ", still in, pool " + p.pool()).append(", VP ").append(p.vp()).append('\n');
         }
-        boolean left = human >= 0 && g.player(human).ousted() && !g.over();
+        boolean left = turns == 0 && out() && !g.over();
         b.append("\nRESULT\n").append(left ? "The game was left on turn " + g.turnNumber() + ", when the person was ousted: nobody knows how it would have ended." : String.valueOf(result()))
                 .append("\n\nCARDS YOU SAW OF THE OTHER DECKS\n");
         for (PlayerState p : g.players()) {
@@ -730,7 +784,7 @@ public final class LiveGame {
     }
 
     /** Ends the models' processes; the game can't be played on. */
-    void close() {
+    public void close() {
         for (Agent a : agents) {
             if (a instanceof LlmAgent llm) {
                 llm.close();

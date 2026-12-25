@@ -136,7 +136,7 @@ class PlayedGamesTest {
 
     private static SavedGame with(SavedGame s, String id, List<String> answers, String result) {
         return new SavedGame(id, s.title(), s.saved(), s.version(), s.seed(), s.human(), s.decks(), s.bots(), answers, result, s.bargains(), s.pleas(), s.traitors(),
-                s.plans(), s.cards(), s.origins(), s.players(), s.draft());
+                s.plans(), s.cards(), s.origins(), s.players(), s.draft(), s.turns());
     }
 
     private static PlayedGames.Found look(String deck) throws Exception {
@@ -204,7 +204,7 @@ class PlayedGamesTest {
         for (int i = 0; i < who.length; i++) {
             SavedGame s = automatic(table, 40 + i).toSave("p" + i, "a game", library.registry().version());
             saves.save(new SavedGame(s.id(), s.title(), java.time.Instant.ofEpochSecond(1_000_000 + i), s.version(), s.seed(), s.human(), s.decks(), s.bots(), s.answers(), s.result(), s.bargains(),
-                    s.pleas(), s.traitors(), s.plans(), s.cards(), List.of(), who[i] == null ? List.of() : List.of(new SavedGame.Player(who[i][0], who[i][1], null, 0)), s.draft()));
+                    s.pleas(), s.traitors(), s.plans(), s.cards(), List.of(), who[i] == null ? List.of() : List.of(new SavedGame.Player(who[i][0], who[i][1], null, 0)), s.draft(), s.turns()));
         }
         DeckRecord r = DeckRecord.of(look("bundled:v5-toreador").sittings());
         assertEquals(List.of("New 2", "New 1", "Rule bot 1"), r.players().stream().map(g -> g.name() + " " + g.results()).sorted(java.util.Comparator.reverseOrder()).sorted(

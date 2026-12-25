@@ -26,6 +26,7 @@ import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.NoLongerReplays;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
+import com.github.enerccio.vtes.app.tournaments.Tournaments;
 import com.github.enerccio.vtes.app.ui.replay.TableCanvas;
 import com.github.enerccio.vtes.engine.Deck;
 import com.vaadin.flow.component.DetachEvent;
@@ -164,6 +165,9 @@ public class PlayView extends VerticalLayout {
 
     @Autowired
     private CustomCardImages images;
+
+    @Autowired
+    private Tournaments tournaments;
 
     @Autowired
     private User user;
@@ -327,7 +331,9 @@ public class PlayView extends VerticalLayout {
             }
         });
         resume.setTooltipText("Carry on a saved game from where it was saved");
-        HorizontalLayout top = new HorizontalLayout(seats, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume);
+        Anchor all = new Anchor("tournaments", "Tournaments");
+        all.getElement().setAttribute("router-link", true);
+        HorizontalLayout top = new HorizontalLayout(seats, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume, all);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         setup = new VerticalLayout(top, seatRow, traitors, draft);
@@ -400,6 +406,26 @@ public class PlayView extends VerticalLayout {
         } catch (Exception e) {
             log.warn("The card {} can't be tried", uuid, e);
             tryBar.add(new Span("The card can't be tried: " + e.getMessage()), back);
+        }
+    }
+
+    /** The person's game in their tournament ({@code /play?tournament=<uuid>}). */
+    public void tournament(String uuid) {
+        setup.setVisible(false);
+        tryBar.setVisible(true);
+        tryBar.removeAll();
+        Anchor back = new Anchor("tournaments/" + uuid, "Back to the tournament");
+        try {
+            Tournaments.Seat s = tournaments.seat(uuid);
+            pictures(s.cards());
+            List<SavedGame.Origin> none = List.of();
+            begin(s.game(), s.id(), s.name(), none, s);
+            tryBar.add(new Span(s.name() + (s.again() ? ". It could not be carried on with today\u2019s cards, so it begins again." : "")), grace, pause, back);
+        } catch (IllegalArgumentException e) {
+            tryBar.add(new Span(e.getMessage()), back);
+        } catch (Exception e) {
+            log.error("The game of the tournament {} can't be played", uuid, e);
+            tryBar.add(new Span("The game can't be played: " + e.getMessage()), back);
         }
     }
 
@@ -651,7 +677,18 @@ public class PlayView extends VerticalLayout {
     }
 
     private void begin(LiveGame game, String id, String title, List<SavedGame.Origin> of) {
+        begin(game, id, title, of, null);
+    }
+
+    /** @param at the person's place in a tournament, null for any other game */
+    private void begin(LiveGame game, String id, String title, List<SavedGame.Origin> of, Tournaments.Seat at) {
         stop();
+        if (seat != null) {
+            seat.leave();
+        }
+        seat = at;
+        savedTurn = 0;
+        savedOut = false;
         live = game;
         live.graceMs(grace.getValue().ms());
         saveId = id;
@@ -675,7 +712,7 @@ public class PlayView extends VerticalLayout {
         pause.setVisible(automatic || live.slow());
         showPause(false);
         refresh();
-        if (automatic || live.slow()) {
+        if (automatic || live.slow() || seat != null) {
             UI ui = UI.getCurrent();
             GameRunner[] mine = new GameRunner[1];
             AtomicBoolean waiting = new AtomicBoolean();
@@ -745,6 +782,11 @@ public class PlayView extends VerticalLayout {
             return;
         }
         showLog(f.log());
+        if (seat != null && !f.over() && (f.turn() != savedTurn || live.out() && !savedOut)) {
+            savedTurn = f.turn();
+            savedOut = live.out();
+            save(false);
+        }
         if (f.over()) {
             pause.setVisible(false);
             status.setText(f.result() == null ? "The game is over." : f.result());
@@ -754,9 +796,13 @@ public class PlayView extends VerticalLayout {
             }
         } else if (runner != null && runner.failure() != null) {
             status.setText("The game failed: " + runner.failure());
+            if (seat != null) {
+                seat.broken();
+            }
         } else {
             boolean paused = runner != null && runner.paused();
-            status.setText((paused ? "Paused. " : f.thinking() == null ? "" : f.thinking() + " is thinking\u2026 ") + (f.warning() == null ? "" : f.warning()));
+            status.setText((seat == null ? "" : "Round " + ((Math.max(1, f.turn()) - 1) / live.decks().size() + 1) + " of " + live.turns() / live.decks().size() + ". ")
+                    + (savedOut ? "You are out; the others play on. " : "") + (paused ? "Paused. " : f.thinking() == null ? "" : f.thinking() + " is thinking\u2026 ") + (f.warning() == null ? "" : f.warning()));
         }
     }
 
@@ -783,6 +829,12 @@ public class PlayView extends VerticalLayout {
     }
 
     /** Saves the game as it stands (to the same file as before); {@code tell}: say where it went. */
+    /** The person's place in a tournament, null for any other game. */
+    private Tournaments.Seat seat;
+    /** What {@link #seat} knows of it: a game of a tournament is kept with every turn. */
+    private int savedTurn;
+    private boolean savedOut;
+
     /** The page is going: its lists are not filled again. */
     private boolean leaving;
 
@@ -791,6 +843,10 @@ public class PlayView extends VerticalLayout {
             return;
         }
         try {
+            if (seat != null) {
+                seat.save();
+                return;
+            }
             saves.save(live.toSave(saveId, saveTitle, replays.library().registry().version()).of(origins));
             saves.saveChat(saveId, live.chat());
             if (!leaving) {
@@ -819,6 +875,10 @@ public class PlayView extends VerticalLayout {
         if (live != null) {
             save(false); // leaving the page keeps the game
             stop();
+        }
+        if (seat != null) {
+            seat.leave();
+            seat = null;
         }
         super.onDetach(detachEvent);
     }

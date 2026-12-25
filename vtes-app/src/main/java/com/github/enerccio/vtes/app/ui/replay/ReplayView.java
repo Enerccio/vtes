@@ -13,6 +13,7 @@ import com.github.enerccio.vtes.app.replay.Replay;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
+import com.github.enerccio.vtes.app.tournaments.Tournaments;
 import com.github.enerccio.vtes.app.ui.Panels;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
@@ -86,6 +87,9 @@ public class ReplayView extends VerticalLayout {
 
     @Autowired
     private CardTries tries;
+
+    @Autowired
+    private Tournaments tournaments;
 
     @Autowired
     private CustomCards customs;
@@ -442,6 +446,17 @@ public class ReplayView extends VerticalLayout {
 
     /** Replays the saved game with that id ({@code /replay?game=<id>}). */
     public void open(String id) {
+        if (SavedGames.packed(id)) {
+            try {
+                replay(tournaments.game(id));
+            } catch (IllegalArgumentException e) {
+                error(e.getMessage());
+            } catch (Exception e) {
+                log.error("The game {} of a tournament could not be read", id, e);
+                error("The game could not be read: " + e.getMessage());
+            }
+            return;
+        }
         saved.getListDataView().getItems().filter(g -> g.id().equals(id)).findFirst().ifPresentOrElse(g -> {
             saved.setValue(g);
             loadSaved();
@@ -455,6 +470,10 @@ public class ReplayView extends VerticalLayout {
             error("Choose a saved game.");
             return;
         }
+        replay(g);
+    }
+
+    private void replay(SavedGame g) {
         stopAutoplay();
         try {
             replay = replays.replay(g, customs.of(g.cards()));

@@ -220,6 +220,31 @@ class MigrationTest {
         }
     }
 
+    /** A database of version 14 with a product for drafts: it is as it was, and a tournament can be played. */
+    @Test
+    void theProductsOfVersion14ComeAlong() throws Exception {
+        String url = "jdbc:sqlite:" + data.resolve("vtes.sqlite");
+        Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target("14").load().migrate();
+        try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement()) {
+            s.execute("INSERT INTO users (id, is_deleted, uuid, isAdmin, login) VALUES (1, 0, 'u-1', 1, 'anna')");
+            s.execute("INSERT INTO draft_products (id, creation, is_deleted, modification, uuid, userId, name, shared, content) VALUES (1, 1000, 0, 2000, 'p-1', 1, 'Old cube', 1,"
+                    + " '{\"kind\":\"CUBE\",\"size\":11,\"cards\":{\"100199\":3}}')");
+        }
+        try (AppContext app = new AppContext(data)) {
+            app.as(app.bean(UserService.class).findByName("anna"));
+            var old = app.bean(com.github.enerccio.vtes.app.products.ProductService.class).own("p-1");
+            assertEquals("Old cube", old.getName());
+            assertEquals(java.util.Map.of(100199, 3), old.contents().plan().cards());
+            var tournaments = app.bean(com.github.enerccio.vtes.app.tournaments.Tournaments.class);
+            var entry = new com.github.enerccio.vtes.app.tournaments.Tournaments.Entry("bundled:v5-toreador", com.github.enerccio.vtes.app.replay.Bot.RULES, null);
+            String made = tournaments.start(new com.github.enerccio.vtes.app.tournaments.Tournaments.Request("First", java.util.Collections.nCopies(5, entry), 2, 3, false, 1)).getUuid();
+            for (int i = 0; i < 600 && tournaments.look(made).stage() != com.github.enerccio.vtes.app.tournaments.Tournaments.Stage.FINISHED; i++) {
+                Thread.sleep(50);
+            }
+            assertEquals(2, app.bean(com.github.enerccio.vtes.app.tournaments.TournamentService.class).own(made).progress().results().size());
+        }
+    }
+
     private static List<String> rows(Statement s) throws SQLException {
         List<String> out = new ArrayList<>();
         try (ResultSet r = s.executeQuery("SELECT * FROM deck_versions ORDER BY id")) {

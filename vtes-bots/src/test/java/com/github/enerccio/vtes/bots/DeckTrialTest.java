@@ -56,8 +56,8 @@ class DeckTrialTest {
         assertEquals(e.ousted(), t.rounds().stream().mapToInt(TrialReport.Round::ousted).sum());
         assertEquals(12, t.rounds().size());
         assertEquals(e.time(), t.rounds().getLast().in(), "still in at the end of the last round");
-        // every oust gives a victory point, the last one in another, the time limit a half (withdrawing gives one too)
-        double vp = t.rounds().stream().mapToInt(TrialReport.Round::made).sum() + e.last() + 0.5 * e.time() + e.withdrawn();
+        // every oust gives a victory point, the last one in another, the time limit a half (withdrawing too)
+        double vp = t.rounds().stream().mapToInt(TrialReport.Round::made).sum() + e.last() + 0.5 * (e.time() + e.withdrawn());
         assertEquals(vp / 60, t.vp().value(), 0.05);
         for (int i = 0; i < 12; i++) {
             TrialReport.Round x = t.rounds().get(i);

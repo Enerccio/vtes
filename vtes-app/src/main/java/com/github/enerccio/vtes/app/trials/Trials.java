@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
@@ -217,6 +218,11 @@ public class Trials implements InitializingBean, DisposableBean {
         this.pool = Executors.newFixedThreadPool(this.threads, Thread.ofPlatform().name("vtes-trial-", 0).daemon(true).priority(Thread.MIN_PRIORITY).factory());
         speed.put(DeckTrial.Bot.RULES, 3.4 * this.threads);
         speed.put(DeckTrial.Bot.LOOKAHEAD, 0.4 * this.threads);
+    }
+
+    /** The threads of the bots' games in the background, for others that play some: together they leave the rest of the machine to the pages. */
+    public Executor games() {
+        return pool;
     }
 
     @Override

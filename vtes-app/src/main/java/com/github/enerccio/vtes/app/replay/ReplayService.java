@@ -64,9 +64,7 @@ public final class ReplayService {
     public Replay replay(SavedGame save, CardRegistry registry) {
         Game g = Game.start(save.registry(registry), save.decks(), save.seed());
         g.bargains(save.bargains()).pleas(save.pleas());
-        if (save.human() < 0) {
-            g.turnLimit(TURN_LIMIT);
-        }
+        g.turnLimit(save.turnLimit());
         String note = library.registry().version().equals(save.version()) ? null
                 : "the card scripts changed since this game was played";
         Answers answers = new Answers(save, g, library.registry().version());
@@ -117,7 +115,7 @@ public final class ReplayService {
 
         /** Whether the game was left here: the person is ousted, and what the others did afterwards was not played. */
         public boolean left() {
-            return given == save.answers().size() && save.human() >= 0 && g.player(save.human()).ousted();
+            return given == save.answers().size() && save.only() >= 0 && g.player(save.only()).ousted();
         }
 
         /**
@@ -134,7 +132,7 @@ public final class ReplayService {
             }
             if (save.result() != null && !save.result().startsWith(STOPPED)) {
                 boolean limit = g.turnLimit() > 0 && g.turnNumber() >= g.turnLimit();
-                String now = ending(g, save.human(), limit);
+                String now = ending(g, save.only(), limit);
                 if (now == null || !alike(now, save.result())) {
                     throw misfit("the game ends in another way", new IllegalStateException("then: " + save.result() + ", now: " + now));
                 }
