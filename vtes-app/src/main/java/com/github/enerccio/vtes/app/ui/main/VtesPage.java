@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.app.ui.main;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.ui.components.RunCorner;
+import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
 import com.github.enerccio.llm.commons.ui.main.LoginCheckRoute;
 import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.llm.commons.utils.BuildInfo;
@@ -26,7 +27,7 @@ import java.util.Map;
 
 /**
  * A page of the app behind the platform's login (or the first user's dialog): once someone is logged in, the header
- * (the app's name, the pages, who is logged in, log out) and the page's own content under it. A reload or another page
+ * (the app's name, the pages, who is logged in and their account, log out) and the page's own content under it. A reload or another page
  * in the same session skips the login. An open dialog is a step of the browser: Back closes it. A content that is a
  * {@link PageHistory.View} has steps of its own. The user's long work (trials of decks) is in the corner of every page.
  */
@@ -146,13 +147,30 @@ public abstract class VtesPage extends LoginCheckRoute {
         nav.addClassName("vtes-nav");
         Span who = new Span(user.getFullName() == null || user.getFullName().isBlank() ? user.getLogin() : user.getFullName());
         who.addClassName("vtes-who");
+        Button account = new Button(who, e -> account());
+        account.setIcon(VaadinIcon.USER.create());
+        account.addThemeVariants(ButtonVariant.TERTIARY);
+        account.setTooltipText("Your account: name and password");
+        account.setAriaLabel("Your account");
         Button exit = new Button("Log out", VaadinIcon.SIGN_OUT.create(), e -> logout());
         exit.addThemeVariants(ButtonVariant.TERTIARY);
-        HorizontalLayout header = new HorizontalLayout(nav, who, exit);
+        HorizontalLayout header = new HorizontalLayout(nav, account, exit);
         header.setWidthFull();
         header.expand(nav);
         header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         header.addClassName("vtes-header");
         return header;
+    }
+
+    /** The user changes their own name or password, with the password they have. */
+    private void account() {
+        try {
+            UserDialog d = new UserDialog(userService.find(user.getId()), true);
+            d.setSelfEdit(true);
+            d.create();
+            d.open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 }

@@ -204,7 +204,7 @@ class TrialsTest {
         assertFalse(second.playing());
         second.stop();
         end(second);
-        while (first.finished() < 10) {
+        while (first.report().games() < 10) {
             Thread.sleep(20);
         }
         Runs.ofUser(anna.getId()).getFirst().stop(); // as from the corner of any page

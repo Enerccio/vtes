@@ -24,7 +24,7 @@ docker compose up -d --build        # the first build takes several minutes
 ```
 
 The app is then at `http://127.0.0.1:8080`, from the server itself only. **The first visitor makes the administrator's account**, so do that before anyone else
-can reach the page. The administration at the bottom of the home page then downloads the card images and the archive of winning decks, and copies the frames and
+can reach the page. Everyone else gets an account from an administrator (*Users* in the administration) and changes their password with the button of a person at the top of the page. The administration at the bottom of the home page then downloads the card images and the archive of winning decks, and copies the frames and
 fonts of custom cards from a folder of the container (put them below the data folder, which is `/var/vtes` there).
 
 ### Settings: `.env`

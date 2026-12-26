@@ -504,7 +504,7 @@ class SeveralPeopleTest {
         assertEquals(List.of(0, 2), live.people());
         SavedGame save = live.toSave("x", "t", LIBRARY.registry().version());
         assertEquals(1, save.left().size());
-        assertEquals(live.answers(), LiveGame.resume(LIBRARY, save).answers().subList(0, live.answers().size()));
+        assertEquals(save.answers(), LiveGame.resume(LIBRARY, save).answers().subList(0, save.answers().size())); // of the save: a step may still have ended after the runner was closed
     }
 
     /** Saves written before there could be several people: read as they were meant, and written again to the letter. */

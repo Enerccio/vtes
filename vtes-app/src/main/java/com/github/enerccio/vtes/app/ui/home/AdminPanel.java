@@ -34,7 +34,8 @@ import java.util.List;
 /**
  * Administration (administrators only). Card images: how many of the scripted cards' images are on disk, and a
  * download of the missing ones from KRCG, in the background with its progress pushed to the page. The archive of winning decks,
- * which the suggestions for a deck come from, likewise. The frames and fonts of custom cards are copied from a folder of the server. The update of the app comes first ({@link UpdateTile}).
+ * which the suggestions for a deck come from, likewise. The frames and fonts of custom cards are copied from a folder of the server. The update of the app comes first ({@link UpdateTile}), then
+ * the accounts ({@link UsersTile}).
  */
 @Configurable(preConstruction = true)
 public class AdminPanel extends VerticalLayout {
@@ -106,7 +107,7 @@ public class AdminPanel extends VerticalLayout {
                 assetsCount, maker, assetsStatus, new Div(importAssets));
         custom.addClassName("vtes-tile");
         custom.setWidthFull();
-        add(new H2("Administration"), new UpdateTile(), section, decks, custom);
+        add(new H2("Administration"), new UpdateTile(), new UsersTile(), section, decks, custom);
         showAssets();
         show(images.progress());
         show(archive.progress());
