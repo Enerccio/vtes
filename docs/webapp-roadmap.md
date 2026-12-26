@@ -112,7 +112,7 @@ and what a model is told and writes in `docs/llm-player-prompt.md` → Computer 
 - A player sits at one seat of a table, and only on `/play`: not in the bot games of `/replay` or the tests of a deck.
 - What it knows of the decks it met is in its prompt from the start of the game: a seat goes by its deck's name, so it knows a deck before a card of it is shown. Holding that back until enough cards are seen needs seats that go by another name.
 - Whether the memory makes a player better is open: eight paired games on 2026-12-24 show that it is followed, not that it helps (`docs/llm-player-prompt.md` → Computer players). Stronger opponents than the rule bots would show more.
-- With several people at a table each would need a memory of their own at it; a player at such a table has that of the user whose game it is.
+- At a table with several people a player has what it remembers of the user who began the game, and learns about that user only.
 - A person can't be named to a player otherwise than by the login.
 
 ### 11. A server that updates itself (built)
@@ -131,6 +131,14 @@ catalog; how it is kept right is in `docs/dsl.md` → The manual. `/card-guide` 
 - The help shows a word's explanation in the app and has no link to its place in the reference.
 - An example in the manual can't be made a card with one press, as those of `/card-guide` can.
 
+### 13. Several people at one table (built)
+
+`/tables`: a game with other people at pages of their own, held on the server: a link to take a seat, clocks, rests that don't tell who holds a card, bots for those who leave, a phone layout, the replay for those who sat there: `docs/shared-table.md`. Left for later:
+
+- Tournaments and the games of a draft with several people.
+- Watching without a seat, coming back to a seat one has left.
+- `/play` with one person has no phone layout of its own; the table with several has one.
+
 ## Open decisions
 
 | Question | Suggested |
@@ -144,8 +152,8 @@ Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, w
 The draft is planned in `docs/draft.md`. Built of it are the draft effects and `/products`: cubes and boosters, one's own and those of the official sets, with checks and boosters opened to look at, `/tournaments`: rounds and a final by the VEKN's rules
 for 5 to 20 players with decks that exist already, and the test of a product, `/product-tests/<uuid>`: bots draft it, build decks and play tournaments with them, many times over, with a report,
 and `/drafts`: a person drafts with computer players, builds a deck of what they took and plays it against theirs, as a game or a tournament. Several people draft together:
-the host sends a link (`/drafts/join/<token>`), bots take the free seats, and each plays the games of the draft on their own. A game can have several people, each sent only what their seat may know, with bots for those who leave (`LiveGame`; no page starts one yet).
-Next, the table for them: held on the server, with an invitation and clocks (`docs/draft.md`, "Several people at one table").
+the host sends a link (`/drafts/join/<token>`), bots take the free seats, and each plays the games of the draft on their own. A game can have several people, each sent only what their seat may know, with bots for those who leave.
+Next, tournaments and the games of a draft with several people (`docs/draft.md`, "Several people at one table").
 
 Left for later of the drafts: picks by a model; cards that the organizer gives to all.
 

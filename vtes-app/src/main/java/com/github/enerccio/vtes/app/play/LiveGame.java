@@ -72,6 +72,9 @@ public final class LiveGame {
 
     static final int MAX_QUESTIONS = 1_000_000;
 
+    /** In the place of a card: the bargains a person could offer ({@link SharedGame#mute}). */
+    public static final int DEALS = -1;
+
     /** Phase and option id of a play the person chose that waits for its phase. */
     private record Intent(String optionId, Phase phase) {
     }
@@ -84,9 +87,31 @@ public final class LiveGame {
         int seq;
         Intent intent;
         String notice;
+        /** With several pages ({@link #together}): the question they will get if nobody does anything before, what it is about, and what they have chosen for it already. */
+        Prompt ahead;
+        String about;
+        String chosen;
+        /** They pass every window until something happens. */
+        boolean passing;
+        /** What they don't want to be asked in: an action by its number, a turn. */
+        int skippedAction = -1;
+        int skippedTurn = -1;
+        /** The cards, by their ids, whose options are not offered to them in windows. */
+        final Set<Integer> muted = new java.util.TreeSet<>();
+        /** The windows they passed since something happened. */
+        final Set<String> passed = new java.util.HashSet<>();
 
         Person(int seat) {
             this.seat = seat;
+        }
+
+        /** What was offered to them before something happened means nothing now. */
+        void forget() {
+            ahead = null;
+            about = null;
+            chosen = null;
+            passing = false;
+            passed.clear();
         }
     }
 
@@ -98,9 +123,23 @@ public final class LiveGame {
      * @param thinking who a model is deciding for now, null when none is; with several people at the table only when {@link Waiting} may name them
      * @param warning  a model that can't be asked any more, and why (the rule bot plays on for it), or null
      * @param waiting  whom the game waits for, null when for this seat or for nobody
+     * @param looks    the hidden cards this seat was shown so far, the last ones last
+     * @param sights   the hidden cards it may look at now, whenever it likes: the top of a library, cards face down on its own
      */
     public record Frame(TableSnapshot table, Prompt prompt, String notice, List<String> log, String result,
-                        boolean over, boolean out, int turn, String thinking, String warning, Waiting waiting) {
+                        boolean over, boolean out, int turn, String thinking, String warning, Waiting waiting, List<Look> looks, List<Look> sights) {
+    }
+
+    /**
+     * Hidden cards that a seat may see, for its person only.
+     *
+     * @param turn  the turn they were shown on
+     * @param where "Bob's hand"
+     */
+    public record Look(int turn, String where, List<Shown> cards) {
+    }
+
+    public record Shown(int card, String name) {
     }
 
     /**
@@ -145,12 +184,23 @@ public final class LiveGame {
     private String stopped;
     /** Shown as it goes: every step makes a frame, not only the ones the game stops at. */
     private boolean watched;
+    /** Several people play it, each at a page of their own ({@link SharedGame}). */
+    private boolean together;
+    /** The lines of the log at the last {@link #settle}. */
+    private int settled;
+    /** Who did something last, a play and no pass. */
+    private int mover = -1;
     private volatile Moment moment;
     /**
      * The log as each person reads it, by seat, and as it is (-1): the engine's lines and between them what the engine doesn't know, in an automatic game the models' reasons.
      */
     private final Map<Integer, List<String>> shown = new java.util.HashMap<>();
     private int logged;
+    /** What each person was shown of hidden cards, by seat. */
+    private final Map<Integer, List<Look>> looks = new java.util.HashMap<>();
+    private int looked;
+    /** The hands that lay open to a person at the last question, "seat:whose". */
+    private Set<String> open = Set.of();
     /** What the seats of models get theirs from, by the kind of the seat's bot. */
     private Map<Bot, Models> models;
     /** The plan each seat's bot plays its deck to, null for none. */
@@ -177,7 +227,10 @@ public final class LiveGame {
         humans.forEach(i -> at.put(i, new Person(i)));
         this.people = at;
         shown.put(-1, new ArrayList<>());
-        humans.forEach(i -> shown.put(i, new ArrayList<>()));
+        humans.forEach(i -> {
+            shown.put(i, new ArrayList<>());
+            looks.put(i, new ArrayList<>());
+        });
         this.agents = agents;
     }
 
@@ -261,7 +314,10 @@ public final class LiveGame {
         return timed(library, cards, decks, bots, only(human, login), seed, models, plans, players, turns, recursions);
     }
 
-    /** @param people as in {@link #prepare(CardLibrary, GameCards, List, List, Map, long, Map, boolean, List)} */
+    /**
+     * @param people as in {@link #prepare(CardLibrary, GameCards, List, List, Map, long, Map, boolean, List)}
+     * @param turns  0 for a game without a time limit
+     */
     public static LiveGame timed(CardLibrary library, GameCards cards, List<Deck> decks, List<Bot> bots, Map<Integer, String> people, long seed, Map<Bot, Models> models, List<BotPlan> plans,
                                  List<Seated> players, int turns, int recursions) {
         LiveGame live = create(library, cards, decks, bots, people, List.of(), seed, true, true, false, models, plans, players, turns, recursions);
@@ -499,6 +555,7 @@ public final class LiveGame {
             if (q == null) {
                 throw answers.misfit("the game is over", null);
             }
+            glance();
             gone.forEach(this::gone);
             if (last) {
                 return;
@@ -560,6 +617,11 @@ public final class LiveGame {
         return humans.isEmpty() ? -1 : humans.getFirst();
     }
 
+    /** The seats people sat down at, those who left among them. */
+    public List<Integer> seats() {
+        return humans;
+    }
+
     /** The seats that people play now: not those who left; an ousted one is among them. */
     public List<Integer> people() {
         return List.copyOf(people.keySet());
@@ -572,6 +634,11 @@ public final class LiveGame {
     /** No person plays: the bots play the whole game by themselves. */
     public boolean automatic() {
         return humans.isEmpty();
+    }
+
+    /** Whether a model plays that seat. */
+    boolean model(int seat) {
+        return agents[seat] instanceof LlmAgent;
     }
 
     /** Whether a seat is played by a model, which takes its time over a decision. */
@@ -697,6 +764,7 @@ public final class LiveGame {
         Choice later = prompt.choices().stream().filter(c -> c.id().equals(optionId) && c.later()).findFirst().orElse(null);
         if (later != null) {
             p.intent = new Intent(optionId, Phase.valueOf(later.phase().toUpperCase()));
+            mover = seat;
             if (!applyIntent(p, question)) {
                 publish(false);
                 return false;
@@ -705,6 +773,9 @@ public final class LiveGame {
             Question.Option taken = question.options().stream().filter(o -> shownId(question, o).equals(optionId)).findFirst().orElse(null);
             if (taken == null) {
                 return false;
+            }
+            if (!taken.pass()) {
+                mover = seat;
             }
             g.answer(taken.id());
         }
@@ -846,6 +917,7 @@ public final class LiveGame {
     private boolean stepped(java.util.function.BooleanSupplier wanted) {
         // the rest of the game after its people are ousted is the bots' and of no use to them, but in a tournament
         Question q = turns == 0 && out() ? null : g.next();
+        glance();
         if (q == null) {
             ended = true;
             publish(false);
@@ -862,7 +934,7 @@ public final class LiveGame {
             }
             p.intent = null;
             question = q;
-            prompt = prompt(p, q);
+            prompt = p.ahead != null && p.about.equals(about(q)) ? p.ahead : prompt(g, p, q);
             publish(false);
             return false;
         }
@@ -876,8 +948,69 @@ public final class LiveGame {
         if (!wanted.getAsBoolean()) {
             return false;
         }
+        if (!q.option(id).pass()) {
+            mover = q.seat();
+        }
         g.answer(id);
         return true;
+    }
+
+    /** Notes what the people were shown since the last question: what an effect let them look at, and a hand that lies open now. */
+    private void glance() {
+        List<Game.Look> all = g.looks(looked);
+        looked += all.size();
+        for (Game.Look l : all) {
+            shown(l.seat(), l.where(), l.cards(), l == all.getFirst());
+        }
+        Set<String> now = new java.util.HashSet<>();
+        for (int seat : humans) {
+            PlayerView v = g.view(seat);
+            for (PlayerState p : g.players()) {
+                if (p.seat() != seat && !p.ousted() && v.openHand(p.seat()) && now.add(seat + ":" + p.seat()) && !open.contains(seat + ":" + p.seat())) {
+                    shown(seat, p.name() + "'s hand", p.cards(com.github.enerccio.vtes.engine.Zone.HAND).stream().map(i -> g.card(i).cardId()).toList(), true);
+                }
+            }
+        }
+        open = now;
+    }
+
+    /** @param first the cards don't belong to those shown before them */
+    private void shown(int seat, String where, List<Integer> cards, boolean first) {
+        List<Look> all = looks.get(seat);
+        if (all == null || cards.isEmpty()) {
+            return;
+        }
+        List<Shown> is = new ArrayList<>(cards.stream().map(this::shown).toList());
+        if (!first && !all.isEmpty() && all.getLast().turn() == g.turnNumber() && all.getLast().where().equals(where)) { // the top three cards, looked at one by one
+            is.addAll(0, all.removeLast().cards());
+        }
+        all.add(new Look(g.turnNumber(), where, List.copyOf(is)));
+    }
+
+    private Shown shown(int card) {
+        return new Shown(card, g.registry().get(card).name());
+    }
+
+    /** The hidden cards a seat may look at as long as things stand as they do. */
+    private List<Look> sights(int seat) {
+        List<Look> out = new ArrayList<>();
+        PlayerView v = g.view(seat);
+        for (PlayerState p : g.players()) {
+            for (var zone : List.of(com.github.enerccio.vtes.engine.Zone.LIBRARY, com.github.enerccio.vtes.engine.Zone.CRYPT)) {
+                int top = p.ousted() ? -1 : v.seenTop(p.seat(), zone);
+                if (top >= 0) {
+                    out.add(new Look(g.turnNumber(), "The top of " + (p.seat() == seat ? "your " : p.name() + "'s ") + zone.name().toLowerCase(), List.of(shown(g.card(top).cardId()))));
+                }
+            }
+        }
+        Map<Integer, List<Shown>> stored = new java.util.TreeMap<>();
+        for (var c : g.cards()) {
+            if (c.zone() == com.github.enerccio.vtes.engine.Zone.STORED && c.host() >= 0 && v.sees(c.iid())) {
+                stored.computeIfAbsent(c.host(), x -> new ArrayList<>()).add(shown(c.cardId()));
+            }
+        }
+        stored.forEach((host, cards) -> out.add(new Look(g.turnNumber(), "Out of play on " + g.name(host), List.copyOf(cards))));
+        return List.copyOf(out);
     }
 
     private void collectLog() {
@@ -900,10 +1033,11 @@ public final class LiveGame {
         Waiting waiting = prompt != null || thinking ? new Waiting(open(question) ? question.seat() : -1) : null;
         Map<Integer, Frame> frames = new java.util.HashMap<>();
         for (int seat : humans.isEmpty() ? List.of(-1) : humans) {
-            boolean asked = prompt != null && question.seat() == seat;
             Person p = people.get(seat);
-            frames.put(seat, new Frame(TableSnapshot.of(g, seat), asked ? prompt : null, p == null ? null : p.notice, List.copyOf(shown.get(seat)), result, ended, seat >= 0 && g.player(seat).ousted(), g.turnNumber(),
-                    thinker, warning(several ? seat : -1), asked ? null : waiting));
+            boolean asked = prompt != null && question.seat() == seat;
+            Prompt to = asked ? prompt : p == null ? null : p.ahead;
+            frames.put(seat, new Frame(TableSnapshot.of(g, seat), p != null && p.chosen != null ? null : to, p == null ? null : p.notice, List.copyOf(shown.get(seat)), result, ended, seat >= 0 && g.player(seat).ousted(), g.turnNumber(),
+                    thinker, warning(several ? seat : -1), asked ? null : waiting, List.copyOf(looks.getOrDefault(seat, List.of())), seat < 0 ? List.of() : sights(seat)));
         }
         moment = new Moment(List.copyOf(shown.get(-1)), g.answers(), List.copyOf(left), result, ended, g.turnNumber(), thinking, warning(-1), prompt == null ? -1 : question.seat(), Map.copyOf(frames));
     }
@@ -938,11 +1072,304 @@ public final class LiveGame {
     }
 
     private boolean fromHand(Question q, Question.Option o) {
-        return refs(q, o).stream().anyMatch(i -> g.card(i).zone() == com.github.enerccio.vtes.engine.Zone.HAND);
+        return refs(q, o).stream().anyMatch(i -> g.card(i).zone() == com.github.enerccio.vtes.engine.Zone.HAND || g.card(i).zone() == com.github.enerccio.vtes.engine.Zone.STORED);
     }
 
     void watched() {
         watched = true;
+    }
+
+    // ---- several pages at one table (SharedGame) --------------------------------------------------------------------
+
+    /**
+     * What the game stands at.
+     *
+     * @param seat   whose question it is, -1 when it is over
+     * @param person a person sits there
+     * @param mode   of the question
+     * @param hidden the others can't know that it is asked
+     * @param own    it is part of what its seat is doing itself, with nothing of its hand: how it uses the card it has just played
+     * @param grew   something was written to the log since the last time
+     * @param busy   an action, a combat or a referendum goes on
+     */
+    record Stop(int seat, boolean person, Mode mode, boolean hidden, boolean own, boolean grew, boolean busy, int turn, Phase phase) {
+        boolean over() {
+            return seat < 0;
+        }
+    }
+
+    /** From now on {@link SharedGame} plays it: the people's windows are shown to all of them at once, before the game comes to them one after the other. */
+    void together() {
+        together = true;
+        people.values().forEach(p -> p.graceMs = 0); // the pages don't pass by themselves
+        settled = g.log().size();
+    }
+
+    /** Runs the game on to its next question, and does with it what its person has said already: they pass, or are not to be asked. Nothing is decided for a bot. */
+    Stop settle() {
+        Question q;
+        while (true) {
+            if (ended) {
+                return new Stop(-1, false, null, false, false, grew(), false, g.turnNumber(), g.phase());
+            }
+            try {
+                q = turns == 0 && out() ? null : g.next();
+                if (turns == 0 && out()) {
+                    q = null; // the last of them was ousted just now
+                }
+                glance();
+                if (g.log().size() > settled) {
+                    people.values().forEach(Person::forget);
+                }
+                if (q == null) {
+                    ended = true;
+                    prompt = null;
+                    question = null;
+                    publish(false);
+                    continue;
+                }
+                Person p = people.get(q.seat());
+                if (p == null || prompt != null && question == q) {
+                    break;
+                }
+                if (g.player(p.seat).ousted()) {
+                    g.answer(hasPass(q) ? passId(q) : q.options().getFirst().id());
+                    continue;
+                }
+                if (p.intent != null && applyIntent(p, q)) {
+                    continue;
+                }
+                p.intent = null;
+                question = q;
+                prompt = p.ahead != null && p.about.equals(about(q)) ? p.ahead : prompt(g, p, q);
+                if (!prompt.equals(p.ahead)) {
+                    p.chosen = null;
+                }
+                p.ahead = null;
+                if (prompt.mode() == Mode.WINDOW) {
+                    if (p.passing || skips(p) || prompt.choices().isEmpty() || p.passed.contains(about(q))) {
+                        given(p, passId(q));
+                        continue;
+                    }
+                    if (p.chosen != null) {
+                        String id = p.chosen;
+                        p.chosen = null;
+                        accepted(p.seat, prompt.seq(), id);
+                        continue;
+                    }
+                }
+                break;
+            } catch (GameStopped e) {
+                stop(e);
+            }
+        }
+        boolean grew = grew();
+        ahead();
+        publish(false);
+        Person p = people.get(q.seat());
+        return new Stop(q.seat(), p != null, mode(q), !open(q), own(q), grew, g.action() != null || g.combat() != null || g.view(0).referendum() != null, g.turnNumber(), g.phase());
+    }
+
+    private boolean own(Question q) {
+        return mover == q.seat() && q.kind().matches("(effect|play|ability)\\..*") && q.options().stream().noneMatch(o -> !o.pass() && fromHand(q, o));
+    }
+
+    private boolean grew() {
+        int now = g.log().size();
+        boolean grew = now > settled;
+        settled = now;
+        return grew;
+    }
+
+    private void given(Person p, String optionId) {
+        g.answer(optionId);
+        p.notice = null;
+        prompt = null;
+        question = null;
+    }
+
+    /**
+     * What the others will be asked if all pass from here on, found on a copy of the game: each sees it now and can choose at the same time as the others, and nobody learns from their own
+     * questions whether somebody before them had one. It ends where something would happen.
+     */
+    private void ahead() {
+        Map<Integer, Prompt> before = new java.util.HashMap<>();
+        for (Person p : people.values()) {
+            if (p.ahead != null) {
+                before.put(p.seat, p.ahead);
+            }
+            p.ahead = null;
+        }
+        Map<Integer, String> was = new java.util.HashMap<>();
+        people.values().forEach(p -> was.put(p.seat, p.about));
+        Set<Integer> done = new java.util.HashSet<>();
+        try {
+            Game c = g.copy();
+            int lines = c.log().size();
+            for (int hop = 0; hop < 60; hop++) {
+                Question n = c.next();
+                if (n == null || c.log().size() > lines) {
+                    break;
+                }
+                Person p = people.get(n.seat());
+                Mode m = mode(n);
+                if (p != null && !g.player(p.seat).ousted() && !(prompt != null && question.seat() == p.seat) && !done.contains(p.seat)) {
+                    String about = about(n);
+                    boolean passes = m == Mode.WINDOW && (p.passing || skips(p) || p.passed.contains(about));
+                    if (!passes) {
+                        Prompt shown = before.containsKey(p.seat) && about.equals(was.get(p.seat)) ? before.get(p.seat) : prompt(c, p, n);
+                        if (m != Mode.WINDOW || !shown.choices().isEmpty()) {
+                            done.add(p.seat);
+                            p.ahead = shown;
+                            p.about = about;
+                            if (!shown.equals(before.get(p.seat))) {
+                                p.chosen = null;
+                            }
+                        }
+                    }
+                }
+                if (!hasPass(n) || m == Mode.TURN && hop > 0) {
+                    break;
+                }
+                c.answer(passId(n));
+            }
+        } catch (RuntimeException e) {
+            // a card's text stopped the copy: the game itself will say so when it comes there
+        }
+        for (Person p : people.values()) {
+            if (p.ahead == null && !(prompt != null && question.seat() == p.seat)) {
+                p.chosen = null;
+            }
+        }
+    }
+
+    /** What tells one question from another as long as nothing happens. */
+    private static String about(Question q) {
+        return q.kind() + q.options().stream().map(Question.Option::id).toList();
+    }
+
+    private boolean skips(Person p) {
+        return g.turnPlayer() != p.seat && p.skippedTurn == g.turnNumber() || g.action() != null && p.skippedAction == g.action().id();
+    }
+
+    /** Whether the person who is asked is so because of a card in their hand. */
+    boolean secret() {
+        return prompt != null && question.options().stream().anyMatch(o -> !o.pass() && fromHand(question, o));
+    }
+
+    /** Whether the person at a seat does not want to be asked now. */
+    boolean skipping(int seat) {
+        Person p = people.get(seat);
+        return p != null && skips(p);
+    }
+
+    /** Whether the person has something to look at: a question of their own, or one that would come. */
+    boolean offered(int seat) {
+        Person p = people.get(seat);
+        return p != null && p.chosen == null && (p.ahead != null || prompt != null && question.seat() == seat);
+    }
+
+    /** What the person has chosen for a question the game has not come to, or that waits: as it reads, or null. */
+    String chosen(int seat) {
+        Person p = people.get(seat);
+        if (p == null || p.chosen == null) {
+            return null;
+        }
+        Prompt of = p.ahead != null ? p.ahead : prompt;
+        return p.chosen.equals(of.passId()) ? of.passLabel() : of.choices().stream().filter(c -> c.id().equals(p.chosen)).map(Choice::label).findFirst().orElse(null);
+    }
+
+    /**
+     * A person chooses for the question they see, whether the game has come to it or not. It counts when it does ({@link #settle}, {@link #take}); until then they can choose again.
+     *
+     * @param optionId null takes back what they chose
+     * @return false when that is not their question, or no option of it
+     */
+    boolean choose(int seat, int seq, String optionId) {
+        Person p = people.get(seat);
+        Prompt of = p == null ? null : prompt != null && question.seat() == seat ? prompt : p.ahead;
+        if (of == null || of.seq() != seq || optionId != null && !optionId.equals(of.passId()) && of.choices().stream().noneMatch(c -> c.id().equals(optionId))) {
+            return false;
+        }
+        if (of.mode() == Mode.WINDOW && optionId != null && of != p.ahead) { // the game is there
+            if (optionId.equals(of.passId())) {
+                p.passed.add(about(question));
+            }
+            accept(seat, seq, optionId);
+        } else if (of.mode() == Mode.WINDOW && optionId != null && optionId.equals(of.passId())) {
+            p.passed.add(p.about);
+            p.ahead = null;
+        } else {
+            p.chosen = optionId;
+        }
+        return true;
+    }
+
+    /** Has what the person who is asked chose count; false when they have chosen nothing, or it can't be done. */
+    boolean take() {
+        Person p = prompt == null ? null : people.get(question.seat());
+        if (p == null || p.chosen == null) {
+            return false;
+        }
+        String id = p.chosen;
+        p.chosen = null;
+        return accept(p.seat, prompt.seq(), id);
+    }
+
+    /** Decides for the person who is asked: passes, or what the rule bot would do where that can't be. */
+    void decide() {
+        Person p = people.get(question.seat());
+        p.chosen = null;
+        p.intent = null;
+        try {
+            given(p, hasPass(question) ? passId(question) : new com.github.enerccio.vtes.bots.RuleBot(seed * 31 + p.seat).choose(g.view(p.seat), question));
+        } catch (GameStopped e) {
+            stop(e);
+        }
+    }
+
+    /** The person passes every window until something happens. */
+    void passing(int seat) {
+        Person p = people.get(seat);
+        if (p != null) {
+            p.passing = true;
+        }
+    }
+
+    /** The person is not to be asked in the action that goes on, in this turn, or both no more. Nobody else is told. */
+    void skip(int seat, boolean action, boolean turn) {
+        Person p = people.get(seat);
+        if (p != null) {
+            p.skippedAction = action && g.action() != null ? g.action().id() : -1;
+            p.skippedTurn = turn ? g.turnNumber() : -1;
+        }
+    }
+
+    /** The person is not to be offered that card in windows, or is again. */
+    void mute(int seat, int card, boolean on) {
+        Person p = people.get(seat);
+        if (p == null || !(on ? p.muted.add(card) : p.muted.remove(card))) {
+            return;
+        }
+        p.ahead = null; // it is made again, without the card or with it
+        p.about = null;
+        if (prompt != null && question.seat() == seat && prompt.mode() == Mode.WINDOW) {
+            prompt = prompt(g, p, question);
+        }
+    }
+
+    Set<Integer> muted(int seat) {
+        Person p = people.get(seat);
+        return p == null ? Set.of() : Set.copyOf(p.muted);
+    }
+
+    /** Ends the game where it stands, and says so. */
+    void end(String how) {
+        stopped = how;
+        ended = true;
+        prompt = null;
+        question = null;
+        publish(false);
     }
 
     /** Has each model draw its lessons from the finished game for its next ones with the deck, one after the other. */
@@ -1063,9 +1490,10 @@ public final class LiveGame {
 
     // ---- the prompt ---------------------------------------------------------------------------------------------
 
-    private Prompt prompt(Person p, Question q) {
+    /** @param at the game that asks: this one, or a copy of it that ran ahead without anything happening */
+    private Prompt prompt(Game at, Person p, Question q) {
         Set<Integer> shown = TableSnapshot.of(g, p.seat).iids();
-        Mode mode = classify(q);
+        Mode mode = mode(q);
         List<Choice> choices = new ArrayList<>();
         Set<String> have = new LinkedHashSet<>();
         String passId = null;
@@ -1075,19 +1503,34 @@ public final class LiveGame {
                 passId = o.id();
                 passLabel = o.label();
             } else {
-                choices.add(choice(q, o, shown, false, null));
                 have.add(o.id());
+                if (at != g && unseen(g.view(p.seat), q, o) || muted(p, q, o)) {
+                    continue; // nothing is told of what is still to be drawn
+                }
+                choices.add(choice(q, o, shown, false, null));
             }
         }
         if (turnLevel(q)) {
             try {
-                choices.addAll(later(q, shown, have));
+                choices.addAll(later(at, q, shown, have));
             } catch (GameStopped e) {
                 // a card's text stopped the copy, not this game: the later phases show when they come
             }
         }
         String text = q.prompt() == null || q.prompt().isBlank() ? q.kind() : q.prompt();
         return new Prompt(++p.seq, mode, text, passId, passLabel, mode == Mode.WINDOW ? p.graceMs : 0, choices);
+    }
+
+    /** A window's option that is mainly about a card its person doesn't want to be asked about. */
+    private boolean muted(Person p, Question q, Question.Option o) {
+        if (p.muted.isEmpty() || mode(q) != Mode.WINDOW) {
+            return false;
+        }
+        if (q.kind().equals("bargain.offer")) {
+            return p.muted.contains(DEALS);
+        }
+        List<Integer> of = refs(q, o);
+        return !of.isEmpty() && p.muted.contains(g.card(of.getFirst()).cardId());
     }
 
     private static boolean hasPass(Question q) {
@@ -1101,6 +1544,12 @@ public final class LiveGame {
     /** One of the seat's own phases, which can be left by passing. */
     private boolean turnLevel(Question q) {
         return g.turnPlayer() == q.seat() && TURN_KINDS.contains(q.kind()) && hasPass(q);
+    }
+
+    /** At a table of several pages a block or a strike that somebody is asked for only because of a card in their hand is a window like any other: else the wait for it would tell. */
+    private Mode mode(Question q) {
+        Mode m = classify(q);
+        return together && m == Mode.DECISION && !open(q) ? Mode.WINDOW : m;
     }
 
     private Mode classify(Question q) {
@@ -1120,11 +1569,11 @@ public final class LiveGame {
      * The options of the phases after this one of the person's turn: each phase's question on a copy of the game, as it
      * would be asked after passing the ones before.
      */
-    private List<Choice> later(Question q, Set<Integer> shown, Set<String> have) {
+    private List<Choice> later(Game at, Question q, Set<Integer> shown, Set<String> have) {
         int human = q.seat();
         PlayerView v = g.view(human);
         List<Choice> out = new ArrayList<>();
-        Game c = g.copy();
+        Game c = at.copy();
         Question cq = c.next();
         Phase last = c.phase();
         for (int hop = 0; hop < TURN_KINDS.size(); hop++) {

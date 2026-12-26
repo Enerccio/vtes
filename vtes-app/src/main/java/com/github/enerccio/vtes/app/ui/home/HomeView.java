@@ -9,6 +9,7 @@ import com.github.enerccio.vtes.app.ui.main.PlayPage;
 import com.github.enerccio.vtes.app.ui.main.PlayersPage;
 import com.github.enerccio.vtes.app.ui.main.ReplayPage;
 import com.github.enerccio.vtes.app.ui.main.StrategyPage;
+import com.github.enerccio.vtes.app.ui.main.TablesPage;
 import com.github.enerccio.vtes.app.ui.main.TournamentsPage;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.CardSets;
@@ -55,6 +56,8 @@ public class HomeView extends VerticalLayout {
         FlexLayout tiles = new FlexLayout(
                 tile("Play", "Play a game against bots with one of the decks: the options are written on the cards, "
                         + "and only what must be decided stops the game.", new RouterLink("Sit at the table", PlayPage.class)),
+                tile("Play with others", "One game with other people, each at their own computer: set up a table, send them its link, and give the other seats to bots.",
+                        new RouterLink("See your tables", TablesPage.class)),
                 tile("Tournaments", "Let 5 to 20 players meet in rounds and a final, by the rules of the VEKN. Bots play them in the background, and you can take a seat.",
                         new RouterLink("See the tournaments", TournamentsPage.class)),
                 tile("Computer players", "Give a computer player a name, somebody who plays it and a way of playing. One played by a model remembers its games.",

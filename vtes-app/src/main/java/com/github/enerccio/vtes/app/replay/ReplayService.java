@@ -21,6 +21,8 @@ public final class ReplayService {
     public static final int TURN_LIMIT = 80;
     /** What the result of a game begins with that a card's text stopped. */
     public static final String STOPPED = "The game was stopped: ";
+    /** What the result of a game begins with that its people did not play to the end. */
+    public static final String UNFINISHED = "Not finished: ";
     static final int MAX_QUESTIONS = 100_000;
 
     private final CardLibrary library;
@@ -134,7 +136,7 @@ public final class ReplayService {
             if (given < save.answers().size()) {
                 throw misfit("the game is over", null);
             }
-            if (save.result() != null && !save.result().startsWith(STOPPED)) {
+            if (save.result() != null && !save.result().startsWith(STOPPED) && !save.result().startsWith(UNFINISHED)) {
                 boolean limit = g.turnLimit() > 0 && g.turnNumber() >= g.turnLimit();
                 String now = ending(g, save.leftBy(g), save.humans().size() > 1, limit);
                 if (now == null || !alike(now, save.result())) {

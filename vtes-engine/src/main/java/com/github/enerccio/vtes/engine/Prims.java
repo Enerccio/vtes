@@ -1916,7 +1916,7 @@ final class Prims {
                 // the card is known to that Methuselah while it stays where it was seen (PlayerView.card)
                 int c = cardArg(g, a.get(1), env);
                 int seat = seatArg(g, a.get(0), env);
-                g.look(seat, c);
+                g.look(seat, List.of(c));
                 g.log(java.util.Set.of(seat), g.seatName(seat) + " looks at a card (" + g.name(c) + ")", g.seatName(seat) + " looks at a card");
             }
             case "imprint" -> {
@@ -1953,10 +1953,10 @@ final class Prims {
             case "look_at_hand" -> {
                 int seat = seatArg(g, a.get(0), env);
                 int other = seatArg(g, a.get(1), env);
-                for (int c : g.players.get(other).cards(Zone.HAND)) {
-                    g.look(seat, c);
-                }
-                g.log(g.seatName(seat) + " looks at " + g.seatName(other) + "'s hand");
+                List<Integer> hand = g.players.get(other).cards(Zone.HAND);
+                g.look(seat, hand);
+                String line = g.seatName(seat) + " looks at " + g.seatName(other) + "'s hand";
+                g.log(java.util.Set.of(seat), line + ": " + (hand.isEmpty() ? "no cards" : String.join(", ", hand.stream().map(g::name).toList())), line);
             }
             case "raise_inferior_discipline" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env)));
             case "gain_discipline_level" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env), true));

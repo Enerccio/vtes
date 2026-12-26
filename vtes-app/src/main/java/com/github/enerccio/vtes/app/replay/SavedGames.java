@@ -30,7 +30,7 @@ import java.util.zip.GZIPOutputStream;
  * seat, who left for a bot, the result), the decks
  * as card ids, which decks of the app they are, the computer players with a name, the scripts of their custom cards, the plans the bots play them to, and the answers one per line. Plain text, so a save can be read and kept.
  * <p>
- * The games of a tournament lie in a folder of their own, named by its uuid, compressed; their ids are {@code <uuid>/<name>}. They are not in the {@link #list}.
+ * The games of a tournament, and that of a table of several people, lie in a folder of their own, named by its uuid, compressed; their ids are {@code <uuid>/<name>}. They are not in the {@link #list}.
  */
 public class SavedGames {
 
@@ -134,7 +134,7 @@ public class SavedGames {
         return game.id();
     }
 
-    /** Whether the id is that of a game of a tournament. */
+    /** Whether the id is that of a game of a tournament, or of a table of several people. */
     public static boolean packed(String id) {
         return id.indexOf('/') >= 0;
     }
@@ -143,7 +143,7 @@ public class SavedGames {
         return folder().resolve(id + EXT + (packed(id) ? ".gz" : ""));
     }
 
-    /** The game of a tournament with that id, null when there is none (any more) or it can't be read, which is logged. */
+    /** The game of a tournament or a table with that id, null when there is none (any more) or it can't be read, which is logged. */
     public SavedGame ofTournament(String id) {
         if (!id.matches("[\\w-]+/[\\w-]+") || !Files.isRegularFile(file(id))) {
             return null;
@@ -156,8 +156,26 @@ public class SavedGames {
         }
     }
 
+    /** The id of the game of a table of several people ({@link com.github.enerccio.vtes.app.tables.Tables}): it lies in a folder of its own as those of a tournament do. */
+    public static String ofTable(String table) {
+        return table + "/table";
+    }
+
+    public static boolean isTable(String id) {
+        return id.endsWith("/table");
+    }
+
+    /** The tables that have a game here. */
+    public List<String> tables() throws IOException {
+        return folders().stream().filter(f -> Files.exists(file(ofTable(f)))).toList();
+    }
+
     /** The tournaments that have games here. */
     public List<String> tournaments() throws IOException {
+        return folders().stream().filter(f -> !Files.exists(file(ofTable(f)))).toList();
+    }
+
+    private List<String> folders() throws IOException {
         if (!Files.isDirectory(folder())) {
             return List.of();
         }

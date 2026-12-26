@@ -26,9 +26,12 @@ import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.NoLongerReplays;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
+import com.github.enerccio.vtes.app.tables.Tables;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
+import com.github.enerccio.vtes.app.ui.PageTask;
 import com.github.enerccio.vtes.app.ui.replay.TableCanvas;
 import com.github.enerccio.vtes.engine.Deck;
+import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.Shortcuts;
@@ -48,6 +51,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.shared.Registration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,6 +77,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * With no seat yours the game is automatic: the bots play it by themselves while you watch, all cards face up, at the
  * speed you choose; it can be paused, saved and carried on like any other. A game with a model at the table (Claude, or an AI of the app) is
  * played in the background too, so the page stays usable while it thinks.
+ * <p>
+ * A game of several people is not played here but on the server ({@link Tables}); this page shows the seat of its user ({@link #table}), with what belongs to such a game in a {@link SharedBar}.
  */
 @Configurable(preConstruction = true)
 public class PlayView extends VerticalLayout {
@@ -170,6 +176,9 @@ public class PlayView extends VerticalLayout {
     private Tournaments tournaments;
 
     @Autowired
+    private Tables tables;
+
+    @Autowired
     private User user;
 
     private final Select<Integer> seats = new Select<>();
@@ -194,6 +203,15 @@ public class PlayView extends VerticalLayout {
 
     private final Select<Pace> pace = new Select<>();
     private final Button pause = new Button("Pause", VaadinIcon.PAUSE.create(), e -> togglePause());
+
+    /** The hidden cards the person was shown. */
+    private final LooksPanel looks = new LooksPanel();
+    /** A game of several people, of which this page shows one seat; null for any other. */
+    private String shared;
+    private SharedBar bar;
+    private Registration following;
+    private final AtomicBoolean behind = new AtomicBoolean();
+    private Tables.At at;
 
     private VerticalLayout setup;
     /** Instead of the setup while a card is tried. Such a game is not saved: the card may be another one tomorrow. */
@@ -335,7 +353,9 @@ public class PlayView extends VerticalLayout {
         all.getElement().setAttribute("router-link", true);
         Anchor drafts = new Anchor("drafts", "Drafts");
         drafts.getElement().setAttribute("router-link", true);
-        HorizontalLayout top = new HorizontalLayout(seats, seed, random, start, grace, pace, pause, save, setupToggle, resumable, resume, all, drafts);
+        Anchor together = new Anchor("tables", "Play with other people");
+        together.getElement().setAttribute("router-link", true);
+        HorizontalLayout top = new HorizontalLayout(seats, seed, random, start, grace, pace, pause, save, looks, setupToggle, resumable, resume, all, together, drafts);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         setup = new VerticalLayout(top, seatRow, traitors, draft);
@@ -350,7 +370,9 @@ public class PlayView extends VerticalLayout {
         table.setSizeFull();
         table.upright(false);
         table.onAnswer((seq, id) -> {
-            if (runner != null) {
+            if (shared != null) {
+                TablesWork.run("answered", () -> tables.answer(shared, seq, id));
+            } else if (runner != null) {
                 runner.answer(seq, id);
             } else if (live != null) {
                 live.answer(seq, id);
@@ -401,10 +423,12 @@ public class PlayView extends VerticalLayout {
             t.decks().forEach(d -> bots.add(bots.isEmpty() ? null : Bot.RULES));
             LiveGame game = LiveGame.start(replays.library(), new GameCards(t.registry(), Map.of()), t.decks(), bots, 0, t.seed());
             trying = true;
-            table.pictures(Map.of(card.id(), "card-image/draft/" + uuid + ".jpg?t=" + System.currentTimeMillis()));
+            Map<Integer, String> picture = Map.of(card.id(), "card-image/draft/" + uuid + ".jpg?t=" + System.currentTimeMillis());
+            table.pictures(picture);
+            looks.pictures(picture);
             begin(game, null, null, List.of());
             tryBar.add(new Span("You have " + card.name() + " as it is now " + (card.traits().crypt() ? "in your uncontrolled region." : "in your hand.") + (t.note() == null ? "" : " " + t.note())
-                    + " The game is not saved."), new Button("Another deal", VaadinIcon.RANDOM.create(), e -> tryCard(uuid)), back);
+                    + " The game is not saved."), new Button("Another deal", VaadinIcon.RANDOM.create(), e -> tryCard(uuid)), looks, back);
         } catch (Exception e) {
             log.warn("The card {} can't be tried", uuid, e);
             tryBar.add(new Span("The card can't be tried: " + e.getMessage()), back);
@@ -426,12 +450,103 @@ public class PlayView extends VerticalLayout {
             pictures(s.cards());
             List<SavedGame.Origin> none = List.of();
             begin(s.game(), s.id(), s.name(), none, s);
-            tryBar.add(new Span(s.name() + (s.again() ? ". It could not be carried on with today\u2019s cards, so it begins again." : "")), grace, pause, back);
+            tryBar.add(new Span(s.name() + (s.again() ? ". It could not be carried on with today\u2019s cards, so it begins again." : "")), grace, pause, looks, back);
         } catch (IllegalArgumentException e) {
             tryBar.add(new Span(e.getMessage()), back);
         } catch (Exception e) {
             log.error("The game of the tournament {} can't be played", uuid, e);
             tryBar.add(new Span("The game can't be played: " + e.getMessage()), back);
+        }
+    }
+
+    /** The user's seat in a game of several people ({@code /tables/<uuid>}). */
+    public void table(String uuid) {
+        setup.setVisible(false);
+        status.setVisible(false);
+        tryBar.setVisible(false);
+        addClassName("shared-game");
+        shared = uuid;
+        table.fills(true);
+        table.seatBySeat(true);
+        looks.clear();
+        bar = new SharedBar(tables, looks, () -> {
+            getElement().setAttribute("log-open", !getElement().hasAttribute("log-open"));
+            if (!logLines.isEmpty()) {
+                logLines.getLast().scrollIntoView();
+            }
+        });
+        addComponentAsFirst(bar);
+        getUI().ifPresent(this::follow);
+    }
+
+    private void follow(UI ui) {
+        if (shared == null || following != null) {
+            return;
+        }
+        TablesWork.run("followed", () -> following = tables.follow(shared, () -> {
+            if (behind.compareAndSet(false, true)) { // a page behind draws only the latest
+                PageTask.access(ui, () -> {
+                    behind.set(false);
+                    together();
+                });
+            }
+        }));
+        together();
+    }
+
+    /** Draws the shared game as it is for the user now. */
+    private void together() {
+        if (following == null) {
+            bar.setVisible(false);
+            return;
+        }
+        TablesWork.run("read", () -> {
+            Tables.At now = tables.look(shared);
+            if (now == null || now.view() == null) {
+                over(now);
+                return;
+            }
+            boolean first = at == null;
+            if (first || !at.pictures().equals(now.pictures())) {
+                table.pictures(now.pictures());
+                looks.pictures(now.pictures());
+            }
+            if (first || !at.drafts().equals(now.drafts())) {
+                table.drafts(now.drafts());
+            }
+            if (first) {
+                table.players(now.players());
+                table.viewSeat(now.seat());
+            }
+            at = now;
+            draw(now.view().frame());
+            bar.show(now);
+            if (now.result() != null) {
+                over(now);
+            }
+        });
+    }
+
+    /** The game is over, or not the user's any more: where they can go from here. */
+    private void over(Tables.At a) {
+        tryBar.setVisible(true);
+        tryBar.removeAll();
+        Anchor all = new Anchor("tables", "All tables");
+        all.getElement().setAttribute("router-link", true);
+        if (a == null) {
+            bar.setVisible(false);
+            tryBar.add(new Span("You don\u2019t sit at this table, or it is not there any more."), all);
+        } else if (a.result() == null) {
+            bar.setVisible(false);
+            tryBar.add(new Span(a.name() + ": the game can\u2019t be carried on. " + (a.problem() == null ? "" : a.problem())));
+            if (a.host()) {
+                tryBar.add(new Button("End it", e -> TablesWork.run("closed", () -> tables.close(shared))));
+            }
+            tryBar.add(all);
+        } else {
+            Anchor replay = new Anchor("replay?game=" + SavedGames.ofTable(shared), "Replay it");
+            replay.getElement().setAttribute("router-link", true);
+            tryBar.add(new Span(a.name()), replay, all); // the bar says how it ended
         }
     }
 
@@ -499,7 +614,9 @@ public class PlayView extends VerticalLayout {
     /** The pictures of the custom cards as the game has them. */
     private void pictures(Map<Integer, String> scripts) {
         try {
-            table.pictures(images.played(user, scripts));
+            Map<Integer, String> of = images.played(user, scripts);
+            table.pictures(of);
+            looks.pictures(of);
         } catch (Exception e) {
             log.warn("The custom cards of a game have no pictures", e);
             table.pictures(Map.of());
@@ -705,6 +822,7 @@ public class PlayView extends VerticalLayout {
         saveTitle = title;
         origins = of;
         savedAtEnd = false;
+        looks.clear();
         logPanel.removeAll();
         logLines.clear();
         logShown = 0;
@@ -783,15 +901,12 @@ public class PlayView extends VerticalLayout {
         LiveGame.Frame f = live.frame();
         try {
             table.viewSeat(Math.max(0, live.human()));
-            table.show(f.table());
-            table.notice(f.notice());
-            table.prompt(f.prompt());
+            draw(f);
         } catch (RuntimeException e) {
             log.error("The game failed", e);
             error("The game failed: " + e.getMessage());
             return;
         }
-        showLog(f.log());
         if (seat != null && !f.over() && (f.turn() != savedTurn || live.out() && !savedOut)) {
             savedTurn = f.turn();
             savedOut = live.out();
@@ -814,6 +929,14 @@ public class PlayView extends VerticalLayout {
             status.setText((seat == null ? "" : "Round " + ((Math.max(1, f.turn()) - 1) / live.decks().size() + 1) + " of " + live.turns() / live.decks().size() + ". ")
                     + (savedOut ? "You are out; the others play on. " : "") + (paused ? "Paused. " : f.thinking() == null ? "" : f.thinking() + " is thinking\u2026 ") + (f.warning() == null ? "" : f.warning()));
         }
+    }
+
+    private void draw(LiveGame.Frame f) {
+        table.show(f.table());
+        table.notice(f.notice());
+        table.prompt(f.prompt());
+        looks.show(f);
+        showLog(f.log());
     }
 
     private void showLog(List<String> lines) {
@@ -880,7 +1003,17 @@ public class PlayView extends VerticalLayout {
     }
 
     @Override
+    protected void onAttach(AttachEvent event) {
+        super.onAttach(event);
+        follow(event.getUI());
+    }
+
+    @Override
     protected void onDetach(DetachEvent detachEvent) {
+        if (following != null) {
+            following.remove();
+            following = null;
+        }
         leaving = true;
         if (live != null) {
             save(false); // leaving the page keeps the game

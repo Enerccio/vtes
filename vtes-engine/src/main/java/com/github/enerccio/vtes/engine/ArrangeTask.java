@@ -29,11 +29,9 @@ final class ArrangeTask extends Task {
         List<Integer> cards = g.player(owner).zone(zone);
         if (left == null) {
             left = List.copyOf(cards.subList(0, Math.min(n, cards.size())));
-            for (int c : left) {
-                g.look(seat, c);
-            }
-            g.log(g.seatName(seat) + " looks at the top " + left.size() + " cards of " + g.seatName(owner) + "'s "
-                    + zone.name().toLowerCase(java.util.Locale.ROOT));
+            g.look(seat, left);
+            String line = g.seatName(seat) + " looks at the top " + left.size() + " cards of " + g.seatName(owner) + "'s " + zone.name().toLowerCase(java.util.Locale.ROOT);
+            g.log(java.util.Set.of(seat), left.isEmpty() ? line : line + ": " + String.join(", ", left.stream().map(g::name).toList()), line);
         }
         if (left.size() > 1) {
             List<Question.Option> options = new ArrayList<>();

@@ -2847,3 +2847,166 @@ circle.trial-others, rect.trial-lost {
         display: none;
     }
 }
+
+/* The hidden cards a person was shown in a game (ui.play.LooksPanel) */
+.play-looks-title {
+    font-weight: 600;
+}
+
+.play-looks-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+    margin: var(--lumo-space-xs) 0 var(--lumo-space-m);
+}
+
+.play-looks-cards > div {
+    display: flex;
+    flex-direction: column;
+    width: 9.5em;
+    font-size: var(--lumo-font-size-s);
+}
+
+.play-looks-cards img {
+    width: 100%;
+    border-radius: 6px;
+}
+
+/* A table of several people (ui.play.SharedBar, TableSetup, TablesView) */
+.table-page {
+    overflow: auto;
+}
+
+.table-page > .table-setup, .table-page.table-none {
+    padding: var(--lumo-space-m);
+    box-sizing: border-box;
+}
+
+.table-seats > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-xs) 0;
+}
+
+.table-row {
+    display: flex;
+    align-items: center;
+}
+
+.table-row > .set-link {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.shared-game.page-fill {
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+}
+
+.shared-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs) var(--lumo-space-m);
+    width: 100%;
+}
+
+.shared-people, .shared-buttons, .shared-now {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs) var(--lumo-space-s);
+}
+
+.shared-people > div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--lumo-space-xs);
+    padding: 0 var(--lumo-space-s);
+    border: 1px solid var(--lumo-contrast-20pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.shared-people > .waited {
+    border-color: var(--lumo-primary-color);
+    background: var(--lumo-primary-color-10pct);
+}
+
+.shared-person {
+    font-weight: 600;
+}
+
+/* so high that the table under it doesn't jump with every text */
+.shared-now {
+    flex: 1 1 18em;
+    min-height: 1.7em;
+}
+
+.shared-buttons > vaadin-button {
+    margin: 0;
+}
+
+.shared-log {
+    display: none;
+}
+
+.shared-said {
+    width: 22em;
+    max-width: 100%;
+    max-height: 16em;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.shared-muted {
+    display: flex;
+    flex-direction: column;
+    max-height: 18em;
+    overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+    .shared-game.page-fill {
+        padding: var(--lumo-space-xs);
+        overflow: hidden;
+    }
+
+    .shared-log {
+        display: inline-flex;
+    }
+
+    .shared-bar {
+        font-size: var(--lumo-font-size-s);
+        gap: 2px var(--lumo-space-s);
+    }
+
+    .shared-now {
+        flex: 1 0 100%;
+        height: 2.7em;
+        overflow-y: auto;
+    }
+
+    .shared-buttons > vaadin-button {
+        padding: 0 var(--lumo-space-s);
+    }
+
+    .shared-buttons > vaadin-button > vaadin-icon {
+        display: none;
+    }
+
+    .page-fill.shared-game:not(.parts):not(.compact-page) > vaadin-split-layout {
+        flex: 1 1 10em !important;
+        min-height: 0;
+    }
+
+    .page-fill.shared-game:not(.parts):not(.compact-page) > vaadin-split-layout > * {
+        flex: 1 1 auto !important;
+        height: 100% !important;
+    }
+
+    .shared-game:not([log-open]) > vaadin-split-layout > .replay-log, .shared-game[log-open] > vaadin-split-layout > vtes-table {
+        display: none;
+    }
+}

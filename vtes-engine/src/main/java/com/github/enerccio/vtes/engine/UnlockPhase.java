@@ -105,6 +105,7 @@ final class UnlockPhase extends Task {
                 return ask(contest);
             }
             contestsDone = true;
+            g.lookAtTops(seat);
             // then the unlock phase's effects: delayed replacements, triggers (Rulebook p. 17). The triggers are
             // effects of the phase, which the turn player orders with the others ("you may choose the order"): kept
             // here as options, so Arika's prey can use a location before burning it (ANK 20200629)

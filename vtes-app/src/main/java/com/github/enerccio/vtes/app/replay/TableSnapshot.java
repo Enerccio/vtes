@@ -64,7 +64,7 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
 
     /**
      * The table as the Methuselah in {@code viewer} sees it: the other Methuselahs' hands and uncontrolled regions are
-     * cards face down (only their number is known). {@code viewer} -1 sees everything.
+     * cards face down (only their number is known), but a hand somebody plays with open. {@code viewer} -1 sees everything.
      */
     public static TableSnapshot of(Game g, int viewer) {
         Stack stack = stack(g, viewer);
@@ -72,7 +72,7 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
         if (stack != null) {
             stack.entries().forEach(e -> shown.add(e.card().iid()));
         }
-        List<Seat> seats = g.players().stream().map(p -> seat(g, p, viewer < 0 || viewer == p.seat(), shown)).toList();
+        List<Seat> seats = g.players().stream().map(p -> seat(g, p, viewer < 0 || viewer == p.seat(), viewer >= 0 && g.view(viewer).openHand(p.seat()), shown)).toList();
         return new TableSnapshot(g.turnNumber(), g.phase().name().toLowerCase(), g.turnPlayer(), g.edge(),
                 action(g), g.over(), seats, stack);
     }
@@ -117,10 +117,10 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
         return new Stack(actor, a != null && a.directed(), List.copyOf(entries), List.copyOf(aims), combat);
     }
 
-    private static Seat seat(Game g, PlayerState p, boolean sees, java.util.Set<Integer> shown) {
+    private static Seat seat(Game g, PlayerState p, boolean sees, boolean open, java.util.Set<Integer> shown) {
         return new Seat(p.seat(), p.name(), p.pool(), p.vp().toString(), p.ousted(), p.cards(Zone.LIBRARY).size(),
                 p.cards(Zone.CRYPT).size(), p.cards(Zone.ASH_HEAP).size(),
-                sees ? cards(g, p.cards(Zone.HAND)) : faceDown(p.cards(Zone.HAND).size()),
+                sees || open ? cards(g, p.cards(Zone.HAND)) : faceDown(p.cards(Zone.HAND).size()),
                 sees ? cards(g, p.cards(Zone.UNCONTROLLED)) : faceDown(p.cards(Zone.UNCONTROLLED).size()),
                 // an incapacitated imbued lies in the torpor area, the region it stands for (the imbued appendix)
                 cards(g, p.cards(Zone.READY)), cards(g, concat(p.cards(Zone.TORPOR), p.cards(Zone.INCAPACITATED))),
@@ -142,6 +142,29 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
             }
         }
         return out;
+    }
+
+    /** The numbers of every card that lies there face up, those on other cards and in the action's stack included. */
+    public java.util.Set<Integer> cards() {
+        java.util.Set<Integer> out = new java.util.HashSet<>();
+        for (Seat s : seats) {
+            for (List<Card> list : List.of(s.hand(), s.uncontrolled(), s.ready(), s.torpor(), s.inPlay(), s.ash())) {
+                numbers(list, out);
+            }
+        }
+        if (stack != null) {
+            stack.entries().forEach(e -> numbers(List.of(e.card()), out));
+        }
+        return out;
+    }
+
+    private static void numbers(List<Card> list, java.util.Set<Integer> out) {
+        for (Card c : list) {
+            if (c.iid() >= 0) {
+                out.add(c.cardId());
+            }
+            numbers(c.attached(), out);
+        }
     }
 
     private static void collect(List<Card> list, java.util.Set<Integer> out) {

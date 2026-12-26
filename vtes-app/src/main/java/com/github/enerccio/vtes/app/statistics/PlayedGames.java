@@ -13,6 +13,7 @@ import com.github.enerccio.vtes.app.replay.CardLibrary;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
+import com.github.enerccio.vtes.app.tables.Tables;
 import com.github.enerccio.vtes.engine.CardRegistry;
 import com.github.enerccio.vtes.engine.Deck;
 import com.github.enerccio.vtes.engine.Game;
@@ -99,6 +100,9 @@ public class PlayedGames implements DisposableBean {
     private DeckShelf shelf;
 
     @Autowired
+    private Tables tables;
+
+    @Autowired
     private User user;
 
     public PlayedGames(CardLibrary library, SavedGames saves, CustomCards customs, Configuration configuration) {
@@ -115,7 +119,7 @@ public class PlayedGames implements DisposableBean {
     }
 
     /**
-     * Looks for the games of a deck the current user may see. Every user may replay every saved game, so all of them count; the names of decks that are
+     * Looks for the games of a deck the current user may see. Every user may replay every saved game, so all of them count, and those of tables of several people for who sat there; the names of decks that are
      * not shared with the user are left out.
      *
      * @param deck its id, as in {@link DeckShelf}
@@ -125,6 +129,7 @@ public class PlayedGames implements DisposableBean {
      */
     public Runnable look(String deck, Consumer<Found> tell) throws Exception {
         Wanted w = wanted(deck);
+        List<SavedGame> together = tables.games();
         boolean[] stopped = new boolean[1];
         BooleanSupplier on = () -> {
             synchronized (stopped) {
@@ -133,7 +138,7 @@ public class PlayedGames implements DisposableBean {
         };
         pool.execute(() -> {
             try {
-                search(w, tell, on);
+                search(w, together, tell, on);
             } catch (CancellationException e) {
                 // nobody waits for it any more
             } catch (Exception | StackOverflowError e) {
@@ -162,8 +167,8 @@ public class PlayedGames implements DisposableBean {
         return new Wanted(id, s.deck(), s.deck().playingName(), decks.versions(id), null, visible, login);
     }
 
-    private void search(Wanted w, Consumer<Found> tell, BooleanSupplier on) {
-        List<SavedGame> all = saves.list();
+    private void search(Wanted w, List<SavedGame> together, Consumer<Found> tell, BooleanSupplier on) {
+        List<SavedGame> all = Stream.concat(saves.list().stream(), together.stream()).sorted(java.util.Comparator.comparing(SavedGame::saved).reversed()).toList();
         List<Seat> seats = new ArrayList<>();
         Map<String, List<Cards>> others = null;
         Set<String> doubt = new HashSet<>();
@@ -261,7 +266,7 @@ public class PlayedGames implements DisposableBean {
     GameFacts facts(SavedGame save, BooleanSupplier on) {
         String key = key(save);
         synchronized (locks[Math.floorMod(save.id().hashCode(), locks.length)]) {
-            Path file = folder().resolve(save.id() + ".json");
+            Path file = folder().resolve(file(save.id()) + ".json");
             try {
                 if (Files.isRegularFile(file)) {
                     GameFacts kept = JSON.readValue(file.toFile(), GameFacts.class);
@@ -287,7 +292,7 @@ public class PlayedGames implements DisposableBean {
             }
             try {
                 Files.createDirectories(folder());
-                Path tmp = folder().resolve(save.id() + ".tmp");
+                Path tmp = folder().resolve(file(save.id()) + ".tmp");
                 JSON.writeValue(tmp.toFile(), facts);
                 Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException e) {
@@ -297,13 +302,24 @@ public class PlayedGames implements DisposableBean {
         }
     }
 
+    /** The name of the file of a game: that of a table has a folder in its id. */
+    private static String file(String game) {
+        return game.replace('/', '.');
+    }
+
     Path folder() {
         return configuration.getFolder().toPath().resolve("game-facts");
     }
 
     /** Takes away what is kept of games that are not there any more. */
     private void tidy(List<SavedGame> all) {
-        Set<String> there = all.stream().map(g -> g.id() + ".json").collect(Collectors.toSet());
+        Set<String> there = all.stream().map(g -> file(g.id()) + ".json").collect(Collectors.toSet());
+        try {
+            saves.tables().forEach(t -> there.add(file(SavedGames.ofTable(t)) + ".json")); // also those the user of now can't see
+        } catch (IOException e) {
+            log.warn("The games of the tables could not be listed: {}", e.toString());
+            return;
+        }
         if (!Files.isDirectory(folder())) {
             return;
         }

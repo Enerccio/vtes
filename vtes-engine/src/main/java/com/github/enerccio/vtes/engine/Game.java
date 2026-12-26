@@ -146,6 +146,67 @@ public final class Game {
     /** The vampire just moved to the ready region in the influence phase, while its window is open (Proxy Kissed). */
     int influenced = -1;
 
+    /**
+     * Hidden cards that a Methuselah was shown, for their person only: where the cards were then, and which they were.
+     *
+     * @param turn  the turn it was on
+     * @param where "Bob's hand"
+     * @param cards the ids of the cards (not the iids: a card can be somewhere else by now), in the order they lay
+     */
+    public record Look(int seat, int turn, String where, List<Integer> cards) {
+        public Look {
+            cards = List.copyOf(cards);
+        }
+    }
+
+    /** What the Methuselahs have looked at so far; a copy without the game's history has none. */
+    private ArrayList<Look> looks = new ArrayList<>();
+    /** This is no copy without the game's history. */
+    private boolean history = true;
+
+    /** The Methuselah is shown cards that lie in one place, and knows them while they stay there. */
+    void look(int seat, List<Integer> iids) {
+        iids.forEach(i -> look(seat, i));
+        if (history && !iids.isEmpty()) {
+            looks.add(new Look(seat, turnNumber, where(card(iids.getFirst())), iids.stream().map(i -> card(i).cardId).toList()));
+        }
+    }
+
+    /**
+     * The top cards of the others' libraries and crypts that the Methuselah may look at in this phase only (Tiberius: the prey's library in the unlock phase), which may
+     * pass without a question: their person is shown them as the phase comes to its effects.
+     */
+    void lookAtTops(int seat) {
+        if (!history) {
+            return;
+        }
+        PlayerView v = view(seat);
+        for (PlayerState p : players) {
+            for (Zone z : List.of(Zone.LIBRARY, Zone.CRYPT)) {
+                int top = p.seat == seat ? -1 : v.seenTop(p.seat, z);
+                if (top >= 0) {
+                    looks.add(new Look(seat, turnNumber, where(card(top)), List.of(card(top).cardId)));
+                }
+            }
+        }
+    }
+
+    private String where(CardInstance c) {
+        String of = seatName(areaSeat(c)) + "'s ";
+        return switch (c.zone) {
+            case HAND -> of + "hand";
+            case LIBRARY -> of + "library";
+            case CRYPT -> of + "crypt";
+            case UNCONTROLLED -> of + "uncontrolled region";
+            default -> of + "cards";
+        };
+    }
+
+    /** What the Methuselahs have looked at from {@code from} on, each for the seat it names alone: not in a save, a replay makes it again. */
+    public List<Look> looks(int from) {
+        return List.copyOf(looks.subList(Math.min(from, looks.size()), looks.size()));
+    }
+
     /** Records that the Methuselah has looked at a hidden card. */
     void look(int seat, int iid) {
         java.util.Map<String, Zone> k = new java.util.HashMap<>(known);
@@ -775,7 +836,9 @@ public final class Game {
             g.log = new ArrayList<>(log);
             g.secrets = secrets;
             g.answers = new ArrayList<>(answers);
+            g.looks = new ArrayList<>(looks);
         }
+        g.history = this.history && history;
         for (Iterator<Task> it = stack.descendingIterator(); it.hasNext(); ) {
             g.stack.push(it.next().copy());
         }
@@ -871,7 +934,7 @@ public final class Game {
      * A copy as {@code seat} could imagine it (docs/design.md, Bots: search with hidden cards sampled): what that
      * Methuselah can't see is dealt again at random, so a search on the copy learns nothing hidden. Its own library and
      * crypt are reshuffled; each other Methuselah's hand and library are pooled and dealt back (the hand keeping its
-     * size), and their uncontrolled region and crypt likewise, the blood on uncontrolled vampires staying where it is.
+     * size), and their uncontrolled region and crypt likewise, the blood and the cards on uncontrolled vampires (Brainwash) staying where they are.
      * The copy's own random draws are reseeded. Not yet: the known-facts log (cards revealed to {@code seat}) is not
      * kept, so a revealed card may be dealt elsewhere. The copy has no log or answers of the game so far.
      */
@@ -892,13 +955,16 @@ public final class Game {
         return g;
     }
 
-    /** Pools two hidden zones and deals them back at random, the first keeping its size and its cards' counters. */
+    /** Pools two hidden zones and deals them back at random, the first keeping its size and what lies on its cards. */
     private void redeal(PlayerState p, Zone first, Zone second) {
         List<Integer> a = p.zone(first);
         List<Integer> b = p.zone(second);
         List<Integer> counters = new ArrayList<>();
+        List<ArrayList<Integer>> attached = new ArrayList<>();
         for (int iid : a) {
             counters.add(card(iid).counters);
+            attached.add(card(iid).attached);
+            card(iid).attached = new ArrayList<>();
         }
         List<Integer> all = new ArrayList<>(a);
         all.addAll(b);
@@ -912,6 +978,10 @@ public final class Game {
             c.counters = i < n ? counters.get(i) : 0;
             c.locked = false;
             (i < n ? a : b).add(c.iid);
+            if (i < n) {
+                c.attached = attached.get(i);
+                c.attached.forEach(x -> card(x).host = c.iid);
+            }
         }
     }
 
@@ -1039,7 +1109,9 @@ public final class Game {
      * unless the game has custom cards: then one of them is the likely reason, named or not.
      */
     private RuntimeException ended(Throwable e) {
-        if (e instanceof GameStopped s) {
+        if (e instanceof NotPossible p && !history) {
+            broken = null; // the sample is of no use, and nothing is wrong with a card
+        } else if (e instanceof GameStopped s) {
             broken = s;
         } else if (e instanceof StackOverflowError) {
             broken = stopped("it goes on inside itself", e);

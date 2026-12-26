@@ -110,27 +110,10 @@ was. Every method asks the current user's seat there. A page follows with `ui.Pa
 
 ### Several people at one table
 
-Built in three parts. **The game and its saves** (part 1) are there; a table on a page (part 2) and tournaments and drafts with one (part 3) are not, so nobody can start such a game in the app yet.
+Ordinary games with several people are at `/tables`, a table held on the server with an invitation, clocks and a page: `docs/shared-table.md`. The game itself is `play.LiveGame` (`docs/design.md`, Several people in one game). Tournaments and the games of drafts have one person each so far.
 
-**The game** (`play.LiveGame`, `docs/design.md`, Several people in one game): any number of its seats are people's, each with a frame of their own that holds only what the seat may know. One seat is asked at a time, and only it can answer, once. When one
-is ousted the others play on and the ousted one watches from their seat; when all are, the game ends as it does for one person. A person who leaves is replaced by a bot for good; the last one can't leave, the table is then closed and the save stays
-unfinished. A save names the people's seats and who left, and is not replayed by anybody while the game goes on.
-
-**What a seat learns from the waiting.** That a Methuselah thinks can be seen at a table, that they could play a card can't. So a frame names whom the game waits for only where the question is there for everybody to see: their own phase, a decision that has to
-be made, a block, a vote or a strike that their cards on the table allow. In a window for optional plays, and where only a card in the hand makes the question, it says that somebody is waited for and not who (`LiveGame.Waiting`, seat -1). It still tells that there is
-somebody who could play, and with two people at the table who that is. That is for the clock below to hide.
-
-Left for part 2, a table held on the server:
-
-- **Who holds the game.** `PlayView` holds it and its `GameRunner` now, and it ends with the page. A game of several is held on the server like a draft (pages that follow it, kept after every answer, who sits where); a page sends what its person does to the runner
-  (`answer`, `leave`, `graceMs`, each with the seat) and shows `LiveGame.frame(seat)`, nothing else of the game. Pace and pause belong to the table, not to a page. Joining is that of the drafts. `/play` refuses to carry on a save of several.
-- **Time.** A time for a decision with a reserve for the game, by the server's clock; when it is up *pass*, or for a mandatory decision what a rule bot would do. A window that nobody can use must take as long as one that somebody thinks about, or its length tells which it is: a wait with
-  seat -1 of a random time in windows with no question at all. The time limit of a game stays the number of rounds.
-- **A person who leaves**: a page that is closed is not leaving; the time runs on. A game all have left for good stays withheld from replays, as an unfinished one.
-- **Truces and bargains** are offered between any two seats, a person's to a person too, by the options of the engine. Nothing is agreed in free words.
-
-Left for part 3: `Sheet.person()`, `Job.out`, `Shown.yours` and `seat` are for one person, and a tournament belongs to one user: a table for its people as `draft_people` is one, a round that waits for several games, places in the final chosen by several.
-`LiveGame.timed` takes several people already.
+Left for them: `Sheet.person()`, `Job.out`, `Shown.yours` and `seat` are for one person, and a tournament belongs to one user: a table for its people as `draft_people` is one, a round that waits for several games, places in the final chosen by several.
+`LiveGame.timed` takes several people already, and `Tables.hold` puts such a game on a table and tells when it is over (`docs/shared-table.md`, For another use of the table).
 
 ## Cubes and boosters of one's own
 
@@ -295,7 +278,7 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 6 (built) | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |
 | 7 (built) | The draft for a person with computer players, saved after each pick; the deck from it; the games |
 | 8 (built) | Several people in one draft, each with games of their own |
-| 9 (its first part built) | Several people at one table: the game and its saves (built), a table with an invitation and clocks, tournaments and drafts |
+| 9 (built but for the last) | Several people at one table: the game and its saves, a table with an invitation and clocks (`docs/shared-table.md`), tournaments and drafts with them |
 
 ## Open
 

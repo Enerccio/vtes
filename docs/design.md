@@ -2440,7 +2440,7 @@ vtes/
     stopped (`LiveGameTest`: the resumed game and the original stay the same, answer for answer). It then stops at the
     question the person was looking at, and saves to the same file. A save from before the bots were written down gets
     rule bots.
-  - **Several people in one game** (`LiveGame`, `SeveralPeopleTest`; no page has it yet, `docs/draft.md`, Several people at one table). `LiveGame.prepare`, `timed` and `restore` take the people as seat → login. The engine asks one seat at a time, so there is one open question;
+  - **Several people in one game** (`LiveGame`, `SeveralPeopleTest`; the table around it, its rests and clocks: `docs/shared-table.md`). `LiveGame.prepare`, `timed` and `restore` take the people as seat → login. The engine asks one seat at a time, so there is one open question;
     what is each person's own is their waiting play of a later phase, notice, wait of the windows (`graceMs(seat, ms)`) and the numbers of their questions (a common count would tell how often the others were asked). `answer(seat, seq, option)` changes nothing unless that seat
     is asked that question. `frame(seat)` is all that may be sent to a person; `log()`, `answers()`, `warning()`, `game()` and `toSave` are the server's. `GameRunner` takes `answer`, `leave` and `graceMs` with the seat from any thread and does one after the other.
     **What a seat may know**: the table is drawn for it (`TableSnapshot.of`); the log is the engine's *as that seat reads it* (`Game.log(seat, from)`: a line about a card that only some saw, one looked at, one that goes from hiding to a crypt or an uncontrolled region or is drawn from
@@ -2450,6 +2450,10 @@ vtes/
     number of answers by then and the bot; carried on, the bot follows from the start and takes over at that answer. In a game that is no tournament's the last person still in it can't leave.
     **Saves**: `SavedGame.humans` are the seats of the people (the line `human`: `2`, `0,3`, `-1` for none, so a game of one person is written as ever), `people()` those who didn't leave. A game of several that is not over is *withheld* (`SavedGame.withheld`): its replay is refused to
     everybody (`ReplayService`), it is not in the list of `/replay` and not in the numbers of a deck's games.
+    **Together** (`together()`, for `SharedGame`): not only who is asked can choose. `settle` finds, on a copy in which all pass, the windows up to the next thing that happens (`ahead`), and each person has the prompt of theirs at once; what they choose is given when the game comes to that
+    question, if it is still the same one. A decision that is there only because of a card in the hand counts as a window. `skip` and `mute` have questions passed that a person doesn't want.
+    **Hidden cards somebody may look at** (`Game.looks`, `Game.Look`): the engine writes down for a seat what it was shown (a hand, the top of a library or crypt, cards of an uncontrolled region), with a line in the log that names the cards for that seat only; a hand that lies open and a
+    top card one may always see are on the table or in `Frame.sights` as long as they are. `Frame.looks` has them for the page (`LooksPanel`: shown once by itself, and again with *Cards you saw*). A save doesn't have them: they come again as it is replayed.
   - **Resources by index, not by scanning.** Each set of files has a list, one file per line, and the loaders read each
     file by name, the same in a folder, a jar or a WAR in any container: `cards/index.txt`, written by the vtes-scripts
     build (`CardScriptSources` walks the folder only when the index is missing, an IDE build), and
@@ -2810,7 +2814,8 @@ loops forever; the bot attempts once per minion and action.
 **Built: `SearchBot`**, layer 1's shallow search. At minion phase actions, master cards and blocks it tries every option
 on a few **samples** of the game (`PlayerView.sample` → `Game.sample(seat, seed)`: a copy where what the seat can't see is
 dealt again at random: its own library and crypt reshuffled, each other Methuselah's hand and library pooled and dealt
-back, their uncontrolled region and crypt likewise with the blood staying in place; no log or answers copied), plays
+back, their uncontrolled region and crypt likewise with the blood and the cards on them staying in place; no log or
+answers copied). An option that a copy doesn't have (`NotPossible`) counts nothing on that copy, and with none left the RuleBot decides. It plays
 each on with `RuleBot`s for every seat to the end of the next turn, and keeps the option with the best mean
 `Evaluation` (hand-set weights: victory points, pool, ready minions and their blood, minions in torpor, blood in the
 uncontrolled region; its own value minus the mean of the others'). Every option is played on the same samples. Other

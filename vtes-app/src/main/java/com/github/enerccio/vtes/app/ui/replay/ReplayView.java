@@ -93,6 +93,9 @@ public class ReplayView extends VerticalLayout {
     private Tournaments tournaments;
 
     @Autowired
+    private com.github.enerccio.vtes.app.tables.Tables tables;
+
+    @Autowired
     private ProductTests tests;
 
     @Autowired
@@ -445,14 +448,21 @@ public class ReplayView extends VerticalLayout {
     }
 
     private void refreshSaved() {
-        saved.setItems(saves.list().stream().filter(g -> !g.withheld()).toList());
+        List<SavedGame> together;
+        try {
+            together = tables.games();
+        } catch (Exception e) {
+            log.error("The games of the user's tables could not be read", e);
+            together = List.of();
+        }
+        saved.setItems(java.util.stream.Stream.concat(saves.list().stream().filter(g -> !g.withheld()), together.stream()).sorted(java.util.Comparator.comparing(SavedGame::saved).reversed()).toList());
     }
 
     /** Replays the saved game with that id ({@code /replay?game=<id>}). */
     public void open(String id) {
         if (SavedGames.packed(id)) {
             try {
-                replay(ProductTests.isGame(id) ? tests.game(id) : tournaments.game(id));
+                replay(SavedGames.isTable(id) ? tables.game(id) : ProductTests.isGame(id) ? tests.game(id) : tournaments.game(id));
             } catch (IllegalArgumentException e) {
                 error(e.getMessage());
             } catch (Exception e) {

@@ -130,6 +130,11 @@ public record SavedGame(String id, String title, Instant saved, String version, 
         return draft ? cards.withDraft() : cards;
     }
 
+    /** The same, ended where it stands. */
+    public SavedGame ended(String result) {
+        return new SavedGame(id, title, saved, version, seed, humans, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions, left);
+    }
+
     /** The same with what is known of its decks. */
     public SavedGame of(List<Origin> origins) {
         return new SavedGame(id, title, saved, version, seed, humans, decks, bots, answers, result, bargains, pleas, traitors, plans, cards, origins, players, draft, turns, recursions, left);

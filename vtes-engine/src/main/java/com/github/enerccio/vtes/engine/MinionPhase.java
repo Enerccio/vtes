@@ -389,7 +389,7 @@ final class MinionPhase extends Task {
             int mode = Integer.parseInt(parts[2]);
             int minion = Integer.parseInt(parts[3]);
             CardPlays.ActionPlay a = CardPlays.actions(g, seat, List.of(minion)).stream()
-                    .filter(x -> x.id().equals(id)).findFirst().orElseThrow();
+                    .filter(x -> x.id().equals(id)).findFirst().orElseThrow(() -> new NotPossible(id));
             int x = parts.length > 4 && parts[4].startsWith("x") ? Integer.parseInt(parts[4].substring(1)) : -1;
             String title = parts.length > 4 && parts[parts.length - 1].startsWith("t") ? parts[parts.length - 1].substring(1) : null;
             CardPlays.useTitleGrant(g, seat, new CardPlays.Play(card, mode, minion, x), title);
@@ -401,7 +401,7 @@ final class MinionPhase extends Task {
             int index = Integer.parseInt(parts[2]);
             int minion = Integer.parseInt(parts[3]);
             CardPlays.ActionPlay a = Abilities.actions(g, seat, List.of(minion)).stream()
-                    .filter(x -> x.card() == card && x.mode() == index).findFirst().orElseThrow();
+                    .filter(x -> x.card() == card && x.mode() == index).findFirst().orElseThrow(() -> new NotPossible(id));
             g.push(new ActionTask(minion, a.kind(), a.target(), card, index, true).ofBorne(g));
             return;
         }

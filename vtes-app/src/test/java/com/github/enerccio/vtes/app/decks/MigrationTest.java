@@ -344,4 +344,31 @@ class MigrationTest {
         }
         return out;
     }
+
+    /** A database of version 18 with a deck and somebody in a draft: they are as they were, and people can sit down at a table. */
+    @Test
+    void theDataOfVersion18ComesAlong() throws Exception {
+        String url = "jdbc:sqlite:" + data.resolve("vtes.sqlite");
+        Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target("18").load().migrate();
+        try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement()) {
+            s.execute("INSERT INTO users (id, is_deleted, uuid, isAdmin, login) VALUES (1, 0, 'u-1', 1, 'anna'), (2, 0, 'u-2', 0, 'bob')");
+            s.execute("INSERT INTO decks (id, is_deleted, uuid, userId, name, shared, built) VALUES (1, 0, 'd-1', 1, 'Old deck', 0, 1)");
+            s.execute("INSERT INTO deck_versions (id, is_deleted, uuid, deckId, number, crypt, library, missing) VALUES (1, 0, 'v-1', 1, 1, '200107:12', '101:1', '')");
+            s.execute("INSERT INTO draft_people (draftId, userId) VALUES (7, 2)");
+        }
+        try (AppContext app = new AppContext(data)) {
+            app.as(app.bean(UserService.class).findByName("anna"));
+            assertEquals(List.of("Old deck"), app.bean(DeckService.class).own().stream().map(d -> d.deck().getName()).toList());
+            var tables = app.bean(com.github.enerccio.vtes.app.tables.Tables.class);
+            String id = tables.open(new com.github.enerccio.vtes.app.tables.Tables.Request("First", List.of(com.github.enerccio.vtes.app.tables.Tables.Entry.mine("bundled:v5-toreador"),
+                    com.github.enerccio.vtes.app.tables.Tables.Entry.free()), false, false, new com.github.enerccio.vtes.app.play.SharedGame.Times(4000, 0, 0)));
+            String token = tables.gathering(id).token();
+            app.as(app.bean(UserService.class).findByName("bob"));
+            assertEquals(id, tables.join(token));
+            assertEquals(2, tables.gathering(id).chairs().stream().filter(x -> x.name() != null).count());
+        }
+        try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement(); var r = s.executeQuery("SELECT count(*) FROM draft_people")) {
+            assertEquals(1, r.getInt(1));
+        }
+    }
 }

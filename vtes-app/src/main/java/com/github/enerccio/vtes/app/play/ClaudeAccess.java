@@ -1,6 +1,8 @@
 package com.github.enerccio.vtes.app.play;
 
 import com.github.enerccio.llm.commons.domain.security.AdminGuard;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,9 @@ public class ClaudeAccess {
     @Autowired
     private AdminGuard guard;
 
+    @Autowired
+    private UserService users;
+
     /** Whether the current user may use Claude. */
     public boolean allowed() {
         try {
@@ -24,6 +29,23 @@ public class ClaudeAccess {
             log.error("Whether the user is an administrator could not be read", e);
             return false;
         }
+    }
+
+    /**
+     * Claude, for the game of a user who began it, whoever is at the page now.
+     *
+     * @throws SecurityException when they may not use it any more
+     */
+    public Models models(Long user) {
+        try {
+            User u = users.find(user);
+            if (u != null && !u.isDeleted() && u.isAdmin()) {
+                return Models.CLAUDE;
+            }
+        } catch (Exception e) {
+            log.error("Whether a user is an administrator could not be read", e);
+        }
+        throw new SecurityException(WHY);
     }
 
     /**

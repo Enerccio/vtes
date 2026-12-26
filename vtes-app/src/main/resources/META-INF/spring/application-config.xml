@@ -450,6 +450,18 @@
     <bean class="com.github.enerccio.vtes.app.drafts.Drafts">
         <constructor-arg ref="draftService" />
     </bean>
+    <!-- the tables of several people: what is kept of them, and the games that go on at them -->
+    <bean id="tableRepository" class="com.github.enerccio.vtes.app.tables.JpaTableRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="tableService" class="com.github.enerccio.vtes.app.tables.TableServiceImpl">
+        <property name="repository" ref="tableRepository" />
+    </bean>
+    <bean class="com.github.enerccio.vtes.app.tables.Tables">
+        <constructor-arg index="0" ref="cardLibrary" />
+        <constructor-arg index="1" ref="savedGames" />
+        <constructor-arg index="2" ref="tableService" />
+    </bean>
     <!-- the tests of products for drafts: what is kept of them, their runs, and the drafts and games, one test at a time on the threads of the trials -->
     <bean id="productTestRepository" class="com.github.enerccio.vtes.app.producttests.JpaProductTestRepository">
         <property name="entityManager" ref="em"/>

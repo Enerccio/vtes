@@ -51,6 +51,9 @@ class SeveralPeopleTest {
         final Map<Integer, Integer> lines = new HashMap<>();
         final Set<String> found = new TreeSet<>();
         int looked;
+        int looks;
+        /** All people may have a question before them at the same time ({@link SharedGame}). */
+        boolean together;
 
         Watch(LiveGame live) {
             this.live = live;
@@ -67,6 +70,14 @@ class SeveralPeopleTest {
                         known.add(g.name(iid));
                     }
                 }
+                Set<Integer> faces = new HashSet<>();
+                g.looks(0).stream().filter(k -> k.seat() == seat).forEach(k -> faces.addAll(k.cards()));
+                for (var p : g.players()) {
+                    if (v.openHand(p.seat())) {
+                        p.cards(com.github.enerccio.vtes.engine.Zone.HAND).forEach(iid -> faces.add(g.card(iid).cardId()));
+                    }
+                }
+                faces.forEach(c -> known.add(g.registry().get(c).name()));
                 for (int iid = 0; iid < v.cards(); iid++) {
                     if (!known.contains(g.name(iid))) {
                         (g.card(iid).owner() == seat ? own : others).add(g.name(iid));
@@ -78,20 +89,23 @@ class SeveralPeopleTest {
                     own.remove(word);
                 });
                 mine.put(seat, own);
-                if (live.asked() < 0 && !live.over()) {
+                if (live.asked() < 0 && !live.over() && !together) {
                     continue; // the frames are those of the last question
                 }
                 LiveGame.Frame f = live.frame(seat);
                 looked++;
+                f.looks().forEach(k -> k.cards().forEach(c -> check(known.contains(c.name()), seat, "look", k.toString())));
+                f.sights().forEach(k -> k.cards().forEach(c -> check(known.contains(c.name()), seat, "sight", k.toString())));
+                looks += f.looks().size();
                 for (int iid : f.table().iids()) {
-                    check(v.sees(iid), seat, "table", "card " + g.name(iid) + " of " + g.card(iid).owner() + " to " + seat + " " + g.card(iid).zone() + " host " + (g.card(iid).host() < 0 ? "" : g.name(g.card(iid).host())));
+                    check(v.sees(iid) || v.openHand(g.card(iid).owner()), seat, "table", "card " + g.name(iid) + " of " + g.card(iid).owner() + " to " + seat + " " + g.card(iid).zone() + " host " + (g.card(iid).host() < 0 ? "" : g.name(g.card(iid).host())));
                 }
                 if (f.table().stack() != null) {
                     f.table().stack().entries().forEach(e -> check(e.card().back() || v.sees(e.card().iid()), seat, "stack", e.toString()));
                     f.table().stack().aims().forEach(a -> check(a.iid() < 0 || v.sees(a.iid()), seat, "aim", a.toString()));
                 }
                 for (TableSnapshot.Seat s : f.table().seats()) {
-                    check(s.seat() == seat || java.util.stream.Stream.concat(s.hand().stream(), s.uncontrolled().stream()).allMatch(TableSnapshot.Card::back), seat, "table", "hand of " + s.seat());
+                    check(s.seat() == seat || java.util.stream.Stream.concat(v.openHand(s.seat()) ? java.util.stream.Stream.of() : s.hand().stream(), s.uncontrolled().stream()).allMatch(TableSnapshot.Card::back), seat, "table", "hand of " + s.seat());
                 }
                 all(own, seat, "action", f.table().action());
                 all(others, seat, "table", f.table().toJson());
@@ -110,11 +124,11 @@ class SeveralPeopleTest {
                 all(others, seat, "notice", f.notice());
                 all(others, seat, "warning", f.warning());
                 all(others, seat, "result", f.result());
-                check(f.prompt() == null || live.asked() == seat, seat, "prompt", "of another seat");
+                check(f.prompt() == null || together || live.asked() == seat, seat, "prompt", "of another seat");
                 if (f.prompt() != null) {
                     all(others, seat, "prompt", f.prompt().toJson());
                     for (Prompt.Choice c : f.prompt().choices()) {
-                        if (c.later()) {
+                        if (c.later() || live.asked() != seat) {
                             all(own, seat, "later", c.label());
                         }
                         for (String p : c.id().split(":")) {
@@ -155,7 +169,7 @@ class SeveralPeopleTest {
     }
 
     /** A deck of cards of all sets that fit each other. */
-    private static Deck generated(Random rnd) {
+    static Deck generated(Random rnd) {
         Map<Integer, Double> crypt = new LinkedHashMap<>(), library = new LinkedHashMap<>();
         for (var c : LIBRARY.registry().cards()) {
             (c.traits().crypt() ? crypt : library).put(c.id(), 1.0);
@@ -193,7 +207,7 @@ class SeveralPeopleTest {
     void nobodyIsSentWhatIsHiddenFromThem() {
         List<Deck> all = LIBRARY.decks().stream().filter(d -> d.playable()).map(d -> d.deck()).toList();
         Set<String> found = new TreeSet<>();
-        int looked = 0, over = 0, ownLines = 0;
+        int looked = 0, over = 0, ownLines = 0, looks = 0;
         for (int game = 0; game < Integer.getInteger("people.games", 12); game++) {
             Random rnd = new Random(game);
             List<Deck> decks = new ArrayList<>();
@@ -203,13 +217,37 @@ class SeveralPeopleTest {
             }
             Watch w = played(game, decks, java.util.Arrays.asList(null, game % 2 == 0 ? null : Bot.RULES, game % 4 == 1 && game < 12 ? Bot.SEARCH : Bot.RULES, null), 6000);
             looked += w.looked;
+            looks += w.looks;
             over += w.live.over() ? 1 : 0;
             ownLines += w.live.log().equals(w.live.frame(0).log()) ? 0 : 1;
             found.addAll(w.found);
         }
         assertEquals("", String.join("\n", found));
         assertTrue(looked > 5000 && over > 3, looked + " frames, " + over + " games to their end");
+        assertTrue(looks > 0, "somebody looked at hidden cards");
         assertTrue(ownLines > 0, "some lines are not the same for everybody");
+    }
+
+    /** The only person at a table is shown what they look at too, and reads it in the log. */
+    @Test
+    void onePersonIsShownTheCards() {
+        for (int game = 0; game < 200; game++) {
+            Random rnd = new Random(game);
+            List<Deck> decks = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                Deck d = generated(rnd);
+                decks.add(new Deck("Zz" + i, d.crypt(), d.library()));
+            }
+            Watch w = played(game, decks, java.util.Arrays.asList(null, Bot.RULES, Bot.RULES, Bot.RULES), 3000);
+            assertEquals(Set.of(), w.found);
+            LiveGame.Look hand = w.live.frame(0).looks().stream().filter(l -> l.where().endsWith("'s hand") && !l.cards().isEmpty()).findFirst().orElse(null);
+            if (hand != null) {
+                String line = "Zz0 looks at " + hand.where() + ": " + String.join(", ", hand.cards().stream().map(LiveGame.Shown::name).toList());
+                assertTrue(w.live.frame(0).log().stream().anyMatch(l -> l.contains(" looks at " + hand.where() + ": ") && l.endsWith(line.substring(line.indexOf(": ")))), line + " in " + w.live.frame(0).log());
+                return;
+            }
+        }
+        throw new AssertionError("nobody looked at a hand");
     }
 
     private static final List<Deck> TABLE = List.of(LiveGameTest.deck("v5-toreador"), LiveGameTest.deck("v5-tremere"), LiveGameTest.deck("Arika Turbo"), LiveGameTest.deck("v5-ventrue"));
