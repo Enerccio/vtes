@@ -99,10 +99,12 @@ How it is made:
 - **A bot takes a seat for good** when its person gives it up, is deleted, or was warned by the host and did not go on within 2 minutes (10 for the deck). It picks on, and plays the deck that was ready or builds one. If it was the host's seat the next person is the host. Who
   lost a seat does not see the draft any more; games they have begun stay theirs.
 - **Decks.** Each builds their own and says when it is ready; the others see only that. A change takes the word back.
-- **Games.** Each person begins their own games and tournaments, with rule bots on the other people's seats, when all decks are ready. In the games of somebody who isn't the host a bot plays for the host's computer players with a name, for a model a rule bot.
+- **Games together.** The host can begin a game or a tournament that all people of the draft play with each other, each with their own deck, once all decks are ready; the computer players of the draft are on their seats, a rule bot where a model would be. It is a tournament with several
+  people (below), at tables with clocks; the draft's page has everybody's way to their table. It belongs to the host and goes with the draft when that is deleted.
+- **Games of one's own.** Each person can also begin their own games and tournaments, with rule bots on the other people's seats, when all decks are ready. In the games of somebody who isn't the host a bot plays for the host's computer players with a name, for a model a rule bot.
   Who plays sees the others' decks, so from the first game of anybody on no deck can be changed, until everybody's picks are shown to all: when the first game or tournament of anybody is over, or when the host shows them after all decks are ready. After
   that a deck can be changed again; the others play against the last one that was said to be ready.
-- **Rights.** Only who sits in a draft sees it; its host alone deletes it, for all, and the games that others have begun stay. A tournament of drafted decks with another user's private cards can't be shared with every user.
+- **Rights.** Only who sits in a draft sees it; its host alone deletes it, for all, and the games that others have begun for themselves stay. A tournament of drafted decks with another user's private cards can't be shared with every user.
 
 How it is made: `draft_people` (V18) has who sits in a draft, its owner is the host. All that happens in a draft happens in `Drafts` with the lock of its `Live`, is kept in one transaction and only then told to the pages; when it can't be kept the draft is read again as it
 was. Every method asks the current user's seat there. A page follows with `ui.PageTask`: Vaadin runs the tasks of a page on whatever thread has its session at hand, also on another user's request; the platform's `VaadinSessionScope` has the page's own user there
@@ -110,10 +112,8 @@ was. Every method asks the current user's seat there. A page follows with `ui.Pa
 
 ### Several people at one table
 
-Ordinary games with several people are at `/tables`, a table held on the server with an invitation, clocks and a page: `docs/shared-table.md`. The game itself is `play.LiveGame` (`docs/design.md`, Several people in one game). Tournaments and the games of drafts have one person each so far.
-
-Left for them: `Sheet.person()`, `Job.out`, `Shown.yours` and `seat` are for one person, and a tournament belongs to one user: a table for its people as `draft_people` is one, a round that waits for several games, places in the final chosen by several.
-`LiveGame.timed` takes several people already, and `Tables.hold` puts such a game on a table and tells when it is over (`docs/shared-table.md`, For another use of the table).
+Ordinary games with several people are at `/tables`, a table held on the server with an invitation, clocks and a page: `docs/shared-table.md`. The game itself is `play.LiveGame` (`docs/design.md`, Several people in one game). The games of a tournament or a draft that several people play with each
+other are at such tables too (Tournaments → With several people).
 
 ## Cubes and boosters of one's own
 
@@ -204,7 +204,7 @@ How it is made:
 
 For decks that exist already: `/tournaments` (from the play page and the home page). A test of a product plays its own.
 
-A tournament of 5 to 20 players: bots, named computer players and at most one person. It follows the VEKN tournament rules in a simple form, without late arrivals, drop-outs, judges, byes or several decks.
+A tournament of 5 to 20 players: bots, named computer players, and one person or several (With several people, below). It follows the VEKN tournament rules in a simple form, without late arrivals, drop-outs, judges, byes or several decks.
 
 - **Number of players**: only what divides into tables of five and four, with as many fives as possible (3.1.2): 5, 8, 9, 10 and 12 to 20. A choice of 6, 7 or 11 is rounded to the
   nearest one that does, up when both are as near.
@@ -244,6 +244,25 @@ How it is made:
 - **Its games** are saved like others (`SavedGames`), compressed, in `games/<uuid of the tournament>/`: 2 to 3 KB each. They are not in the lists of the play and replay pages, and the *Games* tab of a deck doesn't count them. The games of a user's last 20
   finished tournaments are kept; of older ones only the results are. Deleting a tournament removes its games.
 
+### With several people
+
+- **Coming together.** With *Another person* on a seat, `/tournaments/new` makes a tournament that has not begun: its host gets a link, `/tournaments/join/<token>`, as for a draft or a table. Whoever is logged in and has it takes a seat, brings one of their own decks or a bundled one, and can leave again;
+  the host takes people off, renews or withdraws the link, chooses with how many players it begins, of those that can be seated, and begins it once everybody has a deck. Rule bots with bundled decks take what is free. The others see only that a deck is chosen, and which one when the
+  tournament is over; at the table a person's deck has their name. A private custom card in it is lent to the tournament.
+- **A round.** Every table with a person is a held table (`docs/shared-table.md`), also one with a single person among bots; the bots' tables are played in the background at the same time. The round ends when all are over, the next one is seated as ever. The page of the tournament
+  has the way to one's table.
+- **Time.** The table waits up to 5 minutes for its people, then the clocks run whether they are there or not. The time to react and for a decision (30 seconds, 1 or 2 minutes, with 5, 10 or 20 in reserve for a game; 1 and 10 as a rule) are chosen with the tournament; one without a clock is not to be had.
+- **The final.** The people in it choose their places in their turn, from the fifth to the first, each within 2 minutes; then the place is drawn, as it is for bots.
+- **Who leaves** a game or the tournament is out for good: a rule bot plays their seat, in the game that goes on and in the rounds to come, with their deck. They still see it. The same happens to the seat of a deleted user. If it was the host the next person is the host; a model on a seat, which
+  used the first host's allowance, becomes a rule bot then. If nobody is left the bots play it to its end.
+- **The host** can stop it, which has all tables stand still, carry it on, share it when it can be shared, and delete it, which removes it for everybody with its tables and games. The others can take it off their list when it is over or they have left.
+- **Rights.** Only its people see it and its standings, and everybody can when it is shared. A game can be replayed when it is over, by all who see the tournament: that shows what was in the hands, and so much of the decks as was played.
+- A tournament of several people waits for no other one on the server. It doesn't need anybody's page to be open.
+
+How it is made: `Sheet.together` has the times and makes it one of several people, whose seats have a user (`Sheet.Player.user`); `tournament_people` (V20) has who sees it. Until it begins it is a `Signup` in the state GATHERING, looked after by `Signups`. What is to be done next is found by one method,
+`Tournaments.advance`, from what is kept: results not yet taken from tables that are over, tables to be held (their uuid follows from the tournament, the round and the table, so none is held twice), bots' games to be played, a place to be chosen. It is asked after everything that happens, after a restart
+and now and then, and does nothing twice. A game of a table is counted by playing its save again in the engine (`Scores`), as all others are. `Progress` has who is out (`gone`), the places in the final (`afters`) and whose was drawn.
+
 ## Rules of limited play
 
 From the VEKN tournament rules, section 7. They count boosters of 11 cards; for others, all the cards together are divided by 11.
@@ -278,7 +297,7 @@ From the VEKN tournament rules, section 7. They count boosters of 11 cards; for 
 | 6 (built) | Limited play in the engine (recursions, any groups); bots draft and build decks; the test of a product with its report |
 | 7 (built) | The draft for a person with computer players, saved after each pick; the deck from it; the games |
 | 8 (built) | Several people in one draft, each with games of their own |
-| 9 (built but for the last) | Several people at one table: the game and its saves, a table with an invitation and clocks (`docs/shared-table.md`), tournaments and drafts with them |
+| 9 (built) | Several people at one table: the game and its saves, a table with an invitation and clocks (`docs/shared-table.md`), tournaments and games of a draft with them |
 
 ## Open
 

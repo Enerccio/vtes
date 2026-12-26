@@ -536,6 +536,10 @@ public class PlayView extends VerticalLayout {
         if (a == null) {
             bar.setVisible(false);
             tryBar.add(new Span("You don\u2019t sit at this table, or it is not there any more."), all);
+        } else if (a.of() != null) { // its result and its replay are there
+            Anchor back = new Anchor(SharedBar.owner(a), "Overview");
+            back.getElement().setAttribute("router-link", true);
+            tryBar.add(new Span(a.name() + (a.result() == null ? "" : ". " + a.result())), back);
         } else if (a.result() == null) {
             bar.setVisible(false);
             tryBar.add(new Span(a.name() + ": the game can\u2019t be carried on. " + (a.problem() == null ? "" : a.problem())));

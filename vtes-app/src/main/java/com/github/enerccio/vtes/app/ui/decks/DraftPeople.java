@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.app.ui.decks;
 import com.github.enerccio.vtes.app.drafts.Drafts;
 import com.github.enerccio.vtes.app.drafts.Drafts.Person;
 import com.github.enerccio.vtes.app.drafts.Drafts.Seen;
+import com.github.enerccio.vtes.app.ui.Clocks;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -75,8 +76,7 @@ class DraftPeople extends Div {
     private static Span clock(Person p) {
         Span s = new Span();
         s.addClassName("draft-clock");
-        s.getElement().executeJs("const end = Date.now() + $0; const tick = () => { const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));"
-                + "this.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }; tick(); const t = setInterval(() => this.isConnected ? tick() : clearInterval(t), 500);", (double) p.warned());
+        Clocks.down(s, p.warned());
         return s;
     }
 

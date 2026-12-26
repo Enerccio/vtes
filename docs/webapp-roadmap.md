@@ -133,9 +133,8 @@ catalog; how it is kept right is in `docs/dsl.md` → The manual. `/card-guide` 
 
 ### 13. Several people at one table (built)
 
-`/tables`: a game with other people at pages of their own, held on the server: a link to take a seat, clocks, rests that don't tell who holds a card, bots for those who leave, a phone layout, the replay for those who sat there: `docs/shared-table.md`. Left for later:
+`/tables`: a game with other people at pages of their own, held on the server: a link to take a seat, clocks, rests that don't tell who holds a card, bots for those who leave, a phone layout, the replay for those who sat there: `docs/shared-table.md`. The games of tournaments and drafts with several people are at such tables: `docs/draft.md`, Tournaments. Left for later:
 
-- Tournaments and the games of a draft with several people.
 - Watching without a seat, coming back to a seat one has left.
 - `/play` with one person has no phone layout of its own; the table with several has one.
 
@@ -152,8 +151,7 @@ Custom cards are built (`docs/custom-cards.md`: the card designer at `/cards`, w
 The draft is planned in `docs/draft.md`. Built of it are the draft effects and `/products`: cubes and boosters, one's own and those of the official sets, with checks and boosters opened to look at, `/tournaments`: rounds and a final by the VEKN's rules
 for 5 to 20 players with decks that exist already, and the test of a product, `/product-tests/<uuid>`: bots draft it, build decks and play tournaments with them, many times over, with a report,
 and `/drafts`: a person drafts with computer players, builds a deck of what they took and plays it against theirs, as a game or a tournament. Several people draft together:
-the host sends a link (`/drafts/join/<token>`), bots take the free seats, and each plays the games of the draft on their own. A game can have several people, each sent only what their seat may know, with bots for those who leave.
-Next, tournaments and the games of a draft with several people (`docs/draft.md`, "Several people at one table").
+the host sends a link (`/drafts/join/<token>`), bots take the free seats, and they play the games of the draft with each other or each on their own. A tournament can have several people, who come by a link (`/tournaments/join/<token>`).
 
 Left for later of the drafts: picks by a model; cards that the organizer gives to all.
 
@@ -161,5 +159,5 @@ Left for later of the tests: a model at some seats of a draft, and bots that equ
 
 - The *Games* tab of a deck doesn't count the games of tournaments.
 - Bots take a random place in the final; they could look at who sits where.
-- A person can't give up a game or have a bot play it for them: the round waits for them.
-- A tournament has one person, as a game has.
+- In a tournament of one person they can't give up a game or have a bot play it for them: the round waits for them.
+- A person can't come back to a tournament they have left, nor join one that has begun.

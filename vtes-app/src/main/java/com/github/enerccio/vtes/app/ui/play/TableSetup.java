@@ -1,13 +1,11 @@
 package com.github.enerccio.vtes.app.ui.play;
 
-import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
-import com.github.enerccio.vtes.app.play.SharedGame.Times;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.tables.Tables;
 import com.github.enerccio.vtes.app.tables.Tables.Chair;
 import com.github.enerccio.vtes.app.tables.Tables.Gathering;
-import com.vaadin.flow.component.AttachEvent;
+import com.github.enerccio.vtes.app.ui.InviteLink;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -19,23 +17,20 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.server.VaadinRequest;
 
 /** A table of several people before its game begins: who sits where, the user's deck, and for the host the order of the seats, the link and the beginning. */
 class TableSetup extends Div {
 
     private final Tables tables;
     private final DeckShelf shelf;
-    private final Div link = new Div();
-    /** Of the app in the browser, asked for once. */
-    private String base;
+    private final InviteLink link;
     private Gathering shown;
 
     TableSetup(Tables tables, DeckShelf shelf) {
         this.tables = tables;
+        link = new InviteLink("tables/join/", fresh -> TablesWork.run("changed", () -> tables.link(shown.uuid(), fresh)));
         this.shelf = shelf;
         addClassNames("draft-table", "tournament-page", "table-setup");
     }
@@ -49,7 +44,7 @@ class TableSetup extends Div {
         removeAll();
         H2 title = new H2(t.name());
         title.addClassName("deck-name");
-        Div facts = new Div((t.yours() ? "Your table" : "A table of " + t.host()) + " \u00b7 " + t.chairs().size() + " seats \u00b7 " + times(t.times()) + (t.effects() ? " \u00b7 draft effects" : ""));
+        Div facts = new Div((t.yours() ? "Your table" : "A table of " + t.host()) + " \u00b7 " + t.chairs().size() + " seats \u00b7 " + TimeFields.words(t.times()) + (t.effects() ? " \u00b7 draft effects" : ""));
         facts.addClassName("deck-facts");
         add(title, facts, new H3("Seats"));
         Div seats = new Div();
@@ -73,7 +68,7 @@ class TableSetup extends Div {
         buttons.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         if (t.yours()) {
             add(link);
-            link();
+            link.show(t.token());
             Button begin = new Button("Begin the game", VaadinIcon.PLAY_CIRCLE.create(), e -> TablesWork.run("begun", () -> tables.begin(t.uuid())));
             begin.addThemeVariants(ButtonVariant.PRIMARY);
             begin.setTooltipText("Nobody can sit down any more then");
@@ -100,14 +95,6 @@ class TableSetup extends Div {
         all.getElement().setAttribute("router-link", true);
         buttons.add(all);
         add(buttons);
-    }
-
-    static String times(Times t) {
-        return t.rest() / 1000 + " s to react" + (t.decision() == 0 ? ", no clock" : ", " + time(t.decision()) + " for a decision and " + time(t.reserve()) + " in reserve for the game");
-    }
-
-    private static String time(long millis) {
-        return millis % 60_000 == 0 ? millis / 60_000 + " min" : millis / 1000 + " s";
     }
 
     private Div chair(Gathering t, int i) {
@@ -163,6 +150,7 @@ class TableSetup extends Div {
         return new Div(deck);
     }
 
+    /** The decks the user can play. */
     static ComboBox<DeckOption> decks(DeckShelf shelf) {
         ComboBox<DeckOption> deck = new ComboBox<>();
         deck.setItemLabelGenerator(DeckOption::name);
@@ -180,49 +168,5 @@ class TableSetup extends Div {
         Span s = new Span(text);
         s.addClassName("deck-facts");
         return s;
-    }
-
-    /** The host's link for the others. */
-    private void link() {
-        link.removeAll();
-        link.addClassName("draft-link");
-        link.add(new H3("The link for the others"));
-        Button fresh = new Button(shown.token() == null ? "Make a link" : "New link", VaadinIcon.REFRESH.create(), e -> TablesWork.run("changed", () -> tables.link(shown.uuid(), true)));
-        fresh.addThemeVariants(ButtonVariant.TERTIARY);
-        if (shown.token() == null) {
-            link.add(new Div(less("There is none: nobody else can sit down.")), fresh);
-            return;
-        }
-        if (base == null) {
-            return; // it comes with the page's address
-        }
-        String address = base + "/tables/join/" + shown.token();
-        Span text = new Span(address);
-        text.addClassName("draft-address");
-        Button copy = new Button("Copy", VaadinIcon.COPY.create(), e -> {
-            JavascriptLibrary.copyToClipboard(UI.getCurrent().getPage(), address);
-            Notification.show("The link is in the clipboard.");
-        });
-        fresh.setTooltipText("The old one leads nowhere then; who sits stays");
-        Button none = new Button("Withdraw", VaadinIcon.TRASH.create(), e -> TablesWork.run("changed", () -> tables.link(shown.uuid(), false)));
-        none.addThemeVariants(ButtonVariant.TERTIARY);
-        none.setTooltipText("The link leads nowhere then; who sits stays");
-        HorizontalLayout buttons = new HorizontalLayout(copy, fresh, none);
-        buttons.setWrap(true);
-        link.add(new Div(text), buttons, new Div(less("Send it to them yourself. Everybody with a login here who has it can take a seat.")));
-    }
-
-    @Override
-    protected void onAttach(AttachEvent e) {
-        super.onAttach(e);
-        if (base == null) {
-            String context = VaadinRequest.getCurrent() == null ? "" : VaadinRequest.getCurrent().getContextPath();
-            e.getUI().getPage().fetchCurrentURL(url -> {
-                base = url.getProtocol() + "://" + url.getAuthority() + context;
-                if (shown != null && shown.yours()) {
-                    link();
-                }
-            });
-        }
     }
 }

@@ -3,7 +3,6 @@ package com.github.enerccio.vtes.app.ui.play;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.play.ClaudeAccess;
-import com.github.enerccio.vtes.app.play.SharedGame.Times;
 import com.github.enerccio.vtes.app.players.ComputerPlayer;
 import com.github.enerccio.vtes.app.players.PlayerService;
 import com.github.enerccio.vtes.app.replay.Bot;
@@ -41,12 +40,6 @@ public class NewTableView extends VerticalLayout {
     private record Who(String label, boolean you, boolean person, Bot bot, String named) {
     }
 
-    private record Pace(String label, long millis) {
-    }
-
-    private record Clocks(String label, long decision, long reserve) {
-    }
-
     private static final Who YOU = new Who("You", true, true, null, null);
     private static final Who OTHER = new Who("Another person", false, true, null, null);
 
@@ -67,8 +60,7 @@ public class NewTableView extends VerticalLayout {
 
     private final TextField name = new TextField("Name");
     private final Select<Integer> seats = new Select<>();
-    private final Select<Pace> pace = new Select<>();
-    private final Select<Clocks> clock = new Select<>();
+    private final TimeFields times = new TimeFields(true);
     private final Checkbox drawn = new Checkbox("Draw the order of the seats when the game begins", true);
     private final Checkbox effects = new Checkbox("Draft effects");
     private final Div rows = new Div();
@@ -86,20 +78,8 @@ public class NewTableView extends VerticalLayout {
         seats.setItems(2, 3, 4, 5);
         seats.setValue(5);
         seats.setWidth("6em");
-        pace.setLabel("Time to react");
-        pace.setItems(new Pace("short (2 s)", 2000), new Pace("normal (4 s)", 4000), new Pace("long (7 s)", 7000), new Pace("very long (12 s)", 12_000));
-        pace.setItemLabelGenerator(Pace::label);
-        pace.setValue(pace.getListDataView().getItem(1));
-        pace.setTooltipText("After everything that happens the table rests so long, and who has a card for it can play it. It rests as long when nobody has one, so nobody learns anything from it; when all go on it is shorter");
-        clock.setLabel("Time for a decision");
-        clock.setItems(new Clocks("30 s, and 5 min in reserve", 30_000, 300_000), new Clocks("1 min, and 10 min in reserve", 60_000, 600_000), new Clocks("2 min, and 20 min in reserve", 120_000, 1_200_000),
-                new Clocks("as long as one likes", 0, 0));
-        clock.setItemLabelGenerator(Clocks::label);
-        clock.setValue(clock.getListDataView().getItem(1));
-        clock.setWidth("17em");
-        clock.setTooltipText("The reserve is for the whole game. When both are used up the person passes, or a rule bot chooses what has to be chosen. The clock stands while nobody has the table open");
         effects.setTooltipText("The effects printed for limited play, on the cards from Third Edition to Heirs to the Blood");
-        HorizontalLayout top = new HorizontalLayout(name, seats, pace, clock);
+        HorizontalLayout top = new HorizontalLayout(name, seats, times);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         List<Who> all = who();
@@ -190,6 +170,6 @@ public class NewTableView extends VerticalLayout {
             all.add(w.you ? Entry.mine(deck) : w.person ? Entry.free() : w.named != null ? Entry.named(w.named, deck) : Entry.bot(w.bot, deck));
         }
         TablesWork.run("set up", () -> UI.getCurrent().navigate("tables/" + tables.open(new Request(name.getValue(), all, drawn.getValue(), effects.getValue(),
-                new Times(pace.getValue().millis, clock.getValue().decision, clock.getValue().reserve)))));
+                times.value()))));
     }
 }

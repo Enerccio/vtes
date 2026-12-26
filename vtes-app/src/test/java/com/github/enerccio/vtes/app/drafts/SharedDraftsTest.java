@@ -14,11 +14,15 @@ import com.github.enerccio.vtes.app.drafts.Drafts.Seen;
 import com.github.enerccio.vtes.app.drafts.Drafts.Table;
 import com.github.enerccio.vtes.app.play.LiveGame;
 import com.github.enerccio.vtes.app.play.Prompt;
+import com.github.enerccio.vtes.app.play.SharedGame.Times;
+import com.github.enerccio.vtes.app.play.TestStage;
 import com.github.enerccio.vtes.app.players.PlayerService;
 import com.github.enerccio.vtes.app.products.Contents;
 import com.github.enerccio.vtes.app.products.ProductService;
 import com.github.enerccio.vtes.app.products.Products;
 import com.github.enerccio.vtes.app.replay.Bot;
+import com.github.enerccio.vtes.app.tables.Tables;
+import com.github.enerccio.vtes.app.tables.TestTables;
 import com.github.enerccio.vtes.app.tournaments.TournamentService;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
 import com.github.enerccio.vtes.app.ui.decks.DraftView;
@@ -48,6 +52,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -599,6 +604,144 @@ class SharedDraftsTest {
         assertNull(drafts.look(id));
         assertNotNull(tournaments.look(second));
         assertNotNull(tournaments.seat(second).game());
+    }
+
+    /** One plays with the people of the draft at the table that is held for them, whoever is asked; the time of the table goes on when nobody is. */
+    private void together(String game, List<TestStage> stages, User... people) throws Exception {
+        Tournaments tournaments = context.bean(Tournaments.class);
+        Tables tables = context.bean(Tables.class);
+        Map<String, Registration> pages = new HashMap<>();
+        long end = System.nanoTime() + 120_000_000_000L;
+        while (System.nanoTime() < end) {
+            boolean moved = false;
+            for (User u : people) {
+                context.as(u);
+                Tournaments.Shown s = tournaments.look(game);
+                if (s.stage() == Tournaments.Stage.FINISHED) {
+                    return;
+                }
+                if (s.event().chooser() >= 0 && s.event().chooser() == s.you()) {
+                    tournaments.choose(game, s.event().places().getFirst());
+                }
+                if (s.table() == null) {
+                    continue;
+                }
+                if (!pages.containsKey(s.table() + u.getId())) {
+                    pages.put(s.table() + u.getId(), tables.follow(s.table(), () -> { }));
+                }
+                Tables.At a = tables.look(s.table());
+                Prompt p = a == null || a.view() == null ? null : a.view().frame().prompt();
+                if (p != null) {
+                    tables.answer(s.table(), p.seq(), p.passId() != null ? p.passId() : p.choices().getFirst().id());
+                    moved = true;
+                }
+            }
+            for (TestStage s : stages) {
+                moved |= !moved && s.next();
+            }
+            if (!moved) {
+                Thread.sleep(2);
+            }
+        }
+        throw new AssertionError("it does not end");
+    }
+
+    /** The host has all play with each other, a game of three and a tournament: whose it is, what is seen of it and when, and what goes with the draft. */
+    @Test
+    void theyPlayWithEachOther() throws Exception {
+        List<TestStage> stages = new CopyOnWriteArrayList<>();
+        TestTables.stages(context.bean(Tables.class), () -> {
+            TestStage s = new TestStage();
+            stages.add(s);
+            return s;
+        });
+        Times times = new Times(3000, 30_000, 60_000);
+        Tournaments tournaments = context.bean(Tournaments.class);
+        String id = begun(3, 0, bob, cyril);
+        drafted(id, anna, bob, cyril);
+        ready(id, anna);
+        ready(id, bob);
+        refused(() -> drafts.play(id, 1, 3, times));
+        context.as(anna);
+        refused(() -> drafts.play(id, 1, 3, times)); // cyril's is not ready
+        ready(id, cyril);
+        refused(() -> drafts.play(id, 1, 3, times)); // it is for the host
+        context.as(dora);
+        refused(() -> drafts.play(id, 1, 3, times));
+        context.as(anna);
+        refused(() -> drafts.play(id, 1, 3, new Times(3000, 0, 0)), () -> drafts.play(id, 1, 99, times));
+        String game = drafts.play(id, 1, 3, times).getUuid();
+        String table = tournaments.look(game).table();
+        assertNotNull(table);
+        for (User u : List.of(anna, bob, cyril)) {
+            Seen s = look(u, id);
+            assertTrue(s.fixed() && !s.open());
+            Deck of = s.deck();
+            refused(() -> drafts.deck(id, of.crypt(), of.library()), () -> drafts.everybody(id));
+            Tournaments.Shown shown = drafts.games(id).getFirst();
+            assertEquals("Together, game together 1", shown.stored().getName());
+            assertEquals(table, shown.table());
+            assertEquals(u.equals(anna), shown.mine());
+            assertEquals(of, shown.sheet().players().get(shown.you()).deck());
+            assertEquals(2, shown.sheet().players().stream().filter(p -> p.user() != null && p.deck().crypt().isEmpty()).count());
+            assertEquals(drafts.look(id).pod().stream().map(Drafts.Neighbour::name).toList(), shown.yours().seats().stream().map(shown.sheet()::name).toList(), "they sit as they drafted");
+            DraftView view = new DraftView();
+            view.show(id);
+            assertTrue(all(view).map(SharedDraftsTest::text).anyMatch(x -> x.contains("Go to your table")));
+        }
+        context.as(dora);
+        assertNull(tournaments.look(game));
+        // bob's own game goes on beside it
+        context.as(bob);
+        String own = drafts.play(id, 1, 3).getUuid();
+        assertEquals("Together, game 1", tournaments.look(own).stored().getName());
+        together(game, stages, anna, bob, cyril);
+        for (User u : List.of(anna, bob, cyril)) {
+            context.as(u);
+            Tournaments.Shown shown = tournaments.look(game);
+            assertTrue(shown.sheet().players().stream().noneMatch(p -> p.deck().crypt().isEmpty()));
+            assertNotNull(tournaments.game(Tournaments.id(game, 1, 1)).result());
+            assertEquals(u.equals(bob) ? 2 : 1, drafts.games(id).size());
+        }
+        // a tournament, and somebody who is not there for it
+        context.as(anna);
+        assertFalse(drafts.look(id).fixed() && drafts.look(id).open());
+        String two = drafts.play(id, 2, 3, times).getUuid();
+        assertEquals("Together, tournament together 2", tournaments.look(two).stored().getName());
+        context.as(cyril);
+        tournaments.leave(two);
+        together(two, stages, anna, bob);
+        assertEquals(2, tournaments.look(two).event().results().size());
+        // the draft goes, and what its host began with it, while it is played
+        context.as(anna);
+        String three = drafts.play(id, 1, 3, times).getUuid();
+        String last = tournaments.look(three).table();
+        context.as(bob);
+        refused(() -> drafts.remove(id));
+        context.as(anna);
+        drafts.remove(id);
+        for (User u : List.of(anna, bob, cyril)) {
+            context.as(u);
+            assertNull(tournaments.look(game));
+            assertNull(tournaments.look(three));
+            assertNull(context.bean(Tables.class).look(last));
+            assertEquals(List.of(), context.bean(Tables.class).own());
+        }
+        context.as(bob);
+        assertNotNull(tournaments.look(own));
+    }
+
+    /** Alone with bots in the draft there is nobody to play with. */
+    @Test
+    void nobodyToPlayWith() throws Exception {
+        String id = begun(1, 0, bob);
+        drafted(id, anna, bob);
+        ready(id, anna);
+        context.as(bob);
+        drafts.giveUp(id);
+        context.as(anna);
+        refused(() -> drafts.play(id, 1, 3, new Times(3000, 30_000, 60_000)));
+        assertNotNull(drafts.play(id, 1, 3));
     }
 
     /** Who becomes the host can play though the computer players of the first one are not theirs. */

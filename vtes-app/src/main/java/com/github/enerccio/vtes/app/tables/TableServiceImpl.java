@@ -53,6 +53,17 @@ public class TableServiceImpl extends OwnedServiceImpl<StoredTable, TableReposit
     }
 
     @Override
+    @CommonTx
+    public void hold(String uuid, String name, Long host, Consumer<StoredTable> fill) throws Exception {
+        StoredTable t = new StoredTable();
+        t.setUuid(uuid);
+        t.setName(name.length() <= 255 ? name : name.substring(0, 255));
+        t.setOwner(userService.find(host));
+        fill.accept(t);
+        getRepository().save(t);
+    }
+
+    @Override
     @CommonTxReadOnly
     public StoredTable any(String uuid) throws Exception {
         Long id = uuid == null ? null : getRepository().find(uuid);

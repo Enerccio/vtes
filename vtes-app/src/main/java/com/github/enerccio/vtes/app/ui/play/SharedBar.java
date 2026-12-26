@@ -15,6 +15,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -130,12 +131,23 @@ class SharedBar extends Div {
         }
         Person me = a.people().stream().filter(Person::you).findFirst().orElse(null);
         boolean watching = f.out() || f.over();
+        boolean held = a.of() != null;
+        if (held) {
+            Anchor to = new Anchor(owner(a), "Overview");
+            to.getElement().setAttribute("router-link", true);
+            people.add(new Div(to));
+        }
         long now = a.now();
         clock.none();
         if (f.over()) {
             state.setText(f.result() == null ? "The game is over." : f.result());
         } else if (v.failure() != null) {
             state.setText("The game can\u2019t go on: " + v.failure());
+        } else if (a.stopped()) {
+            state.setText("The host has stopped it.");
+        } else if (a.begins() >= 0) {
+            state.setText("The game begins when all are here, or in");
+            clock.run(a.begins(), 0);
         } else if (a.pausedBy() != null) {
             state.setText("Paused by " + a.pausedBy() + ".");
         } else if (me != null && me.warned() >= 0) {
@@ -185,7 +197,7 @@ class SharedBar extends Div {
             case TURN -> "Not asked: this turn";
         });
         pause.setText(a.pausedBy() == null ? "Pause" : "Go on after the pause");
-        pause.setVisible(!f.over());
+        pause.setVisible(!f.over() && !held);
         leave.setVisible(!f.over());
         if (first) {
             read = a.said().size();
@@ -209,7 +221,7 @@ class SharedBar extends Div {
         a.said().forEach(l -> {
             Span who = new Span(l.name() + ": ");
             who.addClassName("shared-person");
-            said.add(new Div(who, new Span(l.text())));
+            said.add(l.name().isEmpty() ? new Div(new Span(l.text())) : new Div(who, new Span(l.text())));
         });
         if (talking.isOpened()) {
             read = a.said().size();
@@ -266,8 +278,26 @@ class SharedBar extends Div {
         d.open();
     }
 
+    /** The page of what a held game belongs to. */
+    static String owner(At a) {
+        return "tournaments/" + a.of().substring(a.of().indexOf(':') + 1, a.of().indexOf('/'));
+    }
+
     private void leave() {
         ConfirmDialog d = new ConfirmDialog();
+        if (shown.of() != null) {
+            d.setHeader("Leave for good?");
+            d.setText("You can close the page and come back at any time, also when you are ousted. If you leave, a rule bot plays for you in this game and in the rest of its tournament.");
+            d.setConfirmText("Leave for good");
+            d.addConfirmListener(e -> run(() -> {
+                tables.leave(shown.uuid());
+                UI.getCurrent().navigate(owner(shown));
+            }));
+            d.setCancelable(true);
+            d.setCancelText("Stay");
+            d.open();
+            return;
+        }
         d.setHeader("Leave the game?");
         d.setText("You can close the page and come back at any time. If you leave, it is for good: a rule bot plays on for you, and you can see the game again when it is over."
                 + (shown.host() ? " The next person becomes the host. You can also end the game for all: then it counts as not finished." : ""));

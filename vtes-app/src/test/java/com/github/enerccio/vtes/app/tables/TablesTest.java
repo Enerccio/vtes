@@ -648,26 +648,121 @@ class TablesTest {
         assertTrue(tables.game(SavedGames.ofTable(id)).cards().containsKey(number));
     }
 
-    /** A game of something else is held as one of a table's own, and it is told when it is over. */
+    private Tables.Owner owner(BlockingQueue<String> told) {
+        return new Tables.Owner() {
+            @Override
+            public void over(String of) {
+                told.add("over " + of);
+            }
+
+            @Override
+            public void left(String of, Long user) {
+                told.add("left " + of + " " + user);
+            }
+        };
+    }
+
+    private TableSheet sheet(int turns, User... people) throws Exception {
+        List<TableSheet.Place> all = new ArrayList<>();
+        DeckShelf shelf = context.bean(DeckShelf.class);
+        for (int i = 0; i < 4; i++) {
+            TableSheet.Hand hand = TableSheet.Hand.of(shelf, shelf.options(), DECKS.get(i));
+            all.add(i < people.length ? TableSheet.Place.of(people[i].getLogin(), people[i].getId(), hand) : new TableSheet.Place("A bot", false, null, false, Bot.RULES, null, null, hand));
+        }
+        return new TableSheet(all, false, false, TIMES, Set.of(), 77, null, null, turns, 0, "test:x/1");
+    }
+
+    /** A game of something else is held as one of a table's own; its people can't stop or end it, and what it belongs to is told when it is over. */
     @Test
     void heldForSomethingElse() throws Exception {
-        context.as(anna);
-        String id = tables.open(request(4, 2));
-        String token = tables.gathering(id).token();
-        context.as(bob);
-        tables.join(token);
-        tables.choose(id, DECKS.get(1));
-        context.as(anna);
-        TableSheet s = context.bean(TableService.class).any(id).sheet();
-        String held = tables.hold("A round", new TableSheet(s.places(), false, false, TIMES, Set.of(), 77, null, null, 8, 0, "test:x/1"));
         LinkedBlockingQueue<String> told = new LinkedBlockingQueue<>();
-        tables.onOver("test", (of, g) -> told.add(of + " " + g.turns() + " " + g.result()));
+        tables.owned("test", owner(told));
+        String held = "11111111-2222-3333-4444-555555555555";
+        context.as(eve); // whoever is at the page
+        tables.hold(held, "A round", sheet(8, anna, bob), bob.getId());
+        tables.hold(held, "Another", sheet(8, anna, bob, cyril), anna.getId());
+        assertNull(tables.look(held));
+        assertThrows(IllegalArgumentException.class, () -> tables.hold(held.replace('1', '6'), "Without its host", sheet(8, anna, bob), eve.getId()));
+        At a = look(bob, held);
+        assertTrue(a.stopped(), "it was not begun");
+        assertEquals("A round", a.name());
+        assertEquals("test:x/1", a.of());
+        tables.wake(held);
         follow(held, anna);
+        assertTrue(look(anna, held).begins() > 0);
+        assertFalse(stages.getLast().next(), "it waits for bob");
         follow(held, bob);
-        assertEquals(2, look(bob, held).rounds());
+        assertEquals(-1, look(bob, held).begins());
+        assertEquals(2, a.rounds());
         assertFalse(tables.own().stream().filter(l -> l.stored().getUuid().equals(held)).findFirst().orElseThrow().people().isEmpty());
-        until(held, a -> false, anna, bob);
+        for (User u : List.of(bob, anna)) {
+            context.as(u);
+            refused(() -> tables.close(held));
+            refused(() -> tables.pause(held, true));
+            refused(() -> tables.forget(held));
+            refused(() -> tables.warn(held, 0));
+        }
+        for (int i = 0; i < 10; i++) {
+            step(held, anna, bob);
+        }
+        // it stands still, and goes on
+        tables.still(held);
+        assertTrue(look(anna, held).stopped());
+        List<String> answers = context.bean(SavedGames.class).ofTournament(SavedGames.ofTable(held)).answers();
+        stages.getLast().next();
+        stages.getLast().pass(1_000_000);
+        assertEquals(answers, context.bean(SavedGames.class).ofTournament(SavedGames.ofTable(held)).answers());
+        tables.wake(held);
+        // the pages are closed, and it goes on: their time runs
+        pages.forEach(Registration::remove);
+        until(held, x -> false, anna, bob);
         over(held);
-        assertTrue(told.poll(5, TimeUnit.SECONDS).startsWith("test:x/1 8 "));
+        assertEquals("over test:x/1", told.poll(5, TimeUnit.SECONDS));
+        context.as(bob);
+        assertEquals(List.of(), tables.own(), "what it belongs to shows it now");
+        assertEquals(List.of(), tables.games());
+        refused(() -> tables.forget(held));
+        assertNotNull(tables.game(SavedGames.ofTable(held)).result());
+        tables.drop(held);
+        assertNull(tables.look(held));
+        assertNull(tables.state(held));
+    }
+
+    /** Who doesn't come is not waited for long; and when no person plays any more the rest of the game is its owner's. */
+    @Test
+    void heldForPeopleWhoGo() throws Exception {
+        LinkedBlockingQueue<String> told = new LinkedBlockingQueue<>();
+        tables.owned("test", owner(told));
+        tables.grace = 300;
+        String held = "11111111-2222-3333-4444-555555555555";
+        tables.hold(held, "A round", sheet(48, anna, bob), anna.getId());
+        tables.wake(held);
+        for (int i = 0; i < 500 && look(anna, held).begins() >= 0; i++) {
+            Thread.sleep(10);
+        }
+        for (int i = 0; i < 5; i++) {
+            stages.getLast().next();
+        }
+        assertFalse(context.bean(SavedGames.class).ofTournament(SavedGames.ofTable(held)).answers().isEmpty(), "nobody has come");
+        context.as(anna);
+        tables.leave(held);
+        assertEquals("left test:x/1 " + anna.getId(), told.poll(5, TimeUnit.SECONDS));
+        assertEquals(StoredTable.State.PLAYING, tables.state(held));
+        assertTrue(look(bob, held).host());
+        assertEquals(Set.of(anna.getId()), tables.left(held));
+        restart(); // and nobody has told it to go on
+        tables.owned("test", owner(told));
+        context.as(bob);
+        assertTrue(tables.look(held).stopped());
+        tables.giveUp(held, bob.getId());
+        tables.giveUp(held, bob.getId());
+        over(held);
+        Set<String> two = Set.of(told.poll(5, TimeUnit.SECONDS), told.poll(5, TimeUnit.SECONDS));
+        assertEquals(Set.of("left test:x/1 " + bob.getId(), "over test:x/1"), two);
+        assertNull(told.poll(200, TimeUnit.MILLISECONDS));
+        SavedGame g = context.bean(SavedGames.class).ofTournament(SavedGames.ofTable(held));
+        assertNull(g.result(), "it is not over");
+        assertEquals(2, g.left().size());
+        assertThrows(IllegalArgumentException.class, () -> tables.game(SavedGames.ofTable(held)));
     }
 }

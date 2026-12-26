@@ -1,10 +1,9 @@
 package com.github.enerccio.vtes.app.ui.decks;
 
-import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.vtes.app.drafts.Drafts;
 import com.github.enerccio.vtes.app.drafts.Drafts.Sitter;
 import com.github.enerccio.vtes.app.drafts.Drafts.Table;
-import com.vaadin.flow.component.AttachEvent;
+import com.github.enerccio.vtes.app.ui.InviteLink;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -14,22 +13,19 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.server.VaadinRequest;
 
 /** A draft of several people before it begins: its settings and who has sat down, with what the user can do: take a seat, leave it, or as the host send the link, take people off and begin. */
 class DraftTable extends Div {
 
     private final Drafts drafts;
-    private final Div link = new Div();
-    /** Of the app in the browser, asked for once. */
-    private String base;
+    private final InviteLink link;
     private Table shown;
 
     DraftTable(Drafts drafts) {
         this.drafts = drafts;
+        link = new InviteLink("drafts/join/", fresh -> DraftsView.run("changed", () -> drafts.link(shown.uuid(), fresh)));
         addClassNames("draft-table", "tournament-page");
     }
 
@@ -78,7 +74,7 @@ class DraftTable extends Div {
         buttons.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         if (t.yours()) {
             add(link);
-            link();
+            link.show(t.token());
             Button begin = new Button("Open the boosters", VaadinIcon.PLAY_CIRCLE.create(), e -> DraftsView.run("begun", () -> drafts.begin(t.uuid())));
             begin.addThemeVariants(ButtonVariant.PRIMARY);
             begin.setTooltipText("Nobody can sit down any more then");
@@ -108,49 +104,5 @@ class DraftTable extends Div {
         Span s = new Span(text);
         s.addClassName("deck-facts");
         return s;
-    }
-
-    /** The host's link for the others. */
-    private void link() {
-        link.removeAll();
-        link.addClassName("draft-link");
-        link.add(new H3("The link for the others"));
-        Button fresh = new Button(shown.token() == null ? "Make a link" : "New link", VaadinIcon.REFRESH.create(), e -> DraftsView.run("changed", () -> drafts.link(shown.uuid(), true)));
-        fresh.addThemeVariants(ButtonVariant.TERTIARY);
-        if (shown.token() == null) {
-            link.add(new Div(less("There is none: nobody else can sit down.")), fresh);
-            return;
-        }
-        if (base == null) {
-            return; // it comes with the page's address
-        }
-        String address = base + "/drafts/join/" + shown.token();
-        Span text = new Span(address);
-        text.addClassName("draft-address");
-        Button copy = new Button("Copy", VaadinIcon.COPY.create(), e -> {
-            JavascriptLibrary.copyToClipboard(UI.getCurrent().getPage(), address);
-            Notification.show("The link is in the clipboard.");
-        });
-        fresh.setTooltipText("The old one leads nowhere then; who sits stays");
-        Button none = new Button("Withdraw", VaadinIcon.TRASH.create(), e -> DraftsView.run("changed", () -> drafts.link(shown.uuid(), false)));
-        none.addThemeVariants(ButtonVariant.TERTIARY);
-        none.setTooltipText("The link leads nowhere then; who sits stays");
-        HorizontalLayout buttons = new HorizontalLayout(copy, fresh, none);
-        buttons.setWrap(true);
-        link.add(new Div(text), buttons, new Div(less("Send it to them yourself. Everybody with a login here who has it can take a seat.")));
-    }
-
-    @Override
-    protected void onAttach(AttachEvent e) {
-        super.onAttach(e);
-        if (base == null) {
-            String context = VaadinRequest.getCurrent() == null ? "" : VaadinRequest.getCurrent().getContextPath();
-            e.getUI().getPage().fetchCurrentURL(url -> {
-                base = url.getProtocol() + "://" + url.getAuthority() + context;
-                if (shown != null && shown.yours()) {
-                    link();
-                }
-            });
-        }
     }
 }

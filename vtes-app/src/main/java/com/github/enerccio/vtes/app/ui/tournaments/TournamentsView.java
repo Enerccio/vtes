@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.app.ui.tournaments;
 
+import com.github.enerccio.vtes.app.tournaments.Signups;
 import com.github.enerccio.vtes.app.tournaments.StoredTournament;
 import com.github.enerccio.vtes.app.tournaments.TournamentService;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
@@ -44,6 +45,9 @@ public class TournamentsView extends VerticalLayout {
     @Autowired
     private Tournaments tournaments;
 
+    @Autowired
+    private Signups signups;
+
     private final Div all = new Div();
     private Registration listening;
 
@@ -53,7 +57,7 @@ public class TournamentsView extends VerticalLayout {
         title.addClassName("deck-name");
         Button make = new Button("New tournament", VaadinIcon.PLUS.create(), e -> UI.getCurrent().navigate("tournaments/new"));
         make.addThemeVariants(ButtonVariant.PRIMARY);
-        Span about = new Span("5 to 20 players at tables of five and four, some rounds and a final of the best five. Bots play while you do something else; you can take one of the seats.");
+        Span about = new Span("5 to 20 players at tables of five and four, some rounds and a final of the best five. Bots play while you do something else; you can take one of the seats, and send other people a link for more.");
         about.addClassName("deck-facts");
         HorizontalLayout top = new HorizontalLayout(make, about);
         top.setWrap(true);
@@ -83,7 +87,14 @@ public class TournamentsView extends VerticalLayout {
     private void load() {
         all.removeAll();
         run("read", () -> {
-            shelf("Yours", service.own(), "You have made none yet.");
+            List<Signups.Gathering> before = signups.own();
+            if (!before.isEmpty()) {
+                Div list = new Div();
+                list.addClassNames("set-list", "product-list");
+                before.forEach(g -> list.add(link(g.uuid(), g.name(), g.people().size() + " of " + g.places() + " people" + (g.yours() ? "" : " \u00b7 made by " + g.host()))));
+                all.add(new H3("People are taking seats"), list);
+            }
+            shelf("Yours", service.own().stream().filter(t -> t.getState() != StoredTournament.State.GATHERING).toList(), "You have none yet.");
             List<StoredTournament> shared = service.shared();
             if (!shared.isEmpty()) {
                 shelf("Shared by others", shared, null);
@@ -102,10 +113,14 @@ public class TournamentsView extends VerticalLayout {
     }
 
     private static Anchor link(Shown s) {
-        Span facts = new Span(s.sheet().players().size() + " players \u00b7 " + stage(s) + " \u00b7 "
+        return link(s.stored().getUuid(), s.stored().getName(), s.sheet().players().size() + " players \u00b7 " + stage(s) + " \u00b7 "
                 + s.stored().getCreation().toInstant().atZone(ZoneId.systemDefault()).format(TIME) + (s.mine() ? s.stored().isShared() ? " \u00b7 shared" : "" : " \u00b7 by " + s.stored().getOwner().getLogin()));
+    }
+
+    private static Anchor link(String uuid, String name, String about) {
+        Span facts = new Span(about);
         facts.addClassName("deck-facts");
-        Anchor a = new Anchor("tournaments/" + s.stored().getUuid(), new Div(new Span(s.stored().getName()), facts));
+        Anchor a = new Anchor("tournaments/" + uuid, new Div(new Span(name), facts));
         a.getElement().setAttribute("router-link", true);
         a.addClassName("set-link");
         return a;
@@ -115,6 +130,9 @@ public class TournamentsView extends VerticalLayout {
     static String stage(Shown s) {
         String games = s.event().results().size() + " of " + s.sheet().plan().games() + " games";
         boolean placing = !s.event().places().isEmpty();
+        if (s.sheet().several() && s.stage() == Tournaments.Stage.PERSON) {
+            return (placing ? s.event().chooser() == s.you() ? "choose your place in the final, " : "places in the final are being chosen, " : s.table() != null ? "your game is being played, " : "people play their games, ") + games;
+        }
         return switch (s.stage()) {
             case FINISHED -> s.sheet().name(s.event().standings().getFirst().player()) + " won";
             case STOPPED -> "stopped after " + games;

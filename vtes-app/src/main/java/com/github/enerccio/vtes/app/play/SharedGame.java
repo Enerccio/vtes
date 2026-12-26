@@ -131,6 +131,10 @@ public final class SharedGame implements AutoCloseable {
 
         /** The game is over, and kept. */
         void over(LiveGame game);
+
+        /** The game can't go on: an error of the engine, or it could not be kept. */
+        default void failed(LiveGame game) {
+        }
     }
 
     private static final class Person {
@@ -417,6 +421,7 @@ public final class SharedGame implements AutoCloseable {
             log.error("The game of a table can't go on", e);
             failure = String.valueOf(e.getMessage());
             show(true);
+            keeper.failed(live);
         }
     }
 

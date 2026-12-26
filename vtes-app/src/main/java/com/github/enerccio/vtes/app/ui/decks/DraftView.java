@@ -161,7 +161,7 @@ public class DraftView extends VerticalLayout {
     }
 
     private void delete() {
-        ConfirmDialog d = new ConfirmDialog("Delete the draft?", (table != null || people != null && people.isVisible() ? "It is gone for everybody in it. Games that others have begun stay theirs. " : "")
+        ConfirmDialog d = new ConfirmDialog("Delete the draft?", (table != null || people != null && people.isVisible() ? "It is gone for everybody in it, with the games you have begun for all of you. Games that others have begun stay theirs. " : "")
                 + "Its picks, its decks and your games of it are removed for good. A deck you saved to your decks stays.", "Delete",
                 e -> DraftsView.run("deleted", () -> {
                     unfollow();

@@ -7,11 +7,13 @@ import com.github.enerccio.vtes.app.players.PlayerService;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
+import com.github.enerccio.vtes.app.tournaments.Signups;
 import com.github.enerccio.vtes.app.tournaments.StoredTournament;
 import com.github.enerccio.vtes.app.tournaments.TournamentService;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
 import com.github.enerccio.vtes.app.tournaments.Tournaments.Entry;
 import com.github.enerccio.vtes.app.tournaments.Tournaments.Request;
+import com.github.enerccio.vtes.app.ui.play.TimeFields;
 import com.github.enerccio.vtes.bots.event.Event;
 import com.github.enerccio.vtes.bots.event.Seatings;
 import com.vaadin.flow.component.UI;
@@ -53,11 +55,16 @@ public class NewTournamentView extends VerticalLayout {
      *
      * @param bot   null for the user
      * @param named a computer player with a name, else null
+     * @param other somebody else who comes with the link
      */
-    private record Who(String label, Bot bot, ComputerPlayer named) {
+    private record Who(String label, Bot bot, ComputerPlayer named, boolean other) {
+
+        private Who(String label, Bot bot, ComputerPlayer named) {
+            this(label, bot, named, false);
+        }
 
         boolean once() {
-            return bot == null || named != null;
+            return bot == null && !other || named != null;
         }
 
         String id() {
@@ -66,20 +73,24 @@ public class NewTournamentView extends VerticalLayout {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Who w && w.bot == bot && Objects.equals(w.id(), id());
+            return o instanceof Who w && w.bot == bot && w.other == other && Objects.equals(w.id(), id());
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(bot, id());
+            return Objects.hash(bot, other, id());
         }
     }
 
     private static final Who YOU = new Who("You", null, null);
+    private static final Who OTHER = new Who("Another person", null, null, true);
     private static final Who RULES = new Who(Bot.RULES.label(), Bot.RULES, null);
 
     @Autowired
     private Tournaments tournaments;
+
+    @Autowired
+    private Signups signups;
 
     @Autowired
     private DeckShelf shelf;
@@ -101,6 +112,10 @@ public class NewTournamentView extends VerticalLayout {
     private final List<ComboBox<DeckOption>> decks = new ArrayList<>();
     private final List<ComboBox<Who>> who = new ArrayList<>();
     private final Div rows = new Div();
+    private final TimeFields times = new TimeFields(false);
+    private final Span invited = new Span("You get a link for the others when you go on. Each of them brings a deck of their own, and the tournament begins when you begin it.");
+    private final Div others = new Div(invited, times);
+    private final Button start = new Button("Start", VaadinIcon.PLAY_CIRCLE.create(), e -> start());
     private final Div cost = new Div();
     private final Span costs = new Span();
     private final Checkbox agreed = new Checkbox("Let them play these games");
@@ -109,7 +124,7 @@ public class NewTournamentView extends VerticalLayout {
         setWidthFull();
         addClassName("tournament-page");
         List<DeckOption> options = shelf.options().stream().filter(DeckOption::playable).toList();
-        List<Who> all = new ArrayList<>(List.of(YOU, RULES, new Who(Bot.SEARCH.label(), Bot.SEARCH, null), new Who(Bot.LOOKAHEAD.label(), Bot.LOOKAHEAD, null)));
+        List<Who> all = new ArrayList<>(List.of(YOU, OTHER, RULES, new Who(Bot.SEARCH.label(), Bot.SEARCH, null), new Who(Bot.LOOKAHEAD.label(), Bot.LOOKAHEAD, null)));
         TournamentsView.run("made", () -> {
             boolean may = claude.allowed();
             Stream.concat(players.own().stream(), players.shared().stream()).filter(p -> may || p.getBot() != Bot.CLAUDE)
@@ -136,7 +151,7 @@ public class NewTournamentView extends VerticalLayout {
         field.setMaxWidth("100%");
         field.setPlaceholder("For players who share the same few decks");
         bots.setLabel("Played by");
-        bots.setItems(all.stream().filter(w -> !w.once()).toList());
+        bots.setItems(all.stream().filter(w -> !w.once() && !w.other).toList());
         bots.setItemLabelGenerator(Who::label);
         bots.setValue(RULES);
         bots.setWidth("11em");
@@ -170,7 +185,7 @@ public class NewTournamentView extends VerticalLayout {
                         }
                     }
                 }
-                showCost();
+                showRows();
             });
             decks.add(d);
             who.add(w);
@@ -179,11 +194,12 @@ public class NewTournamentView extends VerticalLayout {
         cost.addClassName("tournament-cost");
         cost.add(costs, agreed);
 
-        Button start = new Button("Start", VaadinIcon.PLAY_CIRCLE.create(), e -> start());
+        invited.addClassName("deck-facts");
+        others.addClassName("tournament-others");
         start.addThemeVariants(ButtonVariant.PRIMARY);
         Anchor back = new Anchor("tournaments", "All tournaments");
         back.getElement().setAttribute("router-link", true);
-        add(title, first, size, second, new H3("Players"), rows, cost, row(start, back));
+        add(title, first, size, second, new H3("Players"), rows, others, cost, row(start, back));
         showRows();
     }
 
@@ -213,12 +229,21 @@ public class NewTournamentView extends VerticalLayout {
         for (int i = 0; i < count(); i++) {
             Span n = new Span(String.valueOf(i + 1));
             n.addClassName("tournament-number");
-            Div row = new Div(n, decks.get(i), who.get(i));
+            boolean other = OTHER.equals(who.get(i).getValue());
+            Span own = new Span("chooses a deck");
+            own.addClassName("deck-facts");
+            Div row = new Div(n, other ? own : decks.get(i), who.get(i));
             row.addClassName("tournament-player");
             rows.add(row);
         }
+        others.setVisible(together());
+        start.setText(together() ? "Make the link" : "Start");
         showSize();
         showCost();
+    }
+
+    private boolean together() {
+        return who.stream().limit(count()).anyMatch(w -> OTHER.equals(w.getValue()));
     }
 
     private void showSize() {
@@ -255,7 +280,7 @@ public class NewTournamentView extends VerticalLayout {
         }
         for (int i = 0; i < count(); i++) {
             decks.get(i).setValue(of.get(i % of.size()));
-            if (!who.get(i).getValue().once()) {
+            if (!who.get(i).getValue().once() && !OTHER.equals(who.get(i).getValue())) {
                 who.get(i).setValue(bots.getValue());
             }
         }
@@ -272,6 +297,27 @@ public class NewTournamentView extends VerticalLayout {
         }
         TournamentsView.run("started", () -> {
             List<Entry> all = new ArrayList<>();
+            if (together()) {
+                String mine = null;
+                int places = 0;
+                for (int i = 0; i < count(); i++) {
+                    Who w = who.get(i).getValue();
+                    String d = decks.get(i).getValue() == null ? null : shelf.origin(decks.get(i).getValue()).deck();
+                    if (YOU.equals(w)) {
+                        mine = d;
+                        places++;
+                    } else if (w.other) {
+                        places++;
+                    } else {
+                        all.add(new Entry(d, w.bot, w.id()));
+                    }
+                }
+                if (who.stream().limit(count()).noneMatch(w -> YOU.equals(w.getValue()))) {
+                    throw new IllegalArgumentException("Take one of the seats yourself.");
+                }
+                UI.getCurrent().navigate("tournaments/" + signups.open(new Signups.Request(name.getValue(), mine, places, all, rounds.getValue(), limit.getValue(), draft.getValue(), times.value())));
+                return;
+            }
             for (int i = 0; i < count(); i++) {
                 DeckOption d = decks.get(i).getValue();
                 Who w = who.get(i).getValue();

@@ -5,6 +5,7 @@ import com.github.enerccio.vtes.app.drafts.Drafts.Seen;
 import com.github.enerccio.vtes.app.tournaments.StoredTournament;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
 import com.github.enerccio.vtes.app.tournaments.Tournaments.Shown;
+import com.github.enerccio.vtes.app.ui.play.TimeFields;
 import com.github.enerccio.vtes.app.tournaments.Tournaments.Stage;
 import com.github.enerccio.vtes.bots.event.Event;
 import com.vaadin.flow.component.UI;
@@ -34,10 +35,12 @@ class DraftGames extends Div {
     private final Select<Integer> rounds = new Select<>();
     private final IntegerField limit = new IntegerField("A game ends after");
     private final Checkbox agreed = new Checkbox();
+    private final Select<Boolean> together = new Select<>();
+    private final TimeFields times = new TimeFields(false);
     private final Button play = new Button("Play", VaadinIcon.PLAY_CIRCLE.create(), e -> play());
     private final Div problem = new Div();
     private final Div list = new Div();
-    private final Div yours = new Div("These games are yours alone: you play your deck, and bots play everybody else\u2019s. The others begin their own.");
+    private final Div yours = new Div();
     private Seen seen;
 
     DraftGames(Drafts drafts, Tournaments tournaments, int players) {
@@ -56,8 +59,14 @@ class DraftGames extends Div {
         limit.setSuffixComponent(new Span("rounds"));
         limit.setWidth("11em");
         limit.setTooltipText("Rounds of the table: whoever is still in then gets half a victory point");
+        together.setLabel("Who plays");
+        together.setItems(true, false);
+        together.setItemLabelGenerator(t -> t ? "All of you, together" : "You, against bots");
+        together.setValue(true);
+        together.setWidth("13em");
+        together.addValueChangeListener(e -> who());
         play.addThemeVariants(ButtonVariant.PRIMARY);
-        HorizontalLayout top = new HorizontalLayout(rounds, limit, agreed, play);
+        HorizontalLayout top = new HorizontalLayout(together, rounds, limit, times, agreed, play);
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         problem.addClassName("deck-problem");
@@ -77,7 +86,9 @@ class DraftGames extends Div {
         problem.setText(why);
         problem.setVisible(!why.isEmpty());
         play.setEnabled(why.isEmpty());
+        together.setVisible(s.host() && s.people().size() > 1);
         yours.setVisible(!s.people().isEmpty());
+        who();
         list.removeAll();
         DraftsView.run("read", () -> {
             List<String> models = drafts.models(s.uuid());
@@ -91,13 +102,29 @@ class DraftGames extends Div {
         });
     }
 
+    /** Whether the game to begin is one of all people. */
+    private boolean all() {
+        return together.isVisible() && together.getValue();
+    }
+
+    private void who() {
+        times.setVisible(all());
+        yours.setText(all() ? "Each of you plays the own deck, at tables where you sit with each other or with bots. Your tables wait five minutes for who is not there; then their clocks run."
+                : "This game is yours alone: you play your deck, and bots play everybody else\u2019s. " + (together.isVisible() ? "The others can begin their own." : seen != null && seen.people().size() > 1
+                ? "The host can begin one that all of you play together." : ""));
+    }
+
     private Div game(Shown g) {
         String id = g.stored().getUuid();
         Anchor name = new Anchor("tournaments/" + id, g.stored().getName());
         name.getElement().setAttribute("router-link", true);
         Div all = new Div(name);
         all.addClassName("draft-game");
-        if (g.yours() != null && g.stage() != Stage.STOPPED && g.progress().out() != g.yours().round()) {
+        if (g.table() != null) {
+            Button on = new Button("Go to your table", VaadinIcon.PLAY_CIRCLE.create(), e -> UI.getCurrent().navigate("tables/" + g.table()));
+            on.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SMALL);
+            all.add(on);
+        } else if (g.yours() != null && !g.sheet().several() && g.stage() != Stage.STOPPED && g.progress().out() != g.yours().round()) {
             Button on = new Button(g.sheet().single() ? "Play it" : "Play your game", VaadinIcon.PLAY_CIRCLE.create(), e -> open(id, true));
             on.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SMALL);
             all.add(on);
@@ -111,7 +138,7 @@ class DraftGames extends Div {
             standings.addClassName("draft-standings");
             for (Event.Standing s : g.event().standings()) {
                 Span who = new Span(s.rank() + ". " + g.sheet().name(s.player()));
-                if (s.player() == g.sheet().person()) {
+                if (s.player() == g.you()) {
                     who.addClassName("tournament-you");
                 }
                 Span what = new Span((s.last() == null ? "" : "final " + TestDrafts.number(s.last()) + " VP, ") + s.wins() + " GW, " + TestDrafts.number(s.vp()) + " VP");
@@ -133,7 +160,12 @@ class DraftGames extends Div {
             return;
         }
         DraftsView.run("played", () -> {
-            StoredTournament t = drafts.play(seen.uuid(), rounds.getValue(), limit.getValue());
+            StoredTournament t = drafts.play(seen.uuid(), rounds.getValue(), limit.getValue(), all() ? times.value() : null);
+            if (all()) {
+                String table = tournaments.look(t.getUuid()).table();
+                UI.getCurrent().navigate(rounds.getValue() == 1 && table != null ? "tables/" + table : "tournaments/" + t.getUuid());
+                return;
+            }
             open(t.getUuid(), rounds.getValue() == 1);
         });
     }

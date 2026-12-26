@@ -24,6 +24,7 @@ import com.github.enerccio.vtes.app.replay.BotPlan;
 import com.github.enerccio.vtes.app.replay.CardLibrary;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.GameCards;
+import com.github.enerccio.vtes.app.replay.NoLongerReplays;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
@@ -72,7 +73,8 @@ import java.util.stream.IntStream;
  * <b>Leaving.</b> Who {@linkplain #leave leaves} the game is gone for good, and a rule bot plays on; closing the page is not leaving. When the host leaves or was deleted the next person is the
  * host. With the last person the game ends. Once it is over all who ever sat in it can replay it ({@link #game}), and nobody else.
  * <p>
- * <b>Games of something else</b> (a tournament's) are {@linkplain #hold held} the same way, without a link, and are told of when they are over ({@link #onOver}).
+ * <b>Games of something else</b> (a tournament's) are {@linkplain #hold held} the same way, without a link. What they belong to ({@link Owner}) has them go on and stand still; they begin without
+ * those who don't come within {@link #GRACE}, and their clocks run whether anybody looks or not. Nobody can pause or close them, and once no person plays in one any more the rest is the owner's.
  */
 public class Tables implements InitializingBean, DisposableBean {
 
@@ -84,6 +86,9 @@ public class Tables implements InitializingBean, DisposableBean {
     static final String BEGUN = "The game has begun.";
     /** How long somebody the host has warned has to answer before a bot takes their seat. */
     static final long WARNED = TimeUnit.MINUTES.toMillis(2);
+    /** How long the game of something else waits for its people to open it, before it begins without them. */
+    static final long GRACE = TimeUnit.MINUTES.toMillis(5);
+    static final String OWNED = "This game belongs to a tournament: it can\u2019t be paused, ended or removed by itself.";
     /** The most tables of a host that are not over. */
     static final int MOST_OPEN = 10;
     public static final int LEAST = 2;
@@ -95,6 +100,7 @@ public class Tables implements InitializingBean, DisposableBean {
 
     /** Can be shorter in tests. */
     long warned = WARNED;
+    long grace = GRACE;
     /** Where the games are played; another one in tests. */
     Supplier<SharedGame.Stage> stages = SharedGame.Stage::real;
 
@@ -179,9 +185,25 @@ public class Tables implements InitializingBean, DisposableBean {
      * @param rounds   the most rounds it has, 0 for as long as it takes
      * @param result   how it ended, or null
      * @param problem  why it can't go on, or null
+     * @param of       what the game belongs to ({@link TableSheet#of}), or null
+     * @param stopped  what it belongs to was stopped
+     * @param begins   the milliseconds until it begins without those who are not there yet, -1 when it has begun
      */
     public record At(String uuid, String name, int seat, boolean host, List<Person> people, SharedGame.View view, long now, int waited, Times times, Map<Integer, String> drafts, Map<Integer, String> pictures,
-                     List<String> players, List<Line> said, String pausedBy, int rounds, String result, String problem) {
+                     List<String> players, List<Line> said, String pausedBy, int rounds, String result, String problem, String of, boolean stopped, long begins) {
+    }
+
+    /** What the {@linkplain #hold held} games of a kind belong to. It is told on another thread, with nothing locked; after a restart it has to look itself ({@link #state}). */
+    public interface Owner {
+        /**
+         * A game is over; or no person plays in it any more, then it has no result and is the owner's to finish.
+         *
+         * @param of as in {@link TableSheet#of}
+         */
+        void over(String of);
+
+        /** Somebody has left their game for good, or was deleted. */
+        void left(String of, Long user);
     }
 
     /**
@@ -223,6 +245,14 @@ public class Tables implements InitializingBean, DisposableBean {
         /** Of those who look at the link. */
         private final List<Runnable> callers = new CopyOnWriteArrayList<>();
         private volatile long used = System.nanoTime();
+        /** For the game of something else: it is to go on. */
+        private volatile boolean awake;
+        /** All its people were there, or it waited long enough. */
+        private boolean going;
+        private long waits;
+        private ScheduledFuture<?> late;
+        /** How many answers it had when it could not go on. */
+        private int failed = -1;
 
         private Live(StoredTable t) {
             uuid = t.getUuid();
@@ -256,6 +286,16 @@ public class Tables implements InitializingBean, DisposableBean {
             }
         }
 
+        /** Not to go on, for now or for good. */
+        private void still() {
+            awake = false;
+            going = false;
+            if (late != null) {
+                late.cancel(false);
+                late = null;
+            }
+        }
+
         private void close() {
             warnings.keySet().stream().toList().forEach(this::calm);
             if (game != null) {
@@ -269,7 +309,7 @@ public class Tables implements InitializingBean, DisposableBean {
     private final SavedGames saves;
     private final TableService service;
     private final Map<String, Live> lives = new HashMap<>();
-    private final Map<String, BiConsumer<String, SavedGame>> listeners = new ConcurrentHashMap<>();
+    private final Map<String, Owner> owners = new ConcurrentHashMap<>();
     private final ScheduledExecutorService alarms = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().daemon().name("vtes-tables").factory());
 
     @Autowired
@@ -321,7 +361,7 @@ public class Tables implements InitializingBean, DisposableBean {
         try {
             Set<String> all = new HashSet<>(service.orphans());
             synchronized (lives) {
-                lives.values().stream().filter(l -> !l.pages.isEmpty()).forEach(l -> all.add(l.uuid));
+                lives.values().stream().filter(l -> !l.pages.isEmpty() || l.awake).forEach(l -> all.add(l.uuid));
             }
             for (String uuid : all) {
                 StoredTable t = service.any(uuid);
@@ -354,22 +394,22 @@ public class Tables implements InitializingBean, DisposableBean {
 
     // ---- which there are --------------------------------------------------------------------------------------------
 
-    /** The tables the current user sits or sat at, the last one first; not those they have left whose game goes on. */
+    /** The tables the current user sits or sat at, the last one first; not those they have left whose game goes on, nor the finished ones of something else, which shows them itself. */
     public List<Listed> own() throws Exception {
         List<Listed> out = new ArrayList<>();
         for (StoredTable t : service.sitting()) {
             TableSheet s = t.sheet();
             boolean sits = s.seat(user.getId()) >= 0;
-            if (sits || t.getState() == State.OVER) {
+            if (t.getState() == State.OVER ? !s.held() : sits) {
                 out.add(new Listed(t, t.getOwner().getId().equals(user.getId()) ? null : t.getOwner().getLogin(), s.places().stream().filter(p -> p.user() != null).map(Place::name).toList(), s.places().size(), sits));
             }
         }
         return out;
     }
 
-    /** The finished games of the tables the current user sat at, the last one first. */
+    /** The finished games of the tables the current user sat at, the last one first; not those of something else. */
     public List<SavedGame> games() throws Exception {
-        return service.sitting().stream().filter(t -> t.getState() == State.OVER).map(t -> saves.ofTournament(SavedGames.ofTable(t.getUuid()))).filter(Objects::nonNull).toList();
+        return service.sitting().stream().filter(t -> t.getState() == State.OVER && !t.sheet().held()).map(t -> saves.ofTournament(SavedGames.ofTable(t.getUuid()))).filter(Objects::nonNull).toList();
     }
 
     /**
@@ -384,8 +424,8 @@ public class Tables implements InitializingBean, DisposableBean {
             throw new IllegalArgumentException("The game is not there any more, or you did not play in it.");
         }
         SavedGame g = t.getState() == State.OVER ? saves.ofTournament(SavedGames.ofTable(t.getUuid())) : null;
-        if (g == null) {
-            throw new IllegalArgumentException(t.getState() == State.OVER ? "The game was not kept." : "This game goes on. It can be replayed when it is over.");
+        if (g == null || g.result() == null) {
+            throw new IllegalArgumentException(t.getState() == State.OVER && g == null ? "The game was not kept." : "This game goes on. It can be replayed when it is over.");
         }
         return g;
     }
@@ -398,7 +438,7 @@ public class Tables implements InitializingBean, DisposableBean {
      * @throws IllegalArgumentException saying why it can't be played
      */
     public String open(Request r) throws Exception {
-        if (service.sitting().stream().filter(t -> t.getState() != State.OVER && t.getOwner().getId().equals(user.getId())).count() >= MOST_OPEN) {
+        if (service.sitting().stream().filter(t -> t.getState() != State.OVER && t.getOwner().getId().equals(user.getId()) && !t.sheet().held()).count() >= MOST_OPEN) {
             throw new IllegalArgumentException("You have " + MOST_OPEN + " tables whose games are not over: finish or close one first.");
         }
         if (r.seats.size() < LEAST || r.seats.size() > MOST) {
@@ -419,7 +459,7 @@ public class Tables implements InitializingBean, DisposableBean {
         Set<String> sitting = new HashSet<>();
         for (Entry e : r.seats) {
             if (e.you) {
-                places.add(Place.of(user.getLogin(), user.getId(), e.deck == null ? null : hand(decks, e.deck)));
+                places.add(Place.of(user.getLogin(), user.getId(), e.deck == null ? null : Hand.of(shelf, decks, e.deck)));
             } else if (e.person) {
                 places.add(Place.free());
             } else {
@@ -436,7 +476,7 @@ public class Tables implements InitializingBean, DisposableBean {
                 if (e.deck == null) {
                     throw new IllegalArgumentException("Choose a deck for every computer player.");
                 }
-                places.add(new Place(p == null ? e.bot.label() : p.getName(), false, null, false, p == null ? e.bot : p.getBot(), p == null ? null : p.getUuid(), null, hand(decks, e.deck)));
+                places.add(new Place(p == null ? e.bot.label() : p.getName(), false, null, false, p == null ? e.bot : p.getBot(), p == null ? null : p.getUuid(), null, Hand.of(shelf, decks, e.deck)));
             }
         }
         models(places);
@@ -445,15 +485,6 @@ public class Tables implements InitializingBean, DisposableBean {
             x.sheet(sheet);
             x.setToken(Tokens.make());
         }).getUuid();
-    }
-
-    /** A deck the current user may play, with their right to its custom cards. */
-    private Hand hand(List<DeckOption> decks, String id) {
-        DeckOption d = DeckShelf.find(decks, id);
-        if (d == null || !d.playable()) {
-            throw new IllegalArgumentException("That deck can\u2019t be played" + (d == null ? "." : ": " + d.problem() + "."));
-        }
-        return new Hand(d.name(), d.deck().crypt(), d.deck().library(), shelf.origin(d), shelf.game(List.of(d.deck())).scripts(), null);
     }
 
     private Gathering gathering(Live l) {
@@ -562,7 +593,7 @@ public class Tables implements InitializingBean, DisposableBean {
 
     /** The current user plays that deck; the others are told only that they have chosen one. */
     public void choose(String uuid, String deck) throws Exception {
-        Hand h = hand(shelf.options(), deck);
+        Hand h = Hand.of(shelf, shelf.options(), deck);
         change(uuid, false, l -> {
             int seat = l.sheet.seat(user.getId());
             l.sheet = l.sheet.with(seat, l.sheet.places().get(seat).with(h));
@@ -663,7 +694,7 @@ public class Tables implements InitializingBean, DisposableBean {
         GameCards cards = cards(s);
         return s.with(s.places().stream().map(p -> {
             Hand h = p.deck();
-            BotPlan plan = p.person() || p.bot().model() ? null : library.botPlan(new Deck(h.name(), h.crypt(), h.library()), cards.registry());
+            BotPlan plan = p.person() || p.bot().model() ? null : library.botPlan(h.deck(), cards.registry());
             return p.with(new Hand(h.name(), h.crypt(), h.library(), h.origin(), h.cards(), plan));
         }).toList());
     }
@@ -698,7 +729,7 @@ public class Tables implements InitializingBean, DisposableBean {
         }
         Set<Long> away = new HashSet<>(l.people);
         away.removeAll(service.present(away));
-        if (away.isEmpty() || away.size() == l.people.size()) {
+        if (away.isEmpty() || away.size() == l.people.size() && !l.sheet.held()) {
             return;
         }
         for (Long id : away) {
@@ -718,17 +749,43 @@ public class Tables implements InitializingBean, DisposableBean {
             l.people.remove(l.sheet.places().get(seat).user());
             l.sheet = l.sheet.with(seat, Place.free());
         } else {
+            Long who = l.sheet.places().get(seat).user();
             l.sheet = l.sheet.with(seat, l.sheet.places().get(seat).gone());
-            if (l.game != null) {
-                l.game.leave(seat, Bot.RULES, () -> l.game.end(ReplayService.UNFINISHED + "the last person has left the table"));
-            }
+            gone(l, seat);
+            owner(l, o -> o.left(l.sheet.of(), who));
+        }
+    }
+
+    /** Tells the game that a person has left it. */
+    private static void gone(Live l, int seat) {
+        SharedGame g = l.game;
+        if (g != null) { // a game of something else is its owner's when the last one has gone
+            g.leave(seat, Bot.RULES, l.sheet.held() ? () -> { } : () -> g.end(ReplayService.UNFINISHED + "the last person has left the table"));
+        }
+    }
+
+    /** Has what the game belongs to be told something, soon. */
+    private void owner(Live l, Consumer<Owner> what) {
+        Owner o = l.sheet.held() ? owners.get(l.sheet.of().replaceFirst(":.*", "")) : null;
+        if (o != null) {
+            Thread.ofVirtual().name("vtes-table-owner").start(() -> {
+                try {
+                    what.accept(o);
+                } catch (RuntimeException e) {
+                    log.error("{} could not be told of its table", l.sheet.of(), e);
+                }
+            });
         }
     }
 
     /** Keeps who sits there now, with somebody else as the host when theirs has gone. */
     private void moved(Live l) throws Exception {
         if (l.state == State.PLAYING && l.game == null && l.sheet.taken().isEmpty()) { // nobody is left who could put it on the table again
-            finish(l, ReplayService.UNFINISHED + "the last person has left the table");
+            if (l.sheet.held()) {
+                deserted(l);
+            } else {
+                finish(l, ReplayService.UNFINISHED + "the last person has left the table");
+            }
         }
         List<Long> there = l.state == State.OVER ? List.copyOf(l.people) : l.sheet.taken().stream().map(i -> l.sheet.places().get(i).user()).toList();
         if (!there.contains(l.host) && !there.isEmpty()) {
@@ -766,6 +823,7 @@ public class Tables implements InitializingBean, DisposableBean {
         Live l = live(uuid);
         synchronized (l) {
             sits(l, true);
+            alone(l);
             if (l.state == State.GATHERING) {
                 service.drop(uuid);
                 lost(l);
@@ -797,6 +855,7 @@ public class Tables implements InitializingBean, DisposableBean {
             if (l.state != State.OVER || !l.people.contains(user.getId())) {
                 throw new IllegalArgumentException(GONE);
             }
+            alone(l);
             if (l.people.size() == 1) {
                 service.drop(uuid);
                 saves.clear(uuid);
@@ -808,6 +867,13 @@ public class Tables implements InitializingBean, DisposableBean {
         }
     }
 
+    /** It is a table by itself, not one of something else. */
+    private static void alone(Live l) {
+        if (l.sheet.held()) {
+            throw new IllegalArgumentException(OWNED);
+        }
+    }
+
     /** The host asks somebody the table waits for to go on. When they don't within the time a bot takes their seat for good. */
     public void warn(String uuid, int seat) throws Exception {
         Live l = live(uuid);
@@ -815,6 +881,7 @@ public class Tables implements InitializingBean, DisposableBean {
             if (sits(l, true) == seat) {
                 throw new IllegalArgumentException(HOSTS);
             }
+            alone(l);
             if (l.game == null || l.game.waited() != seat) {
                 throw new IllegalArgumentException("Nobody is waiting for them now.");
             }
@@ -847,6 +914,7 @@ public class Tables implements InitializingBean, DisposableBean {
 
     private void lost(Live l) {
         l.gone = true;
+        l.still();
         l.close();
         synchronized (lives) {
             lives.remove(l.uuid, l);
@@ -871,7 +939,7 @@ public class Tables implements InitializingBean, DisposableBean {
         synchronized (lives) {
             long now = System.nanoTime();
             lives.values().removeIf(l -> {
-                if (l.pages.isEmpty() && l.callers.isEmpty() && l.warnings.isEmpty() && now - l.used > IDLE_NANOS) {
+                if (l.pages.isEmpty() && l.callers.isEmpty() && l.warnings.isEmpty() && !l.awake && now - l.used > IDLE_NANOS) {
                     SharedGame g = l.game;
                     if (g != null) {
                         g.close();
@@ -954,6 +1022,16 @@ public class Tables implements InitializingBean, DisposableBean {
                 if (!now.equals(kept) && service.keep(l.uuid, t -> t.reserves(now))) {
                     kept = now;
                 }
+                if (l.sheet.held() && g.deserted()) {
+                    alarms.execute(() -> deserted(l, g));
+                }
+            }
+
+            @Override
+            public void failed(LiveGame g) {
+                if (l.sheet.held()) {
+                    alarms.execute(() -> failing(l, g));
+                }
             }
 
             @Override
@@ -962,11 +1040,11 @@ public class Tables implements InitializingBean, DisposableBean {
             }
         };
         l.game = new SharedGame(of, l.sheet.times(), l.reserves, stage, keeper, seat -> tell(l, seat));
-        l.game.present(!l.pages.isEmpty());
+        l.game.present(goes(l));
         // who left while the game was not there to be told
         for (int seat : of.people()) {
             if (!l.sheet.places().get(seat).taken()) {
-                l.game.leave(seat, Bot.RULES, () -> l.game.end(ReplayService.UNFINISHED + "the last person has left the table"));
+                gone(l, seat);
             }
         }
         l.game.start();
@@ -979,7 +1057,7 @@ public class Tables implements InitializingBean, DisposableBean {
     private void ended(Live l, LiveGame g) {
         try {
             synchronized (l) {
-                if (l.state != State.PLAYING || l.gone) {
+                if (l.state != State.PLAYING || l.gone || l.of != g) {
                     return;
                 }
                 over(l, g.result() == null ? "The game is over." : g.result());
@@ -1000,15 +1078,50 @@ public class Tables implements InitializingBean, DisposableBean {
     private void over(Live l, String result) throws Exception {
         l.state = State.OVER;
         l.result = result;
+        l.still();
         l.warnings.keySet().stream().toList().forEach(l::calm);
         keep(l, t -> t.over(result));
         tell(l);
-        if (l.sheet.of() != null) {
-            String kind = l.sheet.of().replaceFirst(":.*", "");
-            BiConsumer<String, SavedGame> told = listeners.get(kind);
-            if (told != null) {
-                told.accept(l.sheet.of(), saves.ofTournament(SavedGames.ofTable(l.uuid)));
+        owner(l, o -> o.over(l.sheet.of()));
+    }
+
+    /** No person plays in a game of something else any more: the rest is its owner's. */
+    private void deserted(Live l) throws Exception {
+        l.close();
+        over(l, "The bots play it to its end.");
+    }
+
+    private void deserted(Live l, LiveGame g) {
+        try {
+            synchronized (l) {
+                if (l.state == State.PLAYING && !l.gone && l.of == g && l.game != null && !g.over()) {
+                    deserted(l);
+                }
             }
+        } catch (Exception e) {
+            log.error("The game of the table {} could not be given to its bots", l.uuid, e);
+        }
+    }
+
+    /** The game of something else can't go on. It is tried once more from where it was kept; then it is its owner's as it stands. */
+    private void failing(Live l, LiveGame g) {
+        try {
+            synchronized (l) {
+                if (l.state != State.PLAYING || l.gone || l.of != g) {
+                    return;
+                }
+                boolean again = l.failed != g.answers().size();
+                l.failed = g.answers().size();
+                l.close();
+                if (again) {
+                    ready(l);
+                    tell(l);
+                } else {
+                    over(l, "The game broke off.");
+                }
+            }
+        } catch (Exception e) {
+            log.error("The game of the table {} can't go on, and its end could not be kept", l.uuid, e);
         }
     }
 
@@ -1019,7 +1132,18 @@ public class Tables implements InitializingBean, DisposableBean {
         }
         l.problem = null;
         try {
-            play(l, saves.ofTournament(SavedGames.ofTable(l.uuid)));
+            SavedGame save = saves.ofTournament(SavedGames.ofTable(l.uuid));
+            try {
+                play(l, save);
+            } catch (NoLongerReplays e) {
+                if (!l.sheet.held()) {
+                    throw e;
+                }
+                log.info("The game of the table {} begins again: {}", l.uuid, e.getMessage()); // what it belongs to can't do without its result
+                l.reserves = Map.of();
+                play(l, null);
+                l.said.add(new Line("", "The game begins again: with the cards as they are now it can\u2019t be carried on."));
+            }
             go(l);
         } catch (RuntimeException e) {
             log.warn("The game of the table {} can't go on: {}", l.uuid, e.toString());
@@ -1061,7 +1185,8 @@ public class Tables implements InitializingBean, DisposableBean {
                 pictures = scripts.isEmpty() ? Map.of() : images.played(user, scripts);
             }
             return new At(l.uuid, l.name, seat, l.host.equals(user.getId()), people, v, l.game == null ? 0 : l.game.now(), l.game == null ? -1 : l.game.waited(), l.sheet.times(), drafts, pictures,
-                    l.sheet.places().stream().map(p -> p.named() == null ? null : p.name()).toList(), List.copyOf(l.said), l.pausedBy, l.sheet.turns() / l.sheet.places().size(), l.result, l.problem);
+                    l.sheet.places().stream().map(p -> p.named() == null ? null : p.name()).toList(), List.copyOf(l.said), l.pausedBy, l.sheet.turns() / l.sheet.places().size(), l.result, l.problem, l.sheet.of(),
+                    l.sheet.held() && !l.awake && l.state == State.PLAYING, l.awake && !l.going ? Math.max(0, l.waits - clock()) : -1);
         }
     }
 
@@ -1125,6 +1250,7 @@ public class Tables implements InitializingBean, DisposableBean {
         Live l = live(uuid);
         synchronized (l) {
             sits(l, false);
+            alone(l);
             if (l.game != null && l.state == State.PLAYING && on != (l.pausedBy != null)) {
                 l.pausedBy = on ? user.getLogin() : null;
                 l.game.pause(on);
@@ -1152,32 +1278,116 @@ public class Tables implements InitializingBean, DisposableBean {
 
     // ---- games of something else ------------------------------------------------------------------------------------
 
-    /**
-     * Holds the game of something else, begun by the current user: all its seats have somebody and their deck.
-     *
-     * @param sheet of the game, with what it belongs to in {@link TableSheet#of}, "kind:id"
-     * @return the uuid of the table, whose people find it among their own
-     */
-    public String hold(String name, TableSheet sheet) throws Exception {
-        if (sheet.places().stream().anyMatch(p -> p.deck() == null) || sheet.seat(user.getId()) < 0) {
-            throw new IllegalArgumentException("Every seat needs somebody and their deck.");
-        }
-        List<Place> places = new ArrayList<>();
-        for (Place p : sheet.places()) {
-            places.add(p.named() == null || p.mind() != null ? p : new Place(p.name(), false, null, false, p.bot(), p.named(), players.seat(p.named()), p.deck()));
-        }
-        AI ai = models(places);
-        TableSheet s = planned(sheet.with(places)).begin(sheet.seed(), user.getId(), ai == null ? null : ai.getId());
-        return service.create(name, t -> {
-            t.setState(State.PLAYING);
-            t.sheet(s);
-            t.people(s.places().stream().map(Place::user).filter(Objects::nonNull).collect(Collectors.toSet()));
-        }).getUuid();
+    /** Who is told of the held games of a kind. */
+    public void owned(String kind, Owner by) {
+        owners.put(kind, by);
     }
 
-    /** Has something be told of its games when they are over: what they belong to, and how they were played. Called on another thread. */
-    public void onOver(String kind, BiConsumer<String, SavedGame> told) {
-        listeners.put(kind, told);
+    /**
+     * Holds the game of something else: all its seats have somebody and their deck, its named players bring their minds. Who asks for it has seen to it that all of them may play. It begins with
+     * {@link #wake}. Does nothing when that table is there already.
+     *
+     * @param uuid  its own, always the same for the same game
+     * @param sheet with what it belongs to in {@link TableSheet#of}, "kind:id"
+     * @param host  one of its people
+     */
+    public void hold(String uuid, String name, TableSheet sheet, Long host) throws Exception {
+        if (!sheet.held() || sheet.seat(host) < 0 || sheet.places().stream().anyMatch(p -> p.deck() == null || p.named() != null && p.mind() == null)) {
+            throw new IllegalArgumentException("Every seat needs somebody and their deck.");
+        }
+        if (service.any(uuid) != null) {
+            return;
+        }
+        saves.clear(uuid);
+        service.hold(uuid, name, host, t -> {
+            t.setState(State.PLAYING);
+            t.sheet(sheet);
+            t.people(sheet.places().stream().map(Place::user).filter(Objects::nonNull).collect(Collectors.toSet()));
+        });
+    }
+
+    /** How far a held game is, null when there is none (any more). */
+    public State state(String uuid) throws Exception {
+        StoredTable t = service.any(uuid);
+        return t == null ? null : t.getState();
+    }
+
+    /** The people who have left a held game, by their ids. */
+    public Set<Long> left(String uuid) throws Exception {
+        StoredTable t = service.any(uuid);
+        return t == null ? Set.of() : t.sheet().places().stream().filter(p -> p.person() && p.left()).map(Place::user).collect(Collectors.toSet());
+    }
+
+    /** A held game is to be played, whether anybody has it open or not. */
+    public void wake(String uuid) throws Exception {
+        StoredTable t = service.any(uuid);
+        if (t == null) {
+            return;
+        }
+        Live l = live(t);
+        synchronized (l) {
+            if (l.awake || l.gone || l.state != State.PLAYING) {
+                return;
+            }
+            l.awake = true;
+            l.waits = clock() + grace;
+            l.late = alarms.schedule(() -> {
+                synchronized (l) {
+                    if (l.awake && !l.going) {
+                        l.going = true;
+                        present(l);
+                    }
+                }
+            }, grace, TimeUnit.MILLISECONDS);
+            settle(l);
+            ready(l);
+            if (l.game != null) {
+                present(l);
+            } else if (l.state == State.PLAYING) { // its owner can't wait for a game that nobody can put on a table
+                over(l, "The game broke off.");
+            }
+        }
+    }
+
+    /** A held game stands still until {@link #wake}. */
+    public void still(String uuid) throws Exception {
+        StoredTable t = service.any(uuid);
+        if (t != null) {
+            Live l = live(t);
+            synchronized (l) {
+                l.still();
+                present(l);
+            }
+        }
+    }
+
+    /** Somebody leaves what a held game belongs to, and so the game; nothing when they have already. */
+    public void giveUp(String uuid, Long user) throws Exception {
+        StoredTable t = service.any(uuid);
+        if (t != null) {
+            Live l = live(t);
+            synchronized (l) {
+                int seat = l.gone || l.state != State.PLAYING ? -1 : l.sheet.seat(user);
+                if (seat >= 0) {
+                    out(l, seat);
+                    moved(l);
+                }
+            }
+        }
+    }
+
+    /** Removes a held game: what it belongs to doesn't need it any more. */
+    public void drop(String uuid) throws Exception {
+        StoredTable t = service.any(uuid);
+        if (t != null) {
+            Live l = live(t);
+            synchronized (l) {
+                service.drop(uuid);
+                lost(l);
+                saves.clear(uuid);
+                tell(l);
+            }
+        }
     }
 
     // ---- pages ------------------------------------------------------------------------------------------------------
@@ -1205,9 +1415,25 @@ public class Tables implements InitializingBean, DisposableBean {
 
     private void present(Live l) {
         if (l.game != null) {
-            l.game.present(!l.pages.isEmpty());
+            l.game.present(goes(l));
         }
         tell(l);
+    }
+
+    /** Whether its clock runs: somebody has it open; for the game of something else: from when all were there, or it waited long enough. */
+    private boolean goes(Live l) {
+        if (!l.sheet.held()) {
+            return !l.pages.isEmpty();
+        }
+        if (l.awake && !l.going) {
+            Set<Long> here = l.pages.stream().map(Page::user).collect(Collectors.toSet());
+            Set<Long> play = l.sheet.taken().stream().filter(i -> !l.of.game().player(i).ousted()).map(i -> l.sheet.places().get(i).user()).collect(Collectors.toSet());
+            l.going = here.containsAll(play);
+            if (l.going && l.late != null) {
+                l.late.cancel(false);
+            }
+        }
+        return l.awake && l.going;
     }
 
     /** Has a page follow the table a link leads to, before the game begins; does nothing when the link is no good. */

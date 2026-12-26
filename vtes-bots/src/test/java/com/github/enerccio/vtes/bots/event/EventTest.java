@@ -240,6 +240,39 @@ class EventTest {
         assertEquals(5, firsts.size());
     }
 
+    /** Several people in the final are asked one after the other, from the fifth to the first; for who says nothing it is drawn. */
+    @Test
+    void severalChooseTheirPlacesInTheFinal() {
+        Event bots = new Event(new Event.Plan(8, 2, 12, 4), -1);
+        while (!bots.last(bots.round())) {
+            bots.played(sweep(bots.open().getFirst()));
+        }
+        List<Integer> in = bots.finalists();
+        Set<Integer> people = Set.of(in.get(0), in.get(2), in.get(3), in.get(4));
+        Event e = new Event(bots.plan(), people, bots.results(), Map.of());
+        assertEquals(in.get(3), e.chooser(), "the fifth has nothing to choose");
+        assertEquals(List.of(in.get(4)), e.places());
+        e.sit(in.get(4));
+        assertEquals(in.get(2), e.chooser());
+        assertEquals(2, e.places().size());
+        e.drawn(in.get(2));
+        assertEquals(in.get(0), e.chooser());
+        assertEquals(4, e.places().size());
+        // as far as it is, from what is kept
+        Event again = new Event(e.plan(), e.choosers(), e.results(), e.afters());
+        assertEquals(in.get(0), again.chooser());
+        assertEquals(e.places(), again.places());
+        int predator = e.places().get(1);
+        e.sit(predator);
+        e.drawn(in.get(0)); // too late, it is said
+        assertEquals(-1, e.chooser());
+        assertThrows(IllegalArgumentException.class, () -> e.sit(predator));
+        List<Integer> seats = e.open().getFirst().seats();
+        assertEquals(in.get(0), seats.get((seats.indexOf(predator) + 1) % 5));
+        assertEquals(new HashSet<>(in), new HashSet<>(seats));
+        assertEquals(seats, new Event(e.plan(), e.choosers(), e.results(), e.afters()).open().getFirst().seats());
+    }
+
     /** Invented games of different lengths on one thread, on several, and in two parts with one game left to somebody else. */
     @Test
     void howManyThreadsPlayMakesNoDifference() throws Exception {

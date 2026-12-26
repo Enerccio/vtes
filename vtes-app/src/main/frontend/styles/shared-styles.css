@@ -2516,6 +2516,10 @@ circle.trial-others, rect.trial-lost {
     min-width: 0;
 }
 
+.tournament-others {
+    max-width: 60em;
+}
+
 .tournament-number {
     color: var(--lumo-secondary-text-color);
     text-align: right;
@@ -2680,7 +2684,7 @@ circle.trial-others, rect.trial-lost {
 }
 
 .draft-table {
-    max-width: 50em;
+    max-width: min(50em, 100%);
 }
 
 .draft-seats > div {

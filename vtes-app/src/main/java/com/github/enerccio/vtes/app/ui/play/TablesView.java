@@ -41,7 +41,7 @@ public class TablesView extends VerticalLayout {
         title.addClassName("deck-name");
         Button make = new Button("New table", VaadinIcon.PLUS.create(), e -> UI.getCurrent().navigate("tables/new"));
         make.addThemeVariants(ButtonVariant.PRIMARY);
-        Span about = new Span("One game with other people, each at their own computer, and with computer players on the other seats. Set up a table and send the others its link.");
+        Span about = new Span("One game with other people, each at their own computer, and with computer players on the other seats. Set up a table and send the others its link. Your tables in tournaments are here while they are being played.");
         about.addClassName("deck-facts");
         Anchor alone = new Anchor("play", "Play against computer players alone");
         alone.getElement().setAttribute("router-link", true);

@@ -786,6 +786,11 @@ public final class LiveGame {
         return true;
     }
 
+    /** Whether no person plays any more: all have left or are ousted. */
+    public boolean deserted() {
+        return people.keySet().stream().allMatch(i -> g.player(i).ousted());
+    }
+
     /** Whether the person is out of the game; of several: all who have not left. */
     public boolean out() {
         return !humans.isEmpty() && people.keySet().stream().allMatch(i -> g.player(i).ousted());

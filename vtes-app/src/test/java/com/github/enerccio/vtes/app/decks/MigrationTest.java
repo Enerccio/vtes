@@ -292,6 +292,63 @@ class MigrationTest {
         }
     }
 
+    /** A database of version 19 with a tournament that waits for a person's game, one that is over, a draft and a table: all are as they were, the tournament goes on, and one of several people can be made. */
+    @Test
+    void theTournamentsOfVersion19GoOn() throws Exception {
+        String url = "jdbc:sqlite:" + data.resolve("vtes.sqlite");
+        Flyway.configure().dataSource(url, "", "").locations("classpath:vtes-migration").target("19").load().migrate();
+        StringBuilder players = new StringBuilder();
+        com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var library = new com.github.enerccio.vtes.app.replay.CardLibrary(null).decks().stream().filter(d -> d.name().startsWith("v5-")).toList();
+        for (int i = 0; i < 5; i++) {
+            var deck = library.get(i % 2).deck();
+            players.append(i == 0 ? "" : ",").append("{\"name\":").append(i == 0 ? "\"anna\"" : "null").append(",\"deck\":").append(json.writeValueAsString(deck).replace("'", "''"))
+                    .append(",\"origin\":null,\"plan\":null,\"bot\":").append(i == 0 ? "null" : "\"RULES\"").append(",\"named\":null}");
+        }
+        String sheet = "{\"plan\":{\"players\":5,\"rounds\":2,\"limit\":3,\"seed\":1},\"draft\":false,\"players\":[" + players + "],\"cards\":{},\"recursions\":0,\"drafted\":null}";
+        String none = "{\"results\":[],\"after\":-1,\"out\":0,\"problem\":null,\"cleared\":false}";
+        String all = "{\"results\":[{\"round\":1,\"table\":1,\"vps\":[2.0,0.5,0.5,0.5,0.5],\"end\":\"TIME\",\"turns\":15},{\"round\":2,\"table\":1,\"vps\":[0.5,0.5,0.5,0.5,0.5],\"end\":\"TIME\",\"turns\":15}],"
+                + "\"after\":-1,\"out\":0,\"problem\":null,\"cleared\":false}";
+        try (Connection c = DriverManager.getConnection(url); Statement s = c.createStatement()) {
+            s.execute("INSERT INTO users (id, is_deleted, uuid, isAdmin, login) VALUES (1, 0, 'u-1', 1, 'anna'), (2, 0, 'u-2', 0, 'bob')");
+            s.execute("INSERT INTO tournaments (id, creation, is_deleted, modification, uuid, userId, name, shared, state, sheet, progress) VALUES (1, 1000, 0, 2000, 't-1', 1, 'Going on', 0, 'RUNNING', '" + sheet + "', '" + none
+                    + "'), (2, 1000, 0, 2000, 't-2', 1, 'Over', 1, 'FINISHED', '" + sheet + "', '" + all + "')");
+            s.execute("INSERT INTO draft_people (draftId, userId) VALUES (7, 2)");
+            s.execute("INSERT INTO table_people (tableId, userId) VALUES (8, 2)");
+            s.execute("UPDATE tournaments_SEQ SET next_val = 101");
+        }
+        try (AppContext app = new AppContext(data)) {
+            app.as(app.bean(UserService.class).findByName("anna"));
+            var tournaments = app.bean(com.github.enerccio.vtes.app.tournaments.Tournaments.class);
+            var service = app.bean(com.github.enerccio.vtes.app.tournaments.TournamentService.class);
+            assertEquals(java.util.Set.of("Going on", "Over"), service.own().stream().map(t -> t.getName()).collect(java.util.stream.Collectors.toSet()));
+            assertEquals(2, tournaments.look("t-2").event().results().size());
+            var shown = tournaments.look("t-1");
+            assertEquals(com.github.enerccio.vtes.app.tournaments.Tournaments.Stage.PERSON, shown.stage());
+            assertEquals(false, shown.sheet().several());
+            var seat = tournaments.seat("t-1");
+            var g = seat.game().playOn();
+            for (int i = 0; i < 100_000 && !g.over() && g.prompt() != null; i++) {
+                var p = g.prompt();
+                g.answer(p.seq(), p.passId() != null ? p.passId() : p.choices().getFirst().id());
+            }
+            seat.save();
+            seat.leave();
+            for (int i = 0; i < 1000 && tournaments.look("t-1").event().round() == 1; i++) {
+                Thread.sleep(20);
+            }
+            assertEquals(2, tournaments.look("t-1").event().round());
+            var signups = app.bean(com.github.enerccio.vtes.app.tournaments.Signups.class);
+            String made = signups.open(new com.github.enerccio.vtes.app.tournaments.Signups.Request("First", "bundled:v5-toreador", 5, List.of(), 2, 3, false, new com.github.enerccio.vtes.app.play.SharedGame.Times(4000, 30_000, 60_000)));
+            String token = signups.gathering(made).token();
+            app.as(app.bean(UserService.class).findByName("bob"));
+            assertEquals(List.of(), service.own());
+            assertNotNull(tournaments.look("t-2"), "it is shared");
+            signups.join(token);
+            assertEquals(2, signups.gathering(made).people().size());
+        }
+    }
+
     /** A database of version 17 with a draft that goes on and one that is over: they are as they were, go on, and a draft of several people can be made. */
     @Test
     void theDraftsOfVersion17ComeAlong() throws Exception {

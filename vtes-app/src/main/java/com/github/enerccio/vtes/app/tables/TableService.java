@@ -30,6 +30,14 @@ public interface TableService extends OwnedService<StoredTable, TableRepository>
      */
     StoredTable create(String name, Consumer<StoredTable> fill) throws Exception;
 
+    /**
+     * Keeps a table of something else, whose host that user is.
+     *
+     * @param uuid its own
+     * @param name of any length
+     */
+    void hold(String uuid, String name, Long host, Consumer<StoredTable> fill) throws Exception;
+
     // ---- for what goes on at them, whoever is at the page, on any thread: the caller has asked who may ------------------
 
     /** Null when it is not there any more. */

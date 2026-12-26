@@ -7,8 +7,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 
@@ -104,24 +106,36 @@ public final class Event {
     }
 
     private final Plan plan;
-    /** The player who chooses a place in the final, -1 for none. */
-    private final int chooser;
+    /** The players who choose their place in the final themselves; the others' is drawn. */
+    private final Set<Integer> choosers = new HashSet<>();
     /** The seating of the rounds so far. */
     private final List<List<List<Integer>>> rounds = new ArrayList<>();
     private final Map<Integer, Map<Integer, Result>> results = new TreeMap<>();
-    /** The player after whom the chooser sits down in the final, -1 while they haven't said. */
-    private int after = -1;
+    /** After whom each chooser sits down in the final, for those who have said it. */
+    private final Map<Integer, Integer> after = new TreeMap<>();
 
     /** @param chooser the player who chooses a place in the final themself, -1 when all places are drawn */
     public Event(Plan plan, int chooser) {
         this.plan = plan;
-        this.chooser = chooser;
+        if (chooser >= 0) {
+            choosers.add(chooser);
+        }
     }
 
     /** A tournament with what is known of it. */
     public Event(Plan plan, int chooser, Collection<Result> results, int after) {
-        this(plan, chooser);
-        this.after = after;
+        this(plan, chooser < 0 ? Set.of() : Set.of(chooser), results, after < 0 ? Map.of() : Map.of(chooser, after));
+    }
+
+    /**
+     * A tournament in which several choose their places, with what is known of it.
+     *
+     * @param after what {@link #afters} said
+     */
+    public Event(Plan plan, Set<Integer> choosers, Collection<Result> results, Map<Integer, Integer> after) {
+        this.plan = plan;
+        this.choosers.addAll(choosers);
+        this.after.putAll(after);
         results.stream().sorted(Comparator.comparing(Result::round).thenComparing(Result::table)).forEach(this::played);
     }
 
@@ -215,18 +229,18 @@ public final class Event {
 
     /**
      * The final's seats, from the first to the last. From the fifth to the first each of the finalists has placed themself in the row (3.1.3), at random but for the chooser; then
-     * the first player is drawn. While the chooser hasn't said where, the row as it is before them.
+     * the first player is drawn. While one of the choosers hasn't said where, the row as it is before them.
      */
     private List<Integer> row() {
         List<Integer> row = new ArrayList<>();
         Rng rng = new Rng(seed(plan.rounds + 1, 0));
         for (int p : finalists().reversed()) {
             int at = row.isEmpty() ? 0 : rng.nextInt(row.size()); // the ends of the row are the same place
-            if (p == chooser && !row.isEmpty()) {
-                if (!row.contains(after)) {
+            if (choosers.contains(p) && !row.isEmpty()) {
+                if (!row.contains(after.getOrDefault(p, -1))) {
                     return row;
                 }
-                at = row.indexOf(after);
+                at = row.indexOf(after.get(p));
             }
             row.add(row.isEmpty() ? 0 : at + 1, p);
         }
@@ -240,17 +254,40 @@ public final class Event {
         return row.size() == FINALISTS ? List.of() : List.copyOf(row);
     }
 
-    /** The chooser sits down after that player, one of {@link #places}. */
+    /** Who has to choose one of the {@link #places} now, -1 for nobody. */
+    public synchronized int chooser() {
+        int there = places().size();
+        return there == 0 ? -1 : finalists().get(FINALISTS - 1 - there);
+    }
+
+    /** The {@link #chooser} sits down after that player, one of {@link #places}. */
     public synchronized void sit(int after) {
         if (!places().contains(after)) {
             throw new IllegalArgumentException("that place is not there");
         }
-        this.after = after;
+        this.after.put(chooser(), after);
     }
 
-    /** What {@link #sit} was told, -1 for nothing yet. */
+    /** That player's place in the final is drawn, when they haven't chosen it: they are not there. */
+    public synchronized void drawn(int player) {
+        if (!after.containsKey(player)) {
+            choosers.remove(player);
+        }
+    }
+
+    /** Whose place in the final is not drawn. */
+    public synchronized Set<Integer> choosers() {
+        return Set.copyOf(choosers);
+    }
+
+    /** What {@link #sit} was told, by player. */
+    public synchronized Map<Integer, Integer> afters() {
+        return Map.copyOf(after);
+    }
+
+    /** What {@link #sit} was told by the only chooser, -1 for nothing yet. */
     public synchronized int after() {
-        return after;
+        return after.values().stream().findFirst().orElse(-1);
     }
 
     // ---- the standings ----------------------------------------------------------------------------------------------

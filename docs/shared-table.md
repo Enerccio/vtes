@@ -1,7 +1,7 @@
 # Several people at one game table
 
 `/tables`: a game with other people, each at a page of their own, bots and computer players on the other seats. The game itself, what a seat may know of it and its saves are `play.LiveGame` (`docs/design.md`, Several people in one game);
-this is the table around it. Tournaments and the games of drafts with several people are to use the same table (`docs/draft.md`, Several people at one table).
+this is the table around it. The games of tournaments and drafts with several people are played at the same table (For another use of the table, below; `docs/draft.md`, With several people).
 
 ## For its people
 
@@ -55,16 +55,19 @@ The server's clock counts (`SharedGame.Stage`); a page is told how much is left 
 
 ### For another use of the table
 
-`Tables.hold(name, sheet)` puts a game on a table that nobody has set up and returns its uuid (its page is `/tables/<uuid>`): a `TableSheet` with the decks of all seats, their people (the current user is one, and the host), `turns` (the limit of a tournament's round), `recursions`
-(limited play) and `of` ("<kind>:<what>", whose game it is). It is there once `hold` returns; the game begins when somebody opens the page. `Tables.onOver(kind, told)` has `told` called with `of` and the saved game when it is over, once, with the table's lock held; what it belongs to has to ask
-`SavedGames.ofTable(uuid)` itself after a restart, should the server have stopped just between. A game with a limit of rounds shows the round in the bar.
+`Tables.hold(uuid, name, sheet, host)` puts a game on a table that nobody has set up, under a uuid its owner gives (its page is `/tables/<uuid>`): a `TableSheet` with the decks of all seats, their people (the host is one), `turns` (the limit of a tournament's round),
+`recursions` (limited play) and `of` ("<kind>:<what>", whose game it is). Holding a table that is there already changes nothing. It stands still until `wake(uuid)`, and again after `still(uuid)` and after a restart, so nothing is played before its owner is there to be told.
 
-Such a table is among its people's *Tables* like any other, its host can end it, and its people can take it off their lists once it is over: whether that is right for a tournament is to be decided with it.
+- **It begins** when all its people have the page open, or 5 minutes after it was woken. From then on its clocks run whether anybody is there or not, and a table without a clock can't be held: nobody can stop everybody. It can't be paused.
+- **It belongs to its owner**: its host can't end it, nobody can hurry somebody, and it can't be taken off a list. It is among its people's *Tables* while it is played; when it is over the page of what it belongs to has it (*Overview*), and the lists of tables and saved games do not.
+- **Leaving** (`leave`, or `giveUp(uuid, user)` by the owner) has a bot play on, as at any table. When no person plays there any more the table lets the game go: it is over without a result, and its owner has the bots finish it from the save (`SavedGames.ofTable(uuid)`).
+- `Tables.owned(kind, owner)` names who is told: `over(of)` when a game has ended or was let go, `left(of, user)` when somebody left. Both come on a thread of their own with nothing locked. The server can stop just between, so an owner also asks: `state(uuid)`, `left(uuid)`.
+- `drop(uuid)` removes the table and its game.
 
 ## Tests
 
 `SharedGameTest`: what the length of a rest and the bar tell (whole games in which one of the people could play, compared with the same moments in which they couldn't), *Go on* and *Wait*, the clock, nothing hidden on any page (more: `-Dtable.games=100`). `TablesTest`: users, rights, late and doubled
-clicks, many threads, a restart, leaving, the end, custom cards. `TableViewsTest`: the pages. `SeveralPeopleTest`: what is sent to a seat.
+clicks, many threads, a restart, leaving, the end, custom cards, tables held for something else. `TableViewsTest`: the pages. `SeveralPeopleTest`: what is sent to a seat.
 
 ## Left for later
 

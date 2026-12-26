@@ -3,11 +3,14 @@ package com.github.enerccio.vtes.app.tables;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.play.SharedGame.Times;
 import com.github.enerccio.vtes.app.players.Seated;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.BotPlan;
+import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.SavedGame;
+import com.github.enerccio.vtes.engine.Deck;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +32,7 @@ import java.util.stream.IntStream;
  * @param ai         the id of the AI of its local model, or null
  * @param turns      the last turn of the game, 0 for no limit
  * @param recursions of limited play, 0 for a game with decks of any other kind
- * @param of         what the game belongs to, for {@link Tables#onOver}; null for a table of its own
+ * @param of         what the game belongs to, for {@link Tables#owned}; null for a table of its own
  */
 public record TableSheet(List<Place> places, boolean drawn, boolean effects, Times times, Set<Long> away, long seed, Long begun, Long ai, int turns, int recursions, String of) {
 
@@ -52,7 +55,7 @@ public record TableSheet(List<Place> places, boolean drawn, boolean effects, Tim
             return new Place(null, true, null, false, null, null, null, null);
         }
 
-        static Place of(String login, Long user, Hand deck) {
+        public static Place of(String login, Long user, Hand deck) {
             return new Place(login, true, user, false, null, null, null, deck);
         }
 
@@ -78,6 +81,27 @@ public record TableSheet(List<Place> places, boolean drawn, boolean effects, Tim
      * @param plan   what a bot plays it to, or null
      */
     public record Hand(String name, List<Integer> crypt, List<Integer> library, SavedGame.Origin origin, Map<Integer, String> cards, BotPlan plan) {
+
+        /**
+         * A deck the current user may play, with their right to its custom cards.
+         *
+         * @throws IllegalArgumentException when it can't be played, for people
+         */
+        public static Hand of(DeckShelf shelf, List<DeckOption> decks, String id) {
+            DeckOption d = DeckShelf.find(decks, id);
+            if (d == null || !d.playable()) {
+                throw new IllegalArgumentException("That deck can\u2019t be played" + (d == null ? "." : ": " + d.problem() + "."));
+            }
+            return of(shelf, d);
+        }
+
+        public static Hand of(DeckShelf shelf, DeckOption d) {
+            return new Hand(d.name(), d.deck().crypt(), d.deck().library(), shelf.origin(d), shelf.game(List.of(d.deck())).scripts(), null);
+        }
+
+        public Deck deck() {
+            return new Deck(name, crypt, library);
+        }
     }
 
     public TableSheet {
@@ -88,6 +112,11 @@ public record TableSheet(List<Place> places, boolean drawn, boolean effects, Tim
     /** Where a user sits, -1 for nowhere: who has left does not. */
     int seat(Long user) {
         return IntStream.range(0, places.size()).filter(i -> places.get(i).taken() && Objects.equals(places.get(i).user, user)).findFirst().orElse(-1);
+    }
+
+    /** It is a game of something else. */
+    boolean held() {
+        return of != null;
     }
 
     /** The people who sit there, by seat. */

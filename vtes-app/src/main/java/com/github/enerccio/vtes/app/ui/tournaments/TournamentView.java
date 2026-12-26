@@ -1,8 +1,12 @@
 package com.github.enerccio.vtes.app.ui.tournaments;
 
+import com.github.enerccio.vtes.app.decks.DeckShelf;
 import com.github.enerccio.vtes.app.tournaments.Sheet;
+import com.github.enerccio.vtes.app.tournaments.Signups;
 import com.github.enerccio.vtes.app.tournaments.TournamentService;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
+import com.github.enerccio.vtes.app.ui.Clocks;
+import com.github.enerccio.vtes.app.ui.play.TimeFields;
 import com.github.enerccio.vtes.app.tournaments.Tournaments.Shown;
 import com.github.enerccio.vtes.app.tournaments.Tournaments.Stage;
 import com.github.enerccio.vtes.bots.event.Event;
@@ -48,6 +52,12 @@ public class TournamentView extends VerticalLayout {
     @Autowired
     private TournamentService service;
 
+    @Autowired
+    private Signups signups;
+
+    @Autowired
+    private DeckShelf shelf;
+
     private final H2 title = new H2();
     private final Span facts = new Span();
     private final Span now = new Span();
@@ -57,6 +67,13 @@ public class TournamentView extends VerticalLayout {
     private final Button stop = new Button("Stop", VaadinIcon.STOP.create(), e -> run("stopped", () -> tournaments.stop(this.id)));
     private final Button carryOn = new Button("Carry on", VaadinIcon.FORWARD.create(), e -> carryOn());
     private final Button delete = new Button("Delete", VaadinIcon.TRASH.create(), e -> delete());
+    private final Button leave = new Button("Leave", VaadinIcon.EXIT.create(), e -> leave());
+    private final Button forget = new Button("Remove from my list", VaadinIcon.CLOSE_SMALL.create(), e -> TournamentsView.run("removed", () -> {
+        tournaments.forget(this.id);
+        UI.getCurrent().navigate("tournaments");
+    }));
+    /** Before it begins. */
+    private SignupPanel signup;
     private final Checkbox shared = new Checkbox("Share with every user");
     /** To the draft its decks are from. */
     private final Anchor draft = new Anchor("drafts", "The draft of these decks");
@@ -74,6 +91,9 @@ public class TournamentView extends VerticalLayout {
         problem.addClassName("tournament-problem");
         bar.setMaxWidth("40em");
         delete.addThemeVariants(ButtonVariant.TERTIARY);
+        leave.addThemeVariants(ButtonVariant.TERTIARY);
+        leave.setTooltipText("For good: a bot plays for you, now and in the rounds to come");
+        forget.addThemeVariants(ButtonVariant.TERTIARY);
         stop.setTooltipText("The games being played are given up, those that are over stay; it can be carried on");
         shared.addValueChangeListener(e -> {
             if (e.isFromClient()) {
@@ -91,7 +111,7 @@ public class TournamentView extends VerticalLayout {
         draft.getElement().setAttribute("router-link", true);
         todo.setWrap(true);
         todo.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
-        HorizontalLayout buttons = new HorizontalLayout(stop, carryOn, shared, delete, draft, back);
+        HorizontalLayout buttons = new HorizontalLayout(stop, carryOn, shared, leave, forget, delete, draft, back);
         buttons.setWrap(true);
         buttons.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         standings.addClassName("tournament-standings");
@@ -115,6 +135,23 @@ public class TournamentView extends VerticalLayout {
         if (id == null) {
             return;
         }
+        Signups.Gathering[] before = new Signups.Gathering[1];
+        TournamentsView.run("read", () -> before[0] = signups.gathering(id));
+        if (before[0] != null) {
+            if (signup == null) {
+                signup = new SignupPanel(signups, shelf);
+                add(signup);
+            }
+            getChildren().filter(c -> c != signup).forEach(c -> c.setVisible(false));
+            signup.show(before[0], null, this::delete);
+            return;
+        }
+        if (signup != null) { // it has begun
+            remove(signup);
+            signup = null;
+            title.setVisible(true);
+            now.setVisible(true);
+        }
         Shown[] found = new Shown[1];
         TournamentsView.run("read", () -> found[0] = tournaments.look(id));
         shown = found[0];
@@ -133,8 +170,10 @@ public class TournamentView extends VerticalLayout {
         title.setText(s.stored().getName());
         boolean single = s.sheet().single();
         facts.setText(plan.players() + " players \u00b7 " + (single ? "one game" : plan.rounds() + " rounds" + (plan.hasFinal() ? " and a final" : "")) + " \u00b7 a game ends after " + plan.limit() + " rounds of its table"
-                + (s.sheet().draft() ? " \u00b7 draft effects" : "") + (s.mine() ? "" : " \u00b7 by " + s.stored().getOwner().getLogin()));
-        draft.setVisible(s.mine() && s.sheet().drafted() != null);
+                + (s.sheet().several() ? " \u00b7 " + TimeFields.words(s.sheet().together()) : "") + (s.sheet().draft() ? " \u00b7 draft effects" : "") + (s.mine() ? "" : " \u00b7 by " + s.stored().getOwner().getLogin()));
+        draft.setVisible((s.mine() || s.you() >= 0) && s.sheet().drafted() != null);
+        leave.setVisible(s.sheet().several() && s.plays() && s.stage() != Stage.FINISHED);
+        forget.setVisible(s.sheet().several() && s.you() >= 0 && !s.mine() && (!s.plays() || s.stage() == Stage.FINISHED));
         draft.setHref("drafts/" + s.sheet().drafted());
         String stage = TournamentsView.stage(s);
         now.setText(Character.toUpperCase(stage.charAt(0)) + stage.substring(1) + ".");
@@ -159,16 +198,15 @@ public class TournamentView extends VerticalLayout {
     /** What the person has to do. */
     private void todo() {
         todo.removeAll();
+        if (shown.sheet().several()) {
+            together();
+            todo.setVisible(todo.getComponentCount() > 0);
+            return;
+        }
         boolean running = shown.mine() && shown.stage() != Stage.STOPPED && shown.stage() != Stage.FINISHED;
         List<Integer> places = running ? shown.event().places() : List.of();
         if (!places.isEmpty()) {
-            todo.add(new Span("You are in the final. Where do you sit down?"));
-            for (int i = 0; i < places.size(); i++) {
-                int predator = places.get(i);
-                int prey = places.get((i + 1) % places.size());
-                String label = places.size() == 1 ? "Beside " + player(predator) : "Between " + player(predator) + " (your predator) and " + player(prey) + " (your prey)";
-                todo.add(new Button(label, e -> run("seated", () -> tournaments.choose(id, predator))));
-            }
+            places(places);
         } else if (running && shown.yours() != null) {
             if (shown.progress().out() == shown.yours().round()) {
                 todo.add(new Span("You are out of your game: the bots finish it."));
@@ -182,25 +220,78 @@ public class TournamentView extends VerticalLayout {
         todo.setVisible(todo.getComponentCount() > 0);
     }
 
-    /** A player with their deck. */
-    private String player(int p) {
-        return shown.sheet().name(p) + (shown.sheet().drafted() == null ? " with " + deck(p) : "");
+    private void places(List<Integer> places) {
+        todo.add(new Span("You are in the final. Where do you sit down?"));
+        for (int i = 0; i < places.size(); i++) {
+            int predator = places.get(i);
+            int prey = places.get((i + 1) % places.size());
+            String label = places.size() == 1 ? "Beside " + player(predator) : "Between " + player(predator) + " (your predator) and " + player(prey) + " (your prey)";
+            todo.add(new Button(label, e -> run("seated", () -> tournaments.choose(id, predator))));
+        }
     }
 
+    /** What there is to do for one of several people, and whom the others wait for. */
+    private void together() {
+        if (shown.stage() == Stage.STOPPED || shown.stage() == Stage.FINISHED) {
+            return;
+        }
+        int chooser = shown.event().chooser();
+        if (chooser >= 0) {
+            List<Integer> row = shown.event().places();
+            if (chooser == shown.you()) {
+                places(row);
+            } else {
+                todo.add(new Span(shown.sheet().name(chooser) + " chooses a place in the final."));
+            }
+            if (shown.left() >= 0) {
+                Span until = new Span();
+                until.addClassName("draft-clock");
+                Clocks.down(until, shown.left());
+                todo.add(new Span("It is drawn in"), until);
+            }
+            if (chooser != shown.you()) {
+                todo.add(new Span("They sit so far, each the predator of the next: " + String.join(", ", row.stream().map(this::player).toList()) + "."));
+            }
+        } else if (shown.table() != null) {
+            Button play = new Button(shown.sheet().single() ? "Go to the table" : shown.event().last(shown.yours().round()) ? "Go to the final" : "Go to your table in round " + shown.yours().round(), VaadinIcon.PLAY_CIRCLE.create(),
+                    e -> UI.getCurrent().navigate("tables/" + shown.table()));
+            play.addThemeVariants(ButtonVariant.PRIMARY);
+            todo.add(play);
+        } else if (shown.yours() != null) {
+            todo.add(new Span("Your game is being laid out, or finished by the bots."));
+        } else if (shown.plays() && !shown.sheet().single()) {
+            todo.add(new Span(shown.event().last(shown.event().round()) ? "You are not in the final." : "Your game is over. The next round begins when the others are."));
+        } else if (shown.you() >= 0 && !shown.plays()) {
+            todo.add(new Span("You have left: a bot plays for you."));
+        }
+    }
+
+    /** A player with their deck. */
+    private String player(int p) {
+        return shown.sheet().name(p) + (deck(p) == null ? "" : " with " + deck(p));
+    }
+
+    /** Null when it is called like its player, or not to be told yet. */
     private String deck(int p) {
-        return shown.sheet().players().get(p).deck().name();
+        Sheet.Player of = shown.sheet().players().get(p);
+        return shown.sheet().drafted() != null || of.user() != null && shown.stage() != Stage.FINISHED && p != shown.you() ? null : of.deck().name();
     }
 
     /** The name over the deck. */
     private Component who(int p) {
-        Span deck = new Span(deck(p));
+        Span deck = new Span(deck(p) == null ? "" : deck(p));
         deck.addClassName("deck-facts");
-        deck.setVisible(shown.sheet().drafted() == null); // a drafted deck is called like its player
+        deck.setVisible(deck(p) != null);
         Span name = new Span(shown.sheet().name(p));
-        if (shown.sheet().players().get(p).bot() == null) {
+        if (shown.sheet().several() ? p == shown.you() : shown.sheet().players().get(p).bot() == null) {
             name.addClassName("tournament-you");
         }
         Div d = new Div(name, deck);
+        if (shown.progress().gone().contains(p)) {
+            Span bot = new Span("a bot plays on");
+            bot.addClassName("deck-facts");
+            d.add(bot);
+        }
         d.addClassName("tournament-who");
         return d;
     }
@@ -301,6 +392,9 @@ public class TournamentView extends VerticalLayout {
     }
 
     private String ended(Event.Table t, Event.Result r) {
+        if (r == null && shown.sheet().several()) {
+            return shown.yours() != null && shown.yours().equals(t) ? "Your game." : "Not over yet.";
+        }
         if (r == null) {
             boolean person = t.seats().contains(shown.sheet().person());
             return shown.stage() == Stage.PLAYING && !(person && shown.progress().out() != t.round()) ? "Not over yet." : person && shown.yours() != null ? "Your game." : "To be played.";
@@ -314,7 +408,7 @@ public class TournamentView extends VerticalLayout {
     }
 
     private void carryOn() {
-        long games = shown.sheet().players().stream().filter(Sheet.Player::model).count();
+        long games = IntStream.range(0, shown.sheet().players().size()).filter(p -> shown.sheet().players().get(p).model() && !shown.progress().gone().contains(p)).count();
         if (games == 0) {
             run("carried on", () -> tournaments.carryOn(id));
             return;
@@ -325,8 +419,18 @@ public class TournamentView extends VerticalLayout {
         d.open();
     }
 
+    private void leave() {
+        ConfirmDialog d = new ConfirmDialog("Leave the tournament?", "It is for good: a rule bot plays for you, now and in the rounds to come. You can still look at it."
+                + (shown.mine() ? " The next person becomes the host." : ""), "Leave for good", e -> run("left", () -> tournaments.leave(id)));
+        d.setCancelable(true);
+        d.setCancelText("Stay");
+        d.setConfirmButtonTheme("error primary");
+        d.open();
+    }
+
     private void delete() {
-        ConfirmDialog d = new ConfirmDialog("Delete the tournament?", "Its results and its games are removed for good.", "Delete", e -> TournamentsView.run("deleted", () -> {
+        boolean several = signup != null || shown != null && shown.sheet().several();
+        ConfirmDialog d = new ConfirmDialog("Delete the tournament?", signup != null ? "It is gone for everybody who takes part." : "Its results and its games are removed for good" + (several ? ", for everybody who takes part." : "."), "Delete", e -> TournamentsView.run("deleted", () -> {
             tournaments.remove(id);
             UI.getCurrent().navigate("tournaments");
         }));

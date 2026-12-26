@@ -24,6 +24,23 @@ public class JpaTournamentRepository extends JpaOwnedRepository<StoredTournament
     }
 
     @Override
+    public List<StoredTournament> findSitting(Long user) throws Exception {
+        return getEntityManager().createQuery("SELECT t FROM StoredTournament t JOIN FETCH t.owner WHERE t.deleted = false AND :user MEMBER OF t.people ORDER BY t.id DESC", StoredTournament.class)
+                .setParameter("user", user).getResultList();
+    }
+
+    @Override
+    public StoredTournament linked(String token) throws Exception {
+        return getEntityManager().createQuery("SELECT t FROM StoredTournament t JOIN FETCH t.owner WHERE t.deleted = false AND t.token = :token", StoredTournament.class)
+                .setParameter("token", token).getResultList().stream().findFirst().orElse(null);
+    }
+
+    @Override
+    public List<StoredTournament> orphans() throws Exception {
+        return getEntityManager().createQuery("SELECT t FROM StoredTournament t JOIN FETCH t.owner o WHERE t.deleted = false AND o.deleted = true AND SIZE(t.people) > 1", StoredTournament.class).getResultList();
+    }
+
+    @Override
     public List<StoredTournament> findFinished(Long user) throws Exception {
         return getEntityManager().createQuery(ALL + "t.state = :state AND o.id = :user ORDER BY t.ended DESC, t.id DESC", StoredTournament.class)
                 .setParameter("state", StoredTournament.State.FINISHED).setParameter("user", user).getResultList();

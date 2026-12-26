@@ -6,11 +6,13 @@ import com.github.enerccio.vtes.app.cards.CustomCards;
 import com.github.enerccio.vtes.app.decks.Tokens;
 import com.github.enerccio.vtes.app.drafts.DraftSheet.Seat;
 import com.github.enerccio.vtes.app.drafts.StoredDraft.State;
+import com.github.enerccio.vtes.app.play.SharedGame.Times;
 import com.github.enerccio.vtes.app.players.ComputerPlayer;
 import com.github.enerccio.vtes.app.players.PlayerService;
 import com.github.enerccio.vtes.app.products.Products;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.tournaments.Sheet;
+import com.github.enerccio.vtes.app.tournaments.Signups;
 import com.github.enerccio.vtes.app.tournaments.StoredTournament;
 import com.github.enerccio.vtes.app.tournaments.TournamentService;
 import com.github.enerccio.vtes.app.tournaments.Tournaments;
@@ -60,6 +62,9 @@ import java.util.stream.IntStream;
  * <p>
  * <b>What a page is told</b> ({@link Seen}) is what the user at their seat knows: their cards, the pack in front of them, how many packs lie with whom, who is waited for. What the others took is
  * told only when the first games are over, or when the host asks for it once all decks are there ({@link #everybody}).
+ * <p>
+ * <b>The games</b> are those of each person against bots with the others' decks ({@link #play(String, int, int)}), and those the host begins for all to play together
+ * ({@link #play(String, int, int, Times)}).
  * <p>
  * <b>The decks of several people</b> are declared {@linkplain #ready ready}. Games can be begun when all are, and from the first game until everybody's picks are shown no deck can be changed: who
  * plays sees the others' decks at the table, and could else build against them.
@@ -1287,6 +1292,17 @@ public class Drafts implements InitializingBean, DisposableBean {
      * @throws IllegalArgumentException saying why it can't be played
      */
     public StoredTournament play(String uuid, int rounds, int limit) throws Exception {
+        return play(uuid, rounds, limit, null);
+    }
+
+    /**
+     * The host has the people of the draft play with each other, each with their own deck, at tables that are held for them; the computer players play as they are. It is a game or a tournament of
+     * all of them, whose host is who begins it.
+     *
+     * @param together the times at these tables; null for games of the current user alone, as {@link #play(String, int, int)} has them
+     * @throws IllegalArgumentException saying why it can't be played
+     */
+    public StoredTournament play(String uuid, int rounds, int limit, Times together) throws Exception {
         Live l = drafted(uuid);
         synchronized (l) {
             int seat = seat(l);
@@ -1297,27 +1313,38 @@ public class Drafts implements InitializingBean, DisposableBean {
                         + l.persons().stream().filter(s -> l.ready.get(s) == null).map(s -> l.sheet.seats().get(s).name()).collect(Collectors.joining(", ")) + ".");
             }
             boolean host = l.host.equals(user.getId());
+            if (together != null) {
+                if (!host) {
+                    throw new IllegalArgumentException(HOSTS);
+                }
+                if (l.persons().size() < 2) {
+                    throw new IllegalArgumentException("There is nobody else in the draft to play with.");
+                }
+                Signups.times(together);
+            }
             List<Sheet.Player> all = new ArrayList<>();
             for (int s = 0; s < l.sheet.seats().size(); s++) {
                 Seat of = l.sheet.seats().get(s);
                 Deck deck = l.ready.get(s) == null ? l.decks.get(s) : l.ready.get(s);
                 ComputerPlayer p = of.named() == null || !host ? null : players.visible(of.named());
                 Bot bot = p != null ? p.getBot() : of.user() != null ? s == seat ? null : Bot.RULES : l.sheet.shared() && of.bot().model() ? Bot.RULES : of.bot();
-                all.add(new Sheet.Player(of.name(), deck, null, null, bot, p != null || !l.sheet.shared() ? of.named() : null));
+                String named = p != null || !l.sheet.shared() ? of.named() : null;
+                all.add(together != null && of.user() != null ? new Sheet.Player(of.name(), deck, null, null, null, null, of.user()) : new Sheet.Player(of.name(), deck, null, null, bot, named));
             }
             int n = l.sheet.seats().size();
             if (rounds < 1 || rounds > Event.MOST_ROUNDS || rounds == 1 && n > Event.FINALISTS || rounds > 1 && n < Seatings.LEAST) {
                 throw new IllegalArgumentException(n < Seatings.LEAST ? "Four players play a single game." : "A tournament has " + Event.LEAST_ROUNDS + " to " + Event.MOST_ROUNDS + " rounds.");
             }
             List<String> mine = new ArrayList<>();
-            for (String game : l.games) {
-                if (!l.sheet.shared() || tournamentService.own(game) != null) {
+            for (String game : l.games) { // those of the same kind
+                StoredTournament t = l.sheet.shared() ? tournamentService.any(game) : null;
+                if (!l.sheet.shared() || t != null && (together != null ? t.sheet().several() : t.getOwner().getId().equals(user.getId()) && !t.sheet().several())) {
                     mine.add(game);
                 }
             }
             long seed = mine.isEmpty() ? l.sheet.seed() : ThreadLocalRandom.current().nextLong(1, 1_000_000_000);
-            Sheet sheet = new Sheet(new Event.Plan(n, rounds, limit, seed), l.sheet.effects(), all, l.sheet.cards(), l.bots.rules().recursions(), uuid);
-            StoredTournament t = tournaments.start(l.name + (sheet.single() ? ", game " : ", tournament ") + (mine.size() + 1), sheet);
+            Sheet sheet = new Sheet(new Event.Plan(n, rounds, limit, seed), l.sheet.effects(), all, l.sheet.cards(), l.bots.rules().recursions(), uuid, together);
+            StoredTournament t = tournaments.start(shorter(l.name) + (together != null ? sheet.single() ? ", game together " : ", tournament together " : sheet.single() ? ", game " : ", tournament ") + (mine.size() + 1), sheet);
             l.games.add(t.getUuid());
             keep(l);
             if (l.sheet.shared()) {
@@ -1327,7 +1354,12 @@ public class Drafts implements InitializingBean, DisposableBean {
         }
     }
 
-    /** What its decks have played for the current user, the last one first; what was deleted is left out. */
+    /** So that what is played has room behind it. */
+    private static String shorter(String name) {
+        return name.length() <= TournamentService.NAME - 25 ? name : name.substring(0, TournamentService.NAME - 25).strip();
+    }
+
+    /** What its decks have played for the current user or with them, the last one first; what was deleted is left out. */
     public List<Tournaments.Shown> games(String uuid) throws Exception {
         List<String> all;
         Live l = live(uuid);
@@ -1339,7 +1371,7 @@ public class Drafts implements InitializingBean, DisposableBean {
         List<Tournaments.Shown> out = new ArrayList<>();
         for (String game : all) {
             Tournaments.Shown s = tournaments.look(game);
-            if (s != null && s.mine()) {
+            if (s != null && (s.you() >= 0 || s.mine())) {
                 out.add(s);
             }
         }

@@ -434,11 +434,16 @@
     <bean id="tournamentService" class="com.github.enerccio.vtes.app.tournaments.TournamentServiceImpl">
         <property name="repository" ref="tournamentRepository" />
     </bean>
-    <bean class="com.github.enerccio.vtes.app.tournaments.Tournaments">
+    <bean id="tournaments" class="com.github.enerccio.vtes.app.tournaments.Tournaments">
         <constructor-arg index="0" ref="cardLibrary" />
         <constructor-arg index="1" ref="savedGames" />
         <constructor-arg index="2" ref="tournamentService" />
         <constructor-arg index="3" ref="trials" />
+    </bean>
+    <!-- the people of a tournament come together -->
+    <bean class="com.github.enerccio.vtes.app.tournaments.Signups">
+        <constructor-arg index="0" ref="tournamentService" />
+        <constructor-arg index="1" ref="tournaments" />
     </bean>
     <!-- the drafts of the users, together and with computer players: what is kept of them, and what goes on in them; their games are tournaments -->
     <bean id="draftRepository" class="com.github.enerccio.vtes.app.drafts.JpaDraftRepository">
